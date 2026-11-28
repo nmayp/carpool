@@ -23,6 +23,15 @@ def kind(exp, got, rec_text) -> str:
         return "extra: gave a value where the gold has none"
     if got is None:
         return "missed: gave null where the gold has a span"
+    if isinstance(exp, dict):
+        if not isinstance(got, dict):
+            return "wrong type"
+        extra, missing = set(got) - set(exp), set(exp) - set(got)
+        if extra and not missing:
+            return "arguments: extra parameter(s) included"
+        if missing:
+            return "arguments: required parameter(s) missing"
+        return "arguments: different value(s)"
     if not isinstance(got, str):
         return "wrong type"
     g, e = _norm(got), _norm(exp)

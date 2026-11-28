@@ -1,0 +1,58 @@
+{
+  "name": "bfcl-simple",
+  "instructions": "Each record gives the specification of one function and a user request. Produce the function call that fulfils the request: `name` is the function's name exactly as specified, `arguments` is an object keyed by the specification's parameter names, with values of the declared types. Always include required parameters. Include an optional parameter only when the request states a value for it; otherwise leave it out. Do not invent values the request does not give.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "arguments"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "arguments": {
+        "type": "object"
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "tool_call",
+      "name_field": "name",
+      "args_field": "arguments",
+      "spec_key": "function"
+    }
+  ],
+  "records": "records.jsonl",
+  "provenance": {
+    "generator": "bench/suite/real_bfcl.py",
+    "seed": 3,
+    "records": 150,
+    "synthetic": false,
+    "kind": "function calling (real data)",
+    "source": "gorilla-llm/Berkeley-Function-Calling-Leaderboard BFCL_v3_simple.json and possible_answer/BFCL_v3_simple.json on huggingface.co",
+    "source_sha256": {
+      "BFCL_v3_simple.json": "fbc37b2ad252bf9af985582e0e07b456173fe627d957491472ea9cef5fb83158",
+      "possible_answer/BFCL_v3_simple.json": "2911a2bc00df82c4f999ffa64fedb0164cb88e96212ffa5972087eb91fd496ee"
+    },
+    "license": "Apache 2.0",
+    "citation": "Patil et al., BFCL, ICML 2025",
+    "questions_in_category": 400,
+    "unambiguous_gold": 173,
+    "records_sha256": "7d6222139c895e5e02b35f011d840a43eeef48a0bde11b66a483a3c57bf9cfa4",
+    "mock": {
+      "large": {
+        "overhead": 300,
+        "error_rate": 0.05,
+        "undetectable": 0.5
+      },
+      "small": {
+        "overhead": 300,
+        "error_rate": 0.15,
+        "undetectable": 0.5
+      }
+    }
+  }
+}

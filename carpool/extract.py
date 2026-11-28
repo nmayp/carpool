@@ -174,11 +174,49 @@ def required(*fields: str) -> Check:
     return check
 
 
+_JSON_TYPES = {"integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+               "float": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+               "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+               "string": lambda v: isinstance(v, str), "boolean": lambda v: isinstance(v, bool),
+               "array": lambda v: isinstance(v, list), "tuple": lambda v: isinstance(v, list),
+               "dict": lambda v: isinstance(v, dict), "object": lambda v: isinstance(v, dict)}
+
+
+def tool_call(name_field: str = "name", args_field: str = "arguments", spec_key: str = "function") -> Check:
+    """The call in `data` must fit one of the function specs in the record's meta[spec_key] (a list of
+    {"name", "parameters": {"properties", "required"}}): a known function name, every required parameter present,
+    no parameter the function does not have, and each value of the declared JSON type. It cannot tell whether
+    the values are the right ones for the request, only whether the call could be made at all."""
+
+    def check(rec: Record, data: dict) -> Optional[str]:
+        specs = {f.get("name"): f for f in rec.meta.get(spec_key) or []}
+        name, args = data.get(name_field), data.get(args_field)
+        if name not in specs:
+            return f"{name_field}={name!r} is not one of the available functions"
+        if not isinstance(args, dict):
+            return f"{args_field} must be an object"
+        params = (specs[name].get("parameters") or {})
+        props = params.get("properties") or {}
+        miss = [k for k in params.get("required") or [] if k not in args]
+        if miss:
+            return f"missing required parameter(s): {', '.join(miss)}"
+        for k, v in args.items():
+            if k not in props:
+                return f"unknown parameter {k!r}"
+            t = props[k].get("type")
+            if t in _JSON_TYPES and not _JSON_TYPES[t](v):
+                return f"parameter {k!r} should be {t}, got {type(v).__name__}"
+        return None
+
+    check.__name__ = "tool_call"
+    return check
+
+
 def check_from_spec(spec: dict) -> Check:
     """Build a check from JSON, for CLI and workload files:
     {"type": "grounded", "fields": [...]} | {"type": "one_of", "field": f, "values": [...]}
     | {"type": "matches", "field": f, "pattern": p} | {"type": "in_range", "field": f, "min": a, "max": b}
-    | {"type": "required", "fields": [...]}"""
+    | {"type": "required", "fields": [...]} | {"type": "tool_call", "name_field": f, "args_field": f, "spec_key": k}"""
     t = spec.get("type")
     if t == "grounded":
         return grounded(*spec["fields"])
@@ -190,6 +228,9 @@ def check_from_spec(spec: dict) -> Check:
         return in_range(spec["field"], spec.get("min"), spec.get("max"))
     if t == "required":
         return required(*spec["fields"])
+    if t == "tool_call":
+        return tool_call(spec.get("name_field", "name"), spec.get("args_field", "arguments"),
+                         spec.get("spec_key", "function"))
     raise ValueError(f"unknown check type {t!r}")
 
 

@@ -127,10 +127,14 @@ Replace a per-record extraction loop: records with stable IDs, one schema, per-r
 records, validates each result, retries only failures and reports what stayed unresolved.
 
 ```python
-from carpool.extract import extract, grounded
+import carpool
 
-res = extract(records, "Extract the vendor and amount due.", schema, backend, checks=[grounded("vendor", "total")])
-print(res.summary(), [r.id for r in res.unresolved])
+@carpool.task("Extract the vendor and amount due.", schema=schema, backend=backend,
+              checks=[carpool.grounded("vendor", "total")])
+def invoice(doc):
+    return doc.text
+
+results = invoice.map(docs)       # grouped, validated, retried; None where unresolved
 ```
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).

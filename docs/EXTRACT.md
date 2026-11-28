@@ -44,6 +44,29 @@ print(res.summary())                           # requests, retries, tokens, cach
 Runnable version, offline: `python examples/bulk_extraction.py`. From the command line, with a workload
 file (format in `carpool/workload.py`): `carpool extract workload.json --backend mock --out results.jsonl`.
 
+## One line: `carpool.map` and `@carpool.task`
+
+For code that already loops over items, there is no workload file to write:
+
+```python
+import carpool
+
+labels = carpool.map(tickets, "Classify each ticket.", schema, backend, text=lambda t: t["body"])
+# one result per item, in order; None where an item stayed unresolved (strict=True raises carpool.Unresolved)
+
+@carpool.task("Extract the vendor and amount due.", schema=Invoice, backend=backend,
+              checks=[carpool.grounded("vendor", "total")], max_batch=10)
+def invoice(doc):          # turns one item into the text the model reads
+    return doc.text
+
+invoice(doc)               # one item -> dict, or raises carpool.Unresolved
+invoice.map(docs)          # many items, grouped and validated
+invoice.result(docs)       # the full ExtractionResult
+await invoice.amap(docs)   # from async code
+```
+
+Both use `extract` underneath, with the same rules as below.
+
 ## What it guarantees
 
 | step | rule |

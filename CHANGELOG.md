@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool.map`, `carpool.amap` and the `@carpool.task` decorator: one-line adoption for code that loops over
+  items, on top of `carpool.extract`.
 - `carpool.extract` and `carpool extract`: bulk structured extraction. Records with stable IDs, shared
   instructions, a JSON Schema or Pydantic schema and per-record checks; compatible records are grouped, every
   result is validated, only failures are retried (with the rejection reason), and unresolved records are

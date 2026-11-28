@@ -500,6 +500,34 @@ def cmd_serve(a):
         cp.close()
 
 
+def cmd_import(a):
+    from .importers import convert, detect
+
+    out_lines = []
+    for path in a.files:
+        text = Path(path).read_text()
+        docs = []
+        try:
+            docs = [json.loads(text)]
+        except json.JSONDecodeError:
+            docs = [json.loads(l) for l in text.splitlines() if l.strip()]
+        n = 0
+        for d in docs:
+            conv = convert(d)
+            if conv is None and isinstance(d, dict):
+                continue
+            n += len(conv or [])
+            out_lines += conv or []
+        print(f"{path}: {n} calls ({detect(docs[0]) if docs else 'empty'})", file=sys.stderr)
+    if not a.keep_text:
+        for l in out_lines:
+            l.pop("prompt", None)
+            l.pop("response", None)
+    Path(a.out).write_text("".join(json.dumps(l, ensure_ascii=False) + "\n" for l in out_lines))
+    print(f"wrote {len(out_lines)} carpool usage lines to {a.out}"
+          + ("" if a.keep_text else " (prompts dropped; --keep-text keeps them for prefix analysis)"), file=sys.stderr)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -669,6 +697,12 @@ def main(argv=None):
     s.add_argument("--max-wait-ms", type=float, default=200, help="longest a request waits for others to join")
     s.add_argument("--log", help="append one usage line per upstream call (for carpool audit)")
     s.set_defaults(fn=cmd_serve)
+
+    s = sub.add_parser("import", help="convert OTLP GenAI spans, Langfuse, Helicone or LangSmith exports to usage logs")
+    s.add_argument("files", nargs="+")
+    s.add_argument("--out", required=True)
+    s.add_argument("--keep-text", action="store_true", help="keep prompt and response text (needed for prefix analysis)")
+    s.set_defaults(fn=cmd_import)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

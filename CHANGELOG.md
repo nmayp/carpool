@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Trace importers: `carpool audit` reads OpenTelemetry GenAI spans (OTLP/JSON), Langfuse observations,
+  Helicone requests and LangSmith runs directly; `carpool import` converts them to usage logs.
 - `carpool serve`: an OpenAI-compatible endpoint that groups concurrent per-item chat requests on the way
   upstream, never mixing callers, checks each answer and falls back to the original request; a LiteLLM
   config and offline smoke test put it behind a LiteLLM proxy (`docs/SERVE.md`). Measured live: −81% cost

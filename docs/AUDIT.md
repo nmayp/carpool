@@ -84,6 +84,26 @@ without `prompt` or `prefix_hash` + `prefix_tokens`, shared prefixes cannot be m
 request tag) for the workflow. `carpool.gateway.CarpoolUsageLogger` writes carpool usage logs from LiteLLM
 directly ([GATEWAY.md](GATEWAY.md)).
 
+**Exports from tracing tools**, read directly (whole JSON files or JSONL) or converted with
+`carpool import <files> --out usage.jsonl [--keep-text]`:
+
+| source | what to export | workflow name taken from |
+|---|---|---|
+| OpenTelemetry GenAI spans | an OTLP/JSON traces file (`resourceSpans`), e.g. from the collector's file exporter | span attribute `carpool.workflow`, else resource `service.name`, else the span name |
+| Langfuse | `GET /api/public/v2/observations` responses (or a list of observations) | `metadata.carpool_workflow`, else `traceName`, else `name` |
+| Helicone | `POST /v1/request/query-clickhouse` responses, or `npx @helicone/export` output | custom property `carpool-workflow` or `workflow` |
+| LangSmith | run objects (list or JSONL) | `extra.metadata.carpool_workflow`, else the first tag, else `name` |
+
+Field mapping and caveats are in `carpool/importers.py`:
+
+- OpenTelemetry spans carry no cost, so their costs stay unknown unless you pass a price file.
+- Langfuse's usage buckets exclude cached tokens; carpool adds them back.
+- Helicone does not state the unit of `cost`; it is read as USD.
+- LangSmith documents no model field; carpool reads `ls_model_name` when it is there.
+
+These importers are tested on records built to each project's published schema, not on real exports
+from those services.
+
 ## From observation to experiment
 
 `--export-workload WORKFLOW --out-dir DIR` turns one workflow's logged calls into a replay workload: the

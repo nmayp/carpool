@@ -16,6 +16,8 @@ Input formats (detected per line; see docs/AUDIT.md for every field):
 * OpenAI-style: {"request": {"model", "messages", "metadata"}, "response": {"usage": {...}}, ...}
 * Anthropic-style: {"request": {"model", "system", "messages"}, "response": {"usage": {...}}}
 * LiteLLM StandardLoggingPayload (what a LiteLLM callback or the proxy's spend logs give you)
+* OpenTelemetry GenAI spans (OTLP/JSON), Langfuse observations, Helicone requests, LangSmith runs
+  (carpool/importers.py)
 """
 from __future__ import annotations
 
@@ -227,11 +229,15 @@ def load_calls(paths: Iterable[str]) -> tuple[list[Call], list[str]]:
     skipped and counted, not fatal."""
     calls, warnings = [], []
     for path in paths:
+        from .importers import convert
+
         text = Path(path).read_text()
         rows: list = []
-        if text.lstrip().startswith("["):
+        if text.lstrip().startswith(("[", "{")):  # a whole JSON document: a list, or an export object
             try:
-                rows = json.loads(text)
+                doc = json.loads(text)
+                conv = convert(doc)
+                rows = conv if conv is not None else (doc if isinstance(doc, list) else [])
             except json.JSONDecodeError:
                 rows = []
         if not rows:
@@ -247,7 +253,9 @@ def load_calls(paths: Iterable[str]) -> tuple[list[Call], list[str]]:
                 warnings.append(f"{path}: skipped {bad} line(s) that are not JSON")
         for r in rows:
             if isinstance(r, dict):
-                calls.append(parse_line(r))
+                conv = convert(r)  # a JSONL line may itself be an export record (OTLP batch, LangSmith run...)
+                for x in (conv if conv is not None else [r]):
+                    calls.append(parse_line(x))
     for c in calls:
         if c._prompt is not None and c.prompt_hash is None:
             c.prompt_hash = _h(f"{c.model}\x00{c._prompt}")

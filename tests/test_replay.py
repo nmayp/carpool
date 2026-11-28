@@ -258,3 +258,13 @@ def test_live_backends_get_a_cache_isolating_tag_per_plan():
     replay(w, [parse_plan("grouped")], Backends(primary=factory, describe={"kind": "simulated (test)"}),
            thresholds=Thresholds(min_records=5))
     assert not any(s.startswith("[replay run ") for s in seen)
+
+
+def test_report_paths_are_relative(tmp_path, monkeypatch):
+    from carpool.replay import display_path
+
+    (tmp_path / "data").mkdir()
+    monkeypatch.chdir(tmp_path)
+    assert display_path(tmp_path / "data" / "w.json") == "data/w.json"
+    assert display_path("/elsewhere/dir/w.json") == "w.json"
+    assert display_path(None) is None

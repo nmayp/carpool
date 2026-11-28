@@ -433,6 +433,17 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
     }
 
 
+def display_path(path) -> Optional[str]:
+    """A path for reports: relative to the working directory when it is inside it, so a report does not depend
+    on where the checkout lives (and does not record local directory names)."""
+    if path is None:
+        return None
+    try:
+        return Path(path).resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
 def provenance(w: Workload, backends: Backends, prices: Optional[PriceTable], thresholds: Thresholds) -> dict:
     from . import __version__
 
@@ -441,7 +452,7 @@ def provenance(w: Workload, backends: Backends, prices: Optional[PriceTable], th
     return {
         "carpool": __version__, "python": platform.python_version(),
         "run_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "workload_file": w.path, "records_sha256": rec_hash, "dataset": w.provenance,
+        "workload_file": display_path(w.path), "records_sha256": rec_hash, "dataset": w.provenance,
         "instructions_sha256": hashlib.sha256(w.instructions.encode()).hexdigest(),
         "schema_sha256": hashlib.sha256(Schema(w.schema).text().encode()).hexdigest(),
         "checks": w.check_specs, "group_key": w.group_key, "backends": backends.describe,

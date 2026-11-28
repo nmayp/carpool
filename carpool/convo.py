@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from .judge import Judge, noninferior
+from .replay import display_path
 from .levers import lever
 from .ledger import Ledger
 from .types import CachedPrompt, Completion
@@ -397,7 +398,7 @@ def convo_replay(w: ConvoWorkload, plans: list[str], backends: ConvoBackends, ju
         "conversations": {"total": len(w.conversations), "held_out": len(held), "tuning": len(tune),
                           "holdout_fraction": holdout, "seed": seed},
         "provenance": {"carpool": __version__, "run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                       "workload_file": w.path, "dataset": w.provenance, "backends": backends.describe,
+                       "workload_file": display_path(w.path), "dataset": w.provenance, "backends": backends.describe,
                        "judge": {"name": judge.name, "both_orders": judge.both_orders,
                                  "calibration": judge.calibration},
                        "judge_cost_usd": round(judge.ledger.cost_usd - judge_cost_before, 6),

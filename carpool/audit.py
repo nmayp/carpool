@@ -510,15 +510,22 @@ def _candidates(wf, cs, pre, dup_groups, prices, k, burst_s, min_prefix) -> list
                 p is not None for p in prices_known) else None
             E = [max(0, (c.input_tokens or 0) - H) for c in members if c.input_tokens]
             e_med = sorted(E)[len(E) // 2] if E else None
+            known_costs = [c.cost_usd for c in members if c.cost_usd is not None]
+            share = (usd / sum(known_costs)) if usd and known_costs and len(known_costs) == len(members) \
+                and sum(known_costs) > 0 else None
             out.append(Candidate(
                 wf, "per-item fan-out", usd, tok_saved, "medium" if bursts else "low",
                 f"{len(members)} calls carry the same ~{H:,}-token prefix with one item each; grouping {kk} items per "
-                f"request removes (1 - 1/{kk}) of it per item. Upper bound before retries and quality loss",
+                f"request removes (1 - 1/{kk}) of it per item. Upper bound before retries and quality loss"
+                + (f"; about {share:.0%} of this workflow's spend" if share is not None else "")
+                + (" (small: the prefix is a minor part of each request, so expect grouping to matter little)"
+                   if share is not None and share < 0.15 else ""),
                 ["items are independent", "quality holds in groups of this size (replay to check)",
                  "overlaps with 'uncached repeated prefix' for the same workflow: both remove prefix tokens, do not add them",
                  f"group size {kk} (burst size observed: {burst_size:.1f})",
                  "USD needs a price file" if usd is None else "input price from the price file"],
                 {"calls": len(members), "prefix_tokens": H, "median_item_tokens": e_med,
+                 "share_of_workflow_spend": None if share is None else round(share, 3),
                  "bursts": bursts, "mean_burst_size": round(burst_size, 1), "already_cached_share": round(cached_share, 3)},
                 "carpool replay <workload> --plans direct,grouped,grouped+cache"))
     # model routing suggestion: no estimate without a replay

@@ -137,3 +137,18 @@ def test_jsonl_split_only_on_newline(tmp_path):
     from carpool.workload import read_jsonl
 
     assert read_jsonl(str(p)) == rows
+
+
+def test_fan_out_candidate_reports_its_share_of_the_workflow_spend(logs):
+    """The estimate is the validated model (bench/suite/savings_model.py): prefix * (1 - 1/k) of the input,
+    shown as a share of what the workflow spends, so a small prefix reads as a small saving."""
+    rep = audit(load_calls([str(logs / "usage.jsonl"), str(logs / "litellm.jsonl")])[0],
+                PriceTable.load(str(ROOT / "examples/prices.example.json")))
+    fan = [c for c in rep["candidates"] if c["kind"] == "per-item fan-out"]
+    assert fan
+    for c in fan:
+        share = c["evidence"]["share_of_workflow_spend"]
+        assert share is None or 0 < share < 1
+        if share is not None:
+            pct = round(share * 100)
+            assert any(f"about {x}% of this workflow's spend" in c["basis"] for x in (pct - 1, pct, pct + 1))

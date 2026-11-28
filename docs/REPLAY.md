@@ -31,6 +31,7 @@ A workload is a JSON file with instructions, a schema, checks and records (forma
 | `+batch` | sent through an asynchronous batch API (`--batch-backend`) | yes |
 | `+routed` | cheap model first (`--cheap-backend`), records that fail escalate to the primary model | yes, on both |
 | `+routed:threshold` | as above, and records longer than a length learned on the tuning split go straight to the primary model | yes |
+| `+routed:agree` | the cheap model answers each record twice (grouped, then alone); the primary model re-answers, one record per request, only those where the two answers differ or failed. Needs a grouped base. Catches wrong answers that pass every check, but not errors both cheap passes share | yes |
 | `+compress` | record text compressed for the first attempt (extractive baseline, or LLMLingua) | yes, retries use the original text |
 | `+compiled` | compiled code answers first (`--compiled file.py`), its answers validated like the model's | yes |
 

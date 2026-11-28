@@ -189,13 +189,24 @@ quality against a direct-call control arm, and switch back to direct calls by ha
 `CARPOOL_KILL_SWITCH=1`. Offline walk-through: `python examples/gateway/end_to_end.py`. Details:
 [docs/GATEWAY.md](docs/GATEWAY.md).
 
-### Benchmark it yourself
+### What to expect, and how to check before you spend
 
-`python bench/suite/run.py --mode fixture` runs five workloads (extraction, classification, long context,
-agent fan-out, and a control where grouping has little to share) through every plan on a simulated model.
-Those results test the harness, not the savings; the live runs still to do, with their cost estimates, are
-in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). To evaluate carpool on your own application:
-[docs/EVALUATE.md](docs/EVALUATE.md). Submitted results, failures included: [docs/BOARD.md](docs/BOARD.md).
+What each lever saved, measured live on the Anthropic API (Sonnet 5.5, Haiku 5.5; cost per correct record against one call per record, one run each; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)):
+
+| lever | synthetic suite | real public data | caveat |
+|---|---|---|---|
+| Batches API (work that can wait) | −55% to −86% | not run | exactly half the price of the same plan; 7–16× slower; quality unchanged |
+| grouping | −10% to −71% | −7% to −16% (CUAD), −38% to −40% (BFCL), −80% (CLINC150) | lost 3 records on each of the two fine-grained classification sets (Banking77 of 96, CLINC150 of 138), so carpool kept direct there |
+| routing to Haiku | −95% to −98% | −92% to −98.5% | lost 7–8 of 105 on BFCL and 3 of 138 on CLINC150; on CUAD 2–7 of 102 per run, within the noise; judged as good as Sonnet in only 20% of WildChat conversations |
+| explicit prompt caching | −70% / −79% (cold / warm) on invoices | not run | only prefixes over the model's minimum (512 tokens for Sonnet 5.5) are cached |
+
+How much grouping saves depends on the shared part of the prompt compared with each record, and `carpool audit` estimates
+it for free from your logs: [docs/SAVINGS-MODEL.md](docs/SAVINGS-MODEL.md) tests that estimate against the recorded
+replays (7.4 points mean error on the real workloads, scored blind). The planner measures before it recommends, and
+keeps direct calls when a cheaper plan does not hold quality. The synthetic suite is easy (no plan needed a retry); real
+data is where the lower, mixed numbers come from. Reproduce the offline suite with
+`python bench/suite/run.py --mode fixture`; evaluate carpool on your own application: [docs/EVALUATE.md](docs/EVALUATE.md).
+Submitted results, failures included: [docs/BOARD.md](docs/BOARD.md).
 
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 

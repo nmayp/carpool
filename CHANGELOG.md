@@ -4,6 +4,11 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `routed:agree` plan modifier: a cheap model answers twice in different contexts and only disagreements go to the
+  strong model, because a cheap model's wrong answers almost never fail a schema or check (`docs/REPLAY.md`).
+  `carpool audit` shows its per-item fan-out estimate as a share of the workflow's spend, using the model in
+  `docs/SAVINGS-MODEL.md` (tested against the recorded live replays: mean absolute error 7.4 points blind on real
+  workloads).
 - `carpool rollout run --prices`: arms on a raw API (no reported price) are costed from a price table, so the
   realized log and `drift check` see cost. JSONL files are split on `\n` only (`carpool/jsonl.py`):
   `splitlines()` cut records containing U+2028/U+2029, which are legal inside JSON strings.

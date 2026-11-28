@@ -123,7 +123,7 @@ def _batch(ctx: RecordContext, arg: str) -> None:
     ctx.backend = _instance(ctx, "batch", ctx.backends.batch)
 
 
-@lever("routed", help="cheap model first, failures escalate (routed:threshold also learns a length cut-off)",
+@lever("routed", help="cheap model first, failures escalate (routed:threshold learns a length cut-off; routed:agree escalates when two cheap passes disagree)",
        builtin=True)
 def _routed(ctx: RecordContext, arg: str) -> None:
     if ctx.backends.cheap is None:

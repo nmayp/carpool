@@ -301,3 +301,42 @@ def test_anthropic_cache_breakpoint_is_on_the_shared_prefix():
     assert m["system"] == [{"type": "text", "text": "PREFIX", "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
     assert m["messages"] == [{"role": "user", "content": "SUFFIX"}]
     assert "system" not in anthropic_messages("plain")
+
+
+def _tickets():
+    from carpool.replay import mock_backends
+    from carpool.workload import load_workload
+
+    w = load_workload("bench/suite/data/tickets/workload.json")
+    return w, mock_backends(w)
+
+
+def test_routed_agree_needs_a_grouped_base():
+    import pytest
+
+    from carpool.replay import parse_plan
+
+    assert parse_plan("grouped+routed:agree").routed == "agree"
+    with pytest.raises(ValueError, match="grouped base"):
+        parse_plan("direct+routed:agree")
+    with pytest.raises(ValueError):
+        parse_plan("grouped+routed:nonsense")
+
+
+def test_routed_agree_escalates_disagreements_and_accounts_for_every_call():
+    from carpool.extract import score
+    from carpool.replay import parse_plan, run_plan
+
+    w, b = _tickets()
+    recs = w.records[:60]
+    res, _ = run_plan(parse_plan("grouped+routed:agree"), w, recs, b)
+    cheap, _ = run_plan(parse_plan("grouped+routed"), w, recs, b)
+    assert set(res.records) == {r.id for r in recs}
+    routes = {r.route for r in res}
+    assert routes <= {"agree", "escalated"} and "agree" in routes
+    esc = [r for r in res if r.route == "escalated"]
+    assert esc and all(r.tier == "strong" for r in esc)
+    # every call of the three passes is in the ledger, and passes are labelled
+    assert {q["pass"] for q in res.requests} <= {"a", "b", "c"} and "c" in {q["pass"] for q in res.requests}
+    exp = {r.id: w.expected[r.id] for r in recs if r.id in w.expected}
+    assert score(res, exp)["correct"] >= score(cheap, exp)["correct"]

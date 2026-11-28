@@ -41,7 +41,8 @@ from typing import Any, Callable, Optional
 
 from .backends import estimate_tokens
 from .cache_minimums import cache_note
-from .extract import ExtractionResult, Record, build_prefix, build_prompt, extract, score
+from .extract import ExtractionResult, Record, build_prefix, build_prompt, extract, same_value, score
+from .ledger import Ledger
 from .pricing import PriceTable
 from .schema import Schema
 from .workload import Workload
@@ -58,7 +59,7 @@ class Plan:
     dedup: bool = False
     cache: bool = False
     batch: bool = False
-    routed: Optional[str] = None  # None | "cascade" | "threshold"
+    routed: Optional[str] = None  # None | "cascade" | "threshold" | "agree"
     compress: bool = False
     compiled: bool = False
     retries: int = 2
@@ -99,8 +100,8 @@ def parse_plan(spec: str, default_k: int = 10) -> Plan:
             p.batch = True
         elif mod == "routed":
             p.routed = arg or "cascade"
-            if p.routed not in ("cascade", "threshold"):
-                raise ValueError(f"routed:{arg}: use routed or routed:threshold")
+            if p.routed not in ("cascade", "threshold", "agree"):
+                raise ValueError(f"routed:{arg}: use routed, routed:threshold or routed:agree")
         elif mod == "compress":
             p.compress = True
         elif mod == "compiled":
@@ -112,6 +113,8 @@ def parse_plan(spec: str, default_k: int = 10) -> Plan:
             if lv is None:
                 raise ValueError(f"unknown modifier {mod!r} in {spec!r} (see `carpool levers`)")
             p.cache = p.cache or lv.warm_rows
+    if p.routed == "agree" and p.base != "grouped":
+        raise ValueError("routed:agree needs a grouped base: its two cheap passes are one grouped and one single")
     if p.base == "plain" and (p.routed or p.compiled):
         raise ValueError("plain batching has no validation, so it cannot route or check compiled answers")
     return p
@@ -286,8 +289,48 @@ def run_plan(plan: Plan, w: Workload, records: list[Record], backends: Backends,
         if lv is None:
             raise ValueError(f"plan {plan.name}: unknown lever {name!r}")
         lv.fn(ctx, arg)
+    if plan.routed == "agree":
+        return _run_agree(ctx, records, w), inst
     res = extract(records, w.instructions, w.schema, ctx.backend, **ctx.kwargs)
     return res, inst
+
+
+def _run_agree(ctx, records: list[Record], w: Workload) -> ExtractionResult:
+    """Cheap model twice, in two contexts (grouped, then one record per request); a record is accepted only if
+    both answers agree on every field. The strong model re-answers the rest, one record per request.
+
+    A cheap model's wrong answer rarely fails a schema or a check, so cascading on failures alone cannot catch it.
+    Disagreement between two differently-framed cheap answers is the cheapest signal that is not self-reported.
+    It misses errors both passes share. The strong tier is `ctx.kwargs["retry_backend"]`, set by the routed lever."""
+    from dataclasses import replace
+
+    strong = ctx.kwargs.get("retry_backend")
+    kw = {k: v for k, v in ctx.kwargs.items() if k not in ("retry_backend", "strong_first")}
+    a = extract(records, w.instructions, w.schema, ctx.backend, **kw)
+    b = extract(records, w.instructions, w.schema, ctx.backend, **{**kw, "max_batch": 1})
+    fields = list(Schema(w.schema).json.get("properties", {}))
+
+    def agree(i: str) -> bool:
+        x, y = a.records[i], b.records[i]
+        return bool(x.ok and y.ok and x.data is not None and y.data is not None
+                    and all(same_value(x.data.get(f), y.data.get(f)) for f in (fields or list(x.data))))
+
+    keep = [r.id for r in records if agree(r.id)]
+    redo = [r for r in records if r.id not in set(keep)]
+    c = extract(redo, w.instructions, w.schema, strong, **{**kw, "max_batch": 1}) if redo else None
+    recs = {i: replace(a.records[i], route="agree", attempts=a.records[i].attempts + b.records[i].attempts)
+            for i in keep}
+    if c is not None:
+        for i, r in c.records.items():
+            recs[i] = replace(r, tier="strong", route="escalated",
+                              attempts=r.attempts + a.records[i].attempts + b.records[i].attempts)
+    parts = [("a", a), ("b", b)] + ([("c", c)] if c is not None else [])
+    ledger = Ledger(calls=[x for _, p in parts for x in p.ledger.calls],
+                    local_seconds=sum(p.ledger.local_seconds for _, p in parts))
+    return ExtractionResult(
+        {r.id: recs[r.id] for r in records}, ledger, wall_seconds=sum(p.wall_seconds for _, p in parts),
+        requests=[{**q, "pass": name} for name, p in parts for q in p.requests],
+        model_seconds=sum(p.model_seconds for _, p in parts))
 
 
 def _row(plan: Plan, state: str, res: ExtractionResult, w: Workload, prices, local_rate: float,
@@ -561,7 +604,12 @@ def estimate(w: Workload, plans: list[Plan], prices: PriceTable, model: str, che
         if price is None:
             raise ValueError(f"no price for {m!r} in the price file")
         usd = (inp * price.input + outp * price.output) / 1e6
-        if p.routed and cheap_model:
+        if p.routed == "agree" and cheap_model:
+            strong = prices.get(model)
+            single = (len(held) * one * price.input + len(held) * output_tokens_per_record * price.output) / 1e6
+            n_esc = math.ceil(0.2 * len(held))  # assumed: a fifth of the records disagree
+            usd += single + (n_esc * one * strong.input + n_esc * output_tokens_per_record * strong.output) / 1e6
+        elif p.routed and cheap_model:
             strong = prices.get(model)
             usd += (n_retry * one * strong.input + n_retry * output_tokens_per_record * strong.output) / 1e6
         if p.batch:

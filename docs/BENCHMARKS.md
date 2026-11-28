@@ -332,8 +332,8 @@ What these runs show:
 Four public, labelled or realistic datasets, run through `carpool replay` (and, for WildChat, the audit,
 conversation replay, rollout and drift tools) on the raw Anthropic API: Sonnet 5.5 as the main model, Haiku 5.5
 as the cheap one, `bench/suite/prices.anthropic.json`, one run each. Per-dataset write-ups, raw reports and the
-licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $12 (the
-$20 hard stop was not approached), including a discarded BFCL run and about $2.9 that is an estimate (the API
+licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $15 including the noise repeats (the
+$20 hard stop was not reached), including a discarded BFCL run and about $2.9 that is an estimate (the API
 backend does not meter judge calls).
 
 | dataset (licence) | held out | direct | planner's pick | cost per correct vs direct | quality, pick vs direct | retries / unresolved in the picked plan |
@@ -368,8 +368,11 @@ What the real data showed, losses included:
 - **Exact-match scoring on real labels is strict.** CUAD and BFCL numbers use one gold answer per record (BFCL's
   leaderboard accepts alternatives; this conversion keeps only the unambiguous 173 of 400 records and says so).
   The same strictness applies to every plan, but absolute accuracy is lower than a lenient metric would give.
-- **Noise matters at this size.** At 100–140 records, differences of 1–3 records are not evidence; CUAD's
-  `grouped+dedup` recommendation is one such case and I would not act on it.
+- **Noise matters at this size, and I measured it** ([`results/real-api/NOISE.md`](../results/real-api/NOISE.md); CUAD
+  repeated once, BFCL twice). A plan's score moved by up to 4 of 102 records on CUAD (direct alone 59–62), so the
+  CUAD recommendation changed between runs (`grouped+dedup`, then `grouped`) and grouping's difference to direct
+  went from −1 to +4. BFCL was stable: `grouped` was picked 3 of 3 times (−38% to −40%, 1–3 records above
+  direct) and routing lost 7–8 records every time.
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no
   cost; `drift check` said OK but had no history to compare against (one run, one day); and `carpool rollout`

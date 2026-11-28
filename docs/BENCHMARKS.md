@@ -383,6 +383,17 @@ What the real data showed, losses included:
   reported no cost in that run because the raw API backend reports none. It now takes `--prices` (not rerun
   live; covered by a unit test).
 
+### `grouped+routed:agree` on the same sets (28 Nov 2026)
+
+Haiku answers twice (grouped, then alone); Sonnet re-answers records where the answers differ. Details, per-record
+diagnostic and examples: [`results/real-api/agree/`](../results/real-api/agree/README.md) ($3.44). It recovered part of
+routing's losses and never all: correct records, direct / routed / agree, were CLINC150 132 / 129 / 130, BFCL 100 / 93 / 96
+(repeat 99 / 92 / 94), CUAD 62 / 57 / 60, Banking77 on the raw API 68 / 65 / 66 (repeat 70 / 64 / 66). Cost against direct
+was −91%, −78% to −81%, −54%, −75% to −77%; the share escalated was 1.4%, 5–7%, 26%, 10–12.5% (the estimator assumes 20%).
+The planner never picked it. Real Haiku errors are largely shared by both passes: agreement fixed 10–33% of routing's wrong
+records, and 7–25 wrong answers per set were accepted on two matching votes, mostly ones direct Sonnet also got wrong. Agreement
+does not make routing safe on this data.
+
 ## Still to run
 
 Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API

@@ -197,7 +197,7 @@ What each lever saved, measured live on the Anthropic API (Sonnet 5.5, Haiku 5.5
 |---|---|---|---|
 | Batches API (work that can wait) | −55% to −86% | not run | exactly half the price of the same plan; 7–16× slower; quality unchanged |
 | grouping | −10% to −71% | −7% to −16% (CUAD), −38% to −40% (BFCL), −80% (CLINC150) | lost 3 records on each of the two fine-grained classification sets (Banking77 of 96, CLINC150 of 138), so carpool kept direct there |
-| routing to Haiku | −95% to −98% | −92% to −98.5% | lost 7–8 of 105 on BFCL and 3 of 138 on CLINC150; on CUAD 2–7 of 102 per run, within the noise; judged as good as Sonnet in only 20% of WildChat conversations |
+| routing to Haiku | −95% to −98% | −92% to −98.5% | lost 7–8 of 105 on BFCL and 3 of 138 on CLINC150; on CUAD 2–7 of 102 per run, within the noise; judged as good as Sonnet in only 20% of WildChat conversations ; `routed:agree` (Haiku twice, Sonnet on disagreement) recovered 1–3 of those records and still ended 2–5 below direct, saving 54–91% ([results/real-api/agree/](results/real-api/agree/README.md)) |
 | explicit prompt caching | −70% / −79% (cold / warm) on invoices | not run | only prefixes over the model's minimum (512 tokens for Sonnet 5.5) are cached |
 
 How much grouping saves depends on the shared part of the prompt compared with each record, and `carpool audit` estimates

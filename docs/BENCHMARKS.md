@@ -9,7 +9,7 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 | measured live | conversation replay on MT-Bench chat and SQuAD RAG with a judge calibrated on human labels; the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
 | measured live, raw Anthropic API | the suite with `cache_control` caching and the Batches API; the LiteLLM proxy in front of the API | [`results/suite-api/`](../results/suite-api/), below |
 | measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](RESULTS.md), `results/*.json` |
-| not yet measured | the raw Anthropic API and Batches API, other providers, real (non-synthetic) workloads | commands below |
+| not yet measured | the Batches API on three of the five workloads, other providers, more real (non-synthetic) workloads | [below](#still-to-run) |
 
 ## Workloads
 
@@ -284,15 +284,14 @@ What these runs show:
 
 ## Still to run
 
-Each command prints an estimate and sends nothing without `--yes`. These need an Anthropic API key in the
-environment (`ANTHROPIC_API_KEY`), which the session that ran the measurements above did not have.
+Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API
+key for the command (`ANTHROPIC_API_KEY`; with a key tied to a workspace, no extra header is needed).
 
 | comparison | command | estimate |
 |---|---|---|
-| full suite, raw API, Sonnet 5.5 with Haiku 5.5 for routing | `python bench/suite/run.py --mode live --backend anthropic:claude-sonnet-5-5 --cheap-backend anthropic:claude-haiku-5-5 --prices bench/suite/prices.anthropic.json --budget 6` | ~$3.75 |
-| add the batch API rows | `... --batch-backend anthropic-batch:claude-sonnet-5-5` (results can take up to 24 h) | +~$0.25 |
-| `+cache` with explicit `cache_control` (only the raw API honours it) | included in the first row | – |
-| LiteLLM proxy → Anthropic API | point `integrations/litellm/config.yaml` at `anthropic/claude-sonnet-5-5`, then `carpool replay bench/suite/data/invoices/workload.json --backend litellm:litellm_proxy/<name> --plans direct,grouped,grouped+cache --prices bench/suite/prices.anthropic.json` | ~$1 |
+| Batches API on invoices, contracts and agent-fanout (the pass above covered tickets and lean-api) | `python bench/suite/run.py --mode live --backend anthropic:claude-sonnet-5-5 --batch-backend anthropic-batch:claude-sonnet-5-5 --workloads invoices,contracts,agent-fanout --plans direct,grouped+batch --prices bench/suite/prices.anthropic.json --budget 2` (results can take up to 24 h) | ~$1.1 |
+| why `cache_control` wrote no cache on four of five workloads | rerun one of them with a longer shared prefix, or inspect `usage.cache_creation_input_tokens` per call in `results/suite-api/<workload>.json`; not diagnosed yet | ~$0.2 |
+| other providers | `--backend openai:<model>`, `--backend litellm:<model>` with the matching price table | depends |
 
 Still unproven after these: other providers and models, real workloads (all of these are synthetic and
 easy enough that no plan needed a retry), more than ~100 held-out records per workload, and production

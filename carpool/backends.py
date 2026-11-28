@@ -182,8 +182,19 @@ class MockBackend:
         )
 
 
+def _split_effort(model: str, kw: dict) -> tuple[str, dict]:
+    """`claude-haiku-5-5,effort=low`: reasoning effort in the spec (output_config.effort), so a plan can name it."""
+    model, *opts = model.split(",")
+    for o in opts:
+        key, _, val = o.partition("=")
+        if key != "effort" or val not in ("low", "medium", "high", "xhigh", "max"):
+            raise ValueError(f"unknown backend option {o!r}: use ,effort=low|medium|high|xhigh|max")
+        kw = {**kw, "effort": val}
+    return model, kw
+
+
 def make_backend(spec: str, **kw) -> Backend:
-    """anthropic[:model] | anthropic-batch[:model] | claude-code[:model] | codex[:model] | gemini-cli[:model]
+    """anthropic[:model[,effort=low|medium|high]] | anthropic-batch[:model] | claude-code[:model] | codex[:model] | gemini-cli[:model]
     | openai:<model> | gemini:<model> | ollama:<model> | litellm:<model> | cmd:<shell command>"""
     from .agents import make_agent_backend
 
@@ -195,6 +206,7 @@ def make_backend(spec: str, **kw) -> Backend:
         return AnthropicBatchBackend(model=model, **kw)
     if spec == "anthropic" or spec.startswith("anthropic:"):
         model = spec.split(":", 1)[1] if ":" in spec else "claude-opus-5-5"
+        model, kw = _split_effort(model, kw)
         return AnthropicBackend(model=model, **kw)
     if spec.startswith("litellm:"):
         from .gateway import make_litellm_backend

@@ -316,7 +316,7 @@ DEFAULT_PLANS = "direct,direct-unchecked,plain,grouped,grouped+cache,grouped+rou
 
 
 def _model_of(spec):
-    return spec.split(":", 1)[1] if spec and ":" in spec else spec
+    return spec.split(":", 1)[1].split(",")[0] if spec and ":" in spec else spec
 
 
 def cmd_replay(a):

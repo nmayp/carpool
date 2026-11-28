@@ -52,3 +52,31 @@ def test_backend_lever_and_cli_plugins(tmp_path, capsys):
     main(["levers", "--levers", "examples.levers.my_levers"])
     listing = capsys.readouterr().out
     assert "small-groups" in listing and "plugin" in listing and "built-in" in listing
+
+
+def test_backend_spec_effort_option():
+    from carpool.backends import AnthropicBackend, make_backend
+
+    class _C:  # no network: the client is never called
+        pass
+
+    import carpool.backends as b
+
+    orig = b.AnthropicBackend.__init__
+    seen = {}
+
+    def spy(self, model="x", effort=None, **kw):
+        seen.update(model=model, effort=effort)
+        self.model, self.effort = model, effort
+
+    b.AnthropicBackend.__init__ = spy
+    try:
+        make_backend("anthropic:claude-haiku-5-5,effort=low")
+        assert seen == {"model": "claude-haiku-5-5", "effort": "low"}
+        try:
+            make_backend("anthropic:claude-haiku-5-5,effort=bogus")
+            assert False
+        except ValueError:
+            pass
+    finally:
+        b.AnthropicBackend.__init__ = orig

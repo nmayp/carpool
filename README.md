@@ -182,7 +182,7 @@ quality against a direct-call control arm, and switch back to direct calls by ha
 agent fan-out, and a control where grouping has little to share) through every plan on a simulated model.
 Those results test the harness, not the savings; the live runs still to do, with their cost estimates, are
 in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). To evaluate carpool on your own application:
-[docs/EVALUATE.md](docs/EVALUATE.md).
+[docs/EVALUATE.md](docs/EVALUATE.md). Submitted results, failures included: [docs/BOARD.md](docs/BOARD.md).
 
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 

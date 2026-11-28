@@ -71,7 +71,13 @@ Call `carpool.rollout.run_workflow` where your loop was, send correctness feedba
 
 ## 6. Share what you found
 
-Results from other teams' workloads are the most useful thing carpool can get, failures included. A
-`replay.json` (it holds no prompts or record text, but it does hold record IDs and your check definitions:
-read it before sharing) and a sentence on the
-workload are enough for an issue or a pull request under `results/`.
+Results from other teams' workloads are the most useful thing carpool can get, failures included:
+
+```bash
+carpool submit replay.json --task "support-ticket triage" --kind classification --data "real, internal" --by "@you"
+```
+
+This writes `results/community/<date>-<task>.json`. It keeps plans, quality, cost per correct record and
+its interval, regression counts and bounds, models and settings. It drops record IDs and file paths.
+Read it before you share it. Open a pull request with the file, or paste it into the "Replay result"
+issue form. `carpool board` turns all submissions into [BOARD.md](BOARD.md).

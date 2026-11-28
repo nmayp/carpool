@@ -17,3 +17,4 @@ jobs:
       - run: carpool bench
       - run: python bench/suite/run.py --mode fixture --out "$RUNNER_TEMP/suite"
       - run: python examples/bulk_extraction.py
+      - run: carpool board --check

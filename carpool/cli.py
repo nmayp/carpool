@@ -553,6 +553,34 @@ def cmd_suggest_checks(a):
         print(f"wrote {apply(a.workload, rep['kept'], a.write if a.write != '-' else None)}")
 
 
+def cmd_submit(a):
+    from .board import submission_from_file, validate, write
+
+    try:
+        sub = submission_from_file(a.replay, task=a.task, kind=a.kind, data=a.data, by=a.by, notes=a.notes or "")
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"carpool submit: {e}")
+    errs = validate(sub)
+    if errs:
+        sys.exit("carpool submit: " + "; ".join(errs))
+    path = write(sub, a.out)
+    print(f"wrote {path}. Read it before you share it: it has no prompts or record IDs, but it does name your "
+          "models, settings and task.")
+
+
+def cmd_board(a):
+    from .board import board
+
+    md, errs = board(a.dir)
+    for e in errs:
+        print(f"invalid: {e}", file=sys.stderr)
+    if a.check:
+        return 1 if errs else 0
+    Path(a.out).write_text(md)
+    print(f"wrote {a.out}")
+    return 1 if errs else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -742,6 +770,23 @@ def main(argv=None):
     s.add_argument("--write", nargs="?", const="-", help="add the kept checks to the workload (or write a copy here)")
     s.add_argument("--yes", action="store_true")
     s.set_defaults(fn=cmd_suggest_checks)
+
+    s = sub.add_parser("submit", help="turn a replay report into a shareable community submission")
+    s.add_argument("replay")
+    s.add_argument("--task", required=True, help="what the workload does, in a few words")
+    s.add_argument("--kind", required=True, choices=["extraction", "classification", "long-context", "agent-fanout",
+                                                       "summarisation", "other"])
+    s.add_argument("--data", required=True, help='where the records came from, e.g. "real, internal" or "synthetic"')
+    s.add_argument("--by", required=True, help="who ran it (a handle or organisation)")
+    s.add_argument("--notes")
+    s.add_argument("--out")
+    s.set_defaults(fn=cmd_submit)
+
+    s = sub.add_parser("board", help="build the results board from community submissions")
+    s.add_argument("dir", nargs="?", default="results/community")
+    s.add_argument("--out", default="docs/BOARD.md")
+    s.add_argument("--check", action="store_true", help="validate the submissions only")
+    s.set_defaults(fn=cmd_board)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

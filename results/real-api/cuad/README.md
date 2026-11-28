@@ -36,7 +36,7 @@ that the default zero-drop rule rejects, and that the noise floor cannot disting
   answer that parsed, so `grounded` caught nothing here. I did not capture the raw unparseable reply, and
   re-running the unresolved record alone succeeded, so the cause is not identified (transient or sampling).
 - Recovery: retries recovered 1 of 2 records in the diagnostic run (the other was unresolved after 3 tries).
-  The 6-record gap between `direct` and `direct-unchecked` cannot be credited to validation: one retry
+  The 6-record gap between `direct` and `direct-unchecked` in this run cannot be credited to validation (and later runs showed it was noise, see Update): one retry
   request in `direct` against one unresolved record in `direct-unchecked` explains at most 1 record, and
   direct reruns differ by 3 on their own.
 
@@ -72,3 +72,8 @@ Two more full replays (`cuad-repeat1.json`, `cuad-repeat2.json`) are summarised 
 on identical first attempts (`paired-retry-1.json`, `paired-retry-2.json`) shows retries rescue only 0–1 records
 per run and that no check or schema failure occurs, so validation does not explain the gap; see NOISE.md.
 The planner's pick differed in each run (`grouped+dedup`, `grouped`, `grouped`).
+
+Later update: two more `direct,direct-unchecked` replays (`direct-vs-unchecked-1.json`, `direct-vs-unchecked-2.json`)
+gave gaps of −9 and −1, so over five runs the gap is +0.6 records (95% interval −7.1 to +8.3,
+`direct-vs-unchecked-summary.json`): noise, and run-to-run noise on one plan is larger than stated above
+(56–65 of 102). The routing loss above is therefore not established either. See NOISE.md.

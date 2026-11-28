@@ -24,18 +24,17 @@ Difference to direct in the same run, `grouped`: CUAD −1, +4, 0; BFCL +1, +2, 
   the cost saving ranged 7–16% because output length varies. Grouping's quality difference to direct was −1, +4,
   0: no detectable difference. Grouping saves roughly 7–21% on CUAD and is level with direct; the exact pick and
   percentage are not reproducible.
-- **CUAD routing loses records in 3 of 3 runs** (−3, −2, −7; mean 58.0 against direct's 62.0). With a standard
-  deviation of 1–2 records per plan, that is a small but probably real loss, not the noise I called it after one
-  run. Its saving is stable at 92–93%.
-- **CUAD `direct-unchecked` was below `direct` in 3 of 3 runs** (−6, −1, −6; mean 57.7 against 62.0), but retries explain only 0–1 records of that (see below).
+- **CUAD routing scored below the same run's direct in 3 of 3 runs** (−3, −2, −7), but direct itself ranged 56–63 over
+  five runs (below), so the loss is not established. Its saving is stable at 92–93%.
+- **CUAD `direct-unchecked` was below `direct` in 3 of 3 runs** (−6, −1, −6), then above it in 2 further runs (+9, +1): noise (see below).
 - **BFCL: `grouped` all three times (−37.7%, −38.5%, −40.0%).** Grouping was above direct by 1–3 records every
   run. Routing lost 7–8 records every run (92 each time), so that loss is real, not noise.
 
 ## Size of the noise
 
 On the same 102 CUAD records, one plan's score had a standard deviation of 1.0–2.1 records over three runs and
-a range of 2–5 (direct alone: 59–63 over four runs). So a CUAD difference of 1–2 records between plans is
-noise, 4 or more is probably not (grouped vs direct: no; routed and direct-unchecked vs direct: yes). On BFCL the
+a range of 2–5 over three runs (but over ten runs of direct and direct-unchecked, which send the same prompts, 56–65, sd 3.0). So a CUAD difference of 1–2 records between plans is
+noise, and so, it turned out, is a gap of 6 (see the section on direct-unchecked below). On BFCL the
 range was 0–2 records. Cost per plan moved by under 15% on CUAD (`grouped+dedup` $0.373 to $0.428, `grouped`
 $0.400 to $0.446, from varying output length) and under 8% on BFCL, so cost differences under about 10% between
 plans are not reliable either.
@@ -47,37 +46,44 @@ after retries. `direct-unchecked`: 1, 1 and 0 unresolved. `routed`: 1 retry requ
 and 2 retry requests; `direct` 0, 0 and 1; 0 unresolved in every run. Retries fire at a similar low rate each
 time. As before, I did not itemise the rejection reasons in the repeats.
 
-## Why was `direct-unchecked` below `direct` on CUAD?
+## Why was `direct-unchecked` below `direct` on CUAD? Settled: noise
 
-In the three replays `direct` beat `direct-unchecked` by +6, +1, +6 records. Investigation:
+Three replays gave `direct` − `direct-unchecked` = +6, +1, +6. Two more identical replays (`direct,direct-unchecked`,
+same 102 held-out records, same harness, $0.917 + $0.944 = $1.86; `cuad/direct-vs-unchecked-1.json`,
+`cuad/direct-vs-unchecked-2.json`) gave **−9 and −1**. Rule fixed before the new runs: "real" only if all five gaps
+were positive and the 95% t interval of their mean excluded 0. Result (`cuad/direct-vs-unchecked-summary.json`,
+made by `bench/suite/gap_stats.py`):
 
-1. **What differs in the code.** The two plans send identical prompts (apart from a per-plan cache-isolation tag).
-   `direct` additionally retries a record whose reply did not parse or failed the schema or a check
-   (`carpool/extract.py`, `validate`); `direct-unchecked` accepts whatever parses. So only records whose first
-   attempt failed can differ.
-2. **How many first attempts fail.** In the repeats `direct` needed 1, 2 and 2 retry requests and
-   `direct-unchecked` ended with 1, 1 and 0 unresolved records. In the per-record diagnostic
-   (`cuad/diagnostic-direct-sonnet.json`) every rejection was an unparseable reply.
-3. **A paired measurement with no sampling noise** (`bench/suite/paired_retry.py`; `cuad/paired-retry-1.json`,
-   `cuad/paired-retry-2.json`; $0.42 each). One set of first attempts serves both arms; the records whose first
-   attempt failed are re-asked through the checked path, which is what `direct` does. Result, 102 held-out records:
+| replay | direct | direct-unchecked | gap |
+|---|---|---|---|
+| `cuad.json` | 62 | 56 | +6 |
+| `cuad-repeat1.json` | 61 | 60 | +1 |
+| `cuad-repeat2.json` | 63 | 57 | +6 |
+| `direct-vs-unchecked-1.json` | 56 | 65 | −9 |
+| `direct-vs-unchecked-2.json` | 59 | 60 | −1 |
 
-   | pass | unchecked (first attempts) | direct (after retries) | rescued by retries | first attempts that failed |
-   |---|---|---|---|---|
-   | 1 | 59 | 60 | 1 | 1 (unparseable) |
-   | 2 | 59 | 59 | 0 | 0 |
+Mean gap +0.6 records, sd 6.2, 95% interval [−7.1, +8.3]; 3 positive, 2 negative. **Verdict: noise.** The gap
+has no sign. No mechanism is needed, and none was found:
 
-   No first attempt failed the schema or a check in either pass, so the checks (`grounded`) rejected nothing.
-   **Validation and retries are worth 0–1 records per run here, nowhere near the 4-record mean gap.**
-4. **So the rest of the gap is not caused by validation.** Nothing else in the code path differs. Pooling the draws
-   of this one-request-per-record procedure on the same 102 records: replay `direct` 62, 61, 63; replay
-   `direct-unchecked` 56, 60, 57; the paired first attempts 59, 59; the diagnostic direct run 59; paired retried
-   arms 60, 59. The three replay `direct` runs are the top three of the six replay draws, which by chance alone
-   would happen about 1 time in 20 (one-sided; 1 in 10 two-sided), and the untagged runs fall inside the
-   `direct-unchecked` range. That is weak evidence of anything at all, and I could not find a mechanism.
-   I rate it most likely sampling noise with a small chance of an unidentified effect specific to the replay
-   harness; resolving it would take several more replay runs of just these two plans (about $0.94 each), which
-   I did not run because the budget left was too small to settle it.
+1. **Same prompts.** Printing both plans' prompt for a held-out record: identical except for the per-plan
+   cache-isolation tag (a random-looking hex string on the first line). Same records, same order, same held-out
+   set (`split` hashes the id, not the plan), one request per record, same `max_tokens`, same workers.
+2. **Retries explain at most one record.** `direct` needed 1–2 retry requests per run and left 0–1 records
+   unresolved; `direct-unchecked` left 0–2 unresolved. The paired measurement on identical first attempts
+   (`paired-retry-1.json`, `paired-retry-2.json`, $0.42 each) found retries rescue 0–1 records and no check or
+   schema failure.
+3. **The sampling noise is much larger than I had written.** Over these five replays a single plan's score ran
+   from 56 to 65 of 102 (sd 3.0; direct 62, 61, 63, 56, 59; direct-unchecked 56, 60, 57, 65, 60), so the gap between
+   two runs of the *same* prompts has sd of about 4–6 records. Which records flip is spread out: of the 23 records
+   that differed between the plans in at least one run, `cuad-124` (5 runs), `cuad-112` (4) and a handful more
+   flip repeatedly, and these are the span-boundary cases a model answers differently from one sample to the next.
+
+Corrections to what this file and the earlier docs said: "sd of 1–2 records, range 2–5" was an underestimate from
+three runs; with ten draws the range is 9. Consequently the CUAD routing loss (−3, −2, −7 vs the same run's
+direct) is **not established** either: routed scored 59, 59, 56 against direct's 62, 61, 63, 56, 59 over five runs
+(means 58.0 and 60.2). BFCL's range is 0–2 records and its conclusions (grouping up 1–3, routing −7 to −8) are
+unaffected. No carpool code was changed: the scoring of unresolved and unparseable records is the same in both
+plans (an unresolved record is scored wrong in each), so no earlier result is affected by a bug.
 
 ## Conclusion
 

@@ -1,0 +1,115 @@
+{
+ "runs": [
+  {
+   "file": "cuad.json",
+   "direct": 62,
+   "unchecked": 56,
+   "D": 6,
+   "direct_retry_requests": 1,
+   "direct_unresolved": 0,
+   "unchecked_unresolved": 1,
+   "cost_usd": 0.918
+  },
+  {
+   "file": "cuad-repeat1.json",
+   "direct": 61,
+   "unchecked": 60,
+   "D": 1,
+   "direct_retry_requests": 2,
+   "direct_unresolved": 1,
+   "unchecked_unresolved": 1,
+   "cost_usd": 0.9371
+  },
+  {
+   "file": "cuad-repeat2.json",
+   "direct": 63,
+   "unchecked": 57,
+   "D": 6,
+   "direct_retry_requests": 2,
+   "direct_unresolved": 0,
+   "unchecked_unresolved": 0,
+   "cost_usd": 0.9542
+  },
+  {
+   "file": "direct-vs-unchecked-1.json",
+   "direct": 56,
+   "unchecked": 65,
+   "D": -9,
+   "direct_retry_requests": 2,
+   "direct_unresolved": 1,
+   "unchecked_unresolved": 0,
+   "cost_usd": 0.9166
+  },
+  {
+   "file": "direct-vs-unchecked-2.json",
+   "direct": 59,
+   "unchecked": 60,
+   "D": -1,
+   "direct_retry_requests": 1,
+   "direct_unresolved": 0,
+   "unchecked_unresolved": 2,
+   "cost_usd": 0.9438
+  }
+ ],
+ "D": [
+  6,
+  1,
+  6,
+  -9,
+  -1
+ ],
+ "mean_D": 0.6,
+ "sd_D": 6.19,
+ "t95_interval_mean_D": [
+  -7.08,
+  8.28
+ ],
+ "n_positive": 3,
+ "n_negative": 2,
+ "single_plan_scores": {
+  "direct": [
+   62,
+   61,
+   63,
+   56,
+   59
+  ],
+  "unchecked": [
+   56,
+   60,
+   57,
+   65,
+   60
+  ],
+  "sd_all": 3.0,
+  "range_all": [
+   56,
+   65
+  ]
+ },
+ "records_differing_between_plans_in_runs": {
+  "cuad-124": 5,
+  "cuad-112": 4,
+  "cuad-041": 3,
+  "cuad-111": 3,
+  "cuad-143": 3,
+  "cuad-002": 3,
+  "cuad-028": 3,
+  "cuad-086": 2,
+  "cuad-071": 2,
+  "cuad-145": 2,
+  "cuad-137": 2,
+  "cuad-140": 2,
+  "cuad-135": 1,
+  "cuad-142": 1,
+  "cuad-103": 1,
+  "cuad-105": 1,
+  "cuad-113": 1,
+  "cuad-012": 1,
+  "cuad-069": 1,
+  "cuad-076": 1,
+  "cuad-139": 1,
+  "cuad-047": 1,
+  "cuad-049": 1
+ }
+}

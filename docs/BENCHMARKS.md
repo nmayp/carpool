@@ -368,12 +368,14 @@ What the real data showed, losses included:
   leaderboard accepts alternatives; this conversion keeps only the unambiguous 173 of 400 records and says so).
   The same strictness applies to every plan, but absolute accuracy is lower than a lenient metric would give.
 - **Noise matters at this size, and it was measured** ([`results/real-api/NOISE.md`](../results/real-api/NOISE.md); CUAD
-  three runs, BFCL three). A CUAD plan's score has a standard deviation of 1–2 records of 102 (direct alone
-  59–63 over four runs), and the planner's pick changed (`grouped+dedup`, `grouped`, `grouped`; saving 7–16%), so
+  three runs, BFCL three). A CUAD plan's score ranged 56–65 of 102 over five runs of `direct` and five of `direct-unchecked` (sd 3.0; the
+  first three runs suggested 1–2), and the planner's pick changed (`grouped+dedup`, `grouped`, `grouped`; saving 7–16%), so
   grouping's CUAD recommendation is not reproducible, though grouping was level with direct (−1, +4, 0). Two
-  effects did repeat on CUAD: routing lost records in 3 of 3 runs (−3, −2, −7) and `direct-unchecked` scored below
-  `direct` in 3 of 3 (−6, −1, −6), which validation does not explain: a paired run on identical first attempts
-  (`paired-retry-*.json`) found retries rescue 0–1 records and no check ever failed. BFCL was stable: `grouped` was picked 3 of 3
+  apparent effects on CUAD did not hold up: routing scored below the same run's direct in 3 of 3 runs (−3, −2, −7) but
+  direct itself spanned 56–63; and `direct-unchecked` scored below `direct` in 3 of 3 (−6, −1, −6) and then above it
+  twice more (+9, +1): over five runs the gap is +0.6 records, 95% interval −7.1 to +8.3, which is noise
+  (`results/real-api/cuad/direct-vs-unchecked-summary.json`; the two plans send identical prompts, and a paired run
+  on identical first attempts, `paired-retry-*.json`, found retries rescue 0–1 records). BFCL was stable: `grouped` was picked 3 of 3
   times (−38% to −40%, 1–3 records above direct) and routing lost 7–8 records every time.
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no

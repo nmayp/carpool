@@ -410,6 +410,23 @@ up. A rule escalating risky cheap answers escalated nothing on CLINC150 and BFCL
 Random re-checking by Sonnet reaches direct's quality only at about direct's cost. An audit gate (30 or 60 sampled records, 5% bound) refused routing in all 2,000 samples per run, correctly, at 22–63% of a full direct run's cost.
 No tested rule matched direct; the nearest, on Banking77, was 1–4 records short.
 
+### A routing modifier that keeps quality: retrieved examples (28 Nov 2026)
+
+[`results/real-api/routing-modifier/`](../results/real-api/routing-modifier/README.md); success criterion written and committed before the first live run
+(net loss at most 2 records against the saved direct Sonnet run on the same held-out records, and at least 60% cheaper; works overall = 3 of 4 sets, confirmed by a repeat). Total spend $1.57.
+
+| modifier (Haiku 5.5, one record per request) | CLINC150 (direct 132) | BFCL (100) | CUAD (62) | Banking77 (68) | verdict |
+|---|---|---|---|---|---|
+| plain routing (grouped), saved | 129 | 93 | 57 | 65 | loses 3-8 |
+| X1 effort low / medium / high | 130 / 130 / 129 | 95 / 96 / 94 | 56 / 60 / 63 | 64 / 64 / 65 | no: effort moves tokens, not accuracy; 2 of 4 sets at best (medium: CLINC150, CUAD) |
+| **X2 `shots:4`**, run 1 / repeat | 129 / 128 | **99 / 99** | **61 / 64** | **74 / 74** | **meets the criterion on BFCL, CUAD, Banking77 twice**; misses CLINC150; 81-93% cheaper |
+| X2 `shots:12`, run 1 / repeat | 131 / 129 | 99 / 98 | 63 / 64 | 76 / 75 | same three sets; CLINC150 passed once; only 61% cheaper on CUAD |
+| X4 confidence gate, escalate low-confidence | 130 | 97 | 63 | 68 | no, 2 of 4: CLINC150 and CUAD pass numerically but the gate caught only 1/9 and 2/40 wrong answers; BFCL 97 (fails); Banking77 reaches 68 only by escalating 62 of 96 (-29% only) |
+
+Caveats: the examples are labelled records from the same dataset's tuning split (45-62 records), which in production would have to be reviewed, logged answers; the comparison
+is Haiku *with* examples against Sonnet *without* (Banking77 ends 6-8 records above direct for that reason, and Sonnet with the same examples was not run); CLINC150 (150 intents, 62 examples) does not
+work. X3 (effort with examples) was not run because X1 showed no gain; X5 (Sonnet as verifier) was not run. The plan is available as `direct+shots:4` on a cheap primary (`--backend anthropic:claude-haiku-5-5`); `direct+routed+shots:4` adds escalation of failed answers (tested offline; not measured live).
+
 ## Still to run
 
 Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API

@@ -32,6 +32,7 @@ A workload is a JSON file with instructions, a schema, checks and records (forma
 | `+routed` | cheap model first (`--cheap-backend`), records that fail escalate to the primary model | yes, on both |
 | `+routed:threshold` | as above, and records longer than a length learned on the tuning split go straight to the primary model | yes |
 | `+routed:agree` | the cheap model answers each record twice (grouped, then alone); the primary model re-answers, one record per request, only those where the two answers differ or failed. Needs a grouped base. Catches wrong answers that pass every check, but not errors both cheap passes share | yes |
+| `+shots:k` | the k labelled tuning-split records nearest to each record (TF-IDF cosine) go into its request as input-output examples (default k=4). Tuning split only: in production the examples must come from logged answers someone reviewed. Combine with a cheap model, e.g. `direct+backend:cheap+shots:4` or `direct+routed+shots:4`. Needs labelled tuning records (`--holdout` below 1) | yes, retries use the original text |
 | `+compress` | record text compressed for the first attempt (extractive baseline, or LLMLingua) | yes, retries use the original text |
 | `+compiled` | compiled code answers first (`--compiled file.py`), its answers validated like the model's | yes |
 
@@ -58,7 +59,8 @@ carpool levers --levers mypkg.levers           # what is available
 
 Plugins load from `--levers`, from `CARPOOL_LEVERS`, or from the `carpool.levers` entry-point group of
 an installed package. The built-in `backend:<name>` lever runs a plan on any `--extra-backend`, for
-example a different provider, with no code at all. Examples: `examples/levers/my_levers.py`.
+example a different provider, with no code at all. An Anthropic backend spec can name its reasoning effort:
+`anthropic:claude-haiku-5-5,effort=low` (sent as `output_config.effort`). Examples: `examples/levers/my_levers.py`.
 
 ## What makes the comparison controlled
 

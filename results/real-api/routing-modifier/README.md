@@ -111,7 +111,7 @@ What this does and does not show:
 - The tuning examples are from the dataset's labelled records. In production they would have to come from logged answers that someone reviewed;
   an unreviewed log would teach Haiku its own mistakes.
 
-## X4. Haiku's own confidence as a gate: **no**
+## X4. Haiku's own confidence as a gate: **no (2 of 4 sets pass, and those by luck, not by the gate)**
 
 `x4-confidence/<set>.json` (per-record answers and confidences for the tuning and held-out records, metrics; script
 `bench/suite/confidence_gate.py`). Haiku 5.5 (default effort, one record per request, no examples) adds `confidence` (low, medium,
@@ -126,10 +126,21 @@ request). "A" here = this run's Haiku wrong where saved Sonnet direct is right, 
 | CUAD | 62 / 62 | 0.54 | 0.64 | low | 3 | 2 / 40 | 1 / 7 | 63 | 88% |
 | Banking77 | 64 / 68 | 0.77 | 0.81 | medium | 62 | 31 / 32 | 5 / 5 | 68 | 29% |
 
-Against the criterion: **no dataset passes.** CLINC150 and BFCL end 2 and 3 short of direct (BFCL fails on quality; CLINC150's
-130 vs 132 is within 2 and meets it, at 89% saving, but only by catching 1 of 9 errors, so it is Haiku's own noise rather than the gate:
-x1 had 130 without any gate). CUAD's gate catches 2 of 40 errors. Banking77 reaches direct's 68 only by flagging 62 of 96 records
+Against the criterion: **2 of 4 sets pass numerically, so it does not work overall.** CLINC150 (130 vs 132, 89% saving) and CUAD (63 vs 62, 88%) meet it, but the gate
+caught only 1 of 9 and 2 of 40 wrong answers there: those scores are Haiku's own (X1 had 130 and 60 with no gate), not the gate's doing. BFCL ends 3 short (97 vs 100, fails on quality). Banking77 reaches direct's 68 only by flagging 62 of 96 records
 (Haiku says "medium" or "low" about two thirds of the time), which costs 71% of direct and fails the 60% saving bar (29% saving).
 So the verbalized confidence is weakly informative (AUROC 0.64-0.81 held-out) and, on the tuning splits of 45-62 records, the
 learned cut is unstable (tuning AUROC as low as 0.53). With 3-7 "A" records per set, a gate that catches 1 of 3 or 5 of 5 proves little either way; the
 whole-pool numbers (wrong caught) say the same thing. The simulation uses one run, no repeat (it failed the criterion on every set).
+
+## Verdict against the pre-registered criterion
+
+- **Works overall: `direct+shots:4` on Haiku 5.5** (and `shots:12`, at a higher price). It meets the criterion on BFCL, CUAD and Banking77 in both runs (3 of 4 sets,
+  each repeated). It does not work on CLINC150 (128-129 against direct's 132).
+- **Does not work:** reasoning effort alone (X1, 2 of 4 sets at best, not consistently); Haiku's confidence as a gate (X4, 2 of 4 sets, with the gate catching almost nothing there).
+- **Not run:** X3 (effort plus examples; X1 showed no gain to combine) and X5 (Sonnet as verifier), neither for lack of budget ($1.57 of $10 spent).
+  Whether a verifier would fix CLINC150, where examples do not help, is open.
+- **Limits:** one held-out split per dataset (seed 0), two runs per modifier; direct is the saved Sonnet run, not re-run (its noise is about 1-3 records); examples come from the datasets' own labelled
+  tuning records; the comparison is few-shot Haiku against zero-shot Sonnet, and Sonnet with examples was not measured; the plan with escalation (`direct+routed+shots:4`) is tested offline only.
+- **Records won back (the "A" pool: Haiku wrong, Sonnet right, 3 / 9 / 12 / 7 per set in `../routing-anatomy.json`):** shots:4 won back 1 / 4 / 7 / 4 in run 1 and 0 / 5 / 8 / 4 in the repeat; shots:12 1 / 5 / 7 / 5 and 1 / 4 / 9 / 4;
+  X1 medium 1 / 4 / 8 / 2. The counts understate the effect: shots:4 also loses 4-10 records per set that direct got right and gains 1-10 that direct got wrong (`x2-shots/**/summary.json`), so parity is a net of two changing sets.

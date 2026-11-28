@@ -441,6 +441,11 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   −87% cold, `grouped+cache+batch` −96%, with the savings model under-predicting each by 2.5–13 points
   (`results/real-api/clinc150-fewshot/README.md`, `results/model/fewshot-out-of-sample.json`; $1.23).
 
+- Added 28 Nov 2026, raw Anthropic API, real data, criterion pre-registered. A routing modifier that keeps quality: Haiku 5.5 answering one record per request with the 4
+  nearest labelled tuning-split examples (`+shots:4`, TF-IDF retrieval) scored within 2 records of Sonnet direct on BFCL (99, 99 vs 100), CUAD (61, 64 vs 62) and Banking77 (74, 74 vs 68) in two runs, at −81% to −93% cost,
+  and missed on CLINC150 (129, 128 vs 132); reasoning effort (low/medium/high) and Haiku's own confidence as a gate each reached the criterion on at most 2 of 4 sets
+  (`results/real-api/routing-modifier/README.md`; $1.57). Haiku-with-examples is compared with Sonnet without; Sonnet with examples was not run.
+
 ## Limits
 
 - Three setups: Claude Code with Claude Sonnet 5.5, the Anthropic API directly (§14), and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and

@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `shots:k` plan modifier: the k nearest labelled tuning-split records (TF-IDF) go into each request as examples; Haiku 5.5 with `shots:4` was within
+  2 records of Sonnet direct on 3 of 4 real-data sets at 81-93% lower cost (`results/real-api/routing-modifier/`). A backend spec can name its effort:
+  `anthropic:claude-haiku-5-5,effort=low`.
 - `routed:agree` plan modifier: a cheap model answers twice in different contexts and only disagreements go to the
   strong model, because a cheap model's wrong answers almost never fail a schema or check (`docs/REPLAY.md`).
   `carpool audit` shows its per-item fan-out estimate as a share of the workflow's spend, using the model in

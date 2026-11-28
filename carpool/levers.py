@@ -97,6 +97,7 @@ class RecordContext:
     compiled: Optional[Callable] = None
     compressor: Optional[Callable] = None
     threshold: Optional[int] = None
+    tuning: list = field(default_factory=list)  # records outside the held-out set (labelled ones may serve as examples)
 
 
 def _instance(ctx: RecordContext, key: str, factory) -> Callable:
@@ -155,3 +156,17 @@ def _backend(ctx: RecordContext, arg: str) -> None:
     if arg not in extra:
         raise ValueError(f"plan {ctx.plan.name}: no extra backend {arg!r} (have {sorted(extra)})")
     ctx.backend = _instance(ctx, f"extra:{arg}", extra[arg])
+
+
+@lever("shots", help="put the k nearest labelled tuning-split examples in each request (shots:4); tuning-split only",
+       builtin=True)
+def _shots(ctx: RecordContext, arg: str) -> None:
+    from .shots import ShotIndex, with_shots
+
+    k = int(arg or 4)
+    idx = ShotIndex(ctx.tuning)
+    if not idx.items:
+        raise ValueError(f"plan {ctx.plan.name}: shots needs labelled tuning records (a held-out fraction below 1, "
+                         "and expected answers)")
+    prev = ctx.kwargs.get("compress")
+    ctx.kwargs["compress"] = lambda text, inst, i=idx, k=k, p=prev: with_shots(i, p(text, inst) if p else text, k)

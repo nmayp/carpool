@@ -279,8 +279,10 @@ def run_plan(plan: Plan, w: Workload, records: list[Record], backends: Backends,
     if "primary" not in inst:
         inst["primary"] = backends.primary()
     size = 1 if plan.base.startswith("direct") else (k or plan.size)
+    held_ids = {h.id for h in records}
     ctx = RecordContext(plan, w, backends, inst, inst["primary"], compiled=compiled, compressor=compressor,
                         threshold=threshold,
+                        tuning=[r for r in w.records if r.id not in held_ids],
                         kwargs=dict(checks=w.checks, group_key=w.group_key, max_batch=size, retries=plan.retries,
                                     validate=plan.base not in ("direct-unchecked", "plain"),
                                     plain=plan.base == "plain", workers=workers))

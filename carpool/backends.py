@@ -13,7 +13,7 @@ import subprocess
 import time
 from typing import Callable, Optional
 
-from .types import Completion
+from .types import CachedPrompt, Completion
 
 Backend = Callable[[str], Completion]
 
@@ -22,18 +22,45 @@ def estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-class AnthropicBackend:
-    def __init__(self, model: str = "claude-opus-5-5", effort: Optional[str] = None, max_tokens: int = 16000):
-        import anthropic  # optional dependency
+def anthropic_messages(prompt: str, cache_ttl: Optional[str] = None) -> dict:
+    """Request fields for a prompt. A CachedPrompt's prefix goes in a system block marked for prompt
+    caching (`cache_control`); the provider only caches it if it is long enough (512-4096 tokens depending
+    on the model; shorter prefixes are sent normally and simply not cached)."""
+    if isinstance(prompt, CachedPrompt):
+        cc = {"type": "ephemeral"}
+        if cache_ttl:
+            cc["ttl"] = cache_ttl
+        return {"system": [{"type": "text", "text": prompt.prefix, "cache_control": cc}],
+                "messages": [{"role": "user", "content": prompt.suffix}]}
+    return {"messages": [{"role": "user", "content": prompt}]}
 
-        self.client = anthropic.Anthropic()
-        self.model, self.effort, self.max_tokens = model, effort, max_tokens
+
+def _anthropic_completion(m, model: str, seconds: float, batch: bool = False) -> Completion:
+    text = "" if m.stop_reason == "refusal" else "".join(
+        b.text for b in m.content if getattr(b, "type", "") == "text")
+    u = m.usage
+    read = getattr(u, "cache_read_input_tokens", 0) or 0
+    write = getattr(u, "cache_creation_input_tokens", 0) or 0
+    return Completion(text=text, input_tokens=u.input_tokens + read + write, cached_input_tokens=read,
+                      cache_write_tokens=write, output_tokens=u.output_tokens, seconds=seconds,
+                      model=getattr(m, "model", "") or model, batch=batch)
+
+
+class AnthropicBackend:
+    def __init__(self, model: str = "claude-opus-5-5", effort: Optional[str] = None, max_tokens: int = 16000,
+                 cache_ttl: Optional[str] = None, client=None):
+        if client is None:
+            import anthropic  # optional dependency
+
+            client = anthropic.Anthropic()
+        self.client = client
+        self.model, self.effort, self.max_tokens, self.cache_ttl = model, effort, max_tokens, cache_ttl
 
     def __call__(self, prompt: str) -> Completion:
         kwargs = dict(
             model=self.model,
             max_tokens=self.max_tokens,
-            messages=[{"role": "user", "content": prompt}],
+            **anthropic_messages(prompt, self.cache_ttl),
             # server-side refusal fallback; see Anthropic docs
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -42,21 +69,7 @@ class AnthropicBackend:
             kwargs["output_config"] = {"effort": self.effort}
         t0 = time.perf_counter()
         r = self.client.beta.messages.create(**kwargs)
-        dt = time.perf_counter() - t0
-        if r.stop_reason == "refusal":
-            text = ""
-        else:
-            text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
-        u = r.usage
-        cache_read = getattr(u, "cache_read_input_tokens", 0) or 0
-        cache_write = getattr(u, "cache_creation_input_tokens", 0) or 0
-        return Completion(
-            text=text,
-            input_tokens=u.input_tokens + cache_read + cache_write,
-            cached_input_tokens=cache_read,
-            output_tokens=u.output_tokens,
-            seconds=dt,
-        )
+        return _anthropic_completion(r, self.model, time.perf_counter() - t0)
 
 
 class AnthropicBatchBackend:
@@ -75,8 +88,7 @@ class AnthropicBatchBackend:
         self.model, self.effort, self.max_tokens, self.poll = model, effort, max_tokens, poll_seconds
 
     def _params(self, prompt: str) -> dict:
-        p = {"model": self.model, "max_tokens": self.max_tokens,
-             "messages": [{"role": "user", "content": prompt}]}
+        p = {"model": self.model, "max_tokens": self.max_tokens, **anthropic_messages(prompt)}
         if self.effort:
             p["output_config"] = {"effort": self.effort}
         return p
@@ -97,15 +109,7 @@ class AnthropicBatchBackend:
             if r.result.type != "succeeded":
                 out[r.custom_id] = Completion(text="", seconds=dt / len(prompts))
                 continue
-            m = r.result.message
-            text = "" if m.stop_reason == "refusal" else "".join(
-                b.text for b in m.content if getattr(b, "type", "") == "text")
-            u = m.usage
-            read = getattr(u, "cache_read_input_tokens", 0) or 0
-            write = getattr(u, "cache_creation_input_tokens", 0) or 0
-            out[r.custom_id] = Completion(text=text, input_tokens=u.input_tokens + read + write,
-                                          cached_input_tokens=read, output_tokens=u.output_tokens,
-                                          seconds=dt / len(prompts))
+            out[r.custom_id] = _anthropic_completion(r.result.message, self.model, dt / len(prompts), batch=True)
         return [out.get(f"r{i}", Completion(text="")) for i in range(len(prompts))]
 
     def __call__(self, prompt: str) -> Completion:

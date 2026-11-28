@@ -8,6 +8,7 @@
   carpool compile calls.jsonl --task "..." --out compiled/solve.py   # logged model calls -> a plain function
   carpool extract workload.json --backend mock --out results.jsonl   # bulk structured extraction
   carpool audit usage.jsonl --prices prices.json --json audit.json    # read-only spend audit
+  carpool replay workload.json --backend mock --plans direct,grouped,grouped+cache   # compare execution plans
 """
 from __future__ import annotations
 
@@ -306,6 +307,82 @@ def cmd_audit(a):
               "against them measures agreement with production, not accuracy.", file=sys.stderr)
 
 
+DEFAULT_PLANS = "direct,direct-unchecked,plain,grouped,grouped+cache,grouped+routed"
+
+
+def _model_of(spec):
+    return spec.split(":", 1)[1] if spec and ":" in spec else spec
+
+
+def cmd_replay(a):
+    from .pricing import PriceTable
+    from .replay import Backends, Thresholds, estimate, load_compiled_fn, mock_backends, parse_plan, render, replay
+    from .workload import load_workload
+
+    try:
+        w = load_workload(a.workload, a.records)
+        plans = [parse_plan(x, a.k) for x in a.plans.split(",") if x.strip()]
+        prices = PriceTable.load(a.prices) if a.prices else None
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"carpool replay: {e}")
+    mock = a.backend == "mock" or a.backend.startswith("mock:")
+    if a.estimate or not mock:
+        if prices is None:
+            if not mock and not a.yes:
+                sys.exit("carpool replay: real backends spend money. Give --prices to see an estimate first, "
+                         "then re-run with --yes.")
+        else:
+            try:
+                est = estimate(w, plans, prices, _model_of(a.backend), _model_of(a.cheap_backend),
+                               holdout=a.holdout, seed=a.seed, overhead=a.overhead)
+            except ValueError as e:
+                sys.exit(f"carpool replay: {e}")
+            print(f"estimated cost of this replay: ${est['total_usd']:.2f} for {est['held_out']} held-out records "
+                  f"(chars/4 tokens, {est['assumptions']['retry_rate']:.0%} retries assumed; prices: {prices.source})")
+            for x in est["plans"]:
+                print(f"  {x['plan']:28s} {x['requests']:5d} requests x{x['runs']}  ~${x['usd']:.4f}")
+            if a.estimate:
+                return 0
+            if not a.yes:
+                print("re-run with --yes to spend it")
+                return 2
+    if mock:
+        backends = mock_backends(w, sleep=a.sleep)
+    else:
+        from .backends import make_backend
+        from .workload import make_extract_backend
+
+        backends = Backends(primary=lambda: make_extract_backend(a.backend, w),
+                            cheap=(lambda: make_backend(a.cheap_backend)) if a.cheap_backend else None,
+                            batch=(lambda: make_backend(a.batch_backend)) if a.batch_backend else None,
+                            describe={"kind": "live", "primary": a.backend, "cheap": a.cheap_backend,
+                                      "batch": a.batch_backend})
+    compiled = load_compiled_fn(a.compiled, a.compiled_fn) if a.compiled else None
+    compressor = None
+    if any(p.compress for p in plans):
+        from .compress import extractive
+
+        compressor = extractive(a.compress_ratio)
+    t = Thresholds(min_quality=a.min_quality, max_quality_drop=a.max_quality_drop,
+                   max_regressions=a.max_regressions, max_unresolved_rate=a.max_unresolved,
+                   max_elapsed_s=a.max_elapsed, max_elapsed_ratio=a.max_elapsed_ratio, min_records=a.min_records,
+                   min_saving=a.min_saving, allow_warm=a.allow_warm)
+    try:
+        rep = replay(w, plans, backends, holdout=a.holdout, seed=a.seed, prices=prices, thresholds=t,
+                     compiled=compiled, compressor=compressor, local_usd_per_hour=a.local_usd_per_hour,
+                     workers=a.workers)
+    except ValueError as e:
+        sys.exit(f"carpool replay: {e}")
+    print(render(rep))
+    if mock:
+        print("\nSimulated backends: these numbers test the harness, not carpool's savings.")
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
+        print(f"wrote {a.json}", file=sys.stderr)
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -391,6 +468,39 @@ def main(argv=None):
     s.add_argument("--export-workload", metavar="WORKFLOW", help="write this workflow's calls as a replay workload")
     s.add_argument("--out-dir", help="directory for --export-workload")
     s.set_defaults(fn=cmd_audit)
+
+    s = sub.add_parser("replay", help="compare execution plans on held-out records and recommend one")
+    s.add_argument("workload")
+    s.add_argument("--records", help="records JSONL instead of the workload's")
+    s.add_argument("--plans", default=DEFAULT_PLANS, help=f"comma-separated plans (default {DEFAULT_PLANS}); "
+                   "see carpool/replay.py for the grammar")
+    s.add_argument("--k", type=int, default=10, help="records per request for grouped plans")
+    s.add_argument("--backend", default="mock", help="mock | anthropic:<model> | openai:<model> | litellm:<model> | ...")
+    s.add_argument("--cheap-backend", help="cheaper model for routed plans")
+    s.add_argument("--batch-backend", help="batch API backend for +batch plans, e.g. anthropic-batch:<model>")
+    s.add_argument("--prices", help="price file; needed for an estimate and for backends that report no cost")
+    s.add_argument("--estimate", action="store_true", help="print the estimated cost and exit (sends nothing)")
+    s.add_argument("--overhead", type=int, default=0, help="fixed tokens per request assumed by --estimate")
+    s.add_argument("--yes", action="store_true", help="confirm spending money on a real backend")
+    s.add_argument("--holdout", type=float, default=0.7, help="share of records held out for the comparison")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--workers", type=int, default=8)
+    s.add_argument("--min-quality", type=float)
+    s.add_argument("--max-quality-drop", type=float, default=0.0, help="allowed drop below direct (0.02 = 2 points)")
+    s.add_argument("--max-regressions", type=int)
+    s.add_argument("--max-unresolved", type=float, default=0.05)
+    s.add_argument("--max-elapsed", type=float, help="seconds")
+    s.add_argument("--max-elapsed-ratio", type=float, help="versus direct")
+    s.add_argument("--min-records", type=int, default=30)
+    s.add_argument("--min-saving", type=float, default=0.05)
+    s.add_argument("--allow-warm", action="store_true", help="let warm-cache rows be recommended")
+    s.add_argument("--compiled", help="compiled file for +compiled plans: solve(text) -> dict or JSON, or None")
+    s.add_argument("--compiled-fn", default="solve")
+    s.add_argument("--compress-ratio", type=float, default=0.5)
+    s.add_argument("--local-usd-per-hour", type=float, default=0.0, help="price of local processing time")
+    s.add_argument("--sleep", action="store_true", help="mock: really wait out simulated latency")
+    s.add_argument("--json", help="write the full report here")
+    s.set_defaults(fn=cmd_replay)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

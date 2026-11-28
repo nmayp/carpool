@@ -198,7 +198,7 @@ class MockBatchLLM:
             c.seconds = self.queue_delay + c.seconds
             outs.append(c)
         if self.inner.sleep and self.queue_delay:
-            time.sleep(self.queue_delay)
+            time.sleep(self.queue_delay)  # only sensible with small delays (tests use sleep=False)
         return outs
 
     def __call__(self, prompt: str) -> Completion:

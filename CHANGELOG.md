@@ -16,6 +16,15 @@ Changelog started 27 November 2026.
   estimated savings with their basis, assumptions and evidence; keeps unknown costs unknown; writes no prompts,
   responses or secrets by default. `--export-workload` turns a workflow's logs into a replay workload
   (`docs/AUDIT.md`).
+- `carpool replay`: compares execution plans on the same held-out records: direct calls, unchecked direct
+  calls, plain positional batching, verified grouping (fixed or learned group size), exact dedup, provider
+  prompt caching (cold and warm rows), async batch APIs, cascade and threshold model routing, extractive or
+  LLMLingua compression and compiled code. Direct and grouped plans share one validation and retry policy.
+  Costs include retries, cache operations, every routed model and optional local time. Recommends the cheapest
+  plan per correct record that meets quality, regression, unresolved and latency thresholds, else direct calls.
+  Prints a cost estimate and waits for `--yes` before real calls (`docs/REPLAY.md`).
+- Prompt caching in the Anthropic backends (`cache_control` on the shared prefix, cache writes reported) and
+  a separate system message for the shared prefix in OpenAI-compatible calls.
 - `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost
   assumption as a parameter. Fixture results from it are labelled as simulated.
 

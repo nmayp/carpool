@@ -144,6 +144,16 @@ carpool audit usage.jsonl --prices prices.json --json audit.json
 Read-only. Spend by workflow, plus ranked candidate savings (duplicates, uncached prefixes, retries, one call
 per item) with the evidence and assumptions behind each estimate. Details: [docs/AUDIT.md](docs/AUDIT.md).
 
+### Test cheaper ways to run a workload
+
+```bash
+carpool replay workload.json --backend mock --plans direct,grouped,grouped+cache,grouped+routed
+```
+
+Runs each plan on the same held-out records with the same validation and retries, and recommends the
+cheapest plan per correct record that meets your quality and latency thresholds, or direct calls when none
+does. Real backends print a cost estimate and wait for `--yes`. Details: [docs/REPLAY.md](docs/REPLAY.md).
+
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 
 ```bash

@@ -84,9 +84,21 @@ def parse_openai(d: dict) -> Completion:
     return Completion(
         text=d["choices"][0]["message"].get("content") or "",
         input_tokens=u.get("prompt_tokens", 0) or 0,
-        cached_input_tokens=details.get("cached_tokens", 0) or 0,
+        cached_input_tokens=details.get("cached_tokens", 0) or u.get("cache_read_input_tokens", 0) or 0,
+        cache_write_tokens=u.get("cache_creation_input_tokens", 0) or 0,
         output_tokens=u.get("completion_tokens", 0) or 0,
+        model=d.get("model", "") or "",
     )
+
+
+def openai_messages(prompt: str) -> list:
+    """Chat messages for a prompt. A CachedPrompt's stable prefix goes first as its own system message, so
+    providers with automatic prefix caching (OpenAI and compatible servers) can reuse it."""
+    from .types import CachedPrompt
+
+    if isinstance(prompt, CachedPrompt):
+        return [{"role": "system", "content": prompt.prefix}, {"role": "user", "content": prompt.suffix}]
+    return [{"role": "user", "content": prompt}]
 
 
 def parse_gemini_api(d: dict) -> Completion:
@@ -195,9 +207,11 @@ class OpenAICompatBackend(_HTTP):
 
     def call(self, prompt):
         d = _post(f"{self.base}/chat/completions",
-                  {"model": self.model, "messages": [{"role": "user", "content": prompt}]},
+                  {"model": self.model, "messages": openai_messages(prompt)},
                   {"authorization": f"Bearer {self.key}"} if self.key else {})
-        return parse_openai(d)
+        c = parse_openai(d)
+        c.model = c.model or self.model
+        return c
 
 
 class GeminiAPIBackend(_HTTP):

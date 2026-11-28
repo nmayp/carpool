@@ -443,7 +443,7 @@ def _candidates(wf, cs, pre, dup_groups, prices, k, burst_s, min_prefix) -> list
              "a cached response is acceptable for a repeat"] + ([f"{len(dups) - len(known)} repeat(s) have unknown cost"]
                                                               if len(known) < len(dups) else []),
             {"duplicate_calls": len(dups), "distinct_prompts_repeated": sum(1 for m in dup_groups.values() if m > 1)},
-            f"carpool replay <workload> --plans direct,dedup  (dedup=True in carpool.extract)"))
+            "carpool replay <workload> --plans direct,dedup  (dedup=True in carpool.extract)"))
     # repeated prefix not cached
     if pre and pre["tokens"] >= min_prefix and pre["calls"] >= max(3, 0.3 * n):
         members = pre["_members"]

@@ -318,6 +318,13 @@ class ExtractionResult:
     ledger: Ledger
     wall_seconds: float = 0.0
     requests: list[dict] = field(default_factory=list)  # one entry per model request: phase, size, tier
+    model_seconds: float = 0.0  # provider time on the critical path (requests in a phase run concurrently)
+
+    @property
+    def elapsed_seconds(self) -> float:
+        """Wall clock, or provider latency plus local work when that is larger (simulated backends report
+        latency without sleeping it)."""
+        return max(self.wall_seconds, self.model_seconds + self.ledger.local_seconds)
 
     def __iter__(self) -> Iterator[ExtractedRecord]:
         return iter(self.records.values())
@@ -360,6 +367,7 @@ class ExtractionResult:
             "cache_write_tokens": sum(c.cache_write_tokens for c in L.calls),
             "output_tokens": L.output_tokens, "cost_usd": round(L.cost_usd, 6),
             "tokens_estimated": L.estimated, "wall_seconds": round(self.wall_seconds, 3),
+            "elapsed_seconds": round(self.elapsed_seconds, 3),
             "local_seconds": round(L.local_seconds, 4),
         }
 
@@ -529,6 +537,7 @@ def extract(
     # 3. attempts: the first in groups, then retries of what failed
     attempts = 1 + (max(0, retries) if validate else 0)
     last_error: dict[str, str] = {}
+    model_seconds = 0.0
     for phase in range(1, attempts + 1):
         if not pending:
             break
@@ -544,12 +553,22 @@ def extract(
                        for g in _groups(pending, texts, key, max(1, retry_batch), max_group_chars)]
         ledger.local_seconds += time.perf_counter() - t0
         replies: list = [None] * len(batches)
+        phase_secs: list[float] = []
         for tier_backend in {id(b): b for _, b, _ in batches}.values():
             idx = [i for i, (_, b, _) in enumerate(batches) if b is tier_backend]
             prompts = [build_prompt(prefix, batches[i][0], texts, plain=plain, cache=cache,
                                     feedback=last_error if phase > 1 else None, attempt=phase) for i in idx]
-            for i, rep in zip(idx, call_all(tier_backend, prompts, workers)):
+            got = call_all(tier_backend, prompts, workers)
+            for i, rep in zip(idx, got):
                 replies[i] = rep
+            secs = [r.seconds for r in got if isinstance(r, Completion)]
+            if secs and hasattr(tier_backend, "map"):
+                phase_secs.append(max(secs))  # one submission, processed together
+            elif secs:
+                lanes = [0.0] * max(1, min(workers, len(secs)))
+                for x in sorted(secs, reverse=True):
+                    lanes[lanes.index(min(lanes))] += x
+                phase_secs.append(max(lanes))
         t0 = time.perf_counter()
         failed: list[Record] = []
         for (group, _b, tier), rep in zip(batches, replies):
@@ -579,6 +598,7 @@ def extract(
                     e.candidate, e.schema_valid, e.checks_passed, e.route, e.tier = data, sv, cp, route, tier
                     failed.append(r)
         pending = failed
+        model_seconds += max(phase_secs, default=0.0)
         ledger.local_seconds += time.perf_counter() - t0
 
     # 4. copies get their canonical record's result (validated against their own record)
@@ -590,7 +610,7 @@ def extract(
             if why:
                 e.status, e.errors = "unresolved", e.errors + [f"dedup copy: {why}"]
         out[cid] = e
-    return ExtractionResult(out, ledger, time.perf_counter() - t_start, requests)
+    return ExtractionResult(out, ledger, time.perf_counter() - t_start, requests, model_seconds)
 
 
 # ------------------------------------------------------------------- scoring

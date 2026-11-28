@@ -8,7 +8,8 @@ spec.loader.exec_module(es)
 
 
 def test_length_rule_learns_a_cut_or_nothing():
-    assert es.learn_len([(10, False), (20, False), (30, True), (40, True), (50, True)]) == 30
+    rows = [(i * 10, False) for i in range(1, 10)] + [(100, True), (110, True), (120, True)]
+    assert es.learn_len(rows) == 40          # first cut whose tail fails more than 30%: 3 of 9
     assert es.learn_len([(10, False), (20, False), (30, False), (40, False)]) is None
     assert es.learn_len([(1, False), (2, False)]) is None          # fewer than 3 in any tail
 

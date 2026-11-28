@@ -34,5 +34,38 @@ Fixed in advance:
   gate; X5 Sonnet as verifier, only if budget remains and something looks promising.
 - **No post-hoc changes** to the criterion. A variant that misses it is reported as missing it, with how far.
 
-## Log
-(filled in as experiments run)
+## Running total
+
+| experiment | spend |
+|---|---|
+| probe (2 tiny calls) | $0.00 |
+| X1 effort (4 sets x 3 plans) | $0.30 |
+| **total** | **$0.30** (limit $10) |
+
+## X1. Haiku single-record at effort low / medium / high: **no**
+
+`x1-effort/` (reports `<set>.json`, per-record answers `<set>-answers.json`, scored summary `summary.json` by
+`bench/suite/modifier_score.py`). Haiku 5.5 answers one record per request (plan `direct` on Haiku). Docs checked: Haiku 5.5
+takes adaptive thinking only, `output_config.effort` low to max, default medium; thinking tokens are billed as output tokens
+($0.50 per million). "medium" is therefore the model's default, and the saved plain routed run was also at the default effort
+but grouped by 10. Correct records on the same held-out records, direct = saved Sonnet run:
+
+| set (n) | Sonnet direct | plain routed (grouped) | Haiku single, medium | low | high | saving vs direct |
+|---|---|---|---|---|---|---|
+| CLINC150 (138) | 132 | 129 | 130 | 130 | 129 | 94% |
+| BFCL (105) | 100 | 93 | 96 | 95 | 94 | 90-91% |
+| CUAD (102) | 62 | 57 | 60 | 56 | 63 | 91-92% |
+| Banking77 (96) | 68 | 65 | 64 | 64 | 65 | 94% |
+
+Pre-registered criterion (net loss at most 2, saving at least 60%): medium passes CLINC150 (-2) and CUAD (-2) only; low passes
+CLINC150 only; high passes CUAD only (+1). **No effort level passes 3 of 4 datasets, so none works overall and no repeat was run.**
+Cost is never the problem (90-94% cheaper); quality is. What the data says:
+
+- Effort moves output tokens by about 10-40% (CLINC150 12.3k / 15.4k / 17.0k for low / medium / high; CUAD 37k / 42k / 50k) but not
+  accuracy in a consistent direction. CUAD went 56 / 60 / 63 for low / medium / high, which looks like a trend but sits inside CUAD's
+  own run-to-run range (56-65 over ten identical direct-like runs, `../NOISE.md`); the other three sets show no gain from high effort
+  (BFCL 96 / 95 / 94, Banking77 64 / 64 / 65, CLINC150 130 / 130 / 129).
+- Single-record Haiku beats grouped Haiku on BFCL (+3) and CUAD (+3) and CLINC150 (+1) and loses 1 on Banking77, so part of
+  routing's loss was grouping, not the model. It is still 4 records short of direct on BFCL and Banking77.
+- Records won back of the "A" pool (Haiku wrong, Sonnet right; 3 / 9 / 12 / 7 records): medium 1/3, 4/9, 8/12, 2/7; low 0/3, 4/9,
+  6/12, 3/7; high 0/3, 3/9, 8/12, 3/7. The A pool is small, so each count has a wide margin: 1 record on CLINC150 is one third.

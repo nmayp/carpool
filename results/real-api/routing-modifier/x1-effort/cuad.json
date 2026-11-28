@@ -1,0 +1,257 @@
+{
+  "workload": "cuad",
+  "records": {
+    "total": 150,
+    "held_out": 102,
+    "tuning": 48,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T19:32:07Z",
+    "workload_file": "bench/suite/data/cuad/workload.json",
+    "records_sha256": "9e099db97806fbbec069fb39dac54164c4786412aae8ab46ad5835c8e1d16bf6",
+    "dataset": {
+      "generator": "bench/suite/real_cuad.py",
+      "seed": 5,
+      "records": 150,
+      "synthetic": false,
+      "kind": "long-ish extraction with verbatim spans (real data)",
+      "source": "theatticusproject/cuad CUAD_v1/CUAD_v1.json on huggingface.co",
+      "source_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+      "license": "CC BY 4.0",
+      "citation": "Hendrycks, Burns, Chen, Ball 2021 (CUAD, NeurIPS D&B)",
+      "window_chars": 3000,
+      "non_null_expected": {
+        "document_name": 67,
+        "agreement_date": 66,
+        "effective_date": 50,
+        "governing_law": 78
+      },
+      "records_sha256": "84ed68a86e545453fa61fa644ec264270291ed0289adce22515a2c85158dadfe",
+      "mock": {
+        "large": {
+          "overhead": 500,
+          "error_rate": 0.1,
+          "undetectable": 0.5
+        },
+        "small": {
+          "overhead": 500,
+          "error_rate": 0.25,
+          "undetectable": 0.5
+        }
+      }
+    },
+    "instructions_sha256": "87fb0b03ad1b0b4316418d59aa85b94bd8aeee6c07b4b3c632d43a75233ff1ff",
+    "schema_sha256": "94a83344f5dab70a41e1d8ef1843fb26998c660d0c62ba1ce471a3afecf2a8a1",
+    "checks": [
+      {
+        "type": "grounded",
+        "fields": [
+          "document_name",
+          "agreement_date",
+          "effective_date",
+          "governing_law"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-haiku-5-5,effort=medium",
+      "cheap": null,
+      "batch": null,
+      "extra": {
+        "low": "anthropic:claude-haiku-5-5,effort=low",
+        "high": "anthropic:claude-haiku-5-5,effort=high"
+      }
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "f0e6718c03"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 60,
+      "quality": 0.5882352941176471,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 103,
+      "retry_requests": 1,
+      "input_tokens": 156255,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 41526,
+      "cost_usd": 0.036389,
+      "cost_basis": "price table",
+      "local_seconds": 0.0171,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000606,
+      "wall_seconds": 29.678,
+      "elapsed_seconds": 29.678,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 103
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.4912,
+        0.6788
+      ],
+      "regression_rate_upper": 0.0363,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+backend:low",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 56,
+      "quality": 0.5490196078431373,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 104,
+      "retry_requests": 2,
+      "input_tokens": 158044,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 37174,
+      "cost_usd": 0.034391,
+      "cost_basis": "price table",
+      "local_seconds": 0.0147,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000614,
+      "wall_seconds": 28.586,
+      "elapsed_seconds": 28.586,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 104
+      },
+      "regressions": [
+        "cuad-028",
+        "cuad-060",
+        "cuad-102",
+        "cuad-106",
+        "cuad-115"
+      ],
+      "quality_ci": [
+        0.4524,
+        0.6421
+      ],
+      "regression_rate_upper": 0.1097,
+      "saving_ci": [
+        -0.1056,
+        0.0549
+      ],
+      "improvements": [
+        "cuad-005"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+backend:high",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 63,
+      "quality": 0.6176470588235294,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 1,
+      "requests": 104,
+      "retry_requests": 2,
+      "input_tokens": 157835,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 50279,
+      "cost_usd": 0.040923,
+      "cost_basis": "price table",
+      "local_seconds": 0.0227,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.00065,
+      "wall_seconds": 35.17,
+      "elapsed_seconds": 35.17,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 104
+      },
+      "regressions": [
+        "cuad-115"
+      ],
+      "quality_ci": [
+        0.5207,
+        0.7061
+      ],
+      "regression_rate_upper": 0.0535,
+      "saving_ci": [
+        -0.144,
+        0.0088
+      ],
+      "improvements": [
+        "cuad-005",
+        "cuad-069",
+        "cuad-086",
+        "cuad-142"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct+backend:low",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 54.9% vs direct 58.8% (allowed drop 0.0%)",
+          "saves -1.3% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "direct+backend:high",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "saves -7.3% per correct record (need 5%)"
+        ]
+      }
+    ]
+  }
+}

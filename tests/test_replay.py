@@ -203,3 +203,27 @@ def test_cli_replay(tmp_path, capsys):
     assert main(["replay", str(tmp_path / "w.json"), "--backend", "anthropic:claude-x", "--prices",
                  str(tmp_path / "p.json")]) == 2
     assert "estimated cost of this replay" in capsys.readouterr().out
+
+
+def test_carpool_compile_output_plugs_into_replay(tmp_path):
+    """compile_log on (record text, expected dict) pairs -> a promoted file -> +compiled plan."""
+    from carpool.compile import compile_log, render
+
+    w = workload(120)
+    code = ("```python\nimport re\ndef solve(text):\n"
+            "    m = re.search(r'Invoice from (\\S+)\\. Amount due: ([\\d.]+) EUR', text)\n"
+            "    return {'vendor': m.group(1), 'total': float(m.group(2))} if m else None\n```")
+
+    class Writer:  # stands in for the model that writes the function
+        def __call__(self, prompt):
+            return Completion(code, cost_usd=0.01)
+
+    tune, held = split(w.records, 0.7, 0)
+    pairs = [(r.text, r.expected) for r in tune]
+    res = compile_log(pairs, Writer(), "extract vendor and total", val_frac=0.9)
+    assert res.promoted, res.reason
+    path = tmp_path / "solve.py"
+    path.write_text(render(res))
+    rep = replay(w, [parse_plan("grouped+compiled")], mock_backends(w), compiled=load_compiled_fn(str(path)))
+    row = next(r for r in rep["rows"] if r["plan"] == "grouped+compiled")
+    assert row["requests"] == 0 and row["correct"] == row["n"]

@@ -435,6 +435,12 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   unresolved in direct, 23 and 0 in grouped), but every rejection that could be itemised was an unparseable
   reply, never a wrong value: no `grounded`, `one_of` or `tool_call` check caught an incorrect answer.
 
+- Added 28 Nov 2026, raw Anthropic API, real data. `grouped+routed:agree` (Haiku answers twice, Sonnet re-answers disagreements) recovered 1–3 of the
+  records plain routing lost, and stayed 2–5 below direct on CLINC150, BFCL, CUAD and Banking77, at −54% to −91% cost; real Haiku errors are mostly shared by the two passes
+  (`results/real-api/agree/README.md`, `diagnostic.json`; $3.44). On a CLINC150 workload with a 1,905-token few-shot prefix, caching and batching gave `direct+cache` −75%, `grouped+cache`
+  −87% cold, `grouped+cache+batch` −96%, with the savings model under-predicting each by 2.5–13 points
+  (`results/real-api/clinc150-fewshot/README.md`, `results/model/fewshot-out-of-sample.json`; $1.23).
+
 ## Limits
 
 - Three setups: Claude Code with Claude Sonnet 5.5, the Anthropic API directly (§14), and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and

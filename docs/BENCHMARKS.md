@@ -394,6 +394,14 @@ The planner never picked it. Real Haiku errors are largely shared by both passes
 records, and 7–25 wrong answers per set were accepted on two matching votes, mostly ones direct Sonnet also got wrong. Agreement
 does not make routing safe on this data.
 
+### Caching and batch on a long prefix, real data (28 Nov 2026)
+
+CLINC150 with 30 few-shot examples (shared prefix 1,905 tokens), 138 held-out records, $1.23: [`results/real-api/clinc150-fewshot/`](../results/real-api/clinc150-fewshot/README.md).
+`direct+cache` −75% cold; `grouped` −82%; `grouped+cache` −87% cold, −93% warm; `grouped+batch` −91% (543 s against 6.5 s); `grouped+cache+batch`
+−96% (cache hits inside the batch happened). Correct records 130–133 of 138 for every plan, a spread seen between identical prompts, so noise;
+the planner recommended `grouped+cache` and rejected the batch plans by one record. The cold cache is only partly used when requests are
+concurrent (38% of grouped input read). The savings model, scored on these predictions made beforehand, under-predicted every saving (mean error 8.2 points).
+
 ## Still to run
 
 Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API
@@ -403,7 +411,7 @@ key for the command (`ANTHROPIC_API_KEY`; with a key tied to a workspace, no ext
 |---|---|---|
 | ~~Batches API on invoices, contracts and agent-fanout~~ | done: [`results/suite-api/batch/`](../results/suite-api/batch/SUMMARY.md), $0.78 | – |
 | ~~why `cache_control` wrote no cache on four of five workloads~~ | done: shared prefixes (229–325 tokens) are under the 512-token minimum; see the diagnosis above | – |
-| explicit caching on a workload whose shared prefix is long enough in practice (a long system prompt or few-shot block), at scale | needs a workload with a prefix over 512 tokens besides `invoices` | ~$0.2 |
+| ~~explicit caching on a real-data workload with a long prefix~~ | done: [`results/real-api/clinc150-fewshot/`](../results/real-api/clinc150-fewshot/README.md), $1.23 | – |
 | other providers | `--backend openai:<model>`, `--backend litellm:<model>` with the matching price table | depends |
 
 Still unproven after these: other providers and models, real workloads from your own traffic (the public sets above

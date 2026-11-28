@@ -50,6 +50,26 @@ Mean absolute error: **9.2 points on the synthetic** workloads (the fit set) and
 **7.4 points on the real** ones (blind). If the measured change in output length is put into the same formula,
 the errors fall to 3.4 and 2.1 points.
 
+## Out-of-sample test: few-shot CLINC150 with caching and batch
+
+Predictions for six plans of a workload that did not exist when the model was built (CLINC150 with a 30-example few-shot
+prefix, 1,905 tokens) were committed before the live run (`results/model/fewshot-predictions.json`, commit 8d8f070; the
+formula for cache and batch is `plan_cost` in `bench/suite/savings_model.py`: prefix written once at 1.25x then read at 0.1x, batch 0.5x). Measured against them in
+[`results/model/fewshot-out-of-sample.json`](../results/model/fewshot-out-of-sample.json); the run is in
+[`results/real-api/clinc150-fewshot/`](../results/real-api/clinc150-fewshot/README.md).
+
+| plan | predicted saving vs direct | measured | error |
+|---|---|---|---|
+| direct+cache, cold | 72.4% | 74.9% | −2.5 pts |
+| grouped | 69.1% | 82.0% | −12.9 pts |
+| grouped+cache, cold | 75.8% | 86.7% | −10.9 pts |
+| grouped+batch | 84.5% | 91.3% | −6.7 pts |
+| grouped+cache+batch | 87.9% | 96.0% | −8.0 pts |
+
+Mean absolute error 8.2 points, in the range of the earlier real-data errors (7.4 points), and it again under-predicts the
+saving (the model assumes unchanged output length; here grouped output was 0.64x of direct's). Plan ordering was right and direct's cost was
+within 0.2%. The model cannot see concurrency: cold `grouped+cache` read only 38% of its input from cache because the first 8 of 14 requests wrote the prefix together.
+
 ## What it does not cover
 
 - **Output length changes under grouping and nothing free predicts it.** It was 0.52x on CLINC150 and 1.27x–1.38x on CUAD

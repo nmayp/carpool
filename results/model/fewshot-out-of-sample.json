@@ -1,0 +1,74 @@
+{
+  "rows": [
+    {
+      "plan": "direct",
+      "predicted_cost_usd": 0.6198,
+      "measured_cost_usd": 0.621224,
+      "predicted_saving": 0.0,
+      "measured_saving": 0.0,
+      "error_pts": 0.0,
+      "measured_correct": "131/138"
+    },
+    {
+      "plan": "direct+cache (cold)",
+      "predicted_cost_usd": 0.1714,
+      "measured_cost_usd": 0.156012,
+      "predicted_saving": 0.7235,
+      "measured_saving": 0.7489,
+      "error_pts": -2.5,
+      "measured_correct": "132/138"
+    },
+    {
+      "plan": "grouped",
+      "predicted_cost_usd": 0.1918,
+      "measured_cost_usd": 0.112098,
+      "predicted_saving": 0.6906,
+      "measured_saving": 0.8196,
+      "error_pts": -12.9,
+      "predicted_saving_with_base_output_ratio": 0.762,
+      "error_with_base_output_ratio_pts": -5.8,
+      "measured_correct": "133/138"
+    },
+    {
+      "plan": "grouped+cache (cold)",
+      "predicted_cost_usd": 0.15,
+      "measured_cost_usd": 0.082876,
+      "predicted_saving": 0.758,
+      "measured_saving": 0.8666,
+      "error_pts": -10.9,
+      "predicted_saving_with_base_output_ratio": 0.8295,
+      "error_with_base_output_ratio_pts": -3.7,
+      "measured_correct": "132/138"
+    },
+    {
+      "plan": "grouped+batch",
+      "predicted_cost_usd": 0.0959,
+      "measured_cost_usd": 0.054349,
+      "predicted_saving": 0.8453,
+      "measured_saving": 0.9125,
+      "error_pts": -6.7,
+      "predicted_saving_with_base_output_ratio": 0.8811,
+      "error_with_base_output_ratio_pts": -3.1,
+      "measured_correct": "130/138"
+    },
+    {
+      "plan": "grouped+cache+batch (cache hits best effort)",
+      "predicted_cost_usd": 0.075,
+      "measured_cost_usd": 0.025248,
+      "predicted_saving": 0.879,
+      "measured_saving": 0.9594,
+      "error_pts": -8.0,
+      "predicted_saving_with_base_output_ratio": 0.9147,
+      "error_with_base_output_ratio_pts": -4.5,
+      "measured_correct": "130/138"
+    }
+  ],
+  "mean_abs_error_pts_all_plans_but_direct": 8.2,
+  "mean_abs_error_pts_grouped_plans_with_base_output_ratio": 4.3,
+  "measured_output_ratio_grouped_over_direct": 0.642,
+  "measured_input_tokens_per_direct_request": 1962,
+  "source": [
+    "results/real-api/clinc150-fewshot/clinc150-fewshot.json",
+    "results/model/fewshot-predictions.json"
+  ]
+}

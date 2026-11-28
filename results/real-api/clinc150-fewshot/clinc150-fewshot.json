@@ -1,0 +1,755 @@
+{
+  "workload": "clinc150-fewshot",
+  "records": {
+    "total": 170,
+    "held_out": 138,
+    "tuning": 32,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T18:33:05Z",
+    "workload_file": "bench/suite/data/clinc150-fewshot/workload.json",
+    "records_sha256": "da428304e245e71505b130d10e6d306ba1e75ad9964630a0bff0e77322c04a28",
+    "dataset": {
+      "generator": "bench/suite/real_clinc150_fewshot.py",
+      "seed": 150,
+      "records": 170,
+      "synthetic": false,
+      "kind": "classification with out-of-scope (real data)",
+      "source": "clinc/clinc_oos config plus, test split, via datasets-server.huggingface.co",
+      "license": "CC BY 3.0",
+      "citation": "Larson et al. 2019 (EMNLP)",
+      "oos_share": 0.2,
+      "records_sha256": "07bd7740dbde8cf95010601a3e1a69e7e1c547f4c95a29b9799f99a1b87f7d66",
+      "mock": {
+        "large": {
+          "overhead": 900,
+          "error_rate": 0.08,
+          "undetectable": 1.0
+        },
+        "small": {
+          "overhead": 900,
+          "error_rate": 0.2,
+          "undetectable": 1.0
+        }
+      },
+      "derived_from": "bench/suite/data/clinc150",
+      "few_shot": {
+        "n": 30,
+        "oos": 3,
+        "seed": 7,
+        "taken_from": "tuning split (sha256(0:id) >= 0.7)",
+        "example_ids": [
+          "clinc-000",
+          "clinc-007",
+          "clinc-027",
+          "clinc-043",
+          "clinc-045",
+          "clinc-046",
+          "clinc-054",
+          "clinc-059",
+          "clinc-062",
+          "clinc-069",
+          "clinc-076",
+          "clinc-077",
+          "clinc-082",
+          "clinc-098",
+          "clinc-099",
+          "clinc-104",
+          "clinc-121",
+          "clinc-125",
+          "clinc-131",
+          "clinc-134",
+          "clinc-141",
+          "clinc-150",
+          "clinc-151",
+          "clinc-155",
+          "clinc-157",
+          "clinc-167",
+          "clinc-170",
+          "clinc-186",
+          "clinc-194",
+          "clinc-197"
+        ]
+      }
+    },
+    "instructions_sha256": "76a662d88a6537873e51cd0eebac75aefe2112d1735a8b82f31a792f10d08f9a",
+    "schema_sha256": "17f1ed260e3dd1e77320ca7c18a575ebb0121dda35ffab40dc5aa3b687a25f09",
+    "checks": [
+      {
+        "type": "one_of",
+        "field": "intent",
+        "values": [
+          "restaurant_reviews",
+          "nutrition_info",
+          "account_blocked",
+          "oil_change_how",
+          "time",
+          "weather",
+          "redeem_rewards",
+          "interest_rate",
+          "gas_type",
+          "accept_reservations",
+          "smart_home",
+          "user_name",
+          "report_lost_card",
+          "repeat",
+          "whisper_mode",
+          "what_are_your_hobbies",
+          "order",
+          "jump_start",
+          "schedule_meeting",
+          "meeting_schedule",
+          "freeze_account",
+          "what_song",
+          "meaning_of_life",
+          "restaurant_reservation",
+          "traffic",
+          "make_call",
+          "text",
+          "bill_balance",
+          "improve_credit_score",
+          "change_language",
+          "no",
+          "measurement_conversion",
+          "timer",
+          "flip_coin",
+          "do_you_have_pets",
+          "balance",
+          "tell_joke",
+          "last_maintenance",
+          "exchange_rate",
+          "uber",
+          "car_rental",
+          "credit_limit",
+          "oos",
+          "shopping_list",
+          "expiration_date",
+          "routing",
+          "meal_suggestion",
+          "tire_change",
+          "todo_list",
+          "card_declined",
+          "rewards_balance",
+          "change_accent",
+          "vaccines",
+          "reminder_update",
+          "food_last",
+          "change_ai_name",
+          "bill_due",
+          "who_do_you_work_for",
+          "share_location",
+          "international_visa",
+          "calendar",
+          "translate",
+          "carry_on",
+          "book_flight",
+          "insurance_change",
+          "todo_list_update",
+          "timezone",
+          "cancel_reservation",
+          "transactions",
+          "credit_score",
+          "report_fraud",
+          "spending_history",
+          "directions",
+          "spelling",
+          "insurance",
+          "what_is_your_name",
+          "reminder",
+          "where_are_you_from",
+          "distance",
+          "payday",
+          "flight_status",
+          "find_phone",
+          "greeting",
+          "alarm",
+          "order_status",
+          "confirm_reservation",
+          "cook_time",
+          "damaged_card",
+          "reset_settings",
+          "pin_change",
+          "replacement_card_duration",
+          "new_card",
+          "roll_dice",
+          "income",
+          "taxes",
+          "date",
+          "who_made_you",
+          "pto_request",
+          "tire_pressure",
+          "how_old_are_you",
+          "rollover_401k",
+          "pto_request_status",
+          "how_busy",
+          "application_status",
+          "recipe",
+          "calendar_update",
+          "play_music",
+          "yes",
+          "direct_deposit",
+          "credit_limit_change",
+          "gas",
+          "pay_bill",
+          "ingredients_list",
+          "lost_luggage",
+          "goodbye",
+          "what_can_i_ask_you",
+          "book_hotel",
+          "are_you_a_bot",
+          "next_song",
+          "change_speed",
+          "plug_type",
+          "maybe",
+          "w2",
+          "oil_change_when",
+          "thank_you",
+          "shopping_list_update",
+          "pto_balance",
+          "order_checks",
+          "travel_alert",
+          "fun_fact",
+          "sync_device",
+          "schedule_maintenance",
+          "apr",
+          "transfer",
+          "ingredient_substitution",
+          "calories",
+          "current_location",
+          "international_fees",
+          "calculator",
+          "definition",
+          "next_holiday",
+          "update_playlist",
+          "mpg",
+          "min_payment",
+          "change_user_name",
+          "restaurant_suggestion",
+          "travel_notification",
+          "cancel",
+          "pto_used",
+          "travel_suggestion",
+          "change_volume"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": "anthropic:claude-haiku-5-5",
+      "batch": "anthropic-batch:claude-sonnet-5-5"
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "4ecb9b2429"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 138,
+      "correct": 131,
+      "quality": 0.9492753623188406,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 138,
+      "retry_requests": 0,
+      "input_tokens": 270782,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 7966,
+      "cost_usd": 0.621224,
+      "cost_basis": "price table",
+      "local_seconds": 0.0019,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.004742,
+      "wall_seconds": 21.298,
+      "elapsed_seconds": 21.298,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 138
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.899,
+        0.9752
+      ],
+      "regression_rate_upper": 0.0271,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+cache",
+      "cache_state": "cold",
+      "n": 138,
+      "correct": 132,
+      "quality": 0.9565217391304348,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 138,
+      "retry_requests": 0,
+      "input_tokens": 270920,
+      "cached_input_tokens": 250380,
+      "cache_write_tokens": 15408,
+      "output_tokens": 8219,
+      "cost_usd": 0.156012,
+      "cost_basis": "price table",
+      "local_seconds": 0.0025,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001182,
+      "wall_seconds": 22.281,
+      "elapsed_seconds": 22.281,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 138
+      },
+      "regressions": [
+        "clinc-091"
+      ],
+      "quality_ci": [
+        0.9084,
+        0.9799
+      ],
+      "regression_rate_upper": 0.0399,
+      "saving_ci": [
+        0.745,
+        0.758
+      ],
+      "improvements": [
+        "clinc-034",
+        "clinc-162"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+cache",
+      "cache_state": "warm",
+      "n": 138,
+      "correct": 133,
+      "quality": 0.9637681159420289,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 138,
+      "retry_requests": 0,
+      "input_tokens": 270920,
+      "cached_input_tokens": 265788,
+      "cache_write_tokens": 0,
+      "output_tokens": 7551,
+      "cost_usd": 0.112353,
+      "cost_basis": "price table",
+      "local_seconds": 0.0014,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000845,
+      "wall_seconds": 21.75,
+      "elapsed_seconds": 21.75,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 138
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.918,
+        0.9844
+      ],
+      "regression_rate_upper": 0.0271,
+      "saving_ci": [
+        0.8191,
+        0.826
+      ],
+      "improvements": [
+        "clinc-034",
+        "clinc-162"
+      ],
+      "calibration": {},
+      "note": "same backend right after the cold run: the cache was already filled"
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 138,
+      "correct": 133,
+      "quality": 0.9637681159420289,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30484,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 5113,
+      "cost_usd": 0.112098,
+      "cost_basis": "price table",
+      "local_seconds": 0.0011,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000843,
+      "wall_seconds": 6.529,
+      "elapsed_seconds": 6.529,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-110"
+      ],
+      "quality_ci": [
+        0.918,
+        0.9844
+      ],
+      "regression_rate_upper": 0.0513,
+      "saving_ci": [
+        0.8168,
+        0.8289
+      ],
+      "improvements": [
+        "clinc-002",
+        "clinc-034",
+        "clinc-085",
+        "clinc-162"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "cold",
+      "n": 138,
+      "correct": 132,
+      "quality": 0.9565217391304348,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30498,
+      "cached_input_tokens": 11562,
+      "cache_write_tokens": 15416,
+      "output_tokens": 3614,
+      "cost_usd": 0.082876,
+      "cost_basis": "price table",
+      "local_seconds": 0.0017,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000628,
+      "wall_seconds": 3.784,
+      "elapsed_seconds": 3.784,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-168",
+        "clinc-192"
+      ],
+      "quality_ci": [
+        0.9084,
+        0.9799
+      ],
+      "regression_rate_upper": 0.062,
+      "saving_ci": [
+        0.8625,
+        0.8727
+      ],
+      "improvements": [
+        "clinc-002",
+        "clinc-034",
+        "clinc-162",
+        "clinc-174"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "warm",
+      "n": 138,
+      "correct": 133,
+      "quality": 0.9637681159420289,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30498,
+      "cached_input_tokens": 26978,
+      "cache_write_tokens": 0,
+      "output_tokens": 3626,
+      "cost_usd": 0.045998,
+      "cost_basis": "price table",
+      "local_seconds": 0.0012,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000346,
+      "wall_seconds": 4.146,
+      "elapsed_seconds": 4.146,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-192"
+      ],
+      "quality_ci": [
+        0.918,
+        0.9844
+      ],
+      "regression_rate_upper": 0.0513,
+      "saving_ci": [
+        0.9248,
+        0.9299
+      ],
+      "improvements": [
+        "clinc-002",
+        "clinc-034",
+        "clinc-162",
+        "clinc-174"
+      ],
+      "calibration": {},
+      "note": "same backend right after the cold run: the cache was already filled"
+    },
+    {
+      "plan": "grouped+batch",
+      "cache_state": "none",
+      "n": 138,
+      "correct": 130,
+      "quality": 0.9420289855072463,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30484,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 4773,
+      "cost_usd": 0.054349,
+      "cost_basis": "price table",
+      "local_seconds": 0.0011,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000418,
+      "wall_seconds": 542.898,
+      "elapsed_seconds": 542.898,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-110",
+        "clinc-192"
+      ],
+      "quality_ci": [
+        0.8898,
+        0.9703
+      ],
+      "regression_rate_upper": 0.062,
+      "saving_ci": [
+        0.909,
+        0.9145
+      ],
+      "improvements": [
+        "clinc-034",
+        "clinc-162"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache+batch",
+      "cache_state": "cold",
+      "n": 138,
+      "correct": 130,
+      "quality": 0.9420289855072463,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30512,
+      "cached_input_tokens": 25064,
+      "cache_write_tokens": 1928,
+      "output_tokens": 3613,
+      "cost_usd": 0.025248,
+      "cost_basis": "price table",
+      "local_seconds": 0.0013,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000194,
+      "wall_seconds": 332.197,
+      "elapsed_seconds": 332.197,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-113",
+        "clinc-192"
+      ],
+      "quality_ci": [
+        0.8898,
+        0.9703
+      ],
+      "regression_rate_upper": 0.062,
+      "saving_ci": [
+        0.9577,
+        0.9603
+      ],
+      "improvements": [
+        "clinc-002",
+        "clinc-034"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache+batch",
+      "cache_state": "warm",
+      "n": 138,
+      "correct": 130,
+      "quality": 0.9420289855072463,
+      "quality_basis": "expected answers",
+      "schema_valid": 138,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 30512,
+      "cached_input_tokens": 26992,
+      "cache_write_tokens": 0,
+      "output_tokens": 3613,
+      "cost_usd": 0.022935,
+      "cost_basis": "price table",
+      "local_seconds": 0.0021,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000176,
+      "wall_seconds": 362.146,
+      "elapsed_seconds": 362.146,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 14
+      },
+      "regressions": [
+        "clinc-091",
+        "clinc-113",
+        "clinc-192"
+      ],
+      "quality_ci": [
+        0.8898,
+        0.9703
+      ],
+      "regression_rate_upper": 0.062,
+      "saving_ci": [
+        0.9616,
+        0.9639
+      ],
+      "improvements": [
+        "clinc-002",
+        "clinc-034"
+      ],
+      "calibration": {},
+      "note": "same backend right after the cold run: the cache was already filled"
+    }
+  ],
+  "recommendation": {
+    "plan": "grouped+cache",
+    "cache_state": "cold",
+    "fallback": false,
+    "saving_per_correct": 0.8676,
+    "reason": "lowest cost per correct record among plans that met every threshold (86.8% below direct)",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct+cache",
+        "cache_state": "cold",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "direct+cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "warm-cache row (pass --allow-warm only if production keeps this cache warm)"
+        ]
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "cold",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "warm-cache row (pass --allow-warm only if production keeps this cache warm)"
+        ]
+      },
+      {
+        "plan": "grouped+batch",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.2% vs direct 94.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+cache+batch",
+        "cache_state": "cold",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.2% vs direct 94.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+cache+batch",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.2% vs direct 94.9% (allowed drop 0.0%)",
+          "warm-cache row (pass --allow-warm only if production keeps this cache warm)"
+        ]
+      }
+    ]
+  }
+}

@@ -37,6 +37,28 @@ A workload is a JSON file with instructions, a schema, checks and records (forma
 `routed`, `cached`, `compressed`, `compiled`, `dedup`, `batched` alone mean `grouped+` that modifier.
 The direct plan is always run, as the fallback and the reference for regressions.
 
+## Levers are plugins
+
+Every modifier above is a lever registered in `carpool/levers.py`, and teams can add their own:
+
+```python
+from carpool.levers import lever
+
+@lever("finetuned", help="answer with our fine-tuned model")
+def finetuned(ctx, arg):            # ctx.backend, ctx.kwargs (for carpool.extract), ctx.backends.extra, ...
+    ctx.backend = ctx.backends.extra["finetuned"]()
+```
+
+```bash
+carpool replay w.json --plans direct,grouped,grouped+finetuned --levers mypkg.levers \
+    --extra-backend finetuned=openai:ft:my-model
+carpool levers --levers mypkg.levers           # what is available
+```
+
+Plugins load from `--levers`, from `CARPOOL_LEVERS`, or from the `carpool.levers` entry-point group of
+an installed package. The built-in `backend:<name>` lever runs a plan on any `--extra-backend`, for
+example a different provider, with no code at all. Examples: `examples/levers/my_levers.py`.
+
 ## What makes the comparison controlled
 
 - Same records: a deterministic split by `sha256(seed:id)`; `--holdout 0.7` holds out 70%. The rest is the

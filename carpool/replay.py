@@ -61,6 +61,7 @@ class Plan:
     compress: bool = False
     compiled: bool = False
     retries: int = 2
+    levers: list = field(default_factory=list)  # [(name, arg)] in plan order; applied by carpool.levers
 
     @property
     def size(self) -> int:
@@ -88,6 +89,7 @@ def parse_plan(spec: str, default_k: int = 10) -> Plan:
             raise ValueError(f"unknown option {kv!r} in {spec!r}")
     for m in parts[1:]:
         mod, _, arg = m.partition(":")
+        p.levers.append((mod, arg))
         if mod == "dedup":
             p.dedup = True
         elif mod == "cache":
@@ -103,7 +105,12 @@ def parse_plan(spec: str, default_k: int = 10) -> Plan:
         elif mod == "compiled":
             p.compiled = True
         else:
-            raise ValueError(f"unknown modifier {mod!r} in {spec!r}")
+            from .levers import get
+
+            lv = get(mod, "records")
+            if lv is None:
+                raise ValueError(f"unknown modifier {mod!r} in {spec!r} (see `carpool levers`)")
+            p.cache = p.cache or lv.warm_rows
     if p.base == "plain" and (p.routed or p.compiled):
         raise ValueError("plain batching has no validation, so it cannot route or check compiled answers")
     return p
@@ -119,6 +126,7 @@ class Backends:
     cheap: Optional[Factory] = None
     batch: Optional[Factory] = None
     describe: dict = field(default_factory=dict)  # model names and settings, for the report
+    extra: dict = field(default_factory=dict)  # name -> factory, for the backend:<name> lever and plugins
 
 
 @dataclass
@@ -252,37 +260,32 @@ def choose_group_size(tune: list[Record], w: Workload, backend: Callable, start:
                "chosen_k": k, "calibration_cost_usd": _calib_cost(res, prices)}
 
 
+_LEVER_ORDER = {"batch": 0, "backend": 0, "routed": 1}  # choose the primary before routing wraps it
+
+
 def run_plan(plan: Plan, w: Workload, records: list[Record], backends: Backends, *,
              compiled: Optional[Callable] = None, compressor: Optional[Callable] = None,
              k: Optional[int] = None, threshold: Optional[int] = None, instances: Optional[dict] = None,
              workers: int = 8) -> tuple[ExtractionResult, dict]:
+    """Run one plan: the base decides grouping and validation, then every lever (built-in or plugin, see
+    carpool.levers) adjusts the extract call in turn."""
+    from .levers import RecordContext, get
+
     inst = instances if instances is not None else {}
     if "primary" not in inst:
         inst["primary"] = backends.primary()
-    primary = inst["primary"]
-    if plan.batch:
-        if backends.batch is None:
-            raise ValueError(f"plan {plan.name}: no batch backend configured")
-        inst.setdefault("batch", backends.batch())
-        primary = inst["batch"]
-    backend, retry_backend, strong_first = primary, None, None
-    if plan.routed:
-        if backends.cheap is None:
-            raise ValueError(f"plan {plan.name}: routing needs a cheap backend (--cheap-backend)")
-        inst.setdefault("cheap", backends.cheap())
-        backend, retry_backend = inst["cheap"], primary
-        if plan.routed == "threshold" and threshold is not None:
-            strong_first = lambda r, t=threshold: len(r.text) >= t  # noqa: E731
-    if plan.compiled and compiled is None:
-        raise ValueError(f"plan {plan.name}: needs --compiled")
-    if plan.compress and compressor is None:
-        raise ValueError(f"plan {plan.name}: needs a compressor")
     size = 1 if plan.base.startswith("direct") else (k or plan.size)
-    res = extract(records, w.instructions, w.schema, backend, checks=w.checks, group_key=w.group_key,
-                  max_batch=size, retries=plan.retries, retry_backend=retry_backend, strong_first=strong_first,
-                  validate=plan.base not in ("direct-unchecked", "plain"), plain=plan.base == "plain",
-                  dedup=plan.dedup, cache=plan.cache, compress=compressor if plan.compress else None,
-                  compiled=compiled if plan.compiled else None, workers=workers)
+    ctx = RecordContext(plan, w, backends, inst, inst["primary"], compiled=compiled, compressor=compressor,
+                        threshold=threshold,
+                        kwargs=dict(checks=w.checks, group_key=w.group_key, max_batch=size, retries=plan.retries,
+                                    validate=plan.base not in ("direct-unchecked", "plain"),
+                                    plain=plan.base == "plain", workers=workers))
+    for name, arg in sorted(plan.levers, key=lambda x: _LEVER_ORDER.get(x[0], 2)):
+        lv = get(name, "records")
+        if lv is None:
+            raise ValueError(f"plan {plan.name}: unknown lever {name!r}")
+        lv.fn(ctx, arg)
+    res = extract(records, w.instructions, w.schema, ctx.backend, **ctx.kwargs)
     return res, inst
 
 

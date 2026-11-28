@@ -323,6 +323,9 @@ def cmd_replay(a):
     from .workload import load_workload
 
     try:
+        from .levers import load_plugins
+
+        load_plugins(a.levers)
         w = load_workload(a.workload, a.records)
         plans = [parse_plan(x, a.k) for x in a.plans.split(",") if x.strip()]
         prices = PriceTable.load(a.prices) if a.prices else None
@@ -363,6 +366,14 @@ def cmd_replay(a):
                             batch=(lambda: make_backend(a.batch_backend)) if a.batch_backend else None,
                             describe={"kind": "live", "primary": a.backend, "cheap": a.cheap_backend,
                                       "batch": a.batch_backend})
+    for spec in a.extra_backend or []:
+        name, _, bspec = spec.partition("=")
+        if not bspec:
+            sys.exit(f"carpool replay: --extra-backend wants name=spec, got {spec!r}")
+        from .workload import make_extract_backend as _mk
+
+        backends.extra[name] = (lambda s_=bspec: _mk(s_, w))
+        backends.describe.setdefault("extra", {})[name] = bspec
     compiled = load_compiled_fn(a.compiled, a.compiled_fn) if a.compiled else None
     compressor = None
     if any(p.compress for p in plans):
@@ -581,6 +592,14 @@ def cmd_board(a):
     return 1 if errs else 0
 
 
+def cmd_levers(a):
+    from .levers import available, load_plugins
+
+    load_plugins(a.levers)
+    for lv in available():
+        print(f"{lv.kind:12s} {lv.name:14s} {'built-in' if lv.builtin else 'plugin  '}  {lv.help}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -696,6 +715,9 @@ def main(argv=None):
                    help="judge on 95%% bounds: the saving's lower bound must clear --min-saving")
     s.add_argument("--max-regression-rate", type=float,
                    help="with --use-bounds: the regression rate's 95%% upper bound must be below this")
+    s.add_argument("--levers", help="plugin modules that register levers (comma-separated); see carpool levers")
+    s.add_argument("--extra-backend", action="append", metavar="NAME=SPEC",
+                   help="a named backend for the backend:<name> lever and plugins (repeatable)")
     s.add_argument("--compiled", help="compiled file for +compiled plans: solve(text) -> dict or JSON, or None")
     s.add_argument("--compiled-fn", default="solve")
     s.add_argument("--compress-ratio", type=float, default=0.5)
@@ -787,6 +809,10 @@ def main(argv=None):
     s.add_argument("--out", default="docs/BOARD.md")
     s.add_argument("--check", action="store_true", help="validate the submissions only")
     s.set_defaults(fn=cmd_board)
+
+    s = sub.add_parser("levers", help="list the levers plans can use, built-in and plugins")
+    s.add_argument("--levers", help="plugin modules to load first")
+    s.set_defaults(fn=cmd_levers)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

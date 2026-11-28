@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- A real-data workload: Banking77 (PolyAI, CC BY 4.0, 77 intents), measured live through Claude Code.
 - Results board: `carpool submit` makes a shareable submission from a replay report (no record IDs or paths),
   `carpool board` builds `docs/BOARD.md` and validates submissions in CI; seeded with this project's live runs.
 - Replay reports carry 95% intervals: quality (Wilson), the regression rate's upper bound, and the saving per

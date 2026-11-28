@@ -1,0 +1,550 @@
+{
+  "workload": "banking77",
+  "records": {
+    "total": 150,
+    "held_out": 96,
+    "tuning": 54,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T13:59:56Z",
+    "workload_file": "bench/suite/data/banking77/workload.json",
+    "records_sha256": "886eca191ea731617ff432d85105ae23335948fe440d0b49e201d09902b683b7",
+    "dataset": {
+      "generator": "bench/suite/real_banking77.py",
+      "seed": 77,
+      "records": 150,
+      "synthetic": false,
+      "kind": "classification (real data)",
+      "source": "PolyAI/banking77 test split via datasets-server.huggingface.co",
+      "license": "CC BY 4.0",
+      "citation": "Casanueva et al. 2020",
+      "records_sha256": "7258960ef47bcc4037f251f0f9c654e29d4ef2ea3da9860b93913ec6ec700d11",
+      "mock": {
+        "large": {
+          "overhead": 600,
+          "error_rate": 0.12,
+          "undetectable": 1.0
+        },
+        "small": {
+          "overhead": 600,
+          "error_rate": 0.25,
+          "undetectable": 1.0
+        }
+      }
+    },
+    "instructions_sha256": "4b37f02107dd406a6111a652251fffbc3e809afe702b0681e5e7789473874873",
+    "schema_sha256": "c92694a83323eabe4a0b05bf20c985dde00200d09cee92e632fb1326e2363d5b",
+    "checks": [
+      {
+        "type": "one_of",
+        "field": "intent",
+        "values": [
+          "activate_my_card",
+          "age_limit",
+          "apple_pay_or_google_pay",
+          "atm_support",
+          "automatic_top_up",
+          "balance_not_updated_after_bank_transfer",
+          "balance_not_updated_after_cheque_or_cash_deposit",
+          "beneficiary_not_allowed",
+          "cancel_transfer",
+          "card_about_to_expire",
+          "card_acceptance",
+          "card_arrival",
+          "card_delivery_estimate",
+          "card_linking",
+          "card_not_working",
+          "card_payment_fee_charged",
+          "card_payment_not_recognised",
+          "card_payment_wrong_exchange_rate",
+          "card_swallowed",
+          "cash_withdrawal_charge",
+          "cash_withdrawal_not_recognised",
+          "change_pin",
+          "compromised_card",
+          "contactless_not_working",
+          "country_support",
+          "declined_card_payment",
+          "declined_cash_withdrawal",
+          "declined_transfer",
+          "direct_debit_payment_not_recognised",
+          "disposable_card_limits",
+          "edit_personal_details",
+          "exchange_charge",
+          "exchange_rate",
+          "exchange_via_app",
+          "extra_charge_on_statement",
+          "failed_transfer",
+          "fiat_currency_support",
+          "get_disposable_virtual_card",
+          "get_physical_card",
+          "getting_spare_card",
+          "getting_virtual_card",
+          "lost_or_stolen_card",
+          "lost_or_stolen_phone",
+          "order_physical_card",
+          "passcode_forgotten",
+          "pending_card_payment",
+          "pending_cash_withdrawal",
+          "pending_top_up",
+          "pending_transfer",
+          "pin_blocked",
+          "receiving_money",
+          "Refund_not_showing_up",
+          "request_refund",
+          "reverted_card_payment?",
+          "supported_cards_and_currencies",
+          "terminate_account",
+          "top_up_by_bank_transfer_charge",
+          "top_up_by_card_charge",
+          "top_up_by_cash_or_cheque",
+          "top_up_failed",
+          "top_up_limits",
+          "top_up_reverted",
+          "topping_up_by_card",
+          "transaction_charged_twice",
+          "transfer_fee_charged",
+          "transfer_into_account",
+          "transfer_not_received_by_recipient",
+          "transfer_timing",
+          "unable_to_verify_identity",
+          "verify_my_identity",
+          "verify_source_of_funds",
+          "verify_top_up",
+          "virtual_card_not_working",
+          "visa_or_mastercard",
+          "why_verify_identity",
+          "wrong_amount_of_cash_received",
+          "wrong_exchange_rate_for_cash_withdrawal"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "claude-lean:claude-sonnet-5-5",
+      "cheap": "claude-lean:claude-haiku-5-5",
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "47f4969639"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 70,
+      "quality": 0.7291666666666666,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 97,
+      "retry_requests": 1,
+      "input_tokens": 216362,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 216168,
+      "output_tokens": 4394,
+      "cost_usd": 0.909,
+      "cost_basis": "reported",
+      "local_seconds": 0.0013,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.012986,
+      "wall_seconds": 58.43,
+      "elapsed_seconds": 58.43,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 97
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.6327,
+        0.808
+      ],
+      "regression_rate_upper": 0.0385,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct-unchecked",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 68,
+      "quality": 0.7083333333333334,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 96,
+      "retry_requests": 0,
+      "input_tokens": 214292,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 214100,
+      "output_tokens": 3746,
+      "cost_usd": 0.894244,
+      "cost_basis": "reported",
+      "local_seconds": 0.0014,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.013151,
+      "wall_seconds": 54.238,
+      "elapsed_seconds": 54.238,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 96
+      },
+      "regressions": [
+        "b77-008",
+        "b77-111",
+        "b77-135"
+      ],
+      "quality_ci": [
+        0.6108,
+        0.7898
+      ],
+      "regression_rate_upper": 0.0879,
+      "saving_ci": [
+        -0.076,
+        0.0436
+      ],
+      "improvements": [
+        "b77-062"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "plain",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 68,
+      "quality": 0.7083333333333334,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 23595,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 23575,
+      "output_tokens": 2362,
+      "cost_usd": 0.11796,
+      "cost_basis": "reported",
+      "local_seconds": 0.0009,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001735,
+      "wall_seconds": 10.346,
+      "elapsed_seconds": 10.346,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 10
+      },
+      "regressions": [
+        "b77-008",
+        "b77-078",
+        "b77-081",
+        "b77-111",
+        "b77-126"
+      ],
+      "quality_ci": [
+        0.6108,
+        0.7898
+      ],
+      "regression_rate_upper": 0.1162,
+      "saving_ci": [
+        0.855,
+        0.8761
+      ],
+      "improvements": [
+        "b77-088",
+        "b77-097",
+        "b77-104"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 67,
+      "quality": 0.6979166666666666,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 24930,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 24910,
+      "output_tokens": 3051,
+      "cost_usd": 0.13019,
+      "cost_basis": "reported",
+      "local_seconds": 0.0013,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001943,
+      "wall_seconds": 11.227,
+      "elapsed_seconds": 11.227,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 10
+      },
+      "regressions": [
+        "b77-064",
+        "b77-081",
+        "b77-111",
+        "b77-124",
+        "b77-135"
+      ],
+      "quality_ci": [
+        0.5999,
+        0.7807
+      ],
+      "regression_rate_upper": 0.1162,
+      "saving_ci": [
+        0.8374,
+        0.861
+      ],
+      "improvements": [
+        "b77-062",
+        "b77-097"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped:k=5",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 64,
+      "quality": 0.6666666666666666,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 20,
+      "retry_requests": 0,
+      "input_tokens": 46930,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 46890,
+      "output_tokens": 3069,
+      "cost_usd": 0.21833,
+      "cost_basis": "reported",
+      "local_seconds": 0.0008,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.003411,
+      "wall_seconds": 14.777,
+      "elapsed_seconds": 14.777,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 20
+      },
+      "regressions": [
+        "b77-008",
+        "b77-029",
+        "b77-081",
+        "b77-109",
+        "b77-111",
+        "b77-124",
+        "b77-135"
+      ],
+      "quality_ci": [
+        0.5676,
+        0.7529
+      ],
+      "regression_rate_upper": 0.1429,
+      "saving_ci": [
+        0.7126,
+        0.7564
+      ],
+      "improvements": [
+        "b77-097"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+dedup",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 67,
+      "quality": 0.6979166666666666,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 24942,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 24922,
+      "output_tokens": 3036,
+      "cost_usd": 0.130088,
+      "cost_basis": "reported",
+      "local_seconds": 0.0012,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001942,
+      "wall_seconds": 10.817,
+      "elapsed_seconds": 10.817,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 10
+      },
+      "regressions": [
+        "b77-008",
+        "b77-078",
+        "b77-111",
+        "b77-124"
+      ],
+      "quality_ci": [
+        0.5999,
+        0.7807
+      ],
+      "regression_rate_upper": 0.1023,
+      "saving_ci": [
+        0.8401,
+        0.8591
+      ],
+      "improvements": [
+        "b77-097"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "routed",
+      "cache_state": "none",
+      "n": 96,
+      "correct": 64,
+      "quality": 0.6666666666666666,
+      "quality_basis": "expected answers",
+      "schema_valid": 96,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 25115,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 25095,
+      "output_tokens": 10996,
+      "cost_usd": 0.010519,
+      "cost_basis": "reported",
+      "local_seconds": 0.0008,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000164,
+      "wall_seconds": 15.507,
+      "elapsed_seconds": 15.507,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 10
+      },
+      "regressions": [
+        "b77-029",
+        "b77-031",
+        "b77-078",
+        "b77-106",
+        "b77-109",
+        "b77-111",
+        "b77-124",
+        "b77-131"
+      ],
+      "quality_ci": [
+        0.5676,
+        0.7529
+      ],
+      "regression_rate_upper": 0.1559,
+      "saving_ci": [
+        0.986,
+        0.9884
+      ],
+      "improvements": [
+        "b77-088",
+        "b77-104"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct-unchecked",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 70.8% vs direct 72.9% (allowed drop 0.0%)",
+          "saves -1.3% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "plain",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 70.8% vs direct 72.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 69.8% vs direct 72.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped:k=5",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 66.7% vs direct 72.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+dedup",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 69.8% vs direct 72.9% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "routed",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 66.7% vs direct 72.9% (allowed drop 0.0%)"
+        ]
+      }
+    ]
+  }
+}

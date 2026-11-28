@@ -6,7 +6,7 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 | status | what | where |
 |---|---|---|
 | passed offline | the suite runs, the harness measures and decides as designed under stated assumptions | [`results/suite-fixture/`](../results/suite-fixture/) |
-| measured live | the whole suite through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
+| measured live | the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
 | measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](RESULTS.md), `results/*.json` |
 | not yet measured | the raw Anthropic API and Batches API, other providers, real (non-synthetic) workloads | commands below |
 
@@ -116,6 +116,26 @@ What this shows, and what it does not:
   `grouped`. The warm row (same prompts again within the hour) shows what a repeat costs: −91% to −93%.
 - **Compiled code**: the hand-written stand-in for invoices answered 66 of 84 records (79%) with no model
   call; the model handled the other 18 in 2 requests.
+
+**Real data: Banking77** ([`results/suite-live/banking77-claude-code.json`](../results/suite-live/banking77-claude-code.json), $2.41).
+150 real customer messages from the PolyAI/banking77 test split (CC BY 4.0, `bench/suite/real_banking77.py`),
+77 fine-grained intents, 96 held out:
+
+| plan | correct | cost per correct vs direct [95%] | regressions / improvements vs direct |
+|---|---|---|---|
+| direct | 70/96 (72.9%, 95% CI 63–81%) | — | — |
+| direct-unchecked | 68/96 | +1% [−4%, +8%] | 3 / 1 |
+| plain | 68/96 | −87% [−88%, −86%] | 5 / 3 |
+| grouped (10 per request) | 67/96 | −85% [−86%, −84%] | 5 / 2 |
+| grouped, 5 per request | 64/96 | −74% [−76%, −71%] | 7 / 1 |
+| grouped+dedup | 67/96 | −85% [−86%, −84%] | 4 / 1 |
+| routed (Haiku 5.5 first) | 64/96 | −99% [−99%, −99%] | 8 / 2 |
+
+The planner kept direct calls: every cheaper plan scored 2–6 points lower. The quality intervals overlap,
+so the drop is small against the noise at 96 records, but the paired counts lean one way (grouping: 5
+regressions against 2 improvements). On real, fine-grained classification, grouping traded about 3 points
+of accuracy for −85% cost. Whether that trade is worth it is a product decision:
+`--max-quality-drop 0.03` would accept it, the default does not. Smaller groups did not help.
 
 **First run discarded: cross-plan cache contamination.** In the first run
 ([`…-CONFOUNDED/`](../results/suite-live/2026-11-28-claude-lean-claude-sonnet-5-5-CONFOUNDED/README.md)) plans

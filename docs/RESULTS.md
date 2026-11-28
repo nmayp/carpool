@@ -395,7 +395,8 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   quality change, except classification (`tickets`), where every grouped plan lost 2–4 records and the
   planner kept direct calls.
 - Routing to Haiku 5.5 cut cost per correct record by 96–99% and held quality on four of five workloads.
-- No plan needed a retry: these tasks were too easy to exercise validation.
+- No plan needed a retry on the synthetic sets. On real Banking77 messages (77 intents), grouping cost −85%
+  but scored 69.8% against 72.9% for direct calls (5 regressions, 2 improvements), so the planner kept direct.
 - LLMLingua-2 at rate 0.33 on contracts: −67% cost per correct record against direct, no quality loss, 5×
   the elapsed time on CPU.
 - `carpool compile` by Sonnet 5.5 produced invoice code that got 84/84 held-out invoices right.

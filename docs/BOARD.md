@@ -4,6 +4,7 @@ Replays submitted with `carpool submit` (see docs/EVALUATE.md). Each row is one 
 
 | task | kind | data | model / backend | held out | recommendation | cost per correct vs direct [95%] | quality direct → rec. | regressions (≤95%) | by | file |
 |---|---|---|---|---|---|---|---|---|---|---|
+| Banking77 intent classification (77 labels) | classification | real, public (PolyAI/banking77, CC BY 4.0) | claude-lean:claude-sonnet-5-5 | 96 | direct | — (kept direct) | 73% → 73% | 0 (≤4%) | carpool maintainers | [2026-11-28-banking77-claude-code.json](../results/community/2026-11-28-banking77-claude-code.json) |
 | carpool suite: agent-fanout | agent-fanout | synthetic (bench/suite) | claude-lean:claude-sonnet-5-5 | 63 | routed | −99% | 100% → 100% | 0 (≤6%) | carpool maintainers | [2026-11-28-suite-agent-fanout-claude-code.json](../results/community/2026-11-28-suite-agent-fanout-claude-code.json) |
 | carpool suite: contracts | long-context | synthetic (bench/suite) | claude-lean:claude-sonnet-5-5 | 36 | routed | −96% | 100% → 100% | 0 (≤10%) | carpool maintainers | [2026-11-28-suite-contracts-claude-code.json](../results/community/2026-11-28-suite-contracts-claude-code.json) |
 | carpool suite: contracts, LLMLingua-2 | long-context | synthetic (bench/suite) | claude-lean:claude-sonnet-5-5 | 36 | grouped+compress | −67% | 100% → 100% | 0 (≤10%) | carpool maintainers | [2026-11-28-suite-contracts-llmlingua-claude-code.json](../results/community/2026-11-28-suite-contracts-llmlingua-claude-code.json) |

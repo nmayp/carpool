@@ -42,7 +42,8 @@ Fixed in advance:
 | X1 effort (4 sets x 3 plans) | $0.30 |
 | X2 retrieved shots, run 1 (4 sets x 3 plans) | $0.55 |
 | X2 repeat (same) | $0.56 |
-| **total** | **$1.41** (limit $10) |
+| X4 confidence gate (tuning + held-out, 4 sets; no separate estimate was printed, expected about $0.1-0.15 from X1's per-plan costs) | $0.16 |
+| **total** | **$1.57** (limit $10) |
 
 ## X1. Haiku single-record at effort low / medium / high: **no**
 
@@ -109,3 +110,26 @@ What this does and does not show:
   either direction, are not findings. The criterion was set with that in mind and every pass above holds in both runs.
 - The tuning examples are from the dataset's labelled records. In production they would have to come from logged answers that someone reviewed;
   an unreviewed log would teach Haiku its own mistakes.
+
+## X4. Haiku's own confidence as a gate: **no**
+
+`x4-confidence/<set>.json` (per-record answers and confidences for the tuning and held-out records, metrics; script
+`bench/suite/confidence_gate.py`). Haiku 5.5 (default effort, one record per request, no examples) adds `confidence` (low, medium,
+high) to its answer; the cut (flag at or below low, or at or below medium) is chosen on the tuning split by Youden's J and applied to
+the held-out records; flagged records are re-answered by Sonnet (simulated with its saved direct answer, cost = direct's cost per
+request). "A" here = this run's Haiku wrong where saved Sonnet direct is right, so the pool differs from the earlier anatomy's (which used the grouped routed run).
+
+| set | Haiku / Sonnet correct | AUROC tuning | AUROC held-out | cut (from tuning) | flagged | wrong caught | A caught | correct after escalation | saving vs direct |
+|---|---|---|---|---|---|---|---|---|---|
+| CLINC150 | 129 / 132 | 0.53 | 0.78 | low | 6 | 1 / 9 | 1 / 3 | 130 | 89% |
+| BFCL | 95 / 100 | 0.74 | 0.67 | medium | 20 | 5 / 10 | 3 / 6 | 97 | 72% |
+| CUAD | 62 / 62 | 0.54 | 0.64 | low | 3 | 2 / 40 | 1 / 7 | 63 | 88% |
+| Banking77 | 64 / 68 | 0.77 | 0.81 | medium | 62 | 31 / 32 | 5 / 5 | 68 | 29% |
+
+Against the criterion: **no dataset passes.** CLINC150 and BFCL end 2 and 3 short of direct (BFCL fails on quality; CLINC150's
+130 vs 132 is within 2 and meets it, at 89% saving, but only by catching 1 of 9 errors, so it is Haiku's own noise rather than the gate:
+x1 had 130 without any gate). CUAD's gate catches 2 of 40 errors. Banking77 reaches direct's 68 only by flagging 62 of 96 records
+(Haiku says "medium" or "low" about two thirds of the time), which costs 71% of direct and fails the 60% saving bar (29% saving).
+So the verbalized confidence is weakly informative (AUROC 0.64-0.81 held-out) and, on the tuning splits of 45-62 records, the
+learned cut is unstable (tuning AUROC as low as 0.53). With 3-7 "A" records per set, a gate that catches 1 of 3 or 5 of 5 proves little either way; the
+whole-pool numbers (wrong caught) say the same thing. The simulation uses one run, no repeat (it failed the criterion on every set).

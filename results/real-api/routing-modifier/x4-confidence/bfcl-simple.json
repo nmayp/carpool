@@ -1,0 +1,782 @@
+{
+ "set": "bfcl-simple",
+ "n_tuning": 45,
+ "n_held": 105,
+ "haiku_correct_held": 95,
+ "sonnet_direct_correct_held": 100,
+ "confidence_counts_held": {
+  "low": 0,
+  "medium": 20,
+  "high": 85
+ },
+ "auroc_tuning": 0.7393162393162394,
+ "auroc_held": 0.6710526315789473,
+ "cut_learned_on_tuning": "confidence <= medium",
+ "tuning_youden_j": 0.462,
+ "held_flagged": 20,
+ "held_wrong": 10,
+ "held_wrong_caught": 5,
+ "A_total": 6,
+ "A_caught": 3,
+ "correct_after_escalating_flagged_to_sonnet": 97,
+ "cost_usd_this_run": 0.02465,
+ "sonnet_direct_cost_usd": 0.19831,
+ "simulated_cost_usd": 0.05503,
+ "answers": {
+  "tuning": [
+   {
+    "id": "simple_47",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_262",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_184",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_300",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_372",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_21",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_131",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_43",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_8",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_97",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_259",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_58",
+    "correct": false,
+    "confidence": "low"
+   },
+   {
+    "id": "simple_388",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_68",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_303",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_1",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_93",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_32",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "simple_279",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_295",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_114",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_132",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_367",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_317",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_26",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_17",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_100",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_105",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_67",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_29",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_57",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_75",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_137",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_212",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_5",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_49",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_181",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_228",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_20",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_40",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_220",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_140",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_61",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_135",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_134",
+    "correct": true,
+    "confidence": "medium"
+   }
+  ],
+  "held": [
+   {
+    "id": "simple_4",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_377",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_113",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_112",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_121",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_55",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_263",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_310",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_325",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_290",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_74",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_128",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_117",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_281",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_336",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_163",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_251",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_353",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_51",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_272",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_261",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_221",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_129",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_355",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_70",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_150",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_391",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_36",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_393",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_54",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_86",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_215",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_107",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_69",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_11",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_329",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_24",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_53",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_217",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_293",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_171",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_28",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_136",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_60",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_138",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_394",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_354",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_258",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_95",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_246",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_241",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_280",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_153",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_335",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_311",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_158",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_19",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_196",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_348",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_139",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_356",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_243",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_323",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_343",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_175",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_203",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_30",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_6",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_66",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_85",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_27",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_249",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_145",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_41",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_23",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_351",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_34",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_18",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_306",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_111",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_167",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_362",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_46",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_395",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_12",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_44",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_104",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_254",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_223",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_106",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_264",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_360",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_253",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_78",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_38",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_266",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_252",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_389",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_172",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_98",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_48",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_88",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_338",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "simple_3",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "simple_342",
+    "correct": true,
+    "confidence": "high"
+   }
+  ]
+ },
+ "simulated_saving_vs_direct": 0.7225
+}

@@ -387,9 +387,20 @@ Caveats:
 
 ## 14. Bulk extraction, audit, replay and rollout
 
-Not measured on a real model yet. The benchmark suite for them has only fixture (simulated) results,
-in `results/suite-fixture/`, which test the harness, not savings. The paid runs still to do, with their cost
-estimates, are listed in [BENCHMARKS.md](BENCHMARKS.md#still-to-run).
+Measured through Claude Code (lean harness), Claude Sonnet 5.5 with Claude Haiku 5.5 for routing, on the
+five synthetic workloads of the benchmark suite. Full tables and caveats: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-28-nov-2026);
+raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded first run.
+
+- Grouping cut cost per correct record by 66–84% on four workloads and 32% on long contracts, with no
+  quality change, except classification (`tickets`), where every grouped plan lost 2–4 records and the
+  planner kept direct calls.
+- Routing to Haiku 5.5 cut cost per correct record by 96–99% and held quality on four of five workloads.
+- No plan needed a retry: these tasks were too easy to exercise validation.
+- LLMLingua-2 at rate 0.33 on contracts: −67% cost per correct record against direct, no quality loss, 5×
+  the elapsed time on CPU.
+- `carpool compile` by Sonnet 5.5 produced invoice code that got 84/84 held-out invoices right.
+- The first suite run was confounded by Claude Code's prompt cache across plans; `carpool replay` now
+  isolates plans, and the rerun is the one reported.
 
 ## Limits
 

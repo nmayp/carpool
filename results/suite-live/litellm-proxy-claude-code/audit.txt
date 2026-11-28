@@ -1,0 +1,15 @@
+carpool audit · 33 calls · 1 workflows · 2026-11-28T12:59:38Z to 2026-11-28T13:00:16Z
+known spend $0.2543 (reported: 33)
+
+workflow  calls  input tok  cached  output tok  known cost  unknown  p50 s  p95 s  retries  errors  dupes  prefix tok
+--------  -----  ---------  ------  ----------  ----------  -------  -----  -----  -------  ------  -----  ----------
+invoices  33     99,169     46%     3,660       $0.2543     0        4.97   6.41   0        0       0      -
+
+Candidate savings, ranked (estimates, not measurements: replay before rollout)
+1. invoices · model routing · unknown · low confidence
+   basis: short outputs at volume are often handled by a smaller model; the saving depends on how many records the small model gets right, which only a replay measures
+   assumes: a cheaper model exists for this task; failures can be detected and escalated (checks)
+   evidence: calls=33, median_output_tokens=63, models={'claude-code/claude-sonnet-5-5': 33}
+   next: carpool replay <workload> --plans direct,grouped,routed
+
+Read-only: nothing was sent anywhere. Reports contain no prompts or responses unless --show-snippets.

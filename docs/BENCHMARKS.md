@@ -6,8 +6,9 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 | status | what | where |
 |---|---|---|
 | passed offline | the suite runs, the harness measures and decides as designed under stated assumptions | [`results/suite-fixture/`](../results/suite-fixture/) |
+| measured live | the whole suite through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
 | measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](RESULTS.md), `results/*.json` |
-| not yet measured | the extraction API, audit, replay and rollout on any real model | commands below |
+| not yet measured | the raw Anthropic API and Batches API, other providers, real (non-synthetic) workloads | commands below |
 
 ## Workloads
 
@@ -69,33 +70,88 @@ assumptions:
 - The batch API row costs exactly half the grouped row per correct record on every workload, and the
   latency threshold excludes it everywhere (simulated 10-minute queue, 50–240× direct's elapsed time).
 
-## Live measurements so far
+## Live measurements (28 Nov 2026)
 
-None for this suite. The live numbers in this repository are for carpool's question-answering path
-([RESULTS.md](RESULTS.md)): about 80% lower cost per accepted answer than one lean Claude Code call per task,
-0 regressions on 24 and 48 tasks (`results/*-claude-lean.json`), and small or mixed savings on a 1.5B local
-model (`results/*-ollama-*.json`). An interactive agent that already handled items together showed no
-measurable change from carpool's hooks (RESULTS.md §8–10). Those findings are why every comparison here
-includes `direct-unchecked` and `plain` baselines, and why `lean-api` and `contracts` are in the suite.
+All through Claude Code (`claude -p` with the lean harness: no tools, a one-line system prompt), Claude Sonnet
+5.5 as the main model and Claude Haiku 5.5 as the cheap model for routing. USD is the list price Claude Code
+reported. Total spend for everything in this section: $17.50, including a $6.00 first run that had to be
+thrown away (below).
+
+**Suite**, from [`results/suite-live/2026-11-28-claude-lean-claude-sonnet-5-5/SUMMARY.md`](../results/suite-live/2026-11-28-claude-lean-claude-sonnet-5-5/SUMMARY.md) ($10.10):
+
+| workload | recommendation | cost per correct vs direct | quality (direct → rec.) |
+|---|---|---|---|
+| invoices | routed | −98.9% | 100.0% → 100.0% |
+| tickets | direct (fallback) | — | 90.9% → 90.9% |
+| contracts | routed | −96.4% | 100.0% → 100.0% |
+| agent-fanout | routed | −98.8% | 100.0% → 100.0% |
+| lean-api | routed | −98.0% | 100.0% → 100.0% |
+
+| plan (cost per correct vs direct, quality) | invoices | tickets | contracts | agent-fanout | lean-api |
+|---|---|---|---|---|---|
+| direct-unchecked | 0% (100%) | 0% (91%) | 0% (100%) | 0% (100%) | 0% (100%) |
+| plain | −82% (100%) | −86% (88%) | −33% (100%) | −82% (100%) | −67% (100%) |
+| grouped | −81% (100%) | −84% (87%) | −32% (100%) | −80% (100%) | −66% (100%) |
+| grouped+dedup | −81% (100%) | −92% (89%) | −32% (100%) | −80% (100%) | −66% (100%) |
+| grouped+cache, warm | −93% (100%) | −91% (87%) | −92% (100%) | −91% (100%) | −92% (100%) |
+| routed | −99% (100%) | −99% (89%) | −96% (100%) | −99% (100%) | −98% (100%) |
+| grouped+compiled | −96% (100%) | – | – | – | – |
+
+What this shows, and what it does not:
+
+- **Grouping saves on every workload, less where records dominate**: −80% to −84% on short records, −66%
+  on `lean-api` (more than the simulated −22%: Claude Code's ~1,100-token harness and its cache writes make
+  each call's fixed part larger than a raw API call's), −32% on long contracts.
+- **Classification lost quality in groups.** On `tickets`, every grouped plan got 2–4 records wrong that
+  direct calls got right (0 improvements), so the planner kept direct calls. This is the case the quality
+  threshold exists for.
+- **Routing to Haiku 5.5 held quality on 4 of 5 workloads** and lost 2 records on `tickets`. At list prices
+  Haiku 5.5 costs 1/20 of Sonnet 5.5, so the saving is mostly the price gap. These synthetic tasks are easy;
+  routing on real data is unproven.
+- **Validation and retries were never exercised live**: 0 retries and 0 unresolved records across every
+  plan. Both models answered every record in the right shape, so `direct` cost the same as
+  `direct-unchecked` and `plain` matched `grouped`. The case for checks rests on harder data than this.
+- **Dedup** only mattered on `tickets` (a third are repeats): −92% against −84% for grouping alone.
+- **`+cache` does nothing through Claude Code**, which caches on its own: cold `grouped+cache` equals
+  `grouped`. The warm row (same prompts again within the hour) shows what a repeat costs: −91% to −93%.
+- **Compiled code**: the hand-written stand-in for invoices answered 66 of 84 records (79%) with no model
+  call; the model handled the other 18 in 2 requests.
+
+**First run discarded: cross-plan cache contamination.** In the first run
+([`…-CONFOUNDED/`](../results/suite-live/2026-11-28-claude-lean-claude-sonnet-5-5-CONFOUNDED/README.md)) plans
+that sent the same prompts as an earlier plan were served from that plan's cache: `direct-unchecked`
+looked 73% cheaper than `direct`. `carpool replay` now tags each plan's prompts for live backends so that
+cannot happen (`provenance.cache_isolation`); the table above is the rerun.
+
+**Compression** ([`results/suite-live/compress-llmlingua-contracts.json`](../results/suite-live/compress-llmlingua-contracts.json), $1.06):
+LLMLingua-2 (`bert-base-multilingual-cased-meetingbank`, CPU) at rate 0.33 on the 36 held-out contracts:
+36/36 correct with no retries, cost per correct record −67% against direct and −52% against grouping
+alone, but 135 s elapsed against 27 s for direct (compression on 4 CPU cores). The simulated model was
+pessimistic here: offline it lost values and needed 37 retries.
+
+**Compiled code by a real model** ([`results/suite-live/compile-invoices/`](../results/suite-live/compile-invoices/), $0.09):
+`carpool compile` with Sonnet 5.5 through Claude Code, trained on 150 invoices from a different seed, wrote
+a function in one call that passed the gate; on the suite's 84 held-out invoices it answered all 84,
+all correct. The invoice format is regular and synthetic, which is the easy case for compiled code.
+
+**LiteLLM proxy in front of a real model** ([`results/suite-live/litellm-proxy-claude-code/`](../results/suite-live/litellm-proxy-claude-code/), $0.25):
+carpool → LiteLLM proxy 1.111.0 → `integrations/litellm/claude_code_provider.py` → Claude Sonnet 5.5. On 30
+invoices: 30 requests, 30/30 correct, $0.188 one per record; 3 requests, 30/30 correct, $0.067 grouped
+(−65%). Costs came back through LiteLLM, and the proxy callback logged all 33 calls under the workflow name
+for `carpool audit`. A raw-provider deployment (proxy → Anthropic API) is still untested.
 
 ## Still to run
 
-Each command prints its estimate and sends nothing until `--yes` is added. Estimates use chars/4 tokens,
-5% retries, cache plans counted twice, and the prices in `bench/suite/prices.anthropic.json` (Anthropic list
-prices as cached in the Claude API reference on 2026-11-03; check them first).
+Each command prints an estimate and sends nothing without `--yes`. These need an Anthropic API key in the
+environment (`ANTHROPIC_API_KEY`), which the session that ran the measurements above did not have.
 
 | comparison | command | estimate |
 |---|---|---|
 | full suite, raw API, Sonnet 5.5 with Haiku 5.5 for routing | `python bench/suite/run.py --mode live --backend anthropic:claude-sonnet-5-5 --cheap-backend anthropic:claude-haiku-5-5 --prices bench/suite/prices.anthropic.json --budget 6` | ~$3.75 |
 | add the batch API rows | `... --batch-backend anthropic-batch:claude-sonnet-5-5` (results can take up to 24 h) | +~$0.25 |
-| full suite, Haiku 5.5 only | `python bench/suite/run.py --mode live --backend anthropic:claude-haiku-5-5 --prices bench/suite/prices.anthropic.json --budget 1` | ~$0.18 |
-| full suite through Claude Code with a lean harness (the strong baseline from RESULTS.md §11) | `python bench/suite/run.py --mode live --backend claude-lean:claude-sonnet-5-5 --overhead 1100 --prices bench/suite/prices.anthropic.json --budget 15` | ~$5.85 by tokens; ~$11.50 at the $0.0117 per lean call measured in `results/ops24-claude-lean.json`: budget the higher |
-| LiteLLM proxy in front of a real provider | edit `integrations/litellm/config.yaml` to a real model, then `carpool replay bench/suite/data/invoices/workload.json --backend litellm:litellm_proxy/<name> --plans direct,grouped,grouped+cache --prices bench/suite/prices.anthropic.json` | ~$1 |
-| `carpool compile` on `invoices` instead of the hand-written stand-in | write `{"input": text, "output": expected}` lines from the tuning split, `carpool compile ... --backend claude-lean`, then `--compiled` | ~$0.2–0.6 (RESULTS.md §12 build costs) |
+| `+cache` with explicit `cache_control` (only the raw API honours it) | included in the first row | – |
+| LiteLLM proxy → Anthropic API | point `integrations/litellm/config.yaml` at `anthropic/claude-sonnet-5-5`, then `carpool replay bench/suite/data/invoices/workload.json --backend litellm:litellm_proxy/<name> --plans direct,grouped,grouped+cache --prices bench/suite/prices.anthropic.json` | ~$1 |
 
-Total for everything above: about $17 at the higher Claude Code figure. Run the Haiku row first: it is the
-cheapest check that the live path works end to end.
-
-What would remain unproven even after these runs: other providers and models, real workloads (these are
-synthetic), larger record counts than 36–99 held out per workload, and production effects such as traffic
-that keeps caches warm.
+Still unproven after these: other providers and models, real workloads (all of these are synthetic and
+easy enough that no plan needed a retry), more than ~100 held-out records per workload, and production
+effects such as warm caches, rate limits and batch queue times.

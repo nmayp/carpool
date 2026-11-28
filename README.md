@@ -340,7 +340,8 @@ fewer requests. They work on different costs, so you can use both.
 - [x] A hook that acts before the first subagent launch, without overruling users who ask for subagents ([results](docs/RESULTS.md#9-a-hook-that-acts-before-the-first-launch))
 - [x] Bulk structured extraction API ([docs/EXTRACT.md](docs/EXTRACT.md))
 - [x] Read-only spend audit, replay planner, LiteLLM integration and gradual rollout (offline-tested; [docs/BENCHMARKS.md](docs/BENCHMARKS.md))
-- [ ] Live measurements of the extraction API, replay and rollout on real providers ([commands and budgets](docs/BENCHMARKS.md#still-to-run))
+- [x] Live measurements of the suite through Claude Code, Sonnet 5.5 and Haiku 5.5 ([results](docs/BENCHMARKS.md#live-measurements-28-nov-2026))
+- [ ] The same on the raw Anthropic API and Batches API, other providers and real workloads ([commands and budgets](docs/BENCHMARKS.md#still-to-run))
 - [ ] Find out why plugins with any hook on the subagent tool fanned out in 1 of 14 runs (against 6 of 8 without), even a hook that does nothing ([results](docs/RESULTS.md#10-is-it-just-having-a-hook-registered))
 
 ## 8. Contributing

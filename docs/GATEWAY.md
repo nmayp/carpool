@@ -103,5 +103,8 @@ With the policy off, every record goes to direct calls and the log says why.
   proxy callback writing usage lines that `carpool audit` reads.
 - `examples/gateway/end_to_end.py`: the seven steps above.
 
-Not checked: a LiteLLM proxy in front of a real provider. The exact commands are in
-[BENCHMARKS.md](BENCHMARKS.md#still-to-run).
+Checked live: carpool → LiteLLM proxy → a real Claude model, using `integrations/litellm/claude_code_provider.py`
+(a LiteLLM custom provider that answers through the Claude Code CLI) with `config.claude-code.yaml`; run it
+with `bash integrations/litellm/proxy_live_claude_code.sh <workload.json> 30 --yes`. Results:
+[BENCHMARKS.md](BENCHMARKS.md#live-measurements-28-nov-2026). Not checked: the proxy in front of a provider
+API (Anthropic, OpenAI, Bedrock); commands in [BENCHMARKS.md](BENCHMARKS.md#still-to-run).

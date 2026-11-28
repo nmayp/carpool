@@ -4,11 +4,13 @@
 schema field names (plus every sentence with a number when `keep_numbers`), up to `ratio` of the original
 length, in their original order. It is a plain baseline: no model, no learned importance. For learned
 compression, `llmlingua(rate)` wraps Microsoft's LLMLingua if you install it (`pip install llmlingua`);
-that wrapper is not exercised by carpool's tests because the package and its model are not installed there.
+the wrapper was checked with LLMLingua-2 on CPU (docs/BENCHMARKS.md), but carpool's test suite does not
+install it.
 
 Compression only ever applies to a record's first attempt (see `carpool.extract`): retries send the
 original text, and checks such as `grounded` always look at the original, so a value the compressor cut
-cannot pass as grounded. Measure it with `carpool replay`; it often costs more in retries than it saves.
+cannot pass as grounded. Measure it with `carpool replay`: on the simulated model it cost more in retries
+than it saved; live, LLMLingua-2 on long contracts saved 67% at 5x the elapsed time (docs/BENCHMARKS.md).
 """
 from __future__ import annotations
 

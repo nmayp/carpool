@@ -41,6 +41,11 @@ Changelog started 27 November 2026.
   a runner for fixture and budget-capped live runs, fixture results in `results/suite-fixture/` (simulated,
   labelled as such), the paid comparisons still to run with their estimates (`docs/BENCHMARKS.md`), and a
   guide for evaluating carpool on your own application (`docs/EVALUATE.md`).
+- First live measurements of the suite, compression, compiled code and the LiteLLM proxy through Claude Code
+  (`results/suite-live/`, `docs/BENCHMARKS.md`). `carpool replay` isolates each plan's prompts from a
+  provider's own prompt cache, after the first live run showed plans reading each other's cache.
+- `--compressor llmlingua` for `carpool replay`; a LiteLLM custom provider for the Claude Code CLI
+  (`integrations/litellm/claude_code_provider.py`).
 - `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost
   assumption as a parameter. Fixture results from it are labelled as simulated.
 

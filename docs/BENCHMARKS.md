@@ -367,7 +367,7 @@ What the real data showed, losses included:
 - **Exact-match scoring on real labels is strict.** CUAD and BFCL numbers use one gold answer per record (BFCL's
   leaderboard accepts alternatives; this conversion keeps only the unambiguous 173 of 400 records and says so).
   The same strictness applies to every plan, but absolute accuracy is lower than a lenient metric would give.
-- **Noise matters at this size, and I measured it** ([`results/real-api/NOISE.md`](../results/real-api/NOISE.md); CUAD
+- **Noise matters at this size, and it was measured** ([`results/real-api/NOISE.md`](../results/real-api/NOISE.md); CUAD
   three runs, BFCL three). A CUAD plan's score has a standard deviation of 1–2 records of 102 (direct alone
   59–63 over four runs), and the planner's pick changed (`grouped+dedup`, `grouped`, `grouped`; saving 7–16%), so
   grouping's CUAD recommendation is not reproducible, though grouping was level with direct (−1, +4, 0). Two
@@ -378,7 +378,8 @@ What the real data showed, losses included:
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no
   cost; `drift check` said OK but had no history to compare against (one run, one day); and `carpool rollout`
-  reported no cost because the raw API backend reports none and the command takes no price table.
+  reported no cost in that run because the raw API backend reports none. It now takes `--prices` (not rerun
+  live; covered by a unit test).
 
 ## Still to run
 

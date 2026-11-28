@@ -110,3 +110,13 @@ def test_bad_lines_are_skipped_with_a_warning(tmp_path):
     p.write_text('{"workflow": "a", "input_tokens": 1, "output_tokens": 1}\nnot json\n')
     calls, warn = load_calls([str(p)])
     assert len(calls) == 1 and "skipped 1 line" in warn[0]
+
+
+def test_snippets_are_redacted_before_they_are_cut():
+    from carpool.audit import Call, audit, public
+
+    key = "sk-proj-" + "A" * 40
+    text = "Instructions " + "x" * 95 + " " + key + "\nmore rules\n" * 30
+    calls = [Call("wf", input_tokens=500, output_tokens=5, _prompt=text + f"item {i}") for i in range(5)]
+    snip = public(audit(calls), snippets=True)["prefix_snippets"]["wf"]
+    assert "sk-proj" not in snip and "AAAA" not in snip

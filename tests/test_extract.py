@@ -289,3 +289,17 @@ def test_cli_extract(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "5 records" in err and "schema-valid is not correct" in err
     assert code in (0, 1)
+
+
+def test_dedup_copy_that_fails_its_own_check_returns_no_data():
+    rows = [{"id": "a", "text": "Order by Person1 for 101 EUR.", "ok": True},
+            {"id": "b", "text": "Order by Person1 for 101 EUR.", "ok": False}]
+
+    def meta_check(rec, data):
+        return None if rec.meta.get("ok") else "flagged in meta"
+
+    res = extract(rows, "Extract.", SCHEMA, Scripted(lambda rid, body, a: {"name": "Person1", "amount": 101}),
+                  checks=[meta_check], dedup=True)
+    assert res["a"].ok and not res["b"].ok
+    assert res["b"].data is None and res["b"].candidate == {"name": "Person1", "amount": 101}
+    assert res["b"].checks_passed is False

@@ -227,3 +227,11 @@ def test_carpool_compile_output_plugs_into_replay(tmp_path):
     rep = replay(w, [parse_plan("grouped+compiled")], mock_backends(w), compiled=load_compiled_fn(str(path)))
     row = next(r for r in rep["rows"] if r["plan"] == "grouped+compiled")
     assert row["requests"] == 0 and row["correct"] == row["n"]
+
+
+def test_direct_variants_do_not_replace_the_baseline():
+    w = workload(60)
+    rep = replay(w, [parse_plan("direct:retries=1"), parse_plan("grouped")], mock_backends(w),
+                 thresholds=Thresholds(min_records=10))
+    names = [r["plan"] for r in rep["rows"]]
+    assert names[0] == "direct" and "direct:retries=1" in names and rep["recommendation"]["plan"]

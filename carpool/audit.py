@@ -577,7 +577,7 @@ def render_text(rep: dict, top: int = 10, snippets: bool = False) -> str:
         L.append("Shared prefixes (first 120 characters, redacted):")
         for wf, p in rep.get("_prefixes", {}).items():
             if p.get("_text"):
-                L.append(f"  {wf}: {redact(p['_text'][:120])!r}")
+                L.append(f"  {wf}: {redact(p['_text'])[:120]!r}")
     L.append("")
     L.append("Read-only: nothing was sent anywhere. Reports contain no prompts or responses unless --show-snippets.")
     return "\n".join(L)
@@ -587,7 +587,7 @@ def public(rep: dict, snippets: bool = False) -> dict:
     """The report without in-memory fields (prompt text, member lists)."""
     out = {k: v for k, v in rep.items() if not k.startswith("_")}
     if snippets:
-        out["prefix_snippets"] = {wf: redact(p["_text"][:120]) for wf, p in rep.get("_prefixes", {}).items()
+        out["prefix_snippets"] = {wf: redact(p["_text"])[:120] for wf, p in rep.get("_prefixes", {}).items()
                                   if p.get("_text")}
     return out
 

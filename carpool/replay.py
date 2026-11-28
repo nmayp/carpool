@@ -198,8 +198,13 @@ def _models(res: ExtractionResult) -> dict:
     return out
 
 
+def _calib_cost(res: ExtractionResult, prices: Optional[PriceTable]) -> Optional[float]:
+    usd, _ = _price(res, prices)
+    return None if usd is None else round(usd, 6)
+
+
 def calibrate_threshold(tune: list[Record], w: Workload, cheap: Callable, plan: Plan,
-                        max_fail: float = 0.3) -> tuple[Optional[int], dict]:
+                        max_fail: float = 0.3, prices: Optional[PriceTable] = None) -> tuple[Optional[int], dict]:
     """Learn a text length above which the cheap model fails too often, on the tuning split. Records at or
     above it go straight to the primary model. Returns (threshold or None, calibration facts incl. cost)."""
     if len(tune) < 10:
@@ -217,11 +222,11 @@ def calibrate_threshold(tune: list[Record], w: Workload, cheap: Callable, plan: 
             break
     return threshold, {"tune_records": len(tune), "cheap_fail_rate": round(sum(f for _, f in rows) / len(rows), 3),
                        "threshold_chars": threshold, "calibration_requests": len(res.requests),
-                       "calibration_cost_usd": round(sum(c.cost_usd for c in res.ledger.calls), 6)}
+                       "calibration_cost_usd": _calib_cost(res, prices)}
 
 
 def choose_group_size(tune: list[Record], w: Workload, backend: Callable, start: int = 8,
-                      hi: int = 48) -> tuple[int, dict]:
+                      hi: int = 48, prices: Optional[PriceTable] = None) -> tuple[int, dict]:
     """k=auto: one grouped pass over the tuning split, then b* = sqrt(H / (phi (H + E))) (carpool.sizing),
     with H the fixed part of a request, E one record's part, phi learned from how many records failed."""
     from .sizing import CrowdingEstimate, best_group_size
@@ -237,7 +242,7 @@ def choose_group_size(tune: list[Record], w: Workload, backend: Callable, start:
     est.redos = len(res.unresolved)
     k = best_group_size(est.H, est.E, est.phi, 1, hi)
     return k, {"tune_records": len(tune), "H": round(est.H), "E": round(est.E), "phi": round(est.phi, 5),
-               "chosen_k": k, "calibration_cost_usd": round(sum(c.cost_usd for c in res.ledger.calls), 6)}
+               "chosen_k": k, "calibration_cost_usd": _calib_cost(res, prices)}
 
 
 def run_plan(plan: Plan, w: Workload, records: list[Record], backends: Backends, *,
@@ -315,9 +320,8 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
            compiled: Optional[Callable] = None, compressor: Optional[Callable] = None,
            local_usd_per_hour: float = 0.0, workers: int = 8, warm: bool = True) -> dict:
     thresholds = thresholds or Thresholds()
-    if not any(p.base == "direct" and not (p.batch or p.routed or p.compiled or p.compress or p.cache or p.dedup)
-               for p in plans):
-        plans = [parse_plan("direct")] + plans  # the comparison always has its fallback
+    if not any(p.name == "direct" for p in plans):
+        plans = [parse_plan("direct")] + plans  # the baseline and fallback is always plain `direct`
     tune, held = split(w.records, holdout, seed)
     if not held:
         raise ValueError("no held-out records: lower --holdout or add records")
@@ -327,11 +331,11 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
         calib: dict = {}
         k = threshold = None
         if plan.k == "auto" and plan.base in ("grouped", "plain"):
-            k, calib = choose_group_size(tune, w, backends.primary())
+            k, calib = choose_group_size(tune, w, backends.primary(), prices=prices)
         if plan.routed == "threshold":
             if backends.cheap is None:
                 raise ValueError(f"plan {plan.name}: routing needs a cheap backend")
-            threshold, c2 = calibrate_threshold(tune, w, backends.cheap(), plan)
+            threshold, c2 = calibrate_threshold(tune, w, backends.cheap(), plan, prices=prices)
             calib.update(c2)
         res, inst = run_plan(plan, w, held, backends, compiled=compiled, compressor=compressor, k=k,
                              threshold=threshold, workers=workers)

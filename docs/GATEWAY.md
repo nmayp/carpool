@@ -83,7 +83,9 @@ lines of `{"workflow", "id", "correct"}`).
 **7. Widen, or stop.** Raise `--rollout` when the report holds up. A guard disables the policy by itself
 when the policy arm's unresolved rate rises above `--max-unresolved`, or its check pass rate (or feedback
 accuracy) falls more than `--max-check-pass-drop` below the control arm's, once `--min-records-for-guard`
-records have gone through it. To stop by hand:
+records have gone through it. It counts only runs under the policy's current version: every
+`policy set` or `policy enable` starts a new version, so an earlier plan's record does not count against it.
+To stop by hand:
 
 ```bash
 carpool policy disable invoice-extract --reason "quality dip" --store policies.json

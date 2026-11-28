@@ -188,3 +188,16 @@ def test_cli_policy_and_rollout(tmp_path, capsys):
         main(["rollout", "run", str(tmp_path / "w.json"), "--workflow", "inv", "--backend", "anthropic:x",
               "--store", store, "--log", log])
     os.environ.pop(KILL_SWITCH, None)
+
+
+def test_guard_ignores_runs_from_an_earlier_policy_version(tmp_path):
+    bad = workload(200, mock={"large": {"overhead": 500, "error_rate": 0.3, "undetectable": 0.0}})
+    store = PolicyStore(str(tmp_path / "p.json"))
+    log = str(tmp_path / "r.jsonl")
+    store.set(Policy("inv", "plain", 50, min_records_for_guard=20, max_unresolved_rate=0.02))
+    run_workflow("inv", bad, mock_backends(bad), store, log)
+    assert not store.get("inv").enabled  # the bad plan tripped the guard
+    good = workload(200)
+    store.set(Policy("inv", "grouped:k=5", 50, min_records_for_guard=20, max_unresolved_rate=0.02))
+    out = run_workflow("inv", good, mock_backends(good), store, log)
+    assert out.events == [] and store.get("inv").enabled  # judged on its own runs only

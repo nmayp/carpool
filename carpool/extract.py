@@ -598,7 +598,7 @@ def extract(
                     e.candidate, e.schema_valid, e.checks_passed, e.route, e.tier = data, sv, cp, route, tier
                     failed.append(r)
         pending = failed
-        model_seconds += max(phase_secs, default=0.0)
+        model_seconds += sum(phase_secs)  # backends within a phase are called one after the other
         ledger.local_seconds += time.perf_counter() - t0
 
     # 4. copies get their canonical record's result (validated against their own record)
@@ -607,8 +607,9 @@ def extract(
         e = ExtractedRecord(cid, s.data, s.status, "dedup", 0, list(s.errors), s.schema_valid, s.checks_passed, s.tier)
         if s.ok and validate:
             _, sv, cp, why = judge(by_id[cid], s.data)
-            if why:
+            if why:  # the copy's own checks failed: never hand back the canonical record's data for it
                 e.status, e.errors = "unresolved", e.errors + [f"dedup copy: {why}"]
+                e.data, e.candidate, e.schema_valid, e.checks_passed = None, s.data, sv, cp
         out[cid] = e
     return ExtractionResult(out, ledger, time.perf_counter() - t_start, requests, model_seconds)
 

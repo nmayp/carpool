@@ -42,6 +42,7 @@ class Policy:
     source: str = ""  # e.g. the replay report that justified it
     disabled_reason: str = ""
     updated_at: str = ""
+    version: str = ""  # new on every change; the guard and `report(..., version=)` count only runs under it
 
     def plan_obj(self) -> Plan:
         return parse_plan(self.plan)
@@ -75,6 +76,7 @@ class PolicyStore:
             raise ValueError("rollout_pct must be between 0 and 100")
         pol = self._load()
         policy.updated_at = _now()
+        policy.version = hashlib.sha256(f"{policy.workflow}{time.time_ns()}".encode()).hexdigest()[:12]
         pol[policy.workflow] = asdict(policy)
         self._save(pol)
         return policy
@@ -111,10 +113,11 @@ class RolloutResult:
     events: list = field(default_factory=list)
 
 
-def _arm_line(workflow: str, arm: str, plan: str, res: ExtractionResult, run_id: str) -> dict:
+def _arm_line(workflow: str, arm: str, plan: str, res: ExtractionResult, run_id: str, version: str = "") -> dict:
     s = res.summary()
     passed = sum(1 for r in res if r.ok and r.checks_passed is not False and r.schema_valid is not False)
-    return {"type": "run", "ts": _now(), "run_id": run_id, "workflow": workflow, "arm": arm, "plan": plan,
+    return {"type": "run", "ts": _now(), "run_id": run_id, "policy_version": version, "workflow": workflow,
+            "arm": arm, "plan": plan,
             "records": s["records"], "ok": s["ok"], "unresolved": s["unresolved"], "checks_passed": passed,
             "requests": s["requests"], "retry_requests": s["retry_requests"], "input_tokens": s["input_tokens"],
             "cached_input_tokens": s["cached_input_tokens"], "cache_write_tokens": s["cache_write_tokens"],
@@ -144,12 +147,12 @@ def run_workflow(workflow: str, w: Workload, backends: Backends, store: PolicySt
                       max_batch=1, retries=2, workers=workers)
         out.results.update(res.records)
         arm = "control" if active else f"direct ({reason or 'rollout 0%'})"
-        lines.append(_arm_line(workflow, arm, "direct", res, run_id))
+        lines.append(_arm_line(workflow, arm, "direct", res, run_id, pol.version if active else ""))
     if treat:
         res, _ = run_plan(pol.plan_obj(), w, treat, backends, compiled=compiled, compressor=compressor,
                           workers=workers)
         out.results.update(res.records)
-        lines.append(_arm_line(workflow, "policy", pol.plan, res, run_id))
+        lines.append(_arm_line(workflow, "policy", pol.plan, res, run_id, pol.version))
     with open(log_path, "a") as f:
         for ln in lines:
             f.write(json.dumps(ln) + "\n")
@@ -178,7 +181,7 @@ def _read(log_path: str) -> list[dict]:
     return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
 
 
-def report(log_path: str) -> dict:
+def report(log_path: str, versions: Optional[dict] = None) -> dict:
     """Realized numbers per workflow and arm, and the saving of the policy arm against control."""
     rows = _read(log_path)
     fb: dict[tuple, bool] = {(r["workflow"], r["record_id"]): r["correct"] for r in rows if r.get("type") == "feedback"}
@@ -186,6 +189,8 @@ def report(log_path: str) -> dict:
     for r in rows:
         if r.get("type") != "run":
             continue
+        if versions and r["workflow"] in versions and r.get("policy_version") != versions[r["workflow"]]:
+            continue  # runs under an earlier version of this workflow's policy
         k = (r["workflow"], r["arm"])
         a = agg.setdefault(k, {"runs": 0, "records": 0, "ok": 0, "unresolved": 0, "checks_passed": 0, "requests": 0,
                                "retry_requests": 0, "input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0,
@@ -234,7 +239,8 @@ def guard(workflow: str, store: PolicyStore, log_path: str) -> Optional[dict]:
     pol = store.get(workflow)
     if pol is None or not pol.enabled:
         return None
-    arms = report(log_path)["workflows"].get(workflow, {})
+    # only runs under the current policy version: a changed or re-enabled policy starts with a clean record
+    arms = report(log_path, {workflow: pol.version})["workflows"].get(workflow, {})
     p, c = arms.get("policy"), arms.get("control")
     if not p or p["records"] < pol.min_records_for_guard:
         return None

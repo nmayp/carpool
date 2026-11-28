@@ -348,6 +348,9 @@ def cmd_replay(a):
             if not a.yes:
                 print("re-run with --yes to spend it")
                 return 2
+    if not mock and prices is None:
+        print("warning: no --prices. Rows whose backend reports no cost will show cost unknown and cannot be "
+              "recommended.", file=sys.stderr)
     if mock:
         backends = mock_backends(w, sleep=a.sleep)
     else:

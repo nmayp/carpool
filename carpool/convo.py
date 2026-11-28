@@ -456,9 +456,18 @@ def recommend_convo(rows: list, t: ConvoThresholds, calibration: Optional[dict])
     out = {"verdicts": verdicts,
            "noise_floor": None if floor is None else {"noninferior": floor.noninferior, "wins": floor.wins,
                                                        "ties": floor.ties, "losses": floor.losses}}
+    if floor is not None and floor.noninferior is not None and floor.noninferior < t.min_noninferior:
+        # the baseline does not reliably match itself: the test cannot tell a small loss from noise
+        out["inconclusive"] = True
+        out["inconclusive_reason"] = (
+            f"the baseline was judged as good as its own rerun in only {floor.noninferior:.0%} of conversations, "
+            f"below the {t.min_noninferior:.0%} bar, so this run cannot separate a small quality loss from noise. "
+            "Options: more conversations, references and graded scoring (--grade), a judge with less variance, "
+            "or deciding on the gap to the noise floor alone (--min-noninferior 0)")
     if not ok:
         return {**out, "plan": "baseline", "cache_state": "none", "fallback": True,
-                "reason": "no cheaper configuration was judged as good often enough; keep the baseline"}
+                "reason": ("inconclusive: keep the baseline" if out.get("inconclusive") else
+                           "no cheaper configuration was judged as good often enough; keep the baseline")}
     best = min(ok, key=lambda x: -x[0].saving)[0]
     reason = (f"largest saving ({best.saving:.1%}) among configurations judged at least as good as the baseline in "
               f"{best.noninferior:.0%} of conversations")
@@ -497,6 +506,8 @@ def render_report(rep: dict) -> str:
     for v in rec.get("verdicts", []):
         if v["reasons"]:
             L.append(f"  {v['plan']} [{v['cache_state']}]: " + "; ".join(v["reasons"]))
+    if rec.get("inconclusive"):
+        L.append("INCONCLUSIVE: " + rec["inconclusive_reason"])
     if rec.get("noise_floor"):
         nf = rec["noise_floor"]
         L.append(f"noise floor: the baseline judged against its own rerun was as good in {nf['noninferior']:.0%} "

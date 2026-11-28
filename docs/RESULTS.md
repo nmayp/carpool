@@ -400,6 +400,10 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
 - LLMLingua-2 at rate 0.33 on contracts: −67% cost per correct record against direct, no quality loss, 5×
   the elapsed time on CPU.
 - `carpool compile` by Sonnet 5.5 produced invoice code that got 84/84 held-out invoices right.
+- Conversations (judge calibrated on MT-Bench humans, 84% agreement on 'B at least as good as A'):
+  on RAG and multi-turn chat no cheaper configuration held up. Haiku 5.5 lost 9 and 18 points against
+  the noise floor; dropping history broke 54 of 57 follow-ups. The chat run is inconclusive at 57
+  conversations because the baseline matched its own rerun only 72% of the time.
 - The first suite run was confounded by Claude Code's prompt cache across plans; `carpool replay` now
   isolates plans, and the rerun is the one reported.
 

@@ -6,7 +6,7 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 | status | what | where |
 |---|---|---|
 | passed offline | the suite runs, the harness measures and decides as designed under stated assumptions | [`results/suite-fixture/`](../results/suite-fixture/) |
-| measured live | the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
+| measured live | conversation replay on MT-Bench chat and SQuAD RAG with a judge calibrated on human labels; the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
 | measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](RESULTS.md), `results/*.json` |
 | not yet measured | the raw Anthropic API and Batches API, other providers, real (non-synthetic) workloads | commands below |
 
@@ -159,6 +159,57 @@ carpool → LiteLLM proxy 1.111.0 → `integrations/litellm/claude_code_provider
 invoices: 30 requests, 30/30 correct, $0.188 one per record; 3 requests, 30/30 correct, $0.067 grouped
 (−65%). Costs came back through LiteLLM, and the proxy callback logged all 33 calls under the workflow name
 for `carpool audit`. A raw-provider deployment (proxy → Anthropic API) is still untested.
+
+## Conversations, live
+
+Through Claude Code (lean harness): Claude Sonnet 5.5 answering, Claude Haiku 5.5 for `model:cheap`, and
+Sonnet 5.5 as the judge. Spend $26.70: $1.49 for calibration; for RAG, $2.08 of answers and $4.19 of
+judging; for chat, $7.66 of answers and $11.28 of judging. Judging costs more than answering: budget for it.
+
+**Judge calibration** ([`results/convo-live/judge-calibration-sonnet-5-5.json`](../results/convo-live/judge-calibration-sonnet-5-5.json)),
+80 MT-Bench human judgments: three-way agreement 75% [65%, 83%], 91% when ties are left out; on "is B at
+least as good as A" 84% [74%, 90%]; kappa 0.62; the two orders disagreed on 9% of pairs. The MT-Bench
+authors report over 80% agreement between humans and GPT-4, about the level of agreement between humans.
+
+**RAG, 48 SQuAD questions with retrieved passages** ([`results/convo-live/squad-rag-claude-code.json`](../results/convo-live/squad-rag-claude-code.json)):
+
+| configuration | cost | saving | as good as baseline [95%] | win/tie/loss |
+|---|---|---|---|---|
+| baseline rerun (noise floor) | $0.402 | 0% | 92% [80%, 97%] | 4/40/4 |
+| model:cheap (Haiku 5.5) | $0.021 | +94.7% | 83% [70%, 91%] | 9/31/8 |
+| effort:low | $0.400 | +0.3% | 88% [75%, 94%] | 7/35/6 |
+| cache, cold / warm | $0.401 / $0.143 | +0.2% / +64.3% | 88% / 92% | 4/38/6 · 5/39/4 |
+| compress-context:0.5 | $0.321 | +20.0% | 75% [61%, 85%] | 8/28/12 |
+
+Kept the baseline. Haiku was 9 points under the noise floor; compression lost 17.
+
+**Multi-turn chat, 57 MT-Bench conversations** ([`results/convo-live/mtbench-chat-claude-code.json`](../results/convo-live/mtbench-chat-claude-code.json)):
+
+| configuration | cost | saving | as good as baseline [95%] | win/tie/loss |
+|---|---|---|---|---|
+| baseline rerun (noise floor) | $1.246 | +4.1% | 72% [59%, 82%] | 10/31/16 |
+| model:cheap (Haiku 5.5) | $0.081 | +93.8% | 54% [42%, 67%] | 6/25/26 |
+| effort:low | $1.217 | +6.3% | 65% [52%, 76%] | 9/28/20 |
+| cache, cold / warm | $1.256 / $0.668 | +3.3% / +48.6% | 75% / 84% | 11/32/14 · 13/35/9 |
+| trim-system:600 | $0.893 | +31.3% | 65% [52%, 76%] | 10/27/20 |
+| history:0 | $1.004 | +22.8% | 5% [2%, 14%] | 0/3/54 |
+
+Kept the baseline, and the run is marked **inconclusive**. The baseline matched its own rerun only 72% of
+the time, so on open-ended writing this judge cannot separate a few points of loss from noise at 57
+conversations. Decided on the gap to the noise floor alone (`carpool convo-decide … --min-noninferior 0`,
+no new spend), the result does not change: effort:low and the trimmed system prompt are 7 points under the
+floor, Haiku is 18 under, and cold caching saves only 3%.
+
+What these runs show:
+
+- **The check catches a real loss.** Dropping history broke 54 of 57 follow-ups that depend on the first
+  answer.
+- **A noise floor is necessary.** Open-ended chat has a low one (72%); RAG a high one (92%). Without it,
+  any fixed bar is either meaningless or impossible to meet.
+- **Cheaper models are not free on open-ended work.** Haiku 5.5 was clearly worse on chat (54%) and
+  somewhat worse on RAG (83%), unlike the easy extraction sets where it matched Sonnet.
+- **Caching helps only when the same prefix comes back within the TTL** (the warm rows). Claude Code caches
+  on its own, so `cache` cold adds little here.
 
 ## Still to run
 

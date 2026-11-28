@@ -113,3 +113,17 @@ def test_grade_parses_scores():
             return Completion('```json\n{"score": 4, "reason": "close"}\n```')
 
     assert Judge(G()).grade("c", "a", "ref") == 4
+
+
+def test_a_noisy_noise_floor_makes_the_run_inconclusive():
+    from carpool.convo import ConvoRow, recommend_convo
+
+    def row(plan, ni, saving=0.5):
+        ci = None if ni is None else [ni - 0.1, ni + 0.1]
+        return ConvoRow(plan, "none", 60, 60, 0, 0, 0, 1.0, 0.01, saving, 1.0, noninferior=ni, noninferior_ci=ci)
+
+    rows = [row("baseline", None, None), row("baseline (rerun)", 0.72), row("model:cheap", 0.7)]
+    rec = recommend_convo(rows, ConvoThresholds(), CAL)
+    assert rec["fallback"] and rec["inconclusive"] and "inconclusive" in rec["reason"]
+    rec = recommend_convo(rows, ConvoThresholds(min_noninferior=0.0), CAL)
+    assert rec["plan"] == "model:cheap"  # within 5 points of the noise floor

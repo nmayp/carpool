@@ -1,0 +1,428 @@
+{
+  "workload": "mtbench-chat",
+  "kind": "conversations",
+  "conversations": {
+    "total": 80,
+    "held_out": 57,
+    "tuning": 23,
+    "holdout_fraction": 0.7,
+    "seed": 0
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "run_at": "2026-11-28T14:59:05Z",
+    "workload_file": "bench/suite/data/mtbench-chat/workload.json",
+    "dataset": {
+      "source": "lmsys/mt_bench_human_judgments (human split, turn 2, GPT-4 conversations) via datasets-server",
+      "license": "CC BY 4.0",
+      "citation": "Zheng et al. 2023, Judging LLM-as-a-judge with MT-Bench and Chatbot Arena",
+      "system_prompt": "synthetic: assistant guidelines written for this benchmark (bench/suite/real_conversations.py)",
+      "kind": "multi-turn chat",
+      "synthetic": false,
+      "conversations": 80,
+      "sha256": "9a77dc13dd8a24a59627285bf0dc556434b8430541e73aedcf343073eaa62e3d"
+    },
+    "backends": {
+      "kind": "live",
+      "primary": "claude-lean:claude-sonnet-5-5",
+      "cheap": "claude-lean:claude-haiku-5-5"
+    },
+    "judge": {
+      "name": "claude-lean:claude-sonnet-5-5",
+      "both_orders": true,
+      "calibration": {
+        "judge": "claude-lean:claude-sonnet-5-5",
+        "n": 80,
+        "agreement_3way": 0.75,
+        "agreement_3way_ci": [
+          0.6452,
+          0.8319
+        ],
+        "agreement_noninferiority": 0.8375,
+        "agreement_noninferiority_ci": [
+          0.7416,
+          0.9025
+        ],
+        "agreement_without_ties": 0.9057,
+        "pairs_without_ties": 53,
+        "kappa": 0.6198,
+        "confusion_human_by_judge": {
+          "A": {
+            "A": 24,
+            "B": 4,
+            "tie": 6
+          },
+          "B": {
+            "A": 1,
+            "B": 24,
+            "tie": 3
+          },
+          "tie": {
+            "A": 2,
+            "B": 4,
+            "tie": 12
+          }
+        },
+        "order_inconsistent_rate": 0.0875,
+        "judge_calls": 160,
+        "judge_cost_usd": 1.493454,
+        "source": "lmsys/mt_bench_human_judgments (CC BY 4.0), human split, turn 1, 80 pairs, seed 0"
+      }
+    },
+    "judge_cost_usd": 11.283062,
+    "prices": "costs reported by the backend",
+    "cache_isolation": "per-plan run tag in every prompt",
+    "thresholds": {
+      "min_noninferior": 0.8,
+      "max_gap_to_noise_floor": 0.05,
+      "min_noninferior_without_floor": 0.9,
+      "use_bounds": false,
+      "min_saving": 0.05,
+      "max_elapsed_ratio": null,
+      "min_conversations": 30,
+      "min_judge_agreement": 0.7,
+      "allow_uncalibrated_judge": false,
+      "allow_warm": false
+    }
+  },
+  "rows": [
+    {
+      "plan": "baseline",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 182864,
+      "cached_input_tokens": 0,
+      "output_tokens": 56822,
+      "cost_usd": 1.299448,
+      "cost_per_conversation": 0.02279733,
+      "saving": 0.0,
+      "elapsed_seconds": 113.1,
+      "wins": 0,
+      "ties": 0,
+      "losses": 0,
+      "inconsistent": 0,
+      "noninferior": null,
+      "noninferior_ci": null,
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "baseline (rerun)",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 182976,
+      "cached_input_tokens": 0,
+      "output_tokens": 51404,
+      "cost_usd": 1.245716,
+      "cost_per_conversation": 0.02185467,
+      "saving": 0.0413,
+      "elapsed_seconds": 104.84,
+      "wins": 10,
+      "ties": 31,
+      "losses": 16,
+      "inconsistent": 20,
+      "noninferior": 0.7193,
+      "noninferior_ci": [
+        0.5917,
+        0.8192
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.671081,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "model:cheap",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 184007,
+      "cached_input_tokens": 0,
+      "output_tokens": 87740,
+      "cost_usd": 0.08066,
+      "cost_per_conversation": 0.00141509,
+      "saving": 0.9379,
+      "elapsed_seconds": 113.05,
+      "wins": 6,
+      "ties": 25,
+      "losses": 26,
+      "inconsistent": 20,
+      "noninferior": 0.5439,
+      "noninferior_ci": [
+        0.4159,
+        0.6663
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.611358,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "effort:low",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 182760,
+      "cached_input_tokens": 0,
+      "output_tokens": 48636,
+      "cost_usd": 1.217172,
+      "cost_per_conversation": 0.02135389,
+      "saving": 0.0633,
+      "elapsed_seconds": 108.6,
+      "wins": 9,
+      "ties": 28,
+      "losses": 20,
+      "inconsistent": 15,
+      "noninferior": 0.6491,
+      "noninferior_ci": [
+        0.5194,
+        0.76
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.625224,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "cache",
+      "cache_state": "cold",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 182917,
+      "cached_input_tokens": 0,
+      "output_tokens": 52474,
+      "cost_usd": 1.25618,
+      "cost_per_conversation": 0.02203825,
+      "saving": 0.0333,
+      "elapsed_seconds": 116.55,
+      "wins": 11,
+      "ties": 32,
+      "losses": 14,
+      "inconsistent": 19,
+      "noninferior": 0.7544,
+      "noninferior_ci": [
+        0.629,
+        0.8477
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.646139,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "cache",
+      "cache_state": "warm",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 182907,
+      "cached_input_tokens": 148449,
+      "output_tokens": 51597,
+      "cost_usd": 0.668419,
+      "cost_per_conversation": 0.01172665,
+      "saving": 0.4856,
+      "elapsed_seconds": 106.27,
+      "wins": 13,
+      "ties": 35,
+      "losses": 9,
+      "inconsistent": 20,
+      "noninferior": 0.8421,
+      "noninferior_ci": [
+        0.7264,
+        0.9146
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.658919,
+      "grades": null,
+      "note": "same backends right after the cold run"
+    },
+    {
+      "plan": "trim-system:600",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 106785,
+      "cached_input_tokens": 0,
+      "output_tokens": 46557,
+      "cost_usd": 0.892482,
+      "cost_per_conversation": 0.01565758,
+      "saving": 0.3132,
+      "elapsed_seconds": 106.95,
+      "wins": 10,
+      "ties": 27,
+      "losses": 20,
+      "inconsistent": 18,
+      "noninferior": 0.6491,
+      "noninferior_ci": [
+        0.5194,
+        0.76
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.622062,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "history:0",
+      "cache_state": "none",
+      "n": 57,
+      "requests": 57,
+      "input_tokens": 154477,
+      "cached_input_tokens": 0,
+      "output_tokens": 38585,
+      "cost_usd": 1.00353,
+      "cost_per_conversation": 0.01760579,
+      "saving": 0.2277,
+      "elapsed_seconds": 87.64,
+      "wins": 0,
+      "ties": 3,
+      "losses": 54,
+      "inconsistent": 3,
+      "noninferior": 0.0526,
+      "noninferior_ci": [
+        0.0181,
+        0.1437
+      ],
+      "failed": 0,
+      "judge_cost_usd": 1.44828,
+      "grades": null,
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "verdicts": [
+      {
+        "plan": "model:cheap",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 54% of conversations, need 80% (noise floor 72% minus 5%)"
+        ]
+      },
+      {
+        "plan": "effort:low",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 65% of conversations, need 80% (noise floor 72% minus 5%)"
+        ]
+      },
+      {
+        "plan": "cache",
+        "cache_state": "cold",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 75% of conversations, need 80% (noise floor 72% minus 5%)",
+          "saves 3.3% (need 5%)"
+        ]
+      },
+      {
+        "plan": "cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "warm-cache row"
+        ]
+      },
+      {
+        "plan": "trim-system:600",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 65% of conversations, need 80% (noise floor 72% minus 5%)"
+        ]
+      },
+      {
+        "plan": "history:0",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 5% of conversations, need 80% (noise floor 72% minus 5%)"
+        ]
+      }
+    ],
+    "noise_floor": {
+      "noninferior": 0.7193,
+      "wins": 10,
+      "ties": 31,
+      "losses": 16
+    },
+    "inconclusive": true,
+    "inconclusive_reason": "the baseline was judged as good as its own rerun in only 72% of conversations, below the 80% bar, so this run cannot separate a small quality loss from noise. Options: more conversations, references and graded scoring (--grade), a judge with less variance, or deciding on the gap to the noise floor alone (--min-noninferior 0)",
+    "plan": "baseline",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "inconclusive: keep the baseline"
+  },
+  "decision_history": [
+    {
+      "previous": {
+        "verdicts": [
+          {
+            "plan": "model:cheap",
+            "cache_state": "none",
+            "qualifies": false,
+            "reasons": [
+              "as good as the baseline in 54% of conversations, need 80% (noise floor 72% minus 5%)"
+            ]
+          },
+          {
+            "plan": "effort:low",
+            "cache_state": "none",
+            "qualifies": false,
+            "reasons": [
+              "as good as the baseline in 65% of conversations, need 80% (noise floor 72% minus 5%)"
+            ]
+          },
+          {
+            "plan": "cache",
+            "cache_state": "cold",
+            "qualifies": false,
+            "reasons": [
+              "as good as the baseline in 75% of conversations, need 80% (noise floor 72% minus 5%)",
+              "saves 3.3% (need 5%)"
+            ]
+          },
+          {
+            "plan": "cache",
+            "cache_state": "warm",
+            "qualifies": false,
+            "reasons": [
+              "warm-cache row"
+            ]
+          },
+          {
+            "plan": "trim-system:600",
+            "cache_state": "none",
+            "qualifies": false,
+            "reasons": [
+              "as good as the baseline in 65% of conversations, need 80% (noise floor 72% minus 5%)"
+            ]
+          },
+          {
+            "plan": "history:0",
+            "cache_state": "none",
+            "qualifies": false,
+            "reasons": [
+              "as good as the baseline in 5% of conversations, need 80% (noise floor 72% minus 5%)"
+            ]
+          }
+        ],
+        "noise_floor": {
+          "noninferior": 0.7193,
+          "wins": 10,
+          "ties": 31,
+          "losses": 16
+        },
+        "plan": "baseline",
+        "cache_state": "none",
+        "fallback": true,
+        "reason": "no cheaper configuration was judged as good often enough; keep the baseline"
+      },
+      "redecided_at": "2026-11-28T14:59:57Z"
+    }
+  ]
+}

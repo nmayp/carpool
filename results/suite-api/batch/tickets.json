@@ -1,0 +1,173 @@
+{
+  "workload": "tickets",
+  "records": {
+    "total": 150,
+    "held_out": 99,
+    "tuning": 51,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T15:38:38Z",
+    "workload_file": "bench/suite/data/tickets/workload.json",
+    "records_sha256": "69a8a5bea44800ad0e5b31712449e5d791102b04571cc10b612e628f962fd230",
+    "dataset": {
+      "generator": "bench/suite/generate.py tickets",
+      "seed": 202,
+      "records": 150,
+      "synthetic": true,
+      "kind": "classification",
+      "duplicates": 50,
+      "mock": {
+        "large": {
+          "overhead": 400,
+          "error_rate": 0.04,
+          "crowding": 0.002,
+          "undetectable": 1.0
+        },
+        "small": {
+          "overhead": 400,
+          "error_rate": 0.12,
+          "crowding": 0.004,
+          "undetectable": 1.0
+        }
+      },
+      "records_sha256": "7a0948df219ada5f9ec0d23d820f5f138bd7b2fde9e6bdf6160811346a533132"
+    },
+    "instructions_sha256": "d0f4d7c05f4426c0a4c26de4a62dc3a251b7ca6f747d8338010da7a90b821bf2",
+    "schema_sha256": "4d83973aab44c71ec23e853f633697e4822182812ecf28e2e031ac94f4c99f2f",
+    "checks": [],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": null,
+      "batch": "anthropic-batch:claude-sonnet-5-5",
+      "settings": "carpool backend defaults (max_tokens 16000; provider-default effort)"
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": 3.0,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "d4c106cebf"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 90,
+      "quality": 0.9090909090909091,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 99,
+      "retry_requests": 0,
+      "input_tokens": 37933,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 5349,
+      "cost_usd": 0.129356,
+      "cost_basis": "price table",
+      "local_seconds": 0.0012,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001437,
+      "wall_seconds": 12.308,
+      "elapsed_seconds": 12.308,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 99
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.8362,
+        0.9514
+      ],
+      "regression_rate_upper": 0.0374,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+batch",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 90,
+      "quality": 0.9090909090909091,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 6259,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 4809,
+      "cost_usd": 0.030304,
+      "cost_basis": "price table",
+      "local_seconds": 0.0006,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000337,
+      "wall_seconds": 91.052,
+      "elapsed_seconds": 91.052,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 10
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.8362,
+        0.9514
+      ],
+      "regression_rate_upper": 0.0374,
+      "saving_ci": [
+        0.7657,
+        0.7657
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+batch",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "elapsed 7.4x direct (allowed 3.0x)"
+        ]
+      }
+    ]
+  },
+  "mode": "live"
+}

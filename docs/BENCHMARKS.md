@@ -7,6 +7,7 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 |---|---|---|
 | passed offline | the suite runs, the harness measures and decides as designed under stated assumptions | [`results/suite-fixture/`](../results/suite-fixture/) |
 | measured live | conversation replay on MT-Bench chat and SQuAD RAG with a judge calibrated on human labels; the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../results/suite-live/), below |
+| measured live, raw Anthropic API | the suite with `cache_control` caching and the Batches API; the LiteLLM proxy in front of the API | [`results/suite-api/`](../results/suite-api/), below |
 | measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](RESULTS.md), `results/*.json` |
 | not yet measured | the raw Anthropic API and Batches API, other providers, real (non-synthetic) workloads | commands below |
 
@@ -158,7 +159,77 @@ all correct. The invoice format is regular and synthetic, which is the easy case
 carpool → LiteLLM proxy 1.111.0 → `integrations/litellm/claude_code_provider.py` → Claude Sonnet 5.5. On 30
 invoices: 30 requests, 30/30 correct, $0.188 one per record; 3 requests, 30/30 correct, $0.067 grouped
 (−65%). Costs came back through LiteLLM, and the proxy callback logged all 33 calls under the workflow name
-for `carpool audit`. A raw-provider deployment (proxy → Anthropic API) is still untested.
+for `carpool audit`. The raw-provider deployment is [below](#live-measurements-on-the-anthropic-api-28-nov-2026).
+
+## Live measurements on the Anthropic API (28 Nov 2026)
+
+The same comparisons as above, against the Anthropic Messages API directly (`anthropic:` backends, official
+SDK): Claude Sonnet 5.5, Claude Haiku 5.5 for routing, no Claude Code harness in between. USD is computed from
+the token counts in each response's `usage` (`cost_basis: "price table"`, `tokens_estimated: false` in every row)
+times [`bench/suite/prices.anthropic.json`](../bench/suite/prices.anthropic.json); it is not an invoice. Spend:
+$3.94 suite, $0.32 Batches pass, $0.16 proxy run, about $4.43 with the one-call probe. Same plans, thresholds
+and seeds as the CLI run. The API key was supplied per command and appears in no saved file.
+
+**Suite**, from [`results/suite-api/SUMMARY.md`](../results/suite-api/SUMMARY.md) (per-plan rows in `results/suite-api/<workload>.json`):
+
+| workload | API recommendation | API cost per correct vs direct | CLI recommendation | CLI cost vs direct |
+|---|---|---|---|---|
+| invoices | routed | −98.1% | routed | −98.9% |
+| tickets | grouped+dedup | −78.3% | direct (fallback) | — |
+| contracts | routed | −95.0% | routed | −96.4% |
+| agent-fanout | routed | −96.9% | routed | −98.8% |
+| lean-api | routed | −95.5% | routed | −98.0% |
+
+| plan on the API (cost per correct vs direct, quality) | invoices | tickets | contracts | agent-fanout | lean-api |
+|---|---|---|---|---|---|
+| plain | −73% (100%) | −76% (91%) | −12% (100%) | −62% (100%) | −35% (100%) |
+| grouped | −71% (100%) | −61% (90%) | −10% (100%) | −55% (100%) | −31% (100%) |
+| grouped+dedup | −71% (100%) | −78% (91%) | −10% (100%) | −55% (100%) | −30% (100%) |
+| grouped+cache, cold / warm | −70% / −79% (100%) | −67% / −66% (91%) | −10% / −10% | −56% / −56% | −31% / −31% |
+| routed | −98% (100%) | −97% (89%) | −95% (100%) | −97% (100%) | −96% (100%) |
+| grouped+compiled | −94% (100%) | – | – | – | – |
+
+What matched the CLI run:
+
+- **The ranking and the headline.** Routing to Haiku 5.5 is the cheapest plan that passes on 4 of 5 workloads
+  (−95% to −98%) at the same quality as direct (100%). Grouping beats one call per record everywhere. Direct's
+  quality was identical to the CLI run on all five workloads.
+- **Zero retries and zero unresolved records** on every plan, so the validation path was again not exercised.
+- **`routed` lost quality on `tickets`** (89%) on both setups.
+
+What differed:
+
+- **Grouping saves less on the API** (−10% to −71% against −32% to −84%). Through the CLI every call carries a
+  ~1,100-token harness that grouping amortises; the raw API has none. Contracts is the extreme: −10% against −32%.
+- **`tickets` was not a fallback on the API.** Grouped plans scored 90–91% against direct's 90.9%, so
+  `grouped+dedup` (−78%) passed; on the CLI the same plans scored 87–89% and the planner kept direct. One run
+  each on 99 records, so one or two records: do not read it as the API model classifying better.
+- **Elapsed time is much shorter on the API** (direct 5–16 s against 20–55 s), which makes the 3x-elapsed
+  threshold a stricter test there.
+- **Explicit `cache_control` caching paid only on `invoices`**: 13,264 tokens written cold, 14,922 read warm,
+  −70% → −79%. On the other four workloads the API reported no cache writes, so the cache rows differ from plain
+  `grouped` only by output-token noise. The cause was not diagnosed (the shared prefix is short against the
+  per-record text). The CLI's warm row (−91% to −93%) came from Claude Code's own caching, and its cold `+cache`
+  row also equalled `grouped`.
+
+**Batches API** ([`results/suite-api/batch/`](../results/suite-api/batch/SUMMARY.md)): `grouped+batch`
+(`anthropic-batch:claude-sonnet-5-5`), on `tickets` and `lean-api` only, to stay in budget. On `lean-api` it cost
+$0.0406 against $0.0813 for the same grouped plan on the standard API (exactly half) and $0.1185 for direct
+(−66%), at 100% quality. On `tickets` it cost $0.0303 against $0.1294 for direct (−77%), at direct's 90.9%.
+It failed the elapsed threshold: 91 s and 121 s against 12 s and 8 s for direct, so both fell back to direct.
+That is the expected trade: batch is for work that can wait.
+
+**LiteLLM proxy in front of the API** ([`results/suite-api/litellm-proxy-anthropic/`](../results/suite-api/litellm-proxy-anthropic/), $0.16):
+carpool → LiteLLM proxy ([`config.anthropic.yaml`](../integrations/litellm/config.anthropic.yaml),
+[`proxy_live_anthropic.sh`](../integrations/litellm/proxy_live_anthropic.sh)) → Anthropic API, Sonnet 5.5, 30
+invoices ([`extract.json`](../results/suite-api/litellm-proxy-anthropic/extract.json)): 30 requests, 30/30
+correct, $0.1276 one per record; 3 requests, 30/30 correct, $0.0357 grouped (−72%; −65% through the CLI
+provider, $0.188 and $0.067 in `results/suite-live/litellm-proxy-claude-code/extract.json`). The callback logged
+all 33 calls, and `carpool audit` ([`audit.txt`](../results/suite-api/litellm-proxy-anthropic/audit.txt))
+reports $0.1633 known spend with every cost reported, matching the two costs above.
+
+Limits: one run per plan; synthetic workloads; list-price table, not an invoice; Batches covered two of five
+workloads; the cache result on four workloads is unexplained.
 
 ## Conversations, live
 

@@ -1,0 +1,58 @@
+[
+ {
+  "set": "clinc150",
+  "haiku_shots4": 129,
+  "verified": 132,
+  "direct": 132,
+  "net": 0,
+  "changed": 5,
+  "won": 4,
+  "broke": 1,
+  "verifier_usd": 0.1735,
+  "direct_usd": 0.4454,
+  "total_usd": 0.2019,
+  "saving": 0.547
+ },
+ {
+  "set": "bfcl-simple",
+  "haiku_shots4": 99,
+  "verified": 99,
+  "direct": 100,
+  "net": -1,
+  "changed": 2,
+  "won": 1,
+  "broke": 1,
+  "verifier_usd": 0.1757,
+  "direct_usd": 0.1983,
+  "total_usd": 0.2054,
+  "saving": -0.036
+ },
+ {
+  "set": "cuad",
+  "haiku_shots4": 61,
+  "verified": 63,
+  "direct": 62,
+  "net": 1,
+  "changed": 13,
+  "won": 3,
+  "broke": 1,
+  "verifier_usd": 0.558,
+  "direct_usd": 0.4466,
+  "total_usd": 0.6407,
+  "saving": -0.435
+ },
+ {
+  "set": "banking77",
+  "haiku_shots4": 74,
+  "verified": 70,
+  "direct": 68,
+  "net": 2,
+  "changed": 13,
+  "won": 3,
+  "broke": 7,
+  "verifier_usd": 0.1927,
+  "direct_usd": 0.3311,
+  "total_usd": 0.2146,
+  "saving": 0.352
+ }
+]

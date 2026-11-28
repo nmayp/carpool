@@ -167,7 +167,8 @@ The same comparisons as above, against the Anthropic Messages API directly (`ant
 SDK): Claude Sonnet 5.5, Claude Haiku 5.5 for routing, no Claude Code harness in between. USD is computed from
 the token counts in each response's `usage` (`cost_basis: "price table"`, `tokens_estimated: false` in every row)
 times [`bench/suite/prices.anthropic.json`](../bench/suite/prices.anthropic.json); it is not an invoice. Spend:
-$3.94 suite, $0.32 Batches pass, $0.16 proxy run, about $4.43 with the one-call probe. Same plans, thresholds
+$3.94 suite, $0.32 first Batches pass, $0.16 proxy run, about $4.43 with the one-call probe; then $0.78 for
+Batches on the other three workloads and $0.02 for the cache check below, about $5.23 in all. Same plans, thresholds
 and seeds as the CLI run. The API key was supplied per command and appears in no saved file.
 
 **Suite**, from [`results/suite-api/SUMMARY.md`](../results/suite-api/SUMMARY.md) (per-plan rows in `results/suite-api/<workload>.json`):
@@ -207,17 +208,60 @@ What differed:
 - **Elapsed time is much shorter on the API** (direct 5–16 s against 20–55 s), which makes the 3x-elapsed
   threshold a stricter test there.
 - **Explicit `cache_control` caching paid only on `invoices`**: 13,264 tokens written cold, 14,922 read warm,
-  −70% → −79%. On the other four workloads the API reported no cache writes, so the cache rows differ from plain
-  `grouped` only by output-token noise. The cause was not diagnosed (the shared prefix is short against the
-  per-record text). The CLI's warm row (−91% to −93%) came from Claude Code's own caching, and its cold `+cache`
-  row also equalled `grouped`.
+  −70% → −79%. On the other four the API reported no cache writes. **Cause: the shared prefix is under the
+  model's minimum cacheable length, not a carpool bug** (diagnosis below). The CLI's warm row (−91% to −93%)
+  came from Claude Code's own caching, and its cold `+cache` row also equalled `grouped`.
+
+**Why the cache wrote nothing on four workloads.** Evidence, all from files in `results/`:
+
+| workload | shared prefix, tokens (`count_tokens`, Sonnet 5.5 and Haiku 5.5 alike) | minimum for Sonnet 5.5 / Haiku 5.5 | cache write in the grouped+cache run |
+|---|---|---|---|
+| invoices | 1,638 | 512 | 13,264 (about 9 requests × 1,474) |
+| tickets | 325 | 512 | 0 |
+| contracts | 289 | 512 | 0 |
+| agent-fanout | 289 | 512 | 0 |
+| lean-api | 229 | 512 | 0 |
+
+- Prefix lengths: [`results/suite-api/cache-prefix-tokens.json`](../results/suite-api/cache-prefix-tokens.json), measured with
+  the API's free `count_tokens` on exactly the prefix carpool builds ([`bench/suite/prefix_tokens.py`](../bench/suite/prefix_tokens.py)).
+  Per-call usage: `cache_creation_input_tokens` / `cache_read_input_tokens` in the `grouped+cache` rows of
+  `results/suite-api/<workload>.json` (`cache_write_tokens`, `cached_input_tokens`).
+- The documented minimum is 512 tokens for both Claude Sonnet 5.5 and Claude Haiku 5.5 (1,024 for Sonnet 5, 4,096
+  for Haiku 4.5): "Shorter prompts cannot be cached, even if marked with `cache_control`... processed without
+  caching, and no error is returned" ([prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
+  "Cache limitations", read 28 Nov 2026). Only `invoices` clears it.
+- **Breakpoint placement is as documented.** carpool puts the shared prefix alone in a `system` block with
+  `cache_control` (`anthropic_messages` in `carpool/backends.py`); the docs cache "`tools`, `system`, and
+  `messages` (in that order), up to and including the block designated with `cache_control`". A test now pins
+  this (`tests/test_replay.py`).
+- **Live confirmation** ([`results/suite-api/cache-probe.json`](../results/suite-api/cache-probe.json), `bench/suite/cache_probe.py`,
+  4 calls, about $0.02): on `tickets`, the prefix as built (431 total input tokens) wrote and read nothing on two
+  calls; the same request with the prefix padded to ~1,700 tokens wrote 1,699 tokens on the first call and read
+  1,699 on the second.
+- Consequence: the −10% to −30% rows of `grouped+cache` on these four are plain grouping. Caching can only help
+  on them if the shared instructions plus schema grow past 512 tokens. `carpool replay` now says so: cache rows
+  get a note (and `render` prints it) when the estimated prefix (chars/4, which undercounts by up to ~40% here)
+  is under the model's minimum. The minimums live in one table, `carpool/cache_minimums.py`, with the source URL.
 
 **Batches API** ([`results/suite-api/batch/`](../results/suite-api/batch/SUMMARY.md)): `grouped+batch`
-(`anthropic-batch:claude-sonnet-5-5`), on `tickets` and `lean-api` only, to stay in budget. On `lean-api` it cost
-$0.0406 against $0.0813 for the same grouped plan on the standard API (exactly half) and $0.1185 for direct
-(−66%), at 100% quality. On `tickets` it cost $0.0303 against $0.1294 for direct (−77%), at direct's 90.9%.
-It failed the elapsed threshold: 91 s and 121 s against 12 s and 8 s for direct, so both fell back to direct.
-That is the expected trade: batch is for work that can wait.
+(`anthropic-batch:claude-sonnet-5-5`), now on all five workloads (the first pass covered `tickets` and `lean-api`;
+`invoices`, `contracts` and `agent-fanout` were added later for $0.78, with direct rerun in that pass):
+
+| workload | direct | grouped+batch | vs direct | quality (direct → batch) | elapsed s (direct → batch) |
+|---|---|---|---|---|---|
+| invoices | $0.3601 | $0.0513 | −86% | 100% → 100% | 12.7 → 91.1 |
+| tickets | $0.1294 | $0.0303 | −77% | 90.9% → 90.9% | 12.3 → 91.1 |
+| contracts | $0.1953 | $0.0879 | −55% | 100% → 100% | 5.6 → 91.2 |
+| agent-fanout | $0.0728 | $0.0171 | −77% | 100% → 100% | 8.4 → 121.2 |
+| lean-api | $0.1185 | $0.0406 | −66% | 100% → 100% | 8.1 → 121.0 |
+
+On `lean-api` the same grouped plan cost $0.0813 on the standard API, so batch was exactly half. Quality matched
+direct everywhere and nothing needed a retry. **All five failed the 3x-elapsed threshold** (7–16× direct's time;
+batch runs took 91–121 s), so the planner kept direct on four. On `invoices` it recommended the local
+`grouped+compiled` plan (−94%, a hand-written stand-in) instead; batch itself was not the winner anywhere. That is
+the expected trade: batch is for work that can wait. Contracts saves least (−55%) because grouping saves little
+there (−10% standard). Source: [`results/suite-api/batch/SUMMARY.md`](../results/suite-api/batch/SUMMARY.md). Batches
+finished within about two minutes here; the 24 h worst case was not observed.
 
 **LiteLLM proxy in front of the API** ([`results/suite-api/litellm-proxy-anthropic/`](../results/suite-api/litellm-proxy-anthropic/), $0.16):
 carpool → LiteLLM proxy ([`config.anthropic.yaml`](../integrations/litellm/config.anthropic.yaml),
@@ -228,8 +272,9 @@ provider, $0.188 and $0.067 in `results/suite-live/litellm-proxy-claude-code/ext
 all 33 calls, and `carpool audit` ([`audit.txt`](../results/suite-api/litellm-proxy-anthropic/audit.txt))
 reports $0.1633 known spend with every cost reported, matching the two costs above.
 
-Limits: one run per plan; synthetic workloads; list-price table, not an invoice; Batches covered two of five
-workloads; the cache result on four workloads is unexplained.
+Limits: one run per plan; synthetic workloads; list-price table, not an invoice; batch queue times of a couple of
+minutes say nothing about busy periods; explicit caching was only exercised where the prefix exceeds the minimum
+(`invoices`, plus the padded probe).
 
 ## Conversations, live
 
@@ -289,8 +334,9 @@ key for the command (`ANTHROPIC_API_KEY`; with a key tied to a workspace, no ext
 
 | comparison | command | estimate |
 |---|---|---|
-| Batches API on invoices, contracts and agent-fanout (the pass above covered tickets and lean-api) | `python bench/suite/run.py --mode live --backend anthropic:claude-sonnet-5-5 --batch-backend anthropic-batch:claude-sonnet-5-5 --workloads invoices,contracts,agent-fanout --plans direct,grouped+batch --prices bench/suite/prices.anthropic.json --budget 2` (results can take up to 24 h) | ~$1.1 |
-| why `cache_control` wrote no cache on four of five workloads | rerun one of them with a longer shared prefix, or inspect `usage.cache_creation_input_tokens` per call in `results/suite-api/<workload>.json`; not diagnosed yet | ~$0.2 |
+| ~~Batches API on invoices, contracts and agent-fanout~~ | done: [`results/suite-api/batch/`](../results/suite-api/batch/SUMMARY.md), $0.78 | – |
+| ~~why `cache_control` wrote no cache on four of five workloads~~ | done: shared prefixes (229–325 tokens) are under the 512-token minimum; see the diagnosis above | – |
+| explicit caching on a workload whose shared prefix is long enough in practice (a long system prompt or few-shot block), at scale | needs a workload with a prefix over 512 tokens besides `invoices` | ~$0.2 |
 | other providers | `--backend openai:<model>`, `--backend litellm:<model>` with the matching price table | depends |
 
 Still unproven after these: other providers and models, real workloads (all of these are synthetic and

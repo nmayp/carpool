@@ -406,14 +406,17 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   conversations because the baseline matched its own rerun only 72% of the time.
 - The first suite run was confounded by Claude Code's prompt cache across plans; `carpool replay` now
   isolates plans, and the rerun is the one reported.
-- **The same suite on the raw Anthropic API** (`results/suite-api/`, $4.43 in all; cost from reported `usage`
+- **The same suite on the raw Anthropic API** (`results/suite-api/`, $5.23 in all; cost from reported `usage`
   times a price table): routing to Haiku 5.5 again won on 4 of 5 workloads (−95% to −98%, quality equal to
   direct), and no retries were needed. Grouping saved less than through Claude Code (−10% to −71% against
   −32% to −84%) because the raw API has no ~1,100-token harness to amortise. `tickets` was not a fallback on
   the API (`grouped+dedup` −78% at 91%) where the CLI run lost 2–4 records; one run each, so treat it as noise
   until repeated. Explicit `cache_control` caching paid only on `invoices` (−70% → −79% warm); the API
-  reported no cache writes on the other four. The Batches API halved grouped cost but took 7–15× direct's
-  elapsed time, so the planner kept direct. LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
+  reported no cache writes on the other four because their shared prefixes (229–325 tokens) are under the
+  512-token minimum for Sonnet 5.5 (`results/suite-api/cache-prefix-tokens.json`; a padded prefix did cache,
+  `results/suite-api/cache-probe.json`); `carpool replay` now notes this. The Batches API, on all five
+  workloads (`results/suite-api/batch/`), cut cost 55–86% against direct at equal quality but took 7–16×
+  direct's elapsed time, so the planner kept direct (it chose the local compiled plan on `invoices`). LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
   all 33 calls logged and audited. Details: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026).
 
 ## Limits

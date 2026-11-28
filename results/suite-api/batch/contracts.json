@@ -1,0 +1,183 @@
+{
+  "workload": "contracts",
+  "records": {
+    "total": 48,
+    "held_out": 36,
+    "tuning": 12,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T16:06:36Z",
+    "workload_file": "bench/suite/data/contracts/workload.json",
+    "records_sha256": "cf19b3b88412a831e6ea0e768526f8da4437ee35868f27a45f825343638c1e6a",
+    "dataset": {
+      "generator": "bench/suite/generate.py contracts",
+      "seed": 303,
+      "records": 48,
+      "synthetic": true,
+      "kind": "long-context extraction",
+      "mock": {
+        "large": {
+          "overhead": 300,
+          "error_rate": 0.02,
+          "crowding": 0.002,
+          "ctx_error_per_k": 0.004,
+          "undetectable": 0.3
+        },
+        "small": {
+          "overhead": 300,
+          "error_rate": 0.08,
+          "crowding": 0.004,
+          "ctx_error_per_k": 0.008,
+          "undetectable": 0.3
+        }
+      },
+      "records_sha256": "674f22b9b3d34a943d58e70c728b90ba79a8ef8883d3cc443ec61bf7b41791a8"
+    },
+    "instructions_sha256": "e71b1fd28145f4864f36b8317fa1a99612b4bc3fbe05722606633dd58b7bbb9c",
+    "schema_sha256": "a5ec56b78930d6dd31b9c5500a1f8eb6e63d0888b1ac24d98e6af19eeaba5055",
+    "checks": [
+      {
+        "type": "grounded",
+        "fields": [
+          "supplier",
+          "effective_date",
+          "notice_days"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": null,
+      "batch": "anthropic-batch:claude-sonnet-5-5",
+      "settings": "carpool backend defaults (max_tokens 16000; provider-default effort)"
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": 3.0,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "d62919824f"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 36,
+      "correct": 36,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 36,
+      "unresolved": 0,
+      "requests": 36,
+      "retry_requests": 0,
+      "input_tokens": 87259,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 2074,
+      "cost_usd": 0.195258,
+      "cost_basis": "price table",
+      "local_seconds": 0.023,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.005424,
+      "wall_seconds": 5.636,
+      "elapsed_seconds": 5.636,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 36
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.9036,
+        1.0
+      ],
+      "regression_rate_upper": 0.0964,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+batch",
+      "cache_state": "none",
+      "n": 36,
+      "correct": 36,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 36,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 78044,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1967,
+      "cost_usd": 0.087879,
+      "cost_basis": "price table",
+      "local_seconds": 0.025,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002441,
+      "wall_seconds": 91.237,
+      "elapsed_seconds": 91.237,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.9036,
+        1.0
+      ],
+      "regression_rate_upper": 0.0964,
+      "saving_ci": [
+        0.5499,
+        0.5499
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+batch",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "elapsed 16.2x direct (allowed 3.0x)"
+        ]
+      }
+    ]
+  },
+  "mode": "live"
+}

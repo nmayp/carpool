@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 from .backends import estimate_tokens
+from .cache_minimums import cache_note
 from .extract import ExtractionResult, Record, build_prefix, build_prompt, extract, score
 from .pricing import PriceTable
 from .schema import Schema
@@ -411,6 +412,13 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
             rows.append(_row(plan, "warm", res2, w, prices, local_usd_per_hour, calib,
                              note="same backend right after the cold run: the cache was already filled"))
             results[(plan.name, "warm")] = res2
+    if any(p.cache for p in plans):
+        model = str(backends.describe.get("primary") or "")
+        note = cache_note(model, estimate_tokens(build_prefix(w.instructions, Schema(w.schema))))
+        if note:
+            for r in rows:
+                if r.cache_state in ("cold", "warm"):
+                    r.note = (r.note + "; " if r.note else "") + note
     base = results[("direct", "none")]
     base_ok = _correct_ids(base, w)
     ids = sorted(base.records)
@@ -592,6 +600,8 @@ def render(rep: dict) -> str:
     L += ["  ".join(v.ljust(w[i]) for i, v in enumerate(x)) for x in rows]
     L.append("")
     L.append(f"quality basis: {direct['quality_basis']}")
+    for n in dict.fromkeys(x for r in rep["rows"] for x in r["note"].split("; ") if x.startswith("shared prefix")):
+        L.append("note: " + n)
     if any(r["tokens_estimated"] for r in rep["rows"]):
         L.append("token counts are estimated (chars/4) for at least one backend")
     rec = rep["recommendation"]

@@ -1,0 +1,43 @@
+{
+  "model": "claude-sonnet-5-5",
+  "workload": "tickets",
+  "documented_minimum_tokens": 512,
+  "calls": [
+    {
+      "prefix": "as built",
+      "call": 1,
+      "prefix_chars": 956,
+      "input_tokens_total": 431,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 84
+    },
+    {
+      "prefix": "as built",
+      "call": 2,
+      "prefix_chars": 956,
+      "input_tokens_total": 431,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 94
+    },
+    {
+      "prefix": "padded",
+      "call": 1,
+      "prefix_chars": 5761,
+      "input_tokens_total": 1803,
+      "cache_write_tokens": 1699,
+      "cache_read_tokens": 0,
+      "output_tokens": 84
+    },
+    {
+      "prefix": "padded",
+      "call": 2,
+      "prefix_chars": 5761,
+      "input_tokens_total": 1803,
+      "cache_write_tokens": 0,
+      "cache_read_tokens": 1699,
+      "output_tokens": 84
+    }
+  ]
+}

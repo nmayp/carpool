@@ -268,3 +268,36 @@ def test_report_paths_are_relative(tmp_path, monkeypatch):
     assert display_path(tmp_path / "data" / "w.json") == "data/w.json"
     assert display_path("/elsewhere/dir/w.json") == "w.json"
     assert display_path(None) is None
+
+
+def test_cache_minimums_table_and_note():
+    from carpool.cache_minimums import cache_note, min_cache_tokens
+    assert min_cache_tokens("claude-sonnet-5-5") == 512
+    assert min_cache_tokens("anthropic:claude-haiku-5-5") == 512
+    assert min_cache_tokens("claude-sonnet-5") == 1024
+    assert min_cache_tokens("claude-haiku-4-5-20251001") == 4096
+    assert min_cache_tokens("gpt-x") is None
+    assert "under" in cache_note("claude-sonnet-5-5", 300) and "prompt-caching" in cache_note("claude-sonnet-5-5", 300)
+    assert cache_note("claude-sonnet-5-5", 600) == "" and cache_note("gpt-x", 1) == ""
+
+
+def test_replay_notes_short_cache_prefix():
+    import dataclasses
+    from carpool import replay as R
+    from carpool.workload import load_workload
+    w = load_workload("bench/suite/data/tickets/workload.json")
+    b = R.mock_backends(w)
+    b = dataclasses.replace(b, describe={**b.describe, "primary": "anthropic:claude-sonnet-5-5"})
+    rep = R.replay(w, [R.parse_plan("grouped+cache")], b)
+    cache_rows = [r for r in rep["rows"] if r["cache_state"] in ("cold", "warm")]
+    assert cache_rows and all("minimum for prompt caching" in r["note"] for r in cache_rows)
+    assert "note: shared prefix" in R.render(rep)
+
+
+def test_anthropic_cache_breakpoint_is_on_the_shared_prefix():
+    from carpool.backends import anthropic_messages
+    from carpool.types import CachedPrompt
+    m = anthropic_messages(CachedPrompt("PREFIX", "SUFFIX"), "1h")
+    assert m["system"] == [{"type": "text", "text": "PREFIX", "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
+    assert m["messages"] == [{"role": "user", "content": "SUFFIX"}]
+    assert "system" not in anthropic_messages("plain")

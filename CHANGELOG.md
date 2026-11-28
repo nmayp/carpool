@@ -10,6 +10,12 @@ Changelog started 27 November 2026.
   reported. `max_batch=1` is the per-record baseline with the same rules; `plain=True` is positional batch
   prompting. Options for dedup, prompt caching, compression, compiled code and model escalation
   (`docs/EXTRACT.md`).
+- `carpool audit`: read-only spend audit of usage logs or traces (carpool, OpenAI-style, Anthropic-style and
+  LiteLLM payloads). Spend by workflow with calls, tokens, cache use, latency, retries and errors; flags exact
+  duplicates, uncached repeated prefixes, costly retries, per-item fan-out and routing candidates; ranks
+  estimated savings with their basis, assumptions and evidence; keeps unknown costs unknown; writes no prompts,
+  responses or secrets by default. `--export-workload` turns a workflow's logs into a replay workload
+  (`docs/AUDIT.md`).
 - `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost
   assumption as a parameter. Fixture results from it are labelled as simulated.
 

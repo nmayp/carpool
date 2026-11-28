@@ -135,6 +135,15 @@ print(res.summary(), [r.id for r in res.unresolved])
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
 
+### Find expensive workflows
+
+```bash
+carpool audit usage.jsonl --prices prices.json --json audit.json
+```
+
+Read-only. Spend by workflow, plus ranked candidate savings (duplicates, uncached prefixes, retries, one call
+per item) with the evidence and assumptions behind each estimate. Details: [docs/AUDIT.md](docs/AUDIT.md).
+
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 
 ```bash

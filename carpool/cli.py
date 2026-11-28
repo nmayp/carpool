@@ -7,6 +7,7 @@
   carpool stats  results/run.json       # summarise a saved benchmark (bench/real.py output)
   carpool compile calls.jsonl --task "..." --out compiled/solve.py   # logged model calls -> a plain function
   carpool extract workload.json --backend mock --out results.jsonl   # bulk structured extraction
+  carpool audit usage.jsonl --prices prices.json --json audit.json    # read-only spend audit
 """
 from __future__ import annotations
 
@@ -275,6 +276,36 @@ def cmd_extract(a):
     return 1 if res.unresolved else 0
 
 
+def cmd_audit(a):
+    from .audit import audit, export_workload, load_calls, public, render_text
+    from .pricing import PriceTable
+
+    try:
+        calls, warnings = load_calls(a.logs)
+        prices = PriceTable.load(a.prices) if a.prices else None
+    except (OSError, ValueError, TypeError) as e:
+        sys.exit(f"carpool audit: {e}")
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    if not calls:
+        sys.exit("carpool audit: no calls found in the input")
+    rep = audit(calls, prices, group_size=a.group_size)
+    print(render_text(rep, top=a.top, snippets=a.show_snippets))
+    if a.json:
+        Path(a.json).write_text(json.dumps(public(rep, a.show_snippets), indent=2) + "\n")
+        print(f"\nwrote {a.json}", file=sys.stderr)
+    if a.export_workload:
+        if not a.out_dir:
+            sys.exit("carpool audit: --export-workload needs --out-dir")
+        try:
+            spec = export_workload(calls, a.export_workload, a.out_dir)
+        except ValueError as e:
+            sys.exit(f"carpool audit: {e}")
+        print(f"\nwrote {a.out_dir}/workload.json and records.jsonl ({spec['provenance']['records']} records). "
+              "These files contain prompt text from your logs. Expected answers are logged outputs: a replay "
+              "against them measures agreement with production, not accuracy.", file=sys.stderr)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -349,6 +380,17 @@ def main(argv=None):
     s.add_argument("--cache", action="store_true", help="mark the shared prefix for provider prompt caching")
     s.add_argument("--out", help="write results JSONL here (default: stdout)")
     s.set_defaults(fn=cmd_extract)
+
+    s = sub.add_parser("audit", help="read-only spend audit of usage logs or traces")
+    s.add_argument("logs", nargs="+", help="JSONL usage logs: carpool, OpenAI-style, Anthropic-style or LiteLLM payloads")
+    s.add_argument("--prices", help="price file (see carpool/pricing.py) for calls whose log has no cost")
+    s.add_argument("--json", help="also write the machine-readable report here")
+    s.add_argument("--top", type=int, default=10, help="candidates to show")
+    s.add_argument("--group-size", type=int, default=10, help="records per request assumed by fan-out estimates")
+    s.add_argument("--show-snippets", action="store_true", help="show the first 120 characters of shared prefixes, redacted")
+    s.add_argument("--export-workload", metavar="WORKFLOW", help="write this workflow's calls as a replay workload")
+    s.add_argument("--out-dir", help="directory for --export-workload")
+    s.set_defaults(fn=cmd_audit)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

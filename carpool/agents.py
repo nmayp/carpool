@@ -88,6 +88,7 @@ def parse_openai(d: dict) -> Completion:
         cache_write_tokens=u.get("cache_creation_input_tokens", 0) or 0,
         output_tokens=u.get("completion_tokens", 0) or 0,
         model=d.get("model", "") or "",
+        cost_usd=float(u.get("cost") or 0.0),  # OpenRouter and some gateways report the charge here
     )
 
 

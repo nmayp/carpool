@@ -184,7 +184,7 @@ class MockBackend:
 
 def make_backend(spec: str, **kw) -> Backend:
     """anthropic[:model] | anthropic-batch[:model] | claude-code[:model] | codex[:model] | gemini-cli[:model]
-    | openai:<model> | gemini:<model> | ollama:<model> | cmd:<shell command>"""
+    | openai:<model> | gemini:<model> | ollama:<model> | litellm:<model> | cmd:<shell command>"""
     from .agents import make_agent_backend
 
     b = make_agent_backend(spec)
@@ -196,6 +196,10 @@ def make_backend(spec: str, **kw) -> Backend:
     if spec == "anthropic" or spec.startswith("anthropic:"):
         model = spec.split(":", 1)[1] if ":" in spec else "claude-opus-5-5"
         return AnthropicBackend(model=model, **kw)
+    if spec.startswith("litellm:"):
+        from .gateway import make_litellm_backend
+
+        return make_litellm_backend(spec.split(":", 1)[1])
     if spec.startswith("cmd:"):
         return CommandBackend(spec[4:], **kw)
     raise ValueError(f"unknown backend '{spec}'. See `carpool --help` or carpool/agents.py for specs")

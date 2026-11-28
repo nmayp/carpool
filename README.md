@@ -154,6 +154,14 @@ Runs each plan on the same held-out records with the same validation and retries
 cheapest plan per correct record that meets your quality and latency thresholds, or direct calls when none
 does. Real backends print a cost estimate and wait for `--yes`. Details: [docs/REPLAY.md](docs/REPLAY.md).
 
+### Roll out through a gateway
+
+`carpool.gateway` plugs into LiteLLM (SDK or proxy): a backend, and a callback that logs usage for the audit.
+`carpool policy` and `carpool rollout` put a replayed plan on a share of traffic, report realized cost and
+quality against a direct-call control arm, and switch back to direct calls by hand, by guard or with
+`CARPOOL_KILL_SWITCH=1`. Offline walk-through: `python examples/gateway/end_to_end.py`. Details:
+[docs/GATEWAY.md](docs/GATEWAY.md).
+
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 
 ```bash

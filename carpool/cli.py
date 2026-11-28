@@ -9,6 +9,8 @@
   carpool extract workload.json --backend mock --out results.jsonl   # bulk structured extraction
   carpool audit usage.jsonl --prices prices.json --json audit.json    # read-only spend audit
   carpool replay workload.json --backend mock --plans direct,grouped,grouped+cache   # compare execution plans
+  carpool policy set|disable|enable|list ...  /  carpool rollout run|report|feedback ...   # gradual rollout
+  carpool mock-gateway workload.json --port 4010   # local OpenAI-compatible endpoint (simulated model)
 """
 from __future__ import annotations
 
@@ -383,6 +385,92 @@ def cmd_replay(a):
     return 0
 
 
+def _rollout_backends(a, w):
+    if a.backend == "mock":
+        from .replay import mock_backends
+
+        return mock_backends(w)
+    from .replay import Backends
+    from .workload import make_extract_backend
+
+    return Backends(primary=lambda: make_extract_backend(a.backend, w),
+                    cheap=(lambda: make_extract_backend(a.cheap_backend, w)) if a.cheap_backend else None,
+                    batch=(lambda: make_extract_backend(a.batch_backend, w)) if a.batch_backend else None,
+                    describe={"primary": a.backend})
+
+
+def cmd_policy(a):
+    from .rollout import Policy, PolicyStore
+
+    store = PolicyStore(a.store)
+    try:
+        if a.action == "set":
+            p = store.set(Policy(a.workflow, a.plan, a.rollout, True, a.max_unresolved, a.max_check_pass_drop,
+                                 a.min_records_for_guard, a.source or ""))
+            print(f"{p.workflow}: {p.plan} for {p.rollout_pct:g}% of records (guard after "
+                  f"{p.min_records_for_guard} records)")
+        elif a.action == "disable":
+            store.disable(a.workflow, a.reason or "disabled by hand")
+            print(f"{a.workflow}: disabled; every record goes to direct calls")
+        elif a.action == "enable":
+            store.enable(a.workflow)
+            print(f"{a.workflow}: enabled")
+        else:
+            for p in store.all().values():
+                state = "on " if p.enabled else "OFF"
+                print(f"{state} {p.workflow:24s} {p.plan:24s} {p.rollout_pct:5.1f}%  {p.disabled_reason}")
+    except (KeyError, ValueError) as e:
+        sys.exit(f"carpool policy: {e}")
+
+
+def cmd_rollout(a):
+    from .rollout import PolicyStore, record_feedback, render_report, report, run_workflow
+    from .workload import load_workload
+
+    if a.action == "report":
+        rep = report(a.target)
+        print(render_report(rep))
+        if a.json:
+            Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
+        return 0
+    if a.action == "feedback":
+        rows = [json.loads(l) for l in Path(a.target).read_text().splitlines() if l.strip()]
+        for r in rows:
+            record_feedback(a.log, r["workflow"], str(r["id"]), bool(r["correct"]), r.get("note", ""))
+        print(f"recorded {len(rows)} feedback lines in {a.log}")
+        return 0
+    if not a.workflow:
+        sys.exit("carpool rollout run: --workflow is required")
+    if a.backend != "mock" and not a.yes:
+        sys.exit("carpool rollout run: real backends spend money; re-run with --yes")
+    w = load_workload(a.target, a.records)
+    res = run_workflow(a.workflow, w, _rollout_backends(a, w), PolicyStore(a.store), a.log, workers=a.workers)
+    for arm, s in res.arms.items():
+        print(f"{arm:28s} {s['records']:5d} records  ok {s['ok']}  unresolved {s['unresolved']}  "
+              f"requests {s['requests']}  ${s['cost_usd']:.4f}")
+    for e in res.events:
+        print(f"EVENT: {e['event']}: {e['reason']}")
+    if a.out:
+        Path(a.out).write_text("\n".join(json.dumps({"id": r.id, "status": r.status, "data": r.data})
+                                          for r in res.results.values()) + "\n")
+    return 0
+
+
+def cmd_mock_gateway(a):
+    import time as _time
+
+    from .mock_gateway import gateway_for_workload
+    from .workload import load_workload
+
+    gw = gateway_for_workload(load_workload(a.workload), port=a.port, log_path=a.log, host=a.host).start()
+    print(f"mock gateway on {gw.url} (models: mock-large, mock-small; simulated, no provider calls). Ctrl-C stops it.")
+    try:
+        while True:
+            _time.sleep(3600)
+    except KeyboardInterrupt:
+        gw.stop()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -501,6 +589,42 @@ def main(argv=None):
     s.add_argument("--sleep", action="store_true", help="mock: really wait out simulated latency")
     s.add_argument("--json", help="write the full report here")
     s.set_defaults(fn=cmd_replay)
+
+    s = sub.add_parser("policy", help="per-workflow rollout policies")
+    s.add_argument("action", choices=["set", "disable", "enable", "list"])
+    s.add_argument("workflow", nargs="?")
+    s.add_argument("--store", default="carpool-policies.json")
+    s.add_argument("--plan", default="grouped")
+    s.add_argument("--rollout", type=float, default=10.0, help="percent of records in the policy arm")
+    s.add_argument("--max-unresolved", type=float, default=0.05)
+    s.add_argument("--max-check-pass-drop", type=float, default=0.02)
+    s.add_argument("--min-records-for-guard", type=int, default=50)
+    s.add_argument("--source", help="what justified it, e.g. the replay report path")
+    s.add_argument("--reason")
+    s.set_defaults(fn=cmd_policy)
+
+    s = sub.add_parser("rollout", help="run a workflow under its policy, or report realized results")
+    s.add_argument("action", choices=["run", "report", "feedback"])
+    s.add_argument("target", help="run: workload JSON · report: realized log · feedback: JSONL of {workflow, id, correct}")
+    s.add_argument("--workflow")
+    s.add_argument("--records")
+    s.add_argument("--store", default="carpool-policies.json")
+    s.add_argument("--log", default="carpool-realized.jsonl")
+    s.add_argument("--backend", default="mock")
+    s.add_argument("--cheap-backend")
+    s.add_argument("--batch-backend")
+    s.add_argument("--workers", type=int, default=8)
+    s.add_argument("--yes", action="store_true")
+    s.add_argument("--out", help="run: write results JSONL here")
+    s.add_argument("--json", help="report: also write JSON here")
+    s.set_defaults(fn=cmd_rollout)
+
+    s = sub.add_parser("mock-gateway", help="serve a simulated OpenAI-compatible endpoint for a workload")
+    s.add_argument("workload")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=4010)
+    s.add_argument("--log", help="append a usage line per request here (for carpool audit)")
+    s.set_defaults(fn=cmd_mock_gateway)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

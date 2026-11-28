@@ -23,6 +23,17 @@ Changelog started 27 November 2026.
   Costs include retries, cache operations, every routed model and optional local time. Recommends the cheapest
   plan per correct record that meets quality, regression, unresolved and latency thresholds, else direct calls.
   Prints a cost estimate and waits for `--yes` before real calls (`docs/REPLAY.md`).
+- LiteLLM integration (`carpool.gateway`, optional `litellm` extra): `LiteLLMBackend` / `--backend litellm:<model>`
+  for the SDK and the proxy, with workflow metadata, explicit `cache_control` and LiteLLM-reported cost;
+  `CarpoolUsageLogger`, a LiteLLM callback that writes hash-only usage lines for `carpool audit`; a proxy
+  config and an offline proxy smoke test (`integrations/litellm/`).
+- Rollout (`carpool policy`, `carpool rollout`): per-workflow policies with a rollout share, stable hash
+  assignment to a policy arm and a direct-call control arm, realized cost, unresolved, check-pass, latency
+  and feedback-accuracy reports per arm, a guard that disables a policy that does worse, `policy disable`
+  and `CARPOOL_KILL_SWITCH` to return to direct calls.
+- `carpool mock-gateway`: a local OpenAI-compatible endpoint backed by the simulated model, and
+  `examples/gateway/end_to_end.py`, which runs audit, replay, rollout and switch-off through it
+  (`docs/GATEWAY.md`). OpenAI-compatible responses that report `usage.cost` now carry that cost.
 - Prompt caching in the Anthropic backends (`cache_control` on the shared prefix, cache writes reported) and
   a separate system message for the shared prefix in OpenAI-compatible calls.
 - `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost

@@ -419,11 +419,24 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   direct's elapsed time, so the planner kept direct (it chose the local compiled plan on `invoices`). LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
   all 33 calls logged and audited. Details: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026).
 
+- **Real, labelled public data on the raw API** (`results/real-api/`, about $12 in all; details in
+  [BENCHMARKS.md](BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026)): contract clauses (CUAD), 150-intent
+  classification with out-of-scope (CLINC150), function calling (BFCL simple) and WildChat traffic. The
+  planner kept direct on CLINC150 (grouping −80% cost but 3 records lower, the same as Banking77) and kept the
+  baseline on WildChat chat (Haiku as good as Sonnet in 20% of 40 conversations,
+  `results/real-api/wildchat/convo-replay.json`). It chose grouping on BFCL (−38%, 101 vs 100 of 105,
+  `results/real-api/bfcl-simple/bfcl-simple.json`), where routing to Haiku lost 8 points (92 vs 100). On CUAD,
+  grouping saved ~10% and its quality edge (63 vs 62) is inside run-to-run noise (a second direct run scored
+  59, `results/real-api/cuad/diagnostic-direct-sonnet.json`). Validation and retries did fire on real data (CUAD,
+  BFCL routed, WildChat triage: `results/real-api/wildchat/triage-replay.json`, 7 retry requests and 2
+  unresolved in direct, 23 and 0 in grouped), but every rejection that could be itemised was an unparseable
+  reply, never a wrong value: no `grounded`, `one_of` or `tool_call` check caught an incorrect answer.
+
 ## Limits
 
 - Three setups: Claude Code with Claude Sonnet 5.5, the Anthropic API directly (§14), and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and
   OpenAI-compatible backends are implemented and unit-tested against recorded payloads, but not benchmarked.
 - USD is list price from the CLI. Cache state varies between runs: a cold first run costs more, which is why
   repeats are reported separately rather than averaged.
-- 24 and 48 tasks per set, with short extractive answers. Long-form or open-ended answers are untested.
+- 24 and 48 tasks per set, with short extractive answers on the synthetic sets, and 40–140 held-out records on the real ones, one run each.
 - The ops24 tasks were written by the authors. SQuAD is public but easy for current models.

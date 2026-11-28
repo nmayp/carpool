@@ -327,6 +327,54 @@ What these runs show:
 - **Caching helps only when the same prefix comes back within the TTL** (the warm rows). Claude Code caches
   on its own, so `cache` cold adds little here.
 
+## Real data on the Anthropic API (28 Nov 2026)
+
+Four public, labelled or realistic datasets, run through `carpool replay` (and, for WildChat, the audit,
+conversation replay, rollout and drift tools) on the raw Anthropic API: Sonnet 5.5 as the main model, Haiku 5.5
+as the cheap one, `bench/suite/prices.anthropic.json`, one run each. Per-dataset write-ups, raw reports and the
+licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $12 (the
+$20 hard stop was not approached), including a discarded BFCL run and about $2.9 that is an estimate (the API
+backend does not meter judge calls).
+
+| dataset (licence) | held out | direct | planner's pick | cost per correct vs direct | quality, pick vs direct | retries / unresolved in the picked plan |
+|---|---|---|---|---|---|---|
+| CUAD contract clauses (CC BY 4.0) | 102 | 62 (60.8%) | `grouped+dedup` | −9.9% [−19%, +1%] | 63 vs 62 | 0 / 0 |
+| CLINC150 intents + out-of-scope (CC BY 3.0) | 138 | 132 (95.7%) | **direct** (no cheaper plan held quality) | grouped −79.7%, routed −98.5% were rejected | grouped 129, routed 129 (−3 each) | 0 / 0 |
+| BFCL v3 simple function calls (Apache 2.0) | 105 | 100 (95.2%) | `grouped` | −37.7% [−40%, −36%] | 101 vs 100 | 0 / 0 |
+| WildChat conversations (ODC-BY), 40 | 40 | baseline | **baseline** | Haiku −94.7%, `history:2` −1.6% were rejected | Haiku as good in only 20% of conversations | – |
+| WildChat triage, no labels | 136 | 134 pass checks | `routed` | −94.6% | 136 vs 134 pass checks (not accuracy) | 0 / 0 |
+
+What the real data showed, losses included:
+
+- **Grouping is not a free win on real data.** It was neutral on CUAD (a 3-record swing is inside the run-to-run
+  noise: a rerun of direct alone scored 59 against 62) and saved only ~10%, because 2,900-character excerpts
+  dominate each request. It held quality on BFCL (−38%). On CLINC150 it lost 3 records of 138 (−80% cost), the
+  same direction as Banking77 (3 of 96, −85%): on fine-grained classification the planner kept direct on both.
+- **Routing to Haiku 5.5 was not safe everywhere.** It lost 7.6 points on BFCL (92 vs 100; 9 regressions, 1
+  improvement) and 2 points on CLINC150, held quality within noise on CUAD (59 vs 62), and in WildChat
+  conversations Haiku's answer was as good as Sonnet's in only 20% of 40 (32 losses). The planner rejected it on
+  every set where quality was measured against labels or a judge. It looked best exactly where the task was
+  least checkable (triage, 100% check pass, no labels).
+- **Validation and retries fired on 3 of the 4 record datasets, and recovered most of what they touched, but never because of a
+  wrong value.** CUAD: 1 retry request in `direct`, 1 in `routed`; a second direct run retried 2 records and
+  left 1 unresolved. BFCL: 2 retry requests, only in `routed`. WildChat triage: `direct` 7 retry requests and
+  2 unresolved, `grouped` 23 retry requests and 0 unresolved; in a rerun 6 of 7 retried records recovered.
+  CLINC150: none. Where rejections can be itemised (the CUAD and triage reruns, 13 rejections) every one was an
+  **unparseable reply**, not a failed `grounded` or `one_of` check; the models copied spans verbatim (0 of 408
+  CUAD answers were not verbatim). The checks therefore did not catch a single wrong value: CUAD's misses were
+  span boundaries (19 longer than the lawyers' span, 7 shorter) and null-versus-span disagreements, and BFCL's
+  were valid calls with the wrong normalisation or scale. Retries paid for transport-level failures (malformed
+  JSON), which direct and grouped plans share.
+- **Exact-match scoring on real labels is strict.** CUAD and BFCL numbers use one gold answer per record (BFCL's
+  leaderboard accepts alternatives; this conversion keeps only the unambiguous 173 of 400 records and says so).
+  The same strictness applies to every plan, but absolute accuracy is lower than a lenient metric would give.
+- **Noise matters at this size.** At 100–140 records, differences of 1–3 records are not evidence; CUAD's
+  `grouped+dedup` recommendation is one such case and I would not act on it.
+- **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
+  prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no
+  cost; `drift check` said OK but had no history to compare against (one run, one day); and `carpool rollout`
+  reported no cost because the raw API backend reports none and the command takes no price table.
+
 ## Still to run
 
 Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API
@@ -339,6 +387,6 @@ key for the command (`ANTHROPIC_API_KEY`; with a key tied to a workspace, no ext
 | explicit caching on a workload whose shared prefix is long enough in practice (a long system prompt or few-shot block), at scale | needs a workload with a prefix over 512 tokens besides `invoices` | ~$0.2 |
 | other providers | `--backend openai:<model>`, `--backend litellm:<model>` with the matching price table | depends |
 
-Still unproven after these: other providers and models, real workloads (all of these are synthetic and
-easy enough that no plan needed a retry), more than ~100 held-out records per workload, and production
+Still unproven after these: other providers and models, real workloads from your own traffic (the public sets above
+are real but small and replayed), more than ~100 held-out records per workload, repeated runs to put an interval on run-to-run noise, and production
 effects such as warm caches, rate limits and batch queue times.

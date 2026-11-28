@@ -369,7 +369,8 @@ fewer requests. They work on different costs, so you can use both.
 - [x] Read-only spend audit, replay planner, LiteLLM integration and gradual rollout (offline-tested; [docs/BENCHMARKS.md](docs/BENCHMARKS.md))
 - [x] Live measurements of the suite through Claude Code, Sonnet 5.5 and Haiku 5.5 ([results](docs/BENCHMARKS.md#live-measurements-28-nov-2026))
 - [x] The same on the raw Anthropic API, with explicit caching (and why it needs a prefix over 512 tokens), the Batches API (all five workloads) and the LiteLLM proxy ([results](docs/BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026))
-- [ ] Other providers and more real workloads ([commands and budgets](docs/BENCHMARKS.md#still-to-run))
+- [x] Real, labelled public data on the raw API: CUAD, CLINC150, BFCL and WildChat traffic, losses included; validation and retries fired, but never on a wrong value ([results](docs/BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026))
+- [ ] Other providers and workloads from your own traffic ([commands and budgets](docs/BENCHMARKS.md#still-to-run))
 - [ ] Find out why plugins with any hook on the subagent tool fanned out in 1 of 14 runs (against 6 of 8 without), even a hook that does nothing ([results](docs/RESULTS.md#10-is-it-just-having-a-hook-registered))
 
 ## 8. Contributing

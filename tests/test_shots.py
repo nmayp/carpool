@@ -51,3 +51,27 @@ def test_lever_uses_only_tuning_records_and_sends_examples():
     assert sent[0].count("Example output:") == 2
     # the held-out record's own answer must never be among the examples
     assert sent[0].count("my card still has not arrived") == 1
+
+
+def test_cheap_single_with_shots_plan_runs_offline_through_replay():
+    """`direct+routed+shots:4`: the cheap model answers one record per request with examples; failures escalate."""
+    from tests.test_replay import workload
+    from carpool.replay import mock_backends, replay
+
+    w = workload(60)
+    plan = parse_plan("direct+routed+shots:4")
+    assert plan.routed == "cascade" and ("shots", "4") in plan.levers
+    rep = replay(w, [plan], mock_backends(w))
+    row = next(r for r in rep["rows"] if r["plan"] == "direct+routed+shots:4")
+    assert row["n"] == rep["records"]["held_out"] and row["requests"] >= row["n"]
+    assert set(row["models"]) >= {"mock-small"}  # the cheap model answered first
+
+
+def test_shots_without_tuning_records_is_an_error():
+    from tests.test_replay import workload
+    from carpool.replay import mock_backends, replay
+
+    import pytest
+
+    with pytest.raises(ValueError, match="shots needs labelled tuning records"):
+        replay(workload(40), [parse_plan("direct+shots:2")], mock_backends(workload(40)), holdout=1.0)

@@ -1,0 +1,150 @@
+{
+  "calls": 4103,
+  "workflows": 2,
+  "cost_usd_known": 0,
+  "cost_unknown_calls": 4103,
+  "cost_basis": {
+    "unknown": 4103
+  },
+  "price_source": null,
+  "period": {
+    "first": "2023-04-09T10:30:58Z",
+    "last": "2024-04-26T22:52:01Z"
+  },
+  "by_workflow": [
+    {
+      "workflow": "wildchat-multi-turn",
+      "calls": 1903,
+      "models": {
+        "gpt-3.5-turbo-0301": 686,
+        "gpt-4-0314": 231,
+        "gpt-3.5-turbo-0613": 598,
+        "gpt-4-1106-preview": 150,
+        "gpt-3.5-turbo-0125": 61,
+        "gpt-4-0125-preview": 177
+      },
+      "input_tokens": 732711,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 478836,
+      "tokens_unknown_calls": 0,
+      "cost_usd_known": 0,
+      "cost_unknown_calls": 1903,
+      "cost_basis": {
+        "unknown": 1903
+      },
+      "latency_p50_s": null,
+      "latency_p95_s": null,
+      "latency_known_calls": 0,
+      "retries": 0,
+      "retry_cost_usd": 0,
+      "errors": 0,
+      "items": 1903,
+      "duplicate_calls": 24,
+      "shared_prefix_tokens": 53,
+      "shared_prefix_share": 0.014,
+      "first_ts": "2023-04-09T10:38:51Z",
+      "last_ts": "2024-04-26T22:52:01Z"
+    },
+    {
+      "workflow": "wildchat-single-turn",
+      "calls": 2200,
+      "models": {
+        "gpt-3.5-turbo-0301": 360,
+        "gpt-4-0314": 257,
+        "gpt-3.5-turbo-0613": 930,
+        "gpt-4-1106-preview": 155,
+        "gpt-3.5-turbo-0125": 286,
+        "gpt-4-0125-preview": 212
+      },
+      "input_tokens": 833106,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1047422,
+      "tokens_unknown_calls": 0,
+      "cost_usd_known": 0,
+      "cost_unknown_calls": 2200,
+      "cost_basis": {
+        "unknown": 2200
+      },
+      "latency_p50_s": null,
+      "latency_p95_s": null,
+      "latency_known_calls": 0,
+      "retries": 0,
+      "retry_cost_usd": 0,
+      "errors": 0,
+      "items": 2182,
+      "duplicate_calls": 241,
+      "shared_prefix_tokens": 174,
+      "shared_prefix_share": 0.288,
+      "first_ts": "2023-04-09T10:30:58Z",
+      "last_ts": "2024-04-26T22:46:39Z"
+    }
+  ],
+  "candidates": [
+    {
+      "workflow": "wildchat-single-turn",
+      "kind": "exact duplicates",
+      "usd": null,
+      "tokens": 188836,
+      "confidence": "medium",
+      "basis": "cost of every repeat of an identical request (same model, same prompt) after the first",
+      "assumptions": [
+        "repeats are not intentional resampling (temperature > 0 for diversity)",
+        "a cached response is acceptable for a repeat",
+        "241 repeat(s) have unknown cost"
+      ],
+      "evidence": {
+        "duplicate_calls": 241,
+        "distinct_prompts_repeated": 143
+      },
+      "next_step": "carpool replay <workload> --plans direct,dedup  (dedup=True in carpool.extract)",
+      "rank": 1
+    },
+    {
+      "workflow": "wildchat-multi-turn",
+      "kind": "exact duplicates",
+      "usd": null,
+      "tokens": 3353,
+      "confidence": "medium",
+      "basis": "cost of every repeat of an identical request (same model, same prompt) after the first",
+      "assumptions": [
+        "repeats are not intentional resampling (temperature > 0 for diversity)",
+        "a cached response is acceptable for a repeat",
+        "24 repeat(s) have unknown cost"
+      ],
+      "evidence": {
+        "duplicate_calls": 24,
+        "distinct_prompts_repeated": 17
+      },
+      "next_step": "carpool replay <workload> --plans direct,dedup  (dedup=True in carpool.extract)",
+      "rank": 2
+    },
+    {
+      "workflow": "wildchat-multi-turn",
+      "kind": "model routing",
+      "usd": null,
+      "tokens": null,
+      "confidence": "low",
+      "basis": "short outputs at volume are often handled by a smaller model; the saving depends on how many records the small model gets right, which only a replay measures",
+      "assumptions": [
+        "a cheaper model exists for this task",
+        "failures can be detected and escalated (checks)"
+      ],
+      "evidence": {
+        "calls": 1903,
+        "median_output_tokens": 173,
+        "models": {
+          "gpt-3.5-turbo-0301": 686,
+          "gpt-4-0314": 231,
+          "gpt-3.5-turbo-0613": 598,
+          "gpt-4-1106-preview": 150,
+          "gpt-3.5-turbo-0125": 61,
+          "gpt-4-0125-preview": 177
+        }
+      },
+      "next_step": "carpool replay <workload> --plans direct,grouped,routed",
+      "rank": 3
+    }
+  ]
+}

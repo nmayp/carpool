@@ -1,0 +1,1140 @@
+{
+ "summary": {
+  "backend": "anthropic:claude-sonnet-5-5",
+  "records": 136,
+  "correct": 135,
+  "retried_records": 7,
+  "unresolved": 1,
+  "rejection_kinds": {
+   "unparseable reply": 9
+  },
+  "reply_shapes": {
+   "json array": {
+    "replies": 130,
+    "median_output_tokens": 55
+   },
+   "fenced code block": {
+    "replies": 5,
+    "median_output_tokens": 53
+   },
+   "starts like JSON but does not parse (truncated or malformed)": {
+    "replies": 8,
+    "median_output_tokens": 133
+   },
+   "prose (does not start with JSON)": {
+    "replies": 1,
+    "median_output_tokens": 139
+   }
+  },
+  "field_outcomes": {},
+  "cost_usd": 0.293,
+  "cost_basis": "price table",
+  "requests": 144
+ },
+ "records": [
+  {
+   "id": "wt-000",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-001",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-002",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-004",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-007",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-009",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-010",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-011",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-012",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-013",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-014",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-016",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-017",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-021",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-023",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-024",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-025",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-027",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-028",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-031",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-033",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-034",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-036",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-037",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-041",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-042",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-043",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-044",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-045",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-046",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-047",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-048",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-050",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-051",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-054",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-056",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-057",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-059",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-062",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-063",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-064",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-065",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-066",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-067",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-068",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-069",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-070",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-071",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-072",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-073",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-074",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-077",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-078",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-083",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-084",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-085",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-086",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-087",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-088",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-089",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-090",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-091",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-092",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-093",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-094",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-095",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-096",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-098",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-099",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-103",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-104",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-105",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-106",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-108",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-110",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-113",
+   "status": "unresolved",
+   "attempts": 3,
+   "rejected_errors": [
+    "attempt 1: unparseable reply",
+    "attempt 2: unparseable reply",
+    "attempt 3: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": false
+  },
+  {
+   "id": "wt-115",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-116",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-118",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-119",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-120",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-121",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-122",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-123",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-126",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-130",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-132",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-135",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-137",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-138",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-139",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-140",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-141",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-143",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-144",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-146",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-147",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-150",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-156",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-158",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-160",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-161",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-162",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-164",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-165",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-167",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-168",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-169",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-170",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-171",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-173",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-175",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-178",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-179",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-183",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-184",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-185",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-187",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-189",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-190",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-192",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-193",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-196",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-197",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-198",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-199",
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-201",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-202",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-203",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-205",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-206",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-207",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-209",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-211",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-218",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  },
+  {
+   "id": "wt-219",
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {},
+   "correct": true
+  }
+ ]
+}

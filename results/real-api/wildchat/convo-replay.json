@@ -1,0 +1,295 @@
+{
+  "workload": "wildchat-convos",
+  "kind": "conversations",
+  "conversations": {
+    "total": 40,
+    "held_out": 40,
+    "tuning": 0,
+    "holdout_fraction": 1.0,
+    "seed": 0
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "run_at": "2026-11-28T16:56:03Z",
+    "workload_file": "bench/suite/data/wildchat/convos.json",
+    "dataset": {
+      "source": "allenai/WildChat-1M train split via datasets-server.huggingface.co",
+      "license": "ODC-BY 1.0",
+      "citation": "Zhao et al. 2024 (WildChat, ICLR)",
+      "synthetic": false,
+      "kind": "public chat traffic replay (not production)",
+      "generator": "bench/suite/real_wildchat.py",
+      "seed": 11,
+      "rows_read": 6000,
+      "conversations_kept": 2821,
+      "records_sha256": "b6a9257428aa290e5d7ec9760c50b4d50665d5f1f41e977a1a1837b567a55ce3",
+      "conversations": 40
+    },
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": "anthropic:claude-haiku-5-5"
+    },
+    "judge": {
+      "name": "anthropic:claude-sonnet-5-5",
+      "both_orders": true,
+      "calibration": {
+        "judge": "claude-lean:claude-sonnet-5-5",
+        "n": 80,
+        "agreement_3way": 0.75,
+        "agreement_3way_ci": [
+          0.6452,
+          0.8319
+        ],
+        "agreement_noninferiority": 0.8375,
+        "agreement_noninferiority_ci": [
+          0.7416,
+          0.9025
+        ],
+        "agreement_without_ties": 0.9057,
+        "pairs_without_ties": 53,
+        "kappa": 0.6198,
+        "confusion_human_by_judge": {
+          "A": {
+            "A": 24,
+            "B": 4,
+            "tie": 6
+          },
+          "B": {
+            "A": 1,
+            "B": 24,
+            "tie": 3
+          },
+          "tie": {
+            "A": 2,
+            "B": 4,
+            "tie": 12
+          }
+        },
+        "order_inconsistent_rate": 0.0875,
+        "judge_calls": 160,
+        "judge_cost_usd": 1.493454,
+        "source": "lmsys/mt_bench_human_judgments (CC BY 4.0), human split, turn 1, 80 pairs, seed 0"
+      }
+    },
+    "judge_cost_usd": 0.0,
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "cache_isolation": "per-plan run tag in every prompt",
+    "thresholds": {
+      "min_noninferior": 0.8,
+      "max_gap_to_noise_floor": 0.05,
+      "min_noninferior_without_floor": 0.9,
+      "use_bounds": false,
+      "min_saving": 0.05,
+      "max_elapsed_ratio": null,
+      "min_conversations": 30,
+      "min_judge_agreement": 0.7,
+      "allow_uncalibrated_judge": false,
+      "allow_warm": false
+    }
+  },
+  "rows": [
+    {
+      "plan": "baseline",
+      "cache_state": "none",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 26152,
+      "cached_input_tokens": 0,
+      "output_tokens": 43663,
+      "cost_usd": 0.488934,
+      "cost_per_conversation": 0.01222335,
+      "saving": 0.0,
+      "elapsed_seconds": 69.28,
+      "wins": 0,
+      "ties": 0,
+      "losses": 0,
+      "inconsistent": 0,
+      "noninferior": null,
+      "noninferior_ci": null,
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "baseline (rerun)",
+      "cache_state": "none",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 26232,
+      "cached_input_tokens": 0,
+      "output_tokens": 42461,
+      "cost_usd": 0.477074,
+      "cost_per_conversation": 0.01192685,
+      "saving": 0.0243,
+      "elapsed_seconds": 68.31,
+      "wins": 10,
+      "ties": 25,
+      "losses": 5,
+      "inconsistent": 18,
+      "noninferior": 0.875,
+      "noninferior_ci": [
+        0.7389,
+        0.9454
+      ],
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "model:cheap",
+      "cache_state": "none",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 26152,
+      "cached_input_tokens": 0,
+      "output_tokens": 46839,
+      "cost_usd": 0.026035,
+      "cost_per_conversation": 0.00065087,
+      "saving": 0.9468,
+      "elapsed_seconds": 44.91,
+      "wins": 1,
+      "ties": 7,
+      "losses": 32,
+      "inconsistent": 5,
+      "noninferior": 0.2,
+      "noninferior_ci": [
+        0.105,
+        0.3476
+      ],
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "history:2",
+      "cache_state": "none",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 25022,
+      "cached_input_tokens": 0,
+      "output_tokens": 43096,
+      "cost_usd": 0.481004,
+      "cost_per_conversation": 0.0120251,
+      "saving": 0.0162,
+      "elapsed_seconds": 66.74,
+      "wins": 13,
+      "ties": 16,
+      "losses": 11,
+      "inconsistent": 8,
+      "noninferior": 0.725,
+      "noninferior_ci": [
+        0.5716,
+        0.8389
+      ],
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "cache",
+      "cache_state": "cold",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 26192,
+      "cached_input_tokens": 0,
+      "output_tokens": 42400,
+      "cost_usd": 0.476384,
+      "cost_per_conversation": 0.0119096,
+      "saving": 0.0257,
+      "elapsed_seconds": 67.8,
+      "wins": 6,
+      "ties": 24,
+      "losses": 10,
+      "inconsistent": 20,
+      "noninferior": 0.75,
+      "noninferior_ci": [
+        0.5981,
+        0.8581
+      ],
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": ""
+    },
+    {
+      "plan": "cache",
+      "cache_state": "warm",
+      "n": 40,
+      "requests": 40,
+      "input_tokens": 26192,
+      "cached_input_tokens": 0,
+      "output_tokens": 42175,
+      "cost_usd": 0.474134,
+      "cost_per_conversation": 0.01185335,
+      "saving": 0.0303,
+      "elapsed_seconds": 70.77,
+      "wins": 14,
+      "ties": 19,
+      "losses": 7,
+      "inconsistent": 15,
+      "noninferior": 0.825,
+      "noninferior_ci": [
+        0.6805,
+        0.9125
+      ],
+      "failed": 0,
+      "judge_cost_usd": 0.0,
+      "grades": null,
+      "note": "same backends right after the cold run"
+    }
+  ],
+  "recommendation": {
+    "verdicts": [
+      {
+        "plan": "model:cheap",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 20% of conversations, need 82% (noise floor 88% minus 5%)"
+        ]
+      },
+      {
+        "plan": "history:2",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 72% of conversations, need 82% (noise floor 88% minus 5%)",
+          "saves 1.6% (need 5%)"
+        ]
+      },
+      {
+        "plan": "cache",
+        "cache_state": "cold",
+        "qualifies": false,
+        "reasons": [
+          "as good as the baseline in 75% of conversations, need 82% (noise floor 88% minus 5%)",
+          "saves 2.6% (need 5%)"
+        ]
+      },
+      {
+        "plan": "cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "saves 3.0% (need 5%)",
+          "warm-cache row"
+        ]
+      }
+    ],
+    "noise_floor": {
+      "noninferior": 0.875,
+      "wins": 10,
+      "ties": 25,
+      "losses": 5
+    },
+    "plan": "baseline",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper configuration was judged as good often enough; keep the baseline"
+  }
+}

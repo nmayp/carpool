@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 
 from carpool.extract import _norm, extract, same_value
@@ -60,6 +61,33 @@ def recompute(path: str, workload: str) -> None:
     print(json.dumps(d["summary"], indent=1))
 
 
+def reply_shape(text: str) -> str:
+    """What a raw reply looks like, without keeping its text."""
+    t = (text or "").strip()
+    if not t:
+        return "empty"
+    try:
+        v = json.loads(t)
+        return "json array" if isinstance(v, list) else "json, not an array"
+    except ValueError:
+        pass
+    if "```" in t:
+        return "fenced code block"
+    if t[0] in "[{":
+        return "starts like JSON but does not parse (truncated or malformed)"
+    return "prose (does not start with JSON)"
+
+
+def rejection_kinds(out: list[dict]) -> dict:
+    kinds: dict[str, int] = {}
+    for o in out:
+        for e in o["rejected_errors"]:
+            k = re.sub(r"^attempt \d+: ", "", e)
+            k = k if len(k) < 60 else k[:60]
+            kinds[k] = kinds.get(k, 0) + 1
+    return dict(sorted(kinds.items(), key=lambda kv: -kv[1]))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("workload")
@@ -70,6 +98,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--prices")
     ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--redact", action="store_true",
+                    help="keep no record text: drop answers and expected values, reduce rejection messages to their kind")
     ap.add_argument("--recompute", action="store_true", help="re-derive failure kinds from OUT.json, no calls")
     a = ap.parse_args()
     if a.recompute:
@@ -80,7 +110,15 @@ def main() -> int:
     if not a.yes:
         print(f"would run {len(held)} direct requests on {a.backend}; add --yes")
         return 2
-    be = make_extract_backend(a.backend, w)
+    be0 = make_extract_backend(a.backend, w)
+    shapes: dict[str, dict] = {}
+
+    def be(prompt):
+        c = be0(prompt)
+        sh = shapes.setdefault(reply_shape(c.text), {"replies": 0, "output_tokens": []})
+        sh["replies"] += 1
+        sh["output_tokens"].append(c.output_tokens)
+        return c
     res = extract(held, w.instructions, w.schema, be, checks=w.checks, group_key=w.group_key, max_batch=1,
                   retries=2, workers=a.workers)
     text = {r.id: r.text for r in held}
@@ -88,17 +126,24 @@ def main() -> int:
     for r in held:
         er = res.records[r.id]
         got = er.data or {}
-        fk = {f: kind(r.expected.get(f), got.get(f) if er.ok else None, r.text) for f in r.expected}
+        exp = r.expected or {}
+        fk = {f: kind(exp.get(f), got.get(f) if er.ok else None, r.text) for f in exp}
         for k in fk.values():
             kinds[k] = kinds.get(k, 0) + 1
-        out.append({"id": r.id, "expected": r.expected, "got": er.data, "status": er.status,
-                    "attempts": er.attempts, "rejected_errors": er.errors, "field_kinds": fk,
-                    "correct": er.ok and same_value(er.data, r.expected)})
+        errs = [re.sub(r"=.*? (does not appear|is not an allowed)", r" \1", e) for e in er.errors] if a.redact else er.errors
+        rec = {"id": r.id, "status": er.status, "attempts": er.attempts, "rejected_errors": errs, "field_kinds": fk,
+               "correct": er.ok and (same_value(er.data, r.expected) if r.expected else True)}
+        if not a.redact:
+            rec.update(expected=r.expected, got=er.data)
+        out.append(rec)
     price = PriceTable.load(a.prices) if a.prices else None
     cost, basis = _price(res, price)
     summ = {"backend": a.backend, "records": len(held), "correct": sum(o["correct"] for o in out),
             "retried_records": sum(o["attempts"] > 1 for o in out),
-            "unresolved": sum(o["status"] != "ok" for o in out), "field_outcomes": dict(sorted(kinds.items())),
+            "unresolved": sum(o["status"] != "ok" for o in out),
+            "rejection_kinds": rejection_kinds(out),
+            "reply_shapes": {k: {"replies": v["replies"], "median_output_tokens": sorted(v["output_tokens"])[len(v["output_tokens"]) // 2]}
+                             for k, v in shapes.items()}, "field_outcomes": dict(sorted(kinds.items())),
             "cost_usd": None if cost is None else round(cost, 4), "cost_basis": basis, "requests": len(res.requests)}
     json.dump({"summary": summ, "records": out}, open(a.out, "w"), indent=1, ensure_ascii=False)
     print(json.dumps(summ, indent=1, default=str))

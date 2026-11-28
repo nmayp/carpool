@@ -43,7 +43,9 @@ Fixed in advance:
 | X2 retrieved shots, run 1 (4 sets x 3 plans) | $0.55 |
 | X2 repeat (same) | $0.56 |
 | X4 confidence gate (tuning + held-out, 4 sets; no separate estimate was printed, expected about $0.1-0.15 from X1's per-plan costs) | $0.16 |
-| **total** | **$1.57** (limit $10) |
+| X5 Sonnet verifier on the shots:4 answers (verifier calls only; Haiku answers reused) | $1.10 |
+| X3 effort low / high with shots:4 (4 sets) | $0.43 |
+| **total** | **$3.10** (limit $10) |
 
 ## X1. Haiku single-record at effort low / medium / high: **no**
 
@@ -144,3 +146,20 @@ whole-pool numbers (wrong caught) say the same thing. The simulation uses one ru
   tuning records; the comparison is few-shot Haiku against zero-shot Sonnet, and Sonnet with examples was not measured; the plan with escalation (`direct+routed+shots:4`) is tested offline only.
 - **Records won back (the "A" pool: Haiku wrong, Sonnet right, 3 / 9 / 12 / 7 per set in `../routing-anatomy.json`):** shots:4 won back 1 / 4 / 7 / 4 in run 1 and 0 / 5 / 8 / 4 in the repeat; shots:12 1 / 5 / 7 / 5 and 1 / 4 / 9 / 4;
   X1 medium 1 / 4 / 8 / 2. The counts understate the effect: shots:4 also loses 4-10 records per set that direct got right and gains 1-10 that direct got wrong (`x2-shots/**/summary.json`), so parity is a net of two changing sets.
+
+## X5. Sonnet as verifier of Haiku's shots:4 answers: **fails the cost bar on every set** (`x5-verify/`)
+
+Quality holds (net vs direct 0, −1, +1, +2 on CLINC150, BFCL, CUAD, Banking77), but the verifier alone costs $0.17 to $0.56 per set, about as much as
+Sonnet's own direct call ($0.20 to $0.45). Total saving against direct: 55% (CLINC150), −4% (BFCL), −43% (CUAD), 35% (Banking77). Full table and reasons in
+`x5-verify/README.md`. The verifier is a quality check that costs what it checks; with the same Sonnet price, checking is not a saving.
+
+## X3. Reasoning effort combined with examples: **no gain** (`x3-effort-shots/`)
+
+shots:4 at low effort passes BFCL, CUAD and Banking77 in one run (98, 60, 75), the same three sets as shots:4 at medium; at high effort it passes CUAD and Banking77 and misses BFCL (97). Neither
+beats medium, so effort adds nothing to examples. Details in `x3-effort-shots/README.md`.
+
+## Where this leaves the goal
+
+- **Pre-registered goal met:** `direct+shots:4` on Haiku 5.5 works overall (3 of 4 sets, each in two runs), at 81–93% lower cost than direct.
+- **Still open:** CLINC150 (intent classification with 150 labels and 62 tuning examples). Examples do not help there, a Sonnet verifier matches direct (132) but is too expensive, and Haiku's own confidence is too weak to gate on.
+- **Not tried:** a verifier that runs only on records Haiku is unsure of (this is the escalation idea, which the earlier study found did not hold quality at a useful saving), and a larger tuning split for CLINC150.

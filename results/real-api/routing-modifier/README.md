@@ -40,7 +40,9 @@ Fixed in advance:
 |---|---|
 | probe (2 tiny calls) | $0.00 |
 | X1 effort (4 sets x 3 plans) | $0.30 |
-| **total** | **$0.30** (limit $10) |
+| X2 retrieved shots, run 1 (4 sets x 3 plans) | $0.55 |
+| X2 repeat (same) | $0.56 |
+| **total** | **$1.41** (limit $10) |
 
 ## X1. Haiku single-record at effort low / medium / high: **no**
 
@@ -69,3 +71,41 @@ Cost is never the problem (90-94% cheaper); quality is. What the data says:
   routing's loss was grouping, not the model. It is still 4 records short of direct on BFCL and Banking77.
 - Records won back of the "A" pool (Haiku wrong, Sonnet right; 3 / 9 / 12 / 7 records): medium 1/3, 4/9, 8/12, 2/7; low 0/3, 4/9,
   6/12, 3/7; high 0/3, 3/9, 8/12, 3/7. The A pool is small, so each count has a wide margin: 1 record on CLINC150 is one third.
+
+## X2. Haiku with retrieved few-shot examples (`shots:k`): **works on 3 of 4 sets, twice**
+
+`x2-shots/` (run 1) and `x2-shots/repeat1/` (repeat): reports `<set>.json`, per-record answers `<set>-answers.json`, scored
+`summary.json`. Plan `direct+shots:k` on Haiku 5.5 (default effort), one record per request, k nearest labelled records of the
+**tuning split** (TF-IDF cosine, `carpool/shots.py`; tuning split 62 / 45 / 48 / 54 records, held-out records never used as
+examples; no held-out record has an exact-text twin in the tuning split). Each plan's `direct` row (Haiku, no shots) is a second
+measurement of Haiku-medium and is in the table too. Correct records, run 1 / repeat; saving is against saved Sonnet direct's cost:
+
+| set (n) | Sonnet direct | plain routed | Haiku, no shots (X1, run, repeat) | **shots:4** | saving | **shots:12** | saving |
+|---|---|---|---|---|---|---|---|
+| CLINC150 (138) | 132 | 129 | 130, 130, 130 | 129 / 128 | 93.5% | 131 / 129 | 92.5% |
+| BFCL (105) | 100 | 93 | 96, 94, 93 | **99 / 99** | 85% | **99 / 98** | 71.8% |
+| CUAD (102) | 62 | 57 | 60, 58, 59 | **61 / 64** | 81% | **63 / 64** | 60.8-61.3% |
+| Banking77 (96) | 68 | 65 | 64, 65, 64 | **74 / 74** | 93.4% | **76 / 75** | 92.0% |
+
+Against the pre-registered criterion (net loss at most 2 **and** saving at least 60%):
+
+- **shots:4 meets it on BFCL, CUAD and Banking77 in both runs, and misses CLINC150 in both (-3, -4).**
+- **shots:12 meets it on BFCL, CUAD and Banking77 in both runs; on CLINC150 it met it once (131, -1) and missed once (129, -3).**
+- So both "work overall" by the pre-registered rule (3 of 4 datasets, each confirmed by the repeat). **shots:4 is the one to use**: same
+  three sets, 81-93% cheaper, against shots:12's 61% on CUAD, which clears the 60% bar by 1 percentage point in both runs and would not
+  survive a slightly longer output. k=12 buys nothing measurable over k=4 on these sets.
+
+What this does and does not show:
+
+- The comparison is **Haiku with examples against Sonnet without examples**. On Banking77 Haiku + shots is 6-8 records *above* direct: the examples carry the
+  dataset's label conventions (the single nearest example already has the gold label for 59 of 96 held-out records), which a zero-shot
+  model cannot know. So "within 2 records of direct" is met, but part of it is "examples help any model". **Sonnet with the same examples was not run**, so how much a
+  few-shot direct would gain is not measured. Against a zero-shot direct, which is what the user runs today, the claim stands.
+- Net parity hides churn: against direct, shots:4 lost 4-10 records and gained 3-10 per set (e.g. BFCL lost 5 / gained 4, then 4 / 3;
+  CUAD 10 / 9, then 6 / 8). It is not the same records; it is a similar count.
+- CLINC150 does not work: 150 intents and a 62-record tuning split mean the nearest examples are seldom the right intent (the nearest
+  neighbour's label equals the gold in 26 of 138 records), so the examples help little and Haiku stays 2-4 below direct. A bigger tuning split may help; not tested.
+- Haiku's own repeat noise is 1-3 records (BFCL 93-96, CUAD 58-60 without shots), so single-run differences of 1-2 records, in
+  either direction, are not findings. The criterion was set with that in mind and every pass above holds in both runs.
+- The tuning examples are from the dataset's labelled records. In production they would have to come from logged answers that someone reviewed;
+  an unreviewed log would teach Haiku its own mistakes.

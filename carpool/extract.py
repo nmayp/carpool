@@ -226,7 +226,7 @@ def build_prompt(prefix: str, recs: list[Record], texts: dict[str, str], *, plai
                 "Answer again from the text above.)") if why else ""
 
     if plain:
-        body = "\n".join(f"Record[{i}]: {texts[r.id]}" for i, r in enumerate(recs, 1))
+        body = "\n\n".join(f"Record[{i}]: {texts[r.id]}" for i, r in enumerate(recs, 1))
     else:
         body = "\n\n".join(f"### RECORD {r.id}\n{texts[r.id]}{note(r)}" for r in recs)
     suffix = f"\n{len(recs)} record(s):\n\n{body}\n"

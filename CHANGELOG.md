@@ -36,6 +36,11 @@ Changelog started 27 November 2026.
   (`docs/GATEWAY.md`). OpenAI-compatible responses that report `usage.cost` now carry that cost.
 - Prompt caching in the Anthropic backends (`cache_control` on the shared prefix, cache writes reported) and
   a separate system message for the shared prefix in OpenAI-compatible calls.
+- Benchmark suite (`bench/suite/`): five synthetic workloads with known answers (bulk extraction,
+  classification with duplicates, long-context extraction, agent fan-out, and a little-to-share control),
+  a runner for fixture and budget-capped live runs, fixture results in `results/suite-fixture/` (simulated,
+  labelled as such), the paid comparisons still to run with their estimates (`docs/BENCHMARKS.md`), and a
+  guide for evaluating carpool on your own application (`docs/EVALUATE.md`).
 - `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost
   assumption as a parameter. Fixture results from it are labelled as simulated.
 

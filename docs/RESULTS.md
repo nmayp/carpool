@@ -385,6 +385,12 @@ Caveats:
 - Choosing `loose` matching was a reaction to the first rejection. Its result is on new calls, but the choice
   was not fixed beforehand.
 
+## 14. Bulk extraction, audit, replay and rollout
+
+Not measured on a real model yet. The benchmark suite for them has only fixture (simulated) results,
+in `results/suite-fixture/`, which test the harness, not savings. The paid runs still to do, with their cost
+estimates, are listed in [BENCHMARKS.md](BENCHMARKS.md#still-to-run).
+
 ## Limits
 
 - Two setups: Claude Code with Claude Sonnet 5.5, and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and

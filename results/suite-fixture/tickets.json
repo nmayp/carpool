@@ -1,0 +1,704 @@
+{
+  "workload": "tickets",
+  "records": {
+    "total": 150,
+    "held_out": 99,
+    "tuning": 51,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T12:31:58Z",
+    "workload_file": "bench/suite/data/tickets/workload.json",
+    "records_sha256": "69a8a5bea44800ad0e5b31712449e5d791102b04571cc10b612e628f962fd230",
+    "dataset": {
+      "generator": "bench/suite/generate.py tickets",
+      "seed": 202,
+      "records": 150,
+      "synthetic": true,
+      "kind": "classification",
+      "duplicates": 50,
+      "mock": {
+        "large": {
+          "overhead": 400,
+          "error_rate": 0.04,
+          "crowding": 0.002,
+          "undetectable": 1.0
+        },
+        "small": {
+          "overhead": 400,
+          "error_rate": 0.12,
+          "crowding": 0.004,
+          "undetectable": 1.0
+        }
+      },
+      "records_sha256": "7a0948df219ada5f9ec0d23d820f5f138bd7b2fde9e6bdf6160811346a533132"
+    },
+    "instructions_sha256": "d0f4d7c05f4426c0a4c26de4a62dc3a251b7ca6f747d8338010da7a90b821bf2",
+    "schema_sha256": "4d83973aab44c71ec23e853f633697e4822182812ecf28e2e031ac94f4c99f2f",
+    "checks": [],
+    "group_key": null,
+    "backends": {
+      "kind": "simulated (carpool.mockllm)",
+      "primary": {
+        "model": "mock-large",
+        "price": [
+          3.0,
+          15.0
+        ],
+        "error_rate": 0.04,
+        "crowding": 0.002,
+        "latency": 1.2,
+        "per_out": 0.01,
+        "overhead": 400,
+        "undetectable": 1.0
+      },
+      "cheap": {
+        "model": "mock-small",
+        "price": [
+          0.25,
+          1.25
+        ],
+        "error_rate": 0.12,
+        "crowding": 0.004,
+        "latency": 0.5,
+        "per_out": 0.004,
+        "overhead": 400,
+        "undetectable": 1.0
+      },
+      "hard_records": 0,
+      "batch_queue_delay_s": 600.0,
+      "sleep": false
+    },
+    "prices": "costs reported by the backend",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": 3.0,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false
+    }
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 95,
+      "quality": 0.9595959595959596,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 100,
+      "retry_requests": 1,
+      "input_tokens": 66086,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1704,
+      "cost_usd": 0.223818,
+      "cost_basis": "reported",
+      "local_seconds": 0.0011,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002356,
+      "wall_seconds": 0.007,
+      "elapsed_seconds": 19.181,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 100
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct-unchecked",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 98,
+      "unresolved": 0,
+      "requests": 99,
+      "retry_requests": 0,
+      "input_tokens": 65381,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1687,
+      "cost_usd": 0.221448,
+      "cost_basis": "reported",
+      "local_seconds": 0.0008,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002356,
+      "wall_seconds": 0.006,
+      "elapsed_seconds": 17.811,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 99
+      },
+      "regressions": [
+        "t-068"
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "plain",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 93,
+      "quality": 0.9393939393939394,
+      "quality_basis": "expected answers",
+      "schema_valid": 98,
+      "unresolved": 0,
+      "requests": 10,
+      "retry_requests": 0,
+      "input_tokens": 7409,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1230,
+      "cost_usd": 0.040677,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000437,
+      "wall_seconds": 0.003,
+      "elapsed_seconds": 4.831,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 10
+      },
+      "regressions": [
+        "t-001",
+        "t-029",
+        "t-030",
+        "t-038",
+        "t-039",
+        "t-130"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 13,
+      "retry_requests": 3,
+      "input_tokens": 10319,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1743,
+      "cost_usd": 0.057102,
+      "cost_basis": "reported",
+      "local_seconds": 0.0006,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000607,
+      "wall_seconds": 0.003,
+      "elapsed_seconds": 7.071,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-063",
+        "t-090",
+        "t-091",
+        "t-106",
+        "t-147"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped:k=auto",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 92,
+      "quality": 0.9292929292929293,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 3,
+      "retry_requests": 0,
+      "input_tokens": 3737,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1727,
+      "cost_usd": 0.037116,
+      "cost_basis": "reported",
+      "local_seconds": 0.0005,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000403,
+      "wall_seconds": 0.002,
+      "elapsed_seconds": 8.211,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 3
+      },
+      "regressions": [
+        "t-007",
+        "t-017",
+        "t-022",
+        "t-064",
+        "t-102",
+        "t-137"
+      ],
+      "improvements": [
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {
+        "tune_records": 51,
+        "H": 643,
+        "E": 18,
+        "phi": 0.00059,
+        "chosen_k": 40,
+        "calibration_cost_usd": 0.029628
+      },
+      "note": ""
+    },
+    {
+      "plan": "grouped+dedup",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 96,
+      "quality": 0.9696969696969697,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 5,
+      "retry_requests": 0,
+      "input_tokens": 4105,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 788,
+      "cost_usd": 0.024135,
+      "cost_basis": "reported",
+      "local_seconds": 0.0003,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000251,
+      "wall_seconds": 0.001,
+      "elapsed_seconds": 2.96,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 5
+      },
+      "regressions": [
+        "t-009",
+        "t-053",
+        "t-081"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "cold",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 13,
+      "retry_requests": 3,
+      "input_tokens": 10319,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1743,
+      "cost_usd": 0.057102,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000607,
+      "wall_seconds": 0.003,
+      "elapsed_seconds": 7.071,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-063",
+        "t-090",
+        "t-091",
+        "t-106",
+        "t-147"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "warm",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 13,
+      "retry_requests": 3,
+      "input_tokens": 10319,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1743,
+      "cost_usd": 0.057102,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000607,
+      "wall_seconds": 0.003,
+      "elapsed_seconds": 7.071,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-063",
+        "t-090",
+        "t-091",
+        "t-106",
+        "t-147"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": "same backend right after the cold run: the cache was already filled"
+    },
+    {
+      "plan": "grouped+batch",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 13,
+      "retry_requests": 3,
+      "input_tokens": 10319,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1743,
+      "cost_usd": 0.028551,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000304,
+      "wall_seconds": 0.002,
+      "elapsed_seconds": 1204.341,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-063",
+        "t-090",
+        "t-091",
+        "t-106",
+        "t-147"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "routed",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 87,
+      "quality": 0.8787878787878788,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 23,
+      "retry_requests": 13,
+      "input_tokens": 17260,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1838,
+      "cost_usd": 0.034498,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000397,
+      "wall_seconds": 0.004,
+      "elapsed_seconds": 6.291,
+      "tokens_estimated": true,
+      "models": {
+        "mock-small": 10,
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-003",
+        "t-015",
+        "t-031",
+        "t-035",
+        "t-047",
+        "t-056",
+        "t-114",
+        "t-118",
+        "t-119",
+        "t-128",
+        "t-131",
+        "t-145"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+routed:threshold",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 89,
+      "quality": 0.898989898989899,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 18,
+      "retry_requests": 7,
+      "input_tokens": 13715,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1788,
+      "cost_usd": 0.032718,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000368,
+      "wall_seconds": 0.004,
+      "elapsed_seconds": 4.361,
+      "tokens_estimated": true,
+      "models": {
+        "mock-small": 8,
+        "mock-large": 10
+      },
+      "regressions": [
+        "t-000",
+        "t-059",
+        "t-063",
+        "t-074",
+        "t-076",
+        "t-091",
+        "t-138",
+        "t-139",
+        "t-148"
+      ],
+      "improvements": [
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {
+        "tune_records": 51,
+        "cheap_fail_rate": 0.216,
+        "threshold_chars": 59,
+        "calibration_requests": 6,
+        "calibration_cost_usd": 0.002285
+      },
+      "note": ""
+    },
+    {
+      "plan": "grouped+compress",
+      "cache_state": "none",
+      "n": 99,
+      "correct": 94,
+      "quality": 0.9494949494949495,
+      "quality_basis": "expected answers",
+      "schema_valid": 99,
+      "unresolved": 0,
+      "requests": 13,
+      "retry_requests": 3,
+      "input_tokens": 10319,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 1743,
+      "cost_usd": 0.057102,
+      "cost_basis": "reported",
+      "local_seconds": 0.0007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000607,
+      "wall_seconds": 0.003,
+      "elapsed_seconds": 7.071,
+      "tokens_estimated": true,
+      "models": {
+        "mock-large": 13
+      },
+      "regressions": [
+        "t-063",
+        "t-090",
+        "t-091",
+        "t-106",
+        "t-147"
+      ],
+      "improvements": [
+        "t-010",
+        "t-072",
+        "t-105",
+        "t-123"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "grouped+dedup",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.8935,
+    "reason": "lowest cost per correct record among plans that met every threshold (89.3% below direct)",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct-unchecked",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)",
+          "saves 0.0% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "plain",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 93.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped:k=auto",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 92.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+dedup",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "cold",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)",
+          "warm-cache row (pass --allow-warm only if production keeps this cache warm)"
+        ]
+      },
+      {
+        "plan": "grouped+batch",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)",
+          "elapsed 62.8x direct (allowed 3.0x)"
+        ]
+      },
+      {
+        "plan": "routed",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 87.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+routed:threshold",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 89.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+compress",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 94.9% vs direct 96.0% (allowed drop 0.0%)"
+        ]
+      }
+    ]
+  },
+  "mode": "fixture"
+}

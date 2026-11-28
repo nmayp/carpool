@@ -31,7 +31,7 @@ from .backends import estimate_tokens
 from .types import CachedPrompt, Completion
 
 _BLOCK = re.compile(r"### RECORD (\S+)\n(.*?)(?=\n\n### RECORD |\n*\Z)", re.S)
-_PLAIN = re.compile(r"^Record\[(\d+)\]: (.*)$", re.M)
+_PLAIN = re.compile(r"^Record\[(\d+)\]: (.*?)(?=\n\nRecord\[|\n*\Z)", re.M | re.S)
 _NUMS = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?")
 
 

@@ -427,7 +427,8 @@ def recommend(rows: list[Row], t: Thresholds) -> dict:
     if not ok:
         return {**fallback, "fallback": True,
                 "reason": "no cheaper plan met every threshold; keep direct calls", "verdicts": verdicts}
-    best = min(ok, key=lambda r: (r.cost_per_correct, r.elapsed_seconds))
+    order = {id(r): i for i, r in enumerate(rows)}  # ties: faster, then the plan listed first
+    best = min(ok, key=lambda r: (round(r.cost_per_correct, 9), round(r.elapsed_seconds, 1), order[id(r)]))
     saving = 1 - best.cost_per_correct / direct.cost_per_correct
     return {"plan": best.plan, "cache_state": best.cache_state, "fallback": False,
             "saving_per_correct": round(saving, 4),

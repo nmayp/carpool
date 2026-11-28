@@ -162,6 +162,14 @@ quality against a direct-call control arm, and switch back to direct calls by ha
 `CARPOOL_KILL_SWITCH=1`. Offline walk-through: `python examples/gateway/end_to_end.py`. Details:
 [docs/GATEWAY.md](docs/GATEWAY.md).
 
+### Benchmark it yourself
+
+`python bench/suite/run.py --mode fixture` runs five workloads (extraction, classification, long context,
+agent fan-out, and a control where grouping has little to share) through every plan on a simulated model.
+Those results test the harness, not the savings; the live runs still to do, with their cost estimates, are
+in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). To evaluate carpool on your own application:
+[docs/EVALUATE.md](docs/EVALUATE.md).
+
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 
 ```bash
@@ -330,6 +338,9 @@ fewer requests. They work on different costs, so you can use both.
 - [x] A hook that notices "N subagents for N tiny questions" and suggests a carpool (ships with the plugin)
 - [x] Measure whether the hook's note changes agent behaviour: it doesn't, because agents launch subagents in one batch before the note arrives ([results](docs/RESULTS.md#8-does-the-fan-out-hook-change-what-an-agent-does))
 - [x] A hook that acts before the first subagent launch, without overruling users who ask for subagents ([results](docs/RESULTS.md#9-a-hook-that-acts-before-the-first-launch))
+- [x] Bulk structured extraction API ([docs/EXTRACT.md](docs/EXTRACT.md))
+- [x] Read-only spend audit, replay planner, LiteLLM integration and gradual rollout (offline-tested; [docs/BENCHMARKS.md](docs/BENCHMARKS.md))
+- [ ] Live measurements of the extraction API, replay and rollout on real providers ([commands and budgets](docs/BENCHMARKS.md#still-to-run))
 - [ ] Find out why plugins with any hook on the subagent tool fanned out in 1 of 14 runs (against 6 of 8 without), even a hook that does nothing ([results](docs/RESULTS.md#10-is-it-just-having-a-hook-registered))
 
 ## 8. Contributing

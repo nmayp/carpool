@@ -1,0 +1,862 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "correct": 130,
+   "direct_correct": 132,
+   "net": -2,
+   "escalated": 5,
+   "parse_failures": 0,
+   "sonnet_usd": 0.02246,
+   "gate_cost_usd": 0.07701,
+   "direct_cost_usd": 0.44537,
+   "saving": 0.8271,
+   "passes": true,
+   "answers": {
+    "clinc-001": {
+     "intent": "yes"
+    },
+    "clinc-002": {
+     "intent": "cancel_reservation"
+    },
+    "clinc-003": {
+     "intent": "international_visa"
+    },
+    "clinc-004": {
+     "intent": "oos"
+    },
+    "clinc-005": {
+     "intent": "who_made_you"
+    },
+    "clinc-006": {
+     "intent": "oos"
+    },
+    "clinc-008": {
+     "intent": "last_maintenance"
+    },
+    "clinc-010": {
+     "intent": "maybe"
+    },
+    "clinc-011": {
+     "intent": "shopping_list_update"
+    },
+    "clinc-014": {
+     "intent": "todo_list"
+    },
+    "clinc-015": {
+     "intent": "travel_suggestion"
+    },
+    "clinc-016": {
+     "intent": "shopping_list"
+    },
+    "clinc-017": {
+     "intent": "oos"
+    },
+    "clinc-019": {
+     "intent": "credit_score"
+    },
+    "clinc-020": {
+     "intent": "taxes"
+    },
+    "clinc-022": {
+     "intent": "repeat"
+    },
+    "clinc-024": {
+     "intent": "new_card"
+    },
+    "clinc-025": {
+     "intent": "todo_list_update"
+    },
+    "clinc-026": {
+     "intent": "oos"
+    },
+    "clinc-028": {
+     "intent": "credit_limit_change"
+    },
+    "clinc-029": {
+     "intent": "oos"
+    },
+    "clinc-030": {
+     "intent": "distance"
+    },
+    "clinc-031": {
+     "intent": "oos"
+    },
+    "clinc-032": {
+     "intent": "application_status"
+    },
+    "clinc-033": {
+     "intent": "apr"
+    },
+    "clinc-034": {
+     "intent": "weather"
+    },
+    "clinc-035": {
+     "intent": "change_speed"
+    },
+    "clinc-036": {
+     "intent": "restaurant_reservation"
+    },
+    "clinc-037": {
+     "intent": "shopping_list"
+    },
+    "clinc-038": {
+     "intent": "travel_alert"
+    },
+    "clinc-039": {
+     "intent": "oos"
+    },
+    "clinc-040": {
+     "intent": "ingredients_list"
+    },
+    "clinc-041": {
+     "intent": "play_music"
+    },
+    "clinc-044": {
+     "intent": "accept_reservations"
+    },
+    "clinc-047": {
+     "intent": "what_are_your_hobbies"
+    },
+    "clinc-049": {
+     "intent": "how_busy"
+    },
+    "clinc-052": {
+     "intent": "what_are_your_hobbies"
+    },
+    "clinc-053": {
+     "intent": "oos"
+    },
+    "clinc-055": {
+     "intent": "gas"
+    },
+    "clinc-056": {
+     "intent": "oos"
+    },
+    "clinc-057": {
+     "intent": "restaurant_reviews"
+    },
+    "clinc-058": {
+     "intent": "weather"
+    },
+    "clinc-060": {
+     "intent": "redeem_rewards"
+    },
+    "clinc-061": {
+     "intent": "oos"
+    },
+    "clinc-063": {
+     "intent": "insurance"
+    },
+    "clinc-064": {
+     "intent": "where_are_you_from"
+    },
+    "clinc-065": {
+     "intent": "todo_list"
+    },
+    "clinc-066": {
+     "intent": "calories"
+    },
+    "clinc-067": {
+     "intent": "routing"
+    },
+    "clinc-068": {
+     "intent": "order"
+    },
+    "clinc-070": {
+     "intent": "change_user_name"
+    },
+    "clinc-071": {
+     "intent": "application_status"
+    },
+    "clinc-073": {
+     "intent": "pto_request"
+    },
+    "clinc-074": {
+     "intent": "oos"
+    },
+    "clinc-075": {
+     "intent": "cook_time"
+    },
+    "clinc-078": {
+     "intent": "oos"
+    },
+    "clinc-079": {
+     "intent": "weather"
+    },
+    "clinc-081": {
+     "intent": "timezone"
+    },
+    "clinc-083": {
+     "intent": "definition"
+    },
+    "clinc-084": {
+     "intent": "user_name"
+    },
+    "clinc-085": {
+     "intent": "transactions"
+    },
+    "clinc-086": {
+     "intent": "oos"
+    },
+    "clinc-087": {
+     "intent": "calendar"
+    },
+    "clinc-088": {
+     "intent": "application_status"
+    },
+    "clinc-090": {
+     "intent": "pto_balance"
+    },
+    "clinc-091": {
+     "intent": "oos"
+    },
+    "clinc-093": {
+     "intent": "calendar"
+    },
+    "clinc-095": {
+     "intent": "repeat"
+    },
+    "clinc-096": {
+     "intent": "user_name"
+    },
+    "clinc-100": {
+     "intent": "oos"
+    },
+    "clinc-101": {
+     "intent": "oil_change_how"
+    },
+    "clinc-102": {
+     "intent": "restaurant_reviews"
+    },
+    "clinc-103": {
+     "intent": "meaning_of_life"
+    },
+    "clinc-106": {
+     "intent": "pay_bill"
+    },
+    "clinc-107": {
+     "intent": "translate"
+    },
+    "clinc-108": {
+     "intent": "book_flight"
+    },
+    "clinc-110": {
+     "intent": "oos"
+    },
+    "clinc-111": {
+     "intent": "meeting_schedule"
+    },
+    "clinc-112": {
+     "intent": "oos"
+    },
+    "clinc-113": {
+     "intent": "new_card"
+    },
+    "clinc-114": {
+     "intent": "flip_coin"
+    },
+    "clinc-115": {
+     "intent": "goodbye"
+    },
+    "clinc-116": {
+     "intent": "definition"
+    },
+    "clinc-117": {
+     "intent": "exchange_rate"
+    },
+    "clinc-120": {
+     "intent": "transactions"
+    },
+    "clinc-122": {
+     "intent": "reset_settings"
+    },
+    "clinc-123": {
+     "intent": "last_maintenance"
+    },
+    "clinc-126": {
+     "intent": "text"
+    },
+    "clinc-127": {
+     "intent": "nutrition_info"
+    },
+    "clinc-128": {
+     "intent": "do_you_have_pets"
+    },
+    "clinc-129": {
+     "intent": "oos"
+    },
+    "clinc-130": {
+     "intent": "oos"
+    },
+    "clinc-132": {
+     "intent": "oos"
+    },
+    "clinc-133": {
+     "intent": "update_playlist"
+    },
+    "clinc-136": {
+     "intent": "goodbye"
+    },
+    "clinc-137": {
+     "intent": "apr"
+    },
+    "clinc-138": {
+     "intent": "restaurant_reservation"
+    },
+    "clinc-140": {
+     "intent": "oos"
+    },
+    "clinc-142": {
+     "intent": "definition"
+    },
+    "clinc-143": {
+     "intent": "oos"
+    },
+    "clinc-144": {
+     "intent": "spending_history"
+    },
+    "clinc-145": {
+     "intent": "card_declined"
+    },
+    "clinc-148": {
+     "intent": "damaged_card"
+    },
+    "clinc-149": {
+     "intent": "order_status"
+    },
+    "clinc-153": {
+     "intent": "apr"
+    },
+    "clinc-154": {
+     "intent": "ingredients_list"
+    },
+    "clinc-158": {
+     "intent": "freeze_account"
+    },
+    "clinc-159": {
+     "intent": "credit_limit_change"
+    },
+    "clinc-160": {
+     "intent": "play_music"
+    },
+    "clinc-162": {
+     "intent": "gas"
+    },
+    "clinc-163": {
+     "intent": "no"
+    },
+    "clinc-164": {
+     "intent": "insurance"
+    },
+    "clinc-165": {
+     "intent": "ingredient_substitution"
+    },
+    "clinc-166": {
+     "intent": "bill_balance"
+    },
+    "clinc-168": {
+     "intent": "new_card"
+    },
+    "clinc-169": {
+     "intent": "payday"
+    },
+    "clinc-171": {
+     "intent": "book_hotel"
+    },
+    "clinc-172": {
+     "intent": "international_visa"
+    },
+    "clinc-173": {
+     "intent": "oos"
+    },
+    "clinc-174": {
+     "intent": "order"
+    },
+    "clinc-175": {
+     "intent": "todo_list"
+    },
+    "clinc-176": {
+     "intent": "calories"
+    },
+    "clinc-177": {
+     "intent": "definition"
+    },
+    "clinc-179": {
+     "intent": "routing"
+    },
+    "clinc-180": {
+     "intent": "alarm"
+    },
+    "clinc-182": {
+     "intent": "thank_you"
+    },
+    "clinc-183": {
+     "intent": "change_accent"
+    },
+    "clinc-184": {
+     "intent": "alarm"
+    },
+    "clinc-185": {
+     "intent": "goodbye"
+    },
+    "clinc-187": {
+     "intent": "cancel_reservation"
+    },
+    "clinc-188": {
+     "intent": "pto_balance"
+    },
+    "clinc-189": {
+     "intent": "user_name"
+    },
+    "clinc-190": {
+     "intent": "timezone"
+    },
+    "clinc-192": {
+     "intent": "insurance"
+    },
+    "clinc-193": {
+     "intent": "report_fraud"
+    },
+    "clinc-196": {
+     "intent": "book_flight"
+    },
+    "clinc-198": {
+     "intent": "book_flight"
+    },
+    "clinc-199": {
+     "intent": "book_flight"
+    }
+   }
+  },
+  {
+   "run": 2,
+   "correct": 130,
+   "direct_correct": 132,
+   "net": -2,
+   "escalated": 5,
+   "parse_failures": 0,
+   "sonnet_usd": 0.00938,
+   "gate_cost_usd": 0.06393,
+   "direct_cost_usd": 0.44537,
+   "saving": 0.8565,
+   "passes": true,
+   "answers": {
+    "clinc-001": {
+     "intent": "yes"
+    },
+    "clinc-002": {
+     "intent": "cancel_reservation"
+    },
+    "clinc-003": {
+     "intent": "international_visa"
+    },
+    "clinc-004": {
+     "intent": "oos"
+    },
+    "clinc-005": {
+     "intent": "who_made_you"
+    },
+    "clinc-006": {
+     "intent": "oos"
+    },
+    "clinc-008": {
+     "intent": "last_maintenance"
+    },
+    "clinc-010": {
+     "intent": "maybe"
+    },
+    "clinc-011": {
+     "intent": "shopping_list_update"
+    },
+    "clinc-014": {
+     "intent": "todo_list"
+    },
+    "clinc-015": {
+     "intent": "travel_suggestion"
+    },
+    "clinc-016": {
+     "intent": "shopping_list"
+    },
+    "clinc-017": {
+     "intent": "oos"
+    },
+    "clinc-019": {
+     "intent": "credit_score"
+    },
+    "clinc-020": {
+     "intent": "taxes"
+    },
+    "clinc-022": {
+     "intent": "repeat"
+    },
+    "clinc-024": {
+     "intent": "new_card"
+    },
+    "clinc-025": {
+     "intent": "todo_list_update"
+    },
+    "clinc-026": {
+     "intent": "oos"
+    },
+    "clinc-028": {
+     "intent": "credit_limit_change"
+    },
+    "clinc-029": {
+     "intent": "oos"
+    },
+    "clinc-030": {
+     "intent": "distance"
+    },
+    "clinc-031": {
+     "intent": "oos"
+    },
+    "clinc-032": {
+     "intent": "application_status"
+    },
+    "clinc-033": {
+     "intent": "apr"
+    },
+    "clinc-034": {
+     "intent": "weather"
+    },
+    "clinc-035": {
+     "intent": "change_speed"
+    },
+    "clinc-036": {
+     "intent": "restaurant_reservation"
+    },
+    "clinc-037": {
+     "intent": "shopping_list"
+    },
+    "clinc-038": {
+     "intent": "travel_alert"
+    },
+    "clinc-039": {
+     "intent": "oos"
+    },
+    "clinc-040": {
+     "intent": "ingredients_list"
+    },
+    "clinc-041": {
+     "intent": "play_music"
+    },
+    "clinc-044": {
+     "intent": "accept_reservations"
+    },
+    "clinc-047": {
+     "intent": "what_are_your_hobbies"
+    },
+    "clinc-049": {
+     "intent": "how_busy"
+    },
+    "clinc-052": {
+     "intent": "what_are_your_hobbies"
+    },
+    "clinc-053": {
+     "intent": "oos"
+    },
+    "clinc-055": {
+     "intent": "gas"
+    },
+    "clinc-056": {
+     "intent": "oos"
+    },
+    "clinc-057": {
+     "intent": "restaurant_reviews"
+    },
+    "clinc-058": {
+     "intent": "weather"
+    },
+    "clinc-060": {
+     "intent": "redeem_rewards"
+    },
+    "clinc-061": {
+     "intent": "oos"
+    },
+    "clinc-063": {
+     "intent": "insurance"
+    },
+    "clinc-064": {
+     "intent": "where_are_you_from"
+    },
+    "clinc-065": {
+     "intent": "todo_list"
+    },
+    "clinc-066": {
+     "intent": "calories"
+    },
+    "clinc-067": {
+     "intent": "routing"
+    },
+    "clinc-068": {
+     "intent": "order"
+    },
+    "clinc-070": {
+     "intent": "change_user_name"
+    },
+    "clinc-071": {
+     "intent": "application_status"
+    },
+    "clinc-073": {
+     "intent": "pto_request"
+    },
+    "clinc-074": {
+     "intent": "oos"
+    },
+    "clinc-075": {
+     "intent": "cook_time"
+    },
+    "clinc-078": {
+     "intent": "oos"
+    },
+    "clinc-079": {
+     "intent": "weather"
+    },
+    "clinc-081": {
+     "intent": "timezone"
+    },
+    "clinc-083": {
+     "intent": "definition"
+    },
+    "clinc-084": {
+     "intent": "user_name"
+    },
+    "clinc-085": {
+     "intent": "transactions"
+    },
+    "clinc-086": {
+     "intent": "oos"
+    },
+    "clinc-087": {
+     "intent": "calendar"
+    },
+    "clinc-088": {
+     "intent": "application_status"
+    },
+    "clinc-090": {
+     "intent": "pto_balance"
+    },
+    "clinc-091": {
+     "intent": "oos"
+    },
+    "clinc-093": {
+     "intent": "calendar"
+    },
+    "clinc-095": {
+     "intent": "repeat"
+    },
+    "clinc-096": {
+     "intent": "user_name"
+    },
+    "clinc-100": {
+     "intent": "oos"
+    },
+    "clinc-101": {
+     "intent": "oil_change_how"
+    },
+    "clinc-102": {
+     "intent": "restaurant_reviews"
+    },
+    "clinc-103": {
+     "intent": "meaning_of_life"
+    },
+    "clinc-106": {
+     "intent": "pay_bill"
+    },
+    "clinc-107": {
+     "intent": "translate"
+    },
+    "clinc-108": {
+     "intent": "book_flight"
+    },
+    "clinc-110": {
+     "intent": "oos"
+    },
+    "clinc-111": {
+     "intent": "meeting_schedule"
+    },
+    "clinc-112": {
+     "intent": "oos"
+    },
+    "clinc-113": {
+     "intent": "new_card"
+    },
+    "clinc-114": {
+     "intent": "flip_coin"
+    },
+    "clinc-115": {
+     "intent": "goodbye"
+    },
+    "clinc-116": {
+     "intent": "definition"
+    },
+    "clinc-117": {
+     "intent": "exchange_rate"
+    },
+    "clinc-120": {
+     "intent": "transactions"
+    },
+    "clinc-122": {
+     "intent": "reset_settings"
+    },
+    "clinc-123": {
+     "intent": "last_maintenance"
+    },
+    "clinc-126": {
+     "intent": "text"
+    },
+    "clinc-127": {
+     "intent": "nutrition_info"
+    },
+    "clinc-128": {
+     "intent": "do_you_have_pets"
+    },
+    "clinc-129": {
+     "intent": "oos"
+    },
+    "clinc-130": {
+     "intent": "oos"
+    },
+    "clinc-132": {
+     "intent": "oos"
+    },
+    "clinc-133": {
+     "intent": "update_playlist"
+    },
+    "clinc-136": {
+     "intent": "goodbye"
+    },
+    "clinc-137": {
+     "intent": "apr"
+    },
+    "clinc-138": {
+     "intent": "restaurant_reservation"
+    },
+    "clinc-140": {
+     "intent": "oos"
+    },
+    "clinc-142": {
+     "intent": "definition"
+    },
+    "clinc-143": {
+     "intent": "oos"
+    },
+    "clinc-144": {
+     "intent": "spending_history"
+    },
+    "clinc-145": {
+     "intent": "card_declined"
+    },
+    "clinc-148": {
+     "intent": "damaged_card"
+    },
+    "clinc-149": {
+     "intent": "order_status"
+    },
+    "clinc-153": {
+     "intent": "apr"
+    },
+    "clinc-154": {
+     "intent": "ingredients_list"
+    },
+    "clinc-158": {
+     "intent": "freeze_account"
+    },
+    "clinc-159": {
+     "intent": "credit_limit_change"
+    },
+    "clinc-160": {
+     "intent": "play_music"
+    },
+    "clinc-162": {
+     "intent": "gas"
+    },
+    "clinc-163": {
+     "intent": "no"
+    },
+    "clinc-164": {
+     "intent": "insurance"
+    },
+    "clinc-165": {
+     "intent": "ingredient_substitution"
+    },
+    "clinc-166": {
+     "intent": "bill_balance"
+    },
+    "clinc-168": {
+     "intent": "new_card"
+    },
+    "clinc-169": {
+     "intent": "payday"
+    },
+    "clinc-171": {
+     "intent": "book_hotel"
+    },
+    "clinc-172": {
+     "intent": "international_visa"
+    },
+    "clinc-173": {
+     "intent": "oos"
+    },
+    "clinc-174": {
+     "intent": "order"
+    },
+    "clinc-175": {
+     "intent": "todo_list"
+    },
+    "clinc-176": {
+     "intent": "calories"
+    },
+    "clinc-177": {
+     "intent": "definition"
+    },
+    "clinc-179": {
+     "intent": "routing"
+    },
+    "clinc-180": {
+     "intent": "alarm"
+    },
+    "clinc-182": {
+     "intent": "thank_you"
+    },
+    "clinc-183": {
+     "intent": "change_accent"
+    },
+    "clinc-184": {
+     "intent": "alarm"
+    },
+    "clinc-185": {
+     "intent": "goodbye"
+    },
+    "clinc-187": {
+     "intent": "cancel_reservation"
+    },
+    "clinc-188": {
+     "intent": "pto_balance"
+    },
+    "clinc-189": {
+     "intent": "user_name"
+    },
+    "clinc-190": {
+     "intent": "timezone"
+    },
+    "clinc-192": {
+     "intent": "insurance"
+    },
+    "clinc-193": {
+     "intent": "report_fraud"
+    },
+    "clinc-196": {
+     "intent": "book_flight"
+    },
+    "clinc-198": {
+     "intent": "book_flight"
+    },
+    "clinc-199": {
+     "intent": "book_flight"
+    }
+   }
+  }
+ ]
+}

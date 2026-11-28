@@ -1,0 +1,391 @@
+{
+  "workload": "cuad",
+  "records": {
+    "total": 150,
+    "held_out": 102,
+    "tuning": 48,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T16:32:45Z",
+    "workload_file": "bench/suite/data/cuad/workload.json",
+    "records_sha256": "9e099db97806fbbec069fb39dac54164c4786412aae8ab46ad5835c8e1d16bf6",
+    "dataset": {
+      "generator": "bench/suite/real_cuad.py",
+      "seed": 5,
+      "records": 150,
+      "synthetic": false,
+      "kind": "long-ish extraction with verbatim spans (real data)",
+      "source": "theatticusproject/cuad CUAD_v1/CUAD_v1.json on huggingface.co",
+      "source_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+      "license": "CC BY 4.0",
+      "citation": "Hendrycks, Burns, Chen, Ball 2021 (CUAD, NeurIPS D&B)",
+      "window_chars": 3000,
+      "non_null_expected": {
+        "document_name": 67,
+        "agreement_date": 66,
+        "effective_date": 50,
+        "governing_law": 78
+      },
+      "records_sha256": "84ed68a86e545453fa61fa644ec264270291ed0289adce22515a2c85158dadfe",
+      "mock": {
+        "large": {
+          "overhead": 500,
+          "error_rate": 0.1,
+          "undetectable": 0.5
+        },
+        "small": {
+          "overhead": 500,
+          "error_rate": 0.25,
+          "undetectable": 0.5
+        }
+      }
+    },
+    "instructions_sha256": "87fb0b03ad1b0b4316418d59aa85b94bd8aeee6c07b4b3c632d43a75233ff1ff",
+    "schema_sha256": "94a83344f5dab70a41e1d8ef1843fb26998c660d0c62ba1ce471a3afecf2a8a1",
+    "checks": [
+      {
+        "type": "grounded",
+        "fields": [
+          "document_name",
+          "agreement_date",
+          "effective_date",
+          "governing_law"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": "anthropic:claude-haiku-5-5",
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "2e4ddb8d88"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 62,
+      "quality": 0.6078431372549019,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 103,
+      "retry_requests": 1,
+      "input_tokens": 156519,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 14214,
+      "cost_usd": 0.455178,
+      "cost_basis": "price table",
+      "local_seconds": 0.0137,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.007342,
+      "wall_seconds": 21.948,
+      "elapsed_seconds": 21.948,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 103
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.5108,
+        0.697
+      ],
+      "regression_rate_upper": 0.0363,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct-unchecked",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 56,
+      "quality": 0.5490196078431373,
+      "quality_basis": "expected answers",
+      "schema_valid": 101,
+      "unresolved": 1,
+      "requests": 102,
+      "retry_requests": 0,
+      "input_tokens": 155288,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 15222,
+      "cost_usd": 0.462796,
+      "cost_basis": "price table",
+      "local_seconds": 0.013,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.008264,
+      "wall_seconds": 20.401,
+      "elapsed_seconds": 20.401,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 102
+      },
+      "regressions": [
+        "cuad-041",
+        "cuad-086",
+        "cuad-111",
+        "cuad-112",
+        "cuad-124",
+        "cuad-135",
+        "cuad-142"
+      ],
+      "quality_ci": [
+        0.4524,
+        0.6421
+      ],
+      "regression_rate_upper": 0.1349,
+      "saving_ci": [
+        -0.2469,
+        -0.0346
+      ],
+      "improvements": [
+        "cuad-143"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 61,
+      "quality": 0.5980392156862745,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 11,
+      "retry_requests": 0,
+      "input_tokens": 109793,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 18080,
+      "cost_usd": 0.400386,
+      "cost_basis": "price table",
+      "local_seconds": 0.0122,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.006564,
+      "wall_seconds": 17.552,
+      "elapsed_seconds": 17.552,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 11
+      },
+      "regressions": [
+        "cuad-041",
+        "cuad-070",
+        "cuad-075",
+        "cuad-080",
+        "cuad-086",
+        "cuad-138"
+      ],
+      "quality_ci": [
+        0.501,
+        0.688
+      ],
+      "regression_rate_upper": 0.1224,
+      "saving_ci": [
+        0.005,
+        0.1949
+      ],
+      "improvements": [
+        "cuad-002",
+        "cuad-009",
+        "cuad-113",
+        "cuad-143",
+        "cuad-145"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+dedup",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 63,
+      "quality": 0.6176470588235294,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 11,
+      "retry_requests": 0,
+      "input_tokens": 109815,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 19697,
+      "cost_usd": 0.4166,
+      "cost_basis": "price table",
+      "local_seconds": 0.0196,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.006613,
+      "wall_seconds": 21.808,
+      "elapsed_seconds": 21.808,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 11
+      },
+      "regressions": [
+        "cuad-041",
+        "cuad-060",
+        "cuad-070",
+        "cuad-071",
+        "cuad-086",
+        "cuad-127"
+      ],
+      "quality_ci": [
+        0.5207,
+        0.7061
+      ],
+      "regression_rate_upper": 0.1224,
+      "saving_ci": [
+        -0.0099,
+        0.194
+      ],
+      "improvements": [
+        "cuad-002",
+        "cuad-009",
+        "cuad-012",
+        "cuad-045",
+        "cuad-113",
+        "cuad-143",
+        "cuad-145"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "routed",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 59,
+      "quality": 0.5784313725490197,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 12,
+      "retry_requests": 1,
+      "input_tokens": 111261,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 32633,
+      "cost_usd": 0.033606,
+      "cost_basis": "price table",
+      "local_seconds": 0.0217,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.00057,
+      "wall_seconds": 24.274,
+      "elapsed_seconds": 24.274,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 11,
+        "claude-sonnet-5-5": 1
+      },
+      "regressions": [
+        "cuad-028",
+        "cuad-037",
+        "cuad-040",
+        "cuad-041",
+        "cuad-070",
+        "cuad-091",
+        "cuad-105",
+        "cuad-106",
+        "cuad-115",
+        "cuad-138"
+      ],
+      "quality_ci": [
+        0.4815,
+        0.6697
+      ],
+      "regression_rate_upper": 0.1711,
+      "saving_ci": [
+        0.9114,
+        0.932
+      ],
+      "improvements": [
+        "cuad-002",
+        "cuad-009",
+        "cuad-012",
+        "cuad-103",
+        "cuad-113",
+        "cuad-143",
+        "cuad-145"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "grouped+dedup",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.0993,
+    "reason": "lowest cost per correct record among plans that met every threshold (9.9% below direct)",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct-unchecked",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 54.9% vs direct 60.8% (allowed drop 0.0%)",
+          "saves -12.6% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 59.8% vs direct 60.8% (allowed drop 0.0%)"
+        ]
+      },
+      {
+        "plan": "grouped+dedup",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "routed",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "quality 57.8% vs direct 60.8% (allowed drop 0.0%)"
+        ]
+      }
+    ]
+  }
+}

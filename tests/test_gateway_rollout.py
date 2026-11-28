@@ -201,3 +201,36 @@ def test_guard_ignores_runs_from_an_earlier_policy_version(tmp_path):
     store.set(Policy("inv", "grouped:k=5", 50, min_records_for_guard=20, max_unresolved_rate=0.02))
     out = run_workflow("inv", good, mock_backends(good), store, log)
     assert out.events == [] and store.get("inv").enabled  # judged on its own runs only
+
+
+def test_claude_code_litellm_provider_maps_usage_and_cost(monkeypatch):
+    pytest.importorskip("litellm")
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    from carpool.types import Completion
+
+    path = Path(__file__).resolve().parents[1] / "integrations" / "litellm" / "claude_code_provider.py"
+    spec = importlib.util.spec_from_file_location("claude_code_provider", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["claude_code_provider"] = mod
+    spec.loader.exec_module(mod)
+    seen = {}
+
+    class FakeCLI:
+        def __init__(self, model, extra=""):
+            seen["model"], seen["extra"] = model, extra
+
+        def __call__(self, prompt):
+            seen["prompt"] = prompt
+            return Completion("[]", input_tokens=120, cached_input_tokens=100, output_tokens=3, cost_usd=0.004,
+                              model="claude-sonnet-5-5")
+
+    monkeypatch.setattr(mod, "ClaudeCodeBackend", FakeCLI)
+    r = mod.handler.completion("claude-code/claude-sonnet-5-5",
+                               [{"role": "system", "content": "PREFIX"}, {"role": "user", "content": "SUFFIX"}])
+    assert seen["model"] == "claude-sonnet-5-5" and '--tools ""' in seen["extra"]
+    assert seen["prompt"] == "PREFIX\n\nSUFFIX"
+    assert r.choices[0].message.content == "[]" and r.usage.prompt_tokens == 120
+    assert r._hidden_params["response_cost"] == 0.004

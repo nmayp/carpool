@@ -1,0 +1,14 @@
+# LiteLLM proxy in front of a real Claude model through the Claude Code CLI (needs a Claude Code login).
+#   LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.claude-code.yaml --port 4000
+model_list:
+  - model_name: claude-sonnet
+    litellm_params:
+      model: claude-code/claude-sonnet-5-5
+  - model_name: claude-haiku
+    litellm_params:
+      model: claude-code/claude-haiku-5-5
+
+litellm_settings:
+  custom_provider_map:
+    - {"provider": "claude-code", "custom_handler": claude_code_provider.handler}
+  callbacks: carpool_callback.usage_logger

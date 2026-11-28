@@ -365,9 +365,13 @@ def cmd_replay(a):
     compiled = load_compiled_fn(a.compiled, a.compiled_fn) if a.compiled else None
     compressor = None
     if any(p.compress for p in plans):
-        from .compress import extractive
+        from .compress import extractive, llmlingua
 
-        compressor = extractive(a.compress_ratio)
+        if a.compressor == "llmlingua":
+            compressor = llmlingua(a.compress_ratio, model_name=a.llmlingua_model, use_llmlingua2=True,
+                                   device_map=a.llmlingua_device)
+        else:
+            compressor = extractive(a.compress_ratio)
     t = Thresholds(min_quality=a.min_quality, max_quality_drop=a.max_quality_drop,
                    max_regressions=a.max_regressions, max_unresolved_rate=a.max_unresolved,
                    max_elapsed_s=a.max_elapsed, max_elapsed_ratio=a.max_elapsed_ratio, min_records=a.min_records,
@@ -588,6 +592,10 @@ def main(argv=None):
     s.add_argument("--compiled", help="compiled file for +compiled plans: solve(text) -> dict or JSON, or None")
     s.add_argument("--compiled-fn", default="solve")
     s.add_argument("--compress-ratio", type=float, default=0.5)
+    s.add_argument("--compressor", choices=["extractive", "llmlingua"], default="extractive",
+                   help="llmlingua needs `pip install llmlingua` (LLMLingua-2; downloads its model on first use)")
+    s.add_argument("--llmlingua-model", default="microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank")
+    s.add_argument("--llmlingua-device", default="cpu")
     s.add_argument("--local-usd-per-hour", type=float, default=0.0, help="price of local processing time")
     s.add_argument("--sleep", action="store_true", help="mock: really wait out simulated latency")
     s.add_argument("--json", help="write the full report here")

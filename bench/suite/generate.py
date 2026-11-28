@@ -225,6 +225,8 @@ def main() -> None:
     for f in (invoices, tickets, contracts, agent_fanout, lean_api):
         f()
     for d in sorted(DATA.iterdir()):
+        if not (d / "records.jsonl").exists():  # conversation workloads and real-data sets have their own builders
+            continue
         n = sum(1 for _ in (d / "records.jsonl").open())
         print(f"{d.name:14s} {n:4d} records  {(d / 'records.jsonl').stat().st_size / 1024:7.1f} KiB")
 

@@ -120,3 +120,20 @@ def test_snippets_are_redacted_before_they_are_cut():
     calls = [Call("wf", input_tokens=500, output_tokens=5, _prompt=text + f"item {i}") for i in range(5)]
     snip = public(audit(calls), snippets=True)["prefix_snippets"]["wf"]
     assert "sk-proj" not in snip and "AAAA" not in snip
+
+
+def test_jsonl_split_only_on_newline(tmp_path):
+    """U+2028 and U+2029 are legal inside JSON strings; splitlines() would cut such a record in two."""
+    import json
+
+    from carpool.jsonl import lines
+
+    rows = [{"id": "a", "text": "one two three\x85four"}, {"id": "b", "text": "plain"}]
+    doc = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n\n"
+    assert [json.loads(l) for l in lines(doc)] == rows
+    assert len(doc.splitlines()) > len(rows)  # the bug this guards against
+    p = tmp_path / "x.jsonl"
+    p.write_text(doc, encoding="utf-8")
+    from carpool.workload import read_jsonl
+
+    assert read_jsonl(str(p)) == rows

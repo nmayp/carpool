@@ -29,6 +29,8 @@ Plans are `baseline` or conversation levers joined with `+` (see `carpool levers
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import hashlib
 import json
 import time
@@ -78,7 +80,7 @@ class ConvoWorkload:
 def load_convos(path: str) -> ConvoWorkload:
     p = Path(path)
     d = json.loads(p.read_text())
-    rows = [json.loads(l) for l in (p.parent / d["conversations"]).read_text().splitlines() if l.strip()]
+    rows = [json.loads(l) for l in _jsonl_lines((p.parent / d["conversations"]).read_text())]
     convs = [Conversation.from_dict(r) for r in rows]
     if len({c.id for c in convs}) != len(convs):
         raise ValueError("conversation ids must be unique")

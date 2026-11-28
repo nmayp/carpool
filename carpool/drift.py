@@ -16,6 +16,8 @@ direct then and now. Fresh traffic is where drift shows: inputs change, provider
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -44,7 +46,7 @@ def _agg(runs: list[dict], fb: dict) -> dict:
 
 def check(log_path: str, store=None, *, window_days: float = 7, baseline_days: float = 28, tolerance: float = 0.03,
           min_records: int = 50, now: Optional[datetime] = None) -> dict:
-    rows = [json.loads(l) for l in Path(log_path).read_text().splitlines() if l.strip()] if Path(log_path).exists() else []
+    rows = [json.loads(l) for l in _jsonl_lines(Path(log_path).read_text())] if Path(log_path).exists() else []
     fb = {(r["workflow"], r["record_id"]): r["correct"] for r in rows if r.get("type") == "feedback"}
     runs = [r for r in rows if r.get("type") == "run" and _ts(r.get("ts"))]
     now = now or datetime.now(timezone.utc)

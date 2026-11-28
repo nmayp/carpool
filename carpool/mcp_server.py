@@ -10,6 +10,8 @@ Register:  claude mcp add carpool -- carpool-mcp
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import csv
 import json
 import os
@@ -155,7 +157,7 @@ def tool_run(args):
 def load_records(path: str) -> list[dict]:
     p = Path(path).expanduser()
     if p.suffix == ".jsonl":
-        return [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+        return [json.loads(l) for l in _jsonl_lines(p.read_text())]
     if p.suffix == ".csv":
         with p.open(newline="") as f:
             return list(csv.DictReader(f))

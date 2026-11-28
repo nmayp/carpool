@@ -19,7 +19,7 @@ The example runs the whole workflow offline against a local mock gateway: no pro
 | `carpool.gateway.CarpoolUsageLogger(path)` | a LiteLLM callback that writes one carpool usage line per call (hashes, not prompts) for `carpool audit`. Works in the SDK (`litellm.callbacks = [...]`) and the proxy (`integrations/litellm/config.yaml`) |
 | `carpool mock-gateway workload.json` | a local OpenAI-compatible endpoint answering from a workload's known answers with the simulated model. It caches a system prompt only when it carries `cache_control` (explicit caching), or always with `auto_cache=True` |
 | `carpool policy ...` | per-workflow policies: plan, rollout share, guard limits, on/off |
-| `carpool rollout run / report / feedback` | runs a workflow under its policy, logs realized numbers per arm, reports them |
+| `carpool rollout run / report / feedback` | runs a workflow under its policy, logs realized numbers per arm, reports them (`--prices` costs calls on backends that report no price) |
 
 Portkey's [gateway](https://github.com/Portkey-AI/gateway) and other OpenAI-compatible gateways work through
 `--backend openai:<model>` with `OPENAI_BASE_URL` pointing at them; only LiteLLM has the logger and the

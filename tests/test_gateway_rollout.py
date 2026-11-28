@@ -234,3 +234,21 @@ def test_claude_code_litellm_provider_maps_usage_and_cost(monkeypatch):
     assert seen["prompt"] == "PREFIX\n\nSUFFIX"
     assert r.choices[0].message.content == "[]" and r.usage.prompt_tokens == 120
     assert r._hidden_params["response_cost"] == 0.004
+
+
+def test_rollout_costs_calls_with_a_price_table(tmp_path):
+    """A backend that reports no price (a raw API) is costed from the table, and the arm is marked complete."""
+    from carpool.pricing import Price, PriceTable
+    from carpool.rollout import _arm_cost
+    from carpool.types import Completion
+
+    class Led:
+        calls = [Completion(text="x", input_tokens=1_000_000, output_tokens=1_000_000, model="m")]
+
+    class Res:
+        ledger = Led()
+
+    usd, complete = _arm_cost(Res(), PriceTable({"m": Price(input=3.0, output=15.0)}))
+    assert complete and abs(usd - 18.0) < 1e-9
+    usd, complete = _arm_cost(Res(), None)
+    assert usd == 0.0 and not complete

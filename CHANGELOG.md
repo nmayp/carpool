@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool rollout run --prices`: arms on a raw API (no reported price) are costed from a price table, so the
+  realized log and `drift check` see cost. JSONL files are split on `\n` only (`carpool/jsonl.py`):
+  `splitlines()` cut records containing U+2028/U+2029, which are legal inside JSON strings.
 - `carpool convo-replay`: logged chat, RAG and agent turns rerun under conversation levers (`model:`, `effort:`,
   `cache`, `trim-system:`, `compress-context:`, `history:`), judged pairwise against the baseline on the same
   held-out conversations, against a noise floor (the baseline rerun), with a recommendation or the baseline.

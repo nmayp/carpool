@@ -17,6 +17,8 @@ replay planner says so.
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +50,7 @@ class Workload:
 
 
 def read_jsonl(path: str) -> list[dict]:
-    return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in _jsonl_lines(Path(path).read_text())]
 
 
 def load_workload(path: str, records: Optional[str] = None) -> Workload:

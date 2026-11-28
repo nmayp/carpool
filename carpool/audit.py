@@ -21,6 +21,8 @@ Input formats (detected per line; see docs/AUDIT.md for every field):
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import hashlib
 import json
 import math
@@ -242,7 +244,7 @@ def load_calls(paths: Iterable[str]) -> tuple[list[Call], list[str]]:
                 rows = []
         if not rows:
             bad = 0
-            for line in text.splitlines():
+            for line in _jsonl_lines(text):
                 if not line.strip():
                     continue
                 try:

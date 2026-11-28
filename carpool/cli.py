@@ -14,6 +14,8 @@
 """
 from __future__ import annotations
 
+from .jsonl import lines as _jsonl_lines
+
 import argparse
 import os
 import json
@@ -32,7 +34,7 @@ FIXTURE = Path(__file__).parent / "data" / "ops24.jsonl"
 
 def load_tasks(path: str | None) -> list[Task]:
     p = Path(path) if path else FIXTURE
-    return [Task.from_dict(json.loads(l)) for l in p.read_text().splitlines() if l.strip()]
+    return [Task.from_dict(json.loads(l)) for l in _jsonl_lines(p.read_text())]
 
 
 def _items(tasks, compact):
@@ -152,7 +154,7 @@ def _load_pairs(log, answers, a):
         from .compile import task_input
 
         given = {}
-        for line in Path(answers).read_text().splitlines():
+        for line in _jsonl_lines(Path(answers).read_text()):
             if line.strip():
                 d = json.loads(line)
                 if d.get("id") is not None and str(d.get("answer", "")).strip():
@@ -160,7 +162,7 @@ def _load_pairs(log, answers, a):
         pairs = [(task_input(t, 2), given[t.id]) for t in load_tasks(log) if t.id in given]
         print(f"{len(pairs)} of the tasks in {log} have a logged answer", file=sys.stderr)
     else:
-        for n, line in enumerate(Path(log).read_text().splitlines(), 1):
+        for n, line in enumerate(_jsonl_lines(Path(log).read_text()), 1):
             if line.strip():
                 d = json.loads(line)
                 if a.input_key not in d or a.output_key not in d:
@@ -454,7 +456,7 @@ def cmd_rollout(a):
             Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
         return 0
     if a.action == "feedback":
-        rows = [json.loads(l) for l in Path(a.target).read_text().splitlines() if l.strip()]
+        rows = [json.loads(l) for l in _jsonl_lines(Path(a.target).read_text())]
         for r in rows:
             record_feedback(a.log, r["workflow"], str(r["id"]), bool(r["correct"]), r.get("note", ""))
         print(f"recorded {len(rows)} feedback lines in {a.log}")
@@ -464,7 +466,10 @@ def cmd_rollout(a):
     if a.backend != "mock" and not a.yes:
         sys.exit("carpool rollout run: real backends spend money; re-run with --yes")
     w = load_workload(a.target, a.records)
-    res = run_workflow(a.workflow, w, _rollout_backends(a, w), PolicyStore(a.store), a.log, workers=a.workers)
+    from .pricing import PriceTable
+
+    res = run_workflow(a.workflow, w, _rollout_backends(a, w), PolicyStore(a.store), a.log, workers=a.workers,
+                       prices=PriceTable.load(a.prices) if a.prices else None)
     for arm, s in res.arms.items():
         print(f"{arm:28s} {s['records']:5d} records  ok {s['ok']}  unresolved {s['unresolved']}  "
               f"requests {s['requests']}  ${s['cost_usd']:.4f}")
@@ -522,7 +527,7 @@ def cmd_import(a):
         try:
             docs = [json.loads(text)]
         except json.JSONDecodeError:
-            docs = [json.loads(l) for l in text.splitlines() if l.strip()]
+            docs = [json.loads(l) for l in _jsonl_lines(text)]
         n = 0
         for d in docs:
             conv = convert(d)
@@ -605,7 +610,7 @@ def cmd_judge_calibrate(a):
     from .judge import Judge, calibrate, mt_bench_pairs
 
     if a.labelled:
-        labelled = [json.loads(l) for l in Path(a.labelled).read_text().splitlines() if l.strip()]
+        labelled = [json.loads(l) for l in _jsonl_lines(Path(a.labelled).read_text())]
         source = a.labelled
     else:
         labelled = mt_bench_pairs(a.n, a.seed)
@@ -895,6 +900,7 @@ def main(argv=None):
     s.add_argument("--cheap-backend")
     s.add_argument("--batch-backend")
     s.add_argument("--workers", type=int, default=8)
+    s.add_argument("--prices", help="run: price table JSON, to cost calls whose backend reports no price (raw APIs)")
     s.add_argument("--yes", action="store_true")
     s.add_argument("--out", help="run: write results JSONL here")
     s.add_argument("--json", help="report: also write JSON here")

@@ -332,7 +332,7 @@ What these runs show:
 Four public, labelled or realistic datasets, run through `carpool replay` (and, for WildChat, the audit,
 conversation replay, rollout and drift tools) on the raw Anthropic API: Sonnet 5.5 as the main model, Haiku 5.5
 as the cheap one, `bench/suite/prices.anthropic.json`, one run each. Per-dataset write-ups, raw reports and the
-licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $17 including the noise repeats (the
+licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $18 including the noise repeats (the
 $20 hard stop was not reached), including a discarded BFCL run and about $2.9 that is an estimate (the API
 backend does not meter judge calls).
 
@@ -372,7 +372,8 @@ What the real data showed, losses included:
   59–63 over four runs), and the planner's pick changed (`grouped+dedup`, `grouped`, `grouped`; saving 7–16%), so
   grouping's CUAD recommendation is not reproducible, though grouping was level with direct (−1, +4, 0). Two
   effects did repeat on CUAD: routing lost records in 3 of 3 runs (−3, −2, −7) and `direct-unchecked` scored below
-  `direct` in 3 of 3 (−6, −1, −6; the mechanism is not established). BFCL was stable: `grouped` was picked 3 of 3
+  `direct` in 3 of 3 (−6, −1, −6), which validation does not explain: a paired run on identical first attempts
+  (`paired-retry-*.json`) found retries rescue 0–1 records and no check ever failed. BFCL was stable: `grouped` was picked 3 of 3
   times (−38% to −40%, 1–3 records above direct) and routing lost 7–8 records every time.
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no

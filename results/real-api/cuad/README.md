@@ -68,6 +68,7 @@ single-record check) = about $2.22.
 
 Two more full replays (`cuad-repeat1.json`, `cuad-repeat2.json`) are summarised in
 [`../NOISE.md`](../NOISE.md). They change two statements above: routing lost records in all three runs (−3, −2,
-−7), so the 3-point drop is probably real, and `direct` beat `direct-unchecked` in all three (+6, +1, +6), so the
-gap is not only noise, though 1–2 retry requests per run cannot explain it and the mechanism is not established.
+−7), so the 3-point drop is probably real, and `direct` beat `direct-unchecked` in all three (+6, +1, +6). A paired measurement
+on identical first attempts (`paired-retry-1.json`, `paired-retry-2.json`) shows retries rescue only 0–1 records
+per run and that no check or schema failure occurs, so validation does not explain the gap; see NOISE.md.
 The planner's pick differed in each run (`grouped+dedup`, `grouped`, `grouped`).

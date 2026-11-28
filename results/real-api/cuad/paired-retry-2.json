@@ -1,0 +1,16 @@
+{
+ "summary": {
+  "backend": "anthropic:claude-sonnet-5-5",
+  "records": 102,
+  "unchecked_correct": 59,
+  "direct_correct": 59,
+  "rescued_by_retries": 0,
+  "first_attempts_failed": 0,
+  "first_attempt_failure_kinds": {},
+  "failed_and_recovered_to_ok": 0,
+  "still_unresolved": 0,
+  "first_attempt_accepted_by_unchecked_but_failing_checks_or_schema": 0,
+  "cost_usd": 0.4224
+ },
+ "failed_records": []
+}

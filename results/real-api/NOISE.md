@@ -27,7 +27,7 @@ Difference to direct in the same run, `grouped`: CUAD −1, +4, 0; BFCL +1, +2, 
 - **CUAD routing loses records in 3 of 3 runs** (−3, −2, −7; mean 58.0 against direct's 62.0). With a standard
   deviation of 1–2 records per plan, that is a small but probably real loss, not the noise I called it after one
   run. Its saving is stable at 92–93%.
-- **CUAD `direct-unchecked` was below `direct` in 3 of 3 runs** (−6, −1, −6; mean 57.7 against 62.0).
+- **CUAD `direct-unchecked` was below `direct` in 3 of 3 runs** (−6, −1, −6; mean 57.7 against 62.0), but retries explain only 0–1 records of that (see below).
 - **BFCL: `grouped` all three times (−37.7%, −38.5%, −40.0%).** Grouping was above direct by 1–3 records every
   run. Routing lost 7–8 records every run (92 each time), so that loss is real, not noise.
 
@@ -47,10 +47,37 @@ after retries. `direct-unchecked`: 1, 1 and 0 unresolved. `routed`: 1 retry requ
 and 2 retry requests; `direct` 0, 0 and 1; 0 unresolved in every run. Retries fire at a similar low rate each
 time. As before, I did not itemise the rejection reasons in the repeats.
 
-The consistent `direct` over `direct-unchecked` gap on CUAD (+6, +1, +6 records) is the first sign that
-validation and retries may be worth a few records on real data. But only 1–2 retry requests happen per run, so
-retries alone cannot account for a 6-record gap, and I did not establish the mechanism (for example, how the
-unchecked path treats a reply that parses but is malformed). Treat it as an open question.
+## Why was `direct-unchecked` below `direct` on CUAD?
+
+In the three replays `direct` beat `direct-unchecked` by +6, +1, +6 records. Investigation:
+
+1. **What differs in the code.** The two plans send identical prompts (apart from a per-plan cache-isolation tag).
+   `direct` additionally retries a record whose reply did not parse or failed the schema or a check
+   (`carpool/extract.py`, `validate`); `direct-unchecked` accepts whatever parses. So only records whose first
+   attempt failed can differ.
+2. **How many first attempts fail.** In the repeats `direct` needed 1, 2 and 2 retry requests and
+   `direct-unchecked` ended with 1, 1 and 0 unresolved records. In the per-record diagnostic
+   (`cuad/diagnostic-direct-sonnet.json`) every rejection was an unparseable reply.
+3. **A paired measurement with no sampling noise** (`bench/suite/paired_retry.py`; `cuad/paired-retry-1.json`,
+   `cuad/paired-retry-2.json`; $0.42 each). One set of first attempts serves both arms; the records whose first
+   attempt failed are re-asked through the checked path, which is what `direct` does. Result, 102 held-out records:
+
+   | pass | unchecked (first attempts) | direct (after retries) | rescued by retries | first attempts that failed |
+   |---|---|---|---|---|
+   | 1 | 59 | 60 | 1 | 1 (unparseable) |
+   | 2 | 59 | 59 | 0 | 0 |
+
+   No first attempt failed the schema or a check in either pass, so the checks (`grounded`) rejected nothing.
+   **Validation and retries are worth 0–1 records per run here, nowhere near the 4-record mean gap.**
+4. **So the rest of the gap is not caused by validation.** Nothing else in the code path differs. Pooling the draws
+   of this one-request-per-record procedure on the same 102 records: replay `direct` 62, 61, 63; replay
+   `direct-unchecked` 56, 60, 57; the paired first attempts 59, 59; the diagnostic direct run 59; paired retried
+   arms 60, 59. The three replay `direct` runs are the top three of the six replay draws, which by chance alone
+   would happen about 1 time in 20 (one-sided; 1 in 10 two-sided), and the untagged runs fall inside the
+   `direct-unchecked` range. That is weak evidence of anything at all, and I could not find a mechanism.
+   I rate it most likely sampling noise with a small chance of an unidentified effect specific to the replay
+   harness; resolving it would take several more replay runs of just these two plans (about $0.94 each), which
+   I did not run because the budget left was too small to settle it.
 
 ## Conclusion
 

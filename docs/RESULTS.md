@@ -419,7 +419,7 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   direct's elapsed time, so the planner kept direct (it chose the local compiled plan on `invoices`). LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
   all 33 calls logged and audited. Details: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026).
 
-- **Real, labelled public data on the raw API** (`results/real-api/`, about $17 in all, repeats included; details in
+- **Real, labelled public data on the raw API** (`results/real-api/`, about $18 in all, repeats and the retry investigation included; details in
   [BENCHMARKS.md](BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026)): contract clauses (CUAD), 150-intent
   classification with out-of-scope (CLINC150), function calling (BFCL simple) and WildChat traffic. The
   planner kept direct on CLINC150 (grouping −80% cost but 3 records lower, the same as Banking77) and kept the

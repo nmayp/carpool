@@ -332,7 +332,7 @@ What these runs show:
 Four public, labelled or realistic datasets, run through `carpool replay` (and, for WildChat, the audit,
 conversation replay, rollout and drift tools) on the raw Anthropic API: Sonnet 5.5 as the main model, Haiku 5.5
 as the cheap one, `bench/suite/prices.anthropic.json`, one run each. Per-dataset write-ups, raw reports and the
-licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $15 including the noise repeats (the
+licence of each source are in [`results/real-api/`](../results/real-api/README.md). Total spend about $17 including the noise repeats (the
 $20 hard stop was not reached), including a discarded BFCL run and about $2.9 that is an estimate (the API
 backend does not meter judge calls).
 
@@ -346,12 +346,11 @@ backend does not meter judge calls).
 
 What the real data showed, losses included:
 
-- **Grouping is not a free win on real data.** It was neutral on CUAD (a 3-record swing is inside the run-to-run
-  noise: a rerun of direct alone scored 59 against 62) and saved only ~10%, because 2,900-character excerpts
+- **Grouping is not a free win on real data.** It was neutral on CUAD (level with direct in three runs: −1, +4, 0) and saved only ~10%, because 2,900-character excerpts
   dominate each request. It held quality on BFCL (−38%). On CLINC150 it lost 3 records of 138 (−80% cost), the
   same direction as Banking77 (3 of 96, −85%): on fine-grained classification the planner kept direct on both.
 - **Routing to Haiku 5.5 was not safe everywhere.** It lost 7.6 points on BFCL (92 vs 100; 9 regressions, 1
-  improvement) and 2 points on CLINC150, held quality within noise on CUAD (59 vs 62), and in WildChat
+  improvement) and 2 points on CLINC150, lost 2–7 records on CUAD in each of three runs (mean 58 vs 62), and in WildChat
   conversations Haiku's answer was as good as Sonnet's in only 20% of 40 (32 losses). The planner rejected it on
   every set where quality was measured against labels or a judge. It looked best exactly where the task was
   least checkable (triage, 100% check pass, no labels).
@@ -369,10 +368,12 @@ What the real data showed, losses included:
   leaderboard accepts alternatives; this conversion keeps only the unambiguous 173 of 400 records and says so).
   The same strictness applies to every plan, but absolute accuracy is lower than a lenient metric would give.
 - **Noise matters at this size, and I measured it** ([`results/real-api/NOISE.md`](../results/real-api/NOISE.md); CUAD
-  repeated once, BFCL twice). A plan's score moved by up to 4 of 102 records on CUAD (direct alone 59–62), so the
-  CUAD recommendation changed between runs (`grouped+dedup`, then `grouped`) and grouping's difference to direct
-  went from −1 to +4. BFCL was stable: `grouped` was picked 3 of 3 times (−38% to −40%, 1–3 records above
-  direct) and routing lost 7–8 records every time.
+  three runs, BFCL three). A CUAD plan's score has a standard deviation of 1–2 records of 102 (direct alone
+  59–63 over four runs), and the planner's pick changed (`grouped+dedup`, `grouped`, `grouped`; saving 7–16%), so
+  grouping's CUAD recommendation is not reproducible, though grouping was level with direct (−1, +4, 0). Two
+  effects did repeat on CUAD: routing lost records in 3 of 3 runs (−3, −2, −7) and `direct-unchecked` scored below
+  `direct` in 3 of 3 (−6, −1, −6; the mechanism is not established). BFCL was stable: `grouped` was picked 3 of 3
+  times (−38% to −40%, 1–3 records above direct) and routing lost 7–8 records every time.
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no
   cost; `drift check` said OK but had no history to compare against (one run, one day); and `carpool rollout`

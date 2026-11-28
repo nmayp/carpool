@@ -63,3 +63,11 @@ On this real data validation and retries **did fire** (1–2 records in 102), bu
 record and did not matter next to the sampling noise. The hard part of CUAD for a strong model is span
 boundaries, where checks cannot help. Run cost so far for this dataset: $1.77 + $0.44 + about $0.01 (a
 single-record check) = about $2.22.
+
+## Update: repeats
+
+Two more full replays (`cuad-repeat1.json`, `cuad-repeat2.json`) are summarised in
+[`../NOISE.md`](../NOISE.md). They change two statements above: routing lost records in all three runs (−3, −2,
+−7), so the 3-point drop is probably real, and `direct` beat `direct-unchecked` in all three (+6, +1, +6), so the
+gap is not only noise, though 1–2 retry requests per run cannot explain it and the mechanism is not established.
+The planner's pick differed in each run (`grouped+dedup`, `grouped`, `grouped`).

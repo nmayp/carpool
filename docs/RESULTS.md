@@ -419,15 +419,15 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   direct's elapsed time, so the planner kept direct (it chose the local compiled plan on `invoices`). LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
   all 33 calls logged and audited. Details: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026).
 
-- **Real, labelled public data on the raw API** (`results/real-api/`, about $15 in all, repeats included; details in
+- **Real, labelled public data on the raw API** (`results/real-api/`, about $17 in all, repeats included; details in
   [BENCHMARKS.md](BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026)): contract clauses (CUAD), 150-intent
   classification with out-of-scope (CLINC150), function calling (BFCL simple) and WildChat traffic. The
   planner kept direct on CLINC150 (grouping −80% cost but 3 records lower, the same as Banking77) and kept the
   baseline on WildChat chat (Haiku as good as Sonnet in 20% of 40 conversations,
   `results/real-api/wildchat/convo-replay.json`). It chose grouping on BFCL (−38%, 101 vs 100 of 105,
   `results/real-api/bfcl-simple/bfcl-simple.json`), where routing to Haiku lost 8 points (92 vs 100). On CUAD,
-  grouping saved ~10% and its quality edge (63 vs 62) is inside run-to-run noise: repeats moved scores by up to 4
-  of 102 records and changed the planner's pick, while BFCL's pick and routing loss repeated 3 of 3
+  grouping saved ~10% and its quality edge (63 vs 62) is inside run-to-run noise: three runs moved scores by 2–5
+  of 102 records and changed the planner's pick, while routing's loss repeated in 3 of 3 runs on both sets and BFCL's pick repeated 3 of 3
   (`results/real-api/NOISE.md`). Validation and retries did fire on real data (CUAD,
   BFCL routed, WildChat triage: `results/real-api/wildchat/triage-replay.json`, 7 retry requests and 2
   unresolved in direct, 23 and 0 in grouped), but every rejection that could be itemised was an unparseable

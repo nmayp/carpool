@@ -132,6 +132,8 @@ class Thresholds:
     min_records: int = 30
     min_saving: float = 0.05                  # cost per correct record must be this much lower than direct
     allow_warm: bool = False                  # let warm-cache rows win (only if your traffic keeps caches warm)
+    use_bounds: bool = False                  # judge on the 95% bounds: saving's lower bound, regressions' upper bound
+    max_regression_rate: Optional[float] = None  # with use_bounds: the regression rate's upper bound must be below this
 
 
 @dataclass
@@ -160,6 +162,9 @@ class Row:
     tokens_estimated: bool
     models: dict
     regressions: list = field(default_factory=list)
+    quality_ci: Optional[list] = None          # 95% Wilson interval for quality
+    regression_rate_upper: Optional[float] = None  # 95% upper bound on the share of records that regress
+    saving_ci: Optional[list] = None           # 95% bootstrap interval for the saving per correct record vs direct
     improvements: list = field(default_factory=list)
     calibration: dict = field(default_factory=dict)
     note: str = ""
@@ -308,6 +313,43 @@ def _row(plan: Plan, state: str, res: ExtractionResult, w: Workload, prices, loc
         calibration=calibration, note=note)
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    a = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return max(0.0, (c - a) / d), min(1.0, (c + a) / d)
+
+
+def add_intervals(r: Row, direct: Row, ok: set, base_ok: set, ids: list, seed: int, B: int = 2000) -> None:
+    """Uncertainty from which records happened to come out right. Costs are held fixed, so run a replay more
+    than once to see cost variance. Saving interval: paired bootstrap over held-out records."""
+    import random
+
+    n = len(ids)
+    if not n or r.correct is None:
+        return
+    lo, hi = wilson(r.correct, n)
+    r.quality_ci = [round(lo, 4), round(hi, 4)]
+    r.regression_rate_upper = round(wilson(len(r.regressions), n)[1], 4)
+    if r.cost_usd is None or direct.cost_usd is None or not direct.cost_usd:
+        return
+    a = [i in ok for i in ids]
+    b = [i in base_ok for i in ids]
+    rng = random.Random(seed * 7919 + n)
+    vals = []
+    for _ in range(B):
+        idx = [rng.randrange(n) for _ in range(n)]
+        ca, cb = sum(a[i] for i in idx), sum(b[i] for i in idx)
+        if ca and cb:
+            vals.append(1 - (r.cost_usd / ca) / (direct.cost_usd / cb))
+    if vals:
+        vals.sort()
+        r.saving_ci = [round(vals[int(0.025 * len(vals))], 4), round(vals[int(0.975 * len(vals)) - 1], 4)]
+
+
 def _correct_ids(res: ExtractionResult, w: Workload) -> set:
     exp = w.expected
     if not exp:
@@ -368,10 +410,13 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
             results[(plan.name, "warm")] = res2
     base = results[("direct", "none")]
     base_ok = _correct_ids(base, w)
+    ids = sorted(base.records)
+    direct_row = next(r for r in rows if r.plan == "direct" and r.cache_state == "none")
     for r in rows:
         ok = _correct_ids(results[(r.plan, r.cache_state)], w)
         r.regressions = sorted(base_ok - ok)
         r.improvements = sorted(ok - base_ok)
+        add_intervals(r, direct_row, ok, base_ok, ids, seed)
     rec = recommend(rows, thresholds)
     return {
         "workload": w.name,
@@ -432,6 +477,13 @@ def recommend(rows: list[Row], t: Thresholds) -> dict:
             why.append(f"elapsed {r.elapsed_seconds / direct.elapsed_seconds:.1f}x direct (allowed {t.max_elapsed_ratio}x)")
         if r.cache_state == "warm" and not t.allow_warm:
             why.append("warm-cache row (pass --allow-warm only if production keeps this cache warm)")
+        if t.use_bounds and r is not direct:
+            if r.saving_ci is not None and r.saving_ci[0] < t.min_saving:
+                why.append(f"saving's 95% lower bound {r.saving_ci[0]:.1%} is below {t.min_saving:.0%}")
+            if (t.max_regression_rate is not None and r.regression_rate_upper is not None
+                    and r.regression_rate_upper > t.max_regression_rate):
+                why.append(f"regression rate could be as high as {r.regression_rate_upper:.1%} "
+                           f"(allowed {t.max_regression_rate:.1%})")
         if r is not direct and r.cost_per_correct is not None and direct.cost_per_correct is not None:
             if r.cost_per_correct > direct.cost_per_correct * (1 - t.min_saving):
                 why.append(f"saves {1 - r.cost_per_correct / direct.cost_per_correct:.1%} per correct record "
@@ -506,17 +558,19 @@ def render(rep: dict) -> str:
     L = [f"replay · {rep['workload']} · {rep['records']['held_out']} held-out records "
          f"({rep['records']['tuning']} for tuning)"]
     cols = ["plan", "cache", "correct", "unres.", "req.", "retries", "tokens in/cached/out", "cost", "per correct",
-            "Δ vs direct", "elapsed s", "regr."]
+            "Δ vs direct [95%]", "elapsed s", "regr. (≤95%)"]
     direct = next(r for r in rep["rows"] if r["plan"] == "direct" and r["cache_state"] == "none")
     rows = []
     for r in rep["rows"]:
         d = ("—" if r is direct or r["cost_per_correct"] is None or not direct["cost_per_correct"]
-             else f"{r['cost_per_correct'] / direct['cost_per_correct'] - 1:+.1%}")
+             else f"{r['cost_per_correct'] / direct['cost_per_correct'] - 1:+.1%}"
+             + (f" [{-r['saving_ci'][1]:+.0%},{-r['saving_ci'][0]:+.0%}]" if r.get("saving_ci") else ""))
         rows.append([r["plan"], r["cache_state"], f"{r['correct']}/{r['n']}", str(r["unresolved"]), str(r["requests"]),
                      str(r["retry_requests"]), f"{r['input_tokens']:,}/{r['cached_input_tokens']:,}/{r['output_tokens']:,}",
                      "unknown" if r["cost_usd"] is None else f"${r['cost_usd']:.4f}",
                      "-" if r["cost_per_correct"] is None else f"${r['cost_per_correct']:.5f}", d,
-                     f"{r['elapsed_seconds']:.1f}", str(len(r["regressions"]))])
+                     f"{r['elapsed_seconds']:.1f}", str(len(r["regressions"])) + (
+                         f" (≤{r['regression_rate_upper']:.0%})" if r.get("regression_rate_upper") is not None else "")])
     w = [max(len(c), *(len(x[i]) for x in rows)) for i, c in enumerate(cols)]
     L.append("")
     L.append("  ".join(c.ljust(w[i]) for i, c in enumerate(cols)))

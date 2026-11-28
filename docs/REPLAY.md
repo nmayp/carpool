@@ -80,6 +80,20 @@ A plan qualifies when all of these hold (flags in brackets):
 The recommendation is the qualifying plan with the lowest cost per correct record. Otherwise: direct, with
 the reason, and every rejected plan with its reasons.
 
+## Uncertainty
+
+Every row carries:
+
+- `quality_ci`: a 95% Wilson interval for quality;
+- `regression_rate_upper`: a 95% upper bound on the share of records that would regress (zero regressions
+  in 48 records still allows about 7%);
+- `saving_ci`: a 95% paired-bootstrap interval for the saving per correct record against direct.
+
+These measure uncertainty from which records happened to come out right, with costs held fixed. Run the
+replay more than once to see cost variance. `--use-bounds` judges on the bounds instead of the point
+estimates: the saving's lower bound must clear `--min-saving`, and with `--max-regression-rate` the
+regression rate's upper bound must stay below it.
+
 ## Cost before you spend
 
 With a real backend, `carpool replay` first prints an estimate (it builds every first-attempt prompt

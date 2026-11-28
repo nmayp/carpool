@@ -83,6 +83,23 @@ Both use `extract` underneath, with the same rules as below.
 `max_batch=1` is the per-record loop with the same validation and retries. Use it as the baseline when you
 compare (`carpool replay` does).
 
+## Checks a model suggests (`carpool suggest-checks`)
+
+```bash
+carpool suggest-checks workload.json --backend claude-lean:claude-sonnet-5-5 --yes --write
+```
+
+A model reads the schema, the instructions and a sample of records with known answers, and proposes checks.
+carpool then tests each one offline on every record with a known answer:
+
+- **False rejections:** a check that rejects even one correct answer is dropped.
+- **Catch rate:** the share of corrupted answers it rejects (a value not in the record, a value taken from
+  another record, an empty value). A check that catches nothing is dropped.
+
+`--write` adds the kept checks to the workload. Measured once, on invoices
+(`results/suite-live/suggest-checks/invoices.json`, $0.03): 5 proposed, 4 kept, none rejected any of the
+120 correct answers.
+
 ## Schema-valid is not correct
 
 A result can match the schema and still be wrong: the subtotal reported as the total, or the right kind of

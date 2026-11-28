@@ -11,7 +11,7 @@
   "provenance": {
     "carpool": "0.3.0",
     "python": "3.13.18",
-    "run_at": "2026-11-28T13:07:58Z",
+    "run_at": "2026-11-28T13:54:45Z",
     "workload_file": "bench/suite/data/tickets/workload.json",
     "records_sha256": "69a8a5bea44800ad0e5b31712449e5d791102b04571cc10b612e628f962fd230",
     "dataset": {
@@ -83,10 +83,12 @@
       "max_elapsed_ratio": 3.0,
       "min_records": 30,
       "min_saving": 0.05,
-      "allow_warm": false
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
     },
     "cache_isolation": "off",
-    "run_id": "bedd609f31"
+    "run_id": "378b64314c"
   },
   "rows": [
     {
@@ -106,16 +108,25 @@
       "output_tokens": 1704,
       "cost_usd": 0.223818,
       "cost_basis": "reported",
-      "local_seconds": 0.0009,
+      "local_seconds": 0.0016,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.002356,
-      "wall_seconds": 0.008,
-      "elapsed_seconds": 19.181,
+      "wall_seconds": 0.009,
+      "elapsed_seconds": 19.182,
       "tokens_estimated": true,
       "models": {
         "mock-large": 100
       },
       "regressions": [],
+      "quality_ci": [
+        0.9007,
+        0.9842
+      ],
+      "regression_rate_upper": 0.0374,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
       "improvements": [],
       "calibration": {},
       "note": ""
@@ -137,10 +148,10 @@
       "output_tokens": 1687,
       "cost_usd": 0.221448,
       "cost_basis": "reported",
-      "local_seconds": 0.0008,
+      "local_seconds": 0.0014,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.002356,
-      "wall_seconds": 0.007,
+      "wall_seconds": 0.009,
       "elapsed_seconds": 17.811,
       "tokens_estimated": true,
       "models": {
@@ -148,6 +159,15 @@
       },
       "regressions": [
         "t-068"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.055,
+      "saving_ci": [
+        -0.0228,
+        0.0106
       ],
       "improvements": [],
       "calibration": {},
@@ -170,10 +190,10 @@
       "output_tokens": 1230,
       "cost_usd": 0.040677,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0014,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000437,
-      "wall_seconds": 0.003,
+      "wall_seconds": 0.004,
       "elapsed_seconds": 4.831,
       "tokens_estimated": true,
       "models": {
@@ -186,6 +206,15 @@
         "t-038",
         "t-039",
         "t-130"
+      ],
+      "quality_ci": [
+        0.874,
+        0.9719
+      ],
+      "regression_rate_upper": 0.126,
+      "saving_ci": [
+        0.8017,
+        0.8259
       ],
       "improvements": [
         "t-010",
@@ -213,10 +242,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0012,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.003,
+      "wall_seconds": 0.005,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {
@@ -228,6 +257,15 @@
         "t-091",
         "t-106",
         "t-147"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.1128,
+      "saving_ci": [
+        0.7248,
+        0.758
       ],
       "improvements": [
         "t-010",
@@ -255,10 +293,10 @@
       "output_tokens": 1727,
       "cost_usd": 0.037116,
       "cost_basis": "reported",
-      "local_seconds": 0.0005,
+      "local_seconds": 0.0011,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000403,
-      "wall_seconds": 0.002,
+      "wall_seconds": 0.003,
       "elapsed_seconds": 8.211,
       "tokens_estimated": true,
       "models": {
@@ -271,6 +309,15 @@
         "t-064",
         "t-102",
         "t-137"
+      ],
+      "quality_ci": [
+        0.8612,
+        0.9653
+      ],
+      "regression_rate_upper": 0.126,
+      "saving_ci": [
+        0.817,
+        0.8393
       ],
       "improvements": [
         "t-072",
@@ -304,11 +351,11 @@
       "output_tokens": 788,
       "cost_usd": 0.024135,
       "cost_basis": "reported",
-      "local_seconds": 0.0004,
+      "local_seconds": 0.0006,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000251,
       "wall_seconds": 0.002,
-      "elapsed_seconds": 2.96,
+      "elapsed_seconds": 2.961,
       "tokens_estimated": true,
       "models": {
         "mock-large": 5
@@ -317,6 +364,15 @@
         "t-009",
         "t-053",
         "t-081"
+      ],
+      "quality_ci": [
+        0.9147,
+        0.9896
+      ],
+      "regression_rate_upper": 0.0853,
+      "saving_ci": [
+        0.8875,
+        0.8988
       ],
       "improvements": [
         "t-010",
@@ -344,10 +400,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0013,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.003,
+      "wall_seconds": 0.006,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {
@@ -359,6 +415,15 @@
         "t-091",
         "t-106",
         "t-147"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.1128,
+      "saving_ci": [
+        0.7248,
+        0.758
       ],
       "improvements": [
         "t-010",
@@ -386,10 +451,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0013,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.004,
+      "wall_seconds": 0.005,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {
@@ -401,6 +466,15 @@
         "t-091",
         "t-106",
         "t-147"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.1128,
+      "saving_ci": [
+        0.7248,
+        0.758
       ],
       "improvements": [
         "t-010",
@@ -428,10 +502,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.028551,
       "cost_basis": "reported",
-      "local_seconds": 0.0005,
+      "local_seconds": 0.0012,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000304,
-      "wall_seconds": 0.001,
+      "wall_seconds": 0.003,
       "elapsed_seconds": 1204.341,
       "tokens_estimated": true,
       "models": {
@@ -443,6 +517,15 @@
         "t-091",
         "t-106",
         "t-147"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.1128,
+      "saving_ci": [
+        0.8624,
+        0.879
       ],
       "improvements": [
         "t-010",
@@ -470,10 +553,10 @@
       "output_tokens": 1838,
       "cost_usd": 0.034498,
       "cost_basis": "reported",
-      "local_seconds": 0.0008,
+      "local_seconds": 0.0014,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000397,
-      "wall_seconds": 0.005,
+      "wall_seconds": 0.008,
       "elapsed_seconds": 6.291,
       "tokens_estimated": true,
       "models": {
@@ -493,6 +576,15 @@
         "t-128",
         "t-131",
         "t-145"
+      ],
+      "quality_ci": [
+        0.8,
+        0.9293
+      ],
+      "regression_rate_upper": 0.2,
+      "saving_ci": [
+        0.8154,
+        0.8459
       ],
       "improvements": [
         "t-010",
@@ -520,10 +612,10 @@
       "output_tokens": 1788,
       "cost_usd": 0.032718,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0008,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000368,
-      "wall_seconds": 0.004,
+      "wall_seconds": 0.005,
       "elapsed_seconds": 5.557,
       "tokens_estimated": true,
       "models": {
@@ -540,6 +632,15 @@
         "t-138",
         "t-139",
         "t-148"
+      ],
+      "quality_ci": [
+        0.824,
+        0.9442
+      ],
+      "regression_rate_upper": 0.1638,
+      "saving_ci": [
+        0.8315,
+        0.8554
       ],
       "improvements": [
         "t-072",
@@ -572,10 +673,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0012,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.003,
+      "wall_seconds": 0.005,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {
@@ -587,6 +688,15 @@
         "t-091",
         "t-106",
         "t-147"
+      ],
+      "quality_ci": [
+        0.8872,
+        0.9782
+      ],
+      "regression_rate_upper": 0.1128,
+      "saving_ci": [
+        0.7248,
+        0.758
       ],
       "improvements": [
         "t-010",

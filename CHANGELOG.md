@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Replay reports carry 95% intervals: quality (Wilson), the regression rate's upper bound, and the saving per
+  correct record (paired bootstrap); `--use-bounds` and `--max-regression-rate` decide on them.
+- `carpool suggest-checks`: a model proposes per-record checks; carpool keeps only those that reject no known
+  correct answer and catch some corrupted ones.
 - Trace importers: `carpool audit` reads OpenTelemetry GenAI spans (OTLP/JSON), Langfuse observations,
   Helicone requests and LangSmith runs directly; `carpool import` converts them to usage logs.
 - `carpool serve`: an OpenAI-compatible endpoint that groups concurrent per-item chat requests on the way

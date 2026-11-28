@@ -376,7 +376,8 @@ def cmd_replay(a):
     t = Thresholds(min_quality=a.min_quality, max_quality_drop=a.max_quality_drop,
                    max_regressions=a.max_regressions, max_unresolved_rate=a.max_unresolved,
                    max_elapsed_s=a.max_elapsed, max_elapsed_ratio=a.max_elapsed_ratio, min_records=a.min_records,
-                   min_saving=a.min_saving, allow_warm=a.allow_warm)
+                   min_saving=a.min_saving, allow_warm=a.allow_warm, use_bounds=a.use_bounds,
+                   max_regression_rate=a.max_regression_rate)
     try:
         rep = replay(w, plans, backends, holdout=a.holdout, seed=a.seed, prices=prices, thresholds=t,
                      compiled=compiled, compressor=compressor, local_usd_per_hour=a.local_usd_per_hour,
@@ -528,6 +529,30 @@ def cmd_import(a):
           + ("" if a.keep_text else " (prompts dropped; --keep-text keeps them for prefix analysis)"), file=sys.stderr)
 
 
+def cmd_suggest_checks(a):
+    from .suggest import apply, suggest
+    from .workload import load_workload, make_extract_backend
+
+    if not a.backend.startswith("mock") and not a.yes:
+        sys.exit("carpool suggest-checks: makes one real model call (a few cents); re-run with --yes")
+    w = load_workload(a.workload)
+    rep = suggest(w, make_extract_backend(a.backend, w), a.sample, a.seed)
+    if "error" in rep:
+        sys.exit(f"carpool suggest-checks: {rep['error']}")
+    for e in rep["evaluations"]:
+        if not e.get("valid"):
+            print(f"  invalid  {json.dumps(e['check'])}: {e['error']}")
+            continue
+        mark = "KEEP" if e["keep"] else "drop"
+        print(f"  {mark}  {json.dumps(e['check'])}: rejects {e['false_rejections']}/{e['records']} correct answers, "
+              f"catches {e['caught']}/{e['corrupted_answers']} corrupted ones")
+    print(f"{len(rep['kept'])} of {rep['proposed']} proposed checks kept (tested on {rep['tested_on']} known answers)")
+    if a.json:
+        Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
+    if a.write:
+        print(f"wrote {apply(a.workload, rep['kept'], a.write if a.write != '-' else None)}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -639,6 +664,10 @@ def main(argv=None):
     s.add_argument("--min-records", type=int, default=30)
     s.add_argument("--min-saving", type=float, default=0.05)
     s.add_argument("--allow-warm", action="store_true", help="let warm-cache rows be recommended")
+    s.add_argument("--use-bounds", action="store_true",
+                   help="judge on 95%% bounds: the saving's lower bound must clear --min-saving")
+    s.add_argument("--max-regression-rate", type=float,
+                   help="with --use-bounds: the regression rate's 95%% upper bound must be below this")
     s.add_argument("--compiled", help="compiled file for +compiled plans: solve(text) -> dict or JSON, or None")
     s.add_argument("--compiled-fn", default="solve")
     s.add_argument("--compress-ratio", type=float, default=0.5)
@@ -703,6 +732,16 @@ def main(argv=None):
     s.add_argument("--out", required=True)
     s.add_argument("--keep-text", action="store_true", help="keep prompt and response text (needed for prefix analysis)")
     s.set_defaults(fn=cmd_import)
+
+    s = sub.add_parser("suggest-checks", help="a model drafts per-record checks; keep the ones that hold up")
+    s.add_argument("workload")
+    s.add_argument("--backend", default="mock")
+    s.add_argument("--sample", type=int, default=12, help="labelled records shown to the model")
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--json", help="write the full evaluation here")
+    s.add_argument("--write", nargs="?", const="-", help="add the kept checks to the workload (or write a copy here)")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(fn=cmd_suggest_checks)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

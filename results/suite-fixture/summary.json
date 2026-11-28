@@ -1,6 +1,6 @@
 {
   "meta": {
-    "run_at": "2026-11-28T13:07:55Z",
+    "run_at": "2026-11-28T13:54:40Z",
     "carpool": "0.3.0",
     "mode": "fixture",
     "backends": "simulated (carpool.mockllm)",
@@ -24,7 +24,7 @@
         "cost_usd": 0.482484,
         "cost_per_correct": 0.005744,
         "vs_direct": 0.0,
-        "elapsed_seconds": 16.482,
+        "elapsed_seconds": 16.483,
         "regressions": 0,
         "improvements": 0
       },
@@ -36,7 +36,7 @@
         "cost_usd": 0.021876,
         "cost_per_correct": 0.00026,
         "vs_direct": -0.9547353760445683,
-        "elapsed_seconds": 6.148,
+        "elapsed_seconds": 6.749,
         "regressions": 0,
         "improvements": 0
       },
@@ -50,7 +50,7 @@
           "cost_usd": 0.482484,
           "cost_per_correct": 0.005744,
           "vs_direct": 0.0,
-          "elapsed_seconds": 16.482,
+          "elapsed_seconds": 16.483,
           "regressions": 0,
           "improvements": 0
         },
@@ -62,7 +62,7 @@
           "cost_usd": 0.482484,
           "cost_per_correct": 0.005744,
           "vs_direct": 0.0,
-          "elapsed_seconds": 16.482,
+          "elapsed_seconds": 16.483,
           "regressions": 0,
           "improvements": 0
         },
@@ -74,7 +74,7 @@
           "cost_usd": 0.089394,
           "cost_per_correct": 0.001077,
           "vs_direct": -0.8125,
-          "elapsed_seconds": 5.832,
+          "elapsed_seconds": 5.84,
           "regressions": 1,
           "improvements": 0
         },
@@ -86,7 +86,7 @@
           "cost_usd": 0.1221,
           "cost_per_correct": 0.001454,
           "vs_direct": -0.7468662952646239,
-          "elapsed_seconds": 8.102,
+          "elapsed_seconds": 8.104,
           "regressions": 0,
           "improvements": 0
         },
@@ -98,7 +98,7 @@
           "cost_usd": 0.094893,
           "cost_per_correct": 0.00113,
           "vs_direct": -0.8032729805013927,
-          "elapsed_seconds": 7.862,
+          "elapsed_seconds": 7.864,
           "regressions": 0,
           "improvements": 0
         },
@@ -110,7 +110,7 @@
           "cost_usd": 0.1221,
           "cost_per_correct": 0.001454,
           "vs_direct": -0.7468662952646239,
-          "elapsed_seconds": 8.102,
+          "elapsed_seconds": 8.103,
           "regressions": 0,
           "improvements": 0
         },
@@ -122,7 +122,7 @@
           "cost_usd": 0.068168,
           "cost_per_correct": 0.000812,
           "vs_direct": -0.8586350974930362,
-          "elapsed_seconds": 8.102,
+          "elapsed_seconds": 8.103,
           "regressions": 0,
           "improvements": 0
         },
@@ -134,7 +134,7 @@
           "cost_usd": 0.06229,
           "cost_per_correct": 0.000742,
           "vs_direct": -0.8708217270194986,
-          "elapsed_seconds": 8.102,
+          "elapsed_seconds": 8.104,
           "regressions": 0,
           "improvements": 0
         },
@@ -146,7 +146,7 @@
           "cost_usd": 0.06105,
           "cost_per_correct": 0.000727,
           "vs_direct": -0.873433147632312,
-          "elapsed_seconds": 1205.752,
+          "elapsed_seconds": 1205.753,
           "regressions": 0,
           "improvements": 0
         },
@@ -158,7 +158,7 @@
           "cost_usd": 0.072868,
           "cost_per_correct": 0.000878,
           "vs_direct": -0.8471448467966574,
-          "elapsed_seconds": 5.694,
+          "elapsed_seconds": 5.695,
           "regressions": 1,
           "improvements": 0
         },
@@ -170,7 +170,7 @@
           "cost_usd": 0.061062,
           "cost_per_correct": 0.000754,
           "vs_direct": -0.8687325905292479,
-          "elapsed_seconds": 7.468,
+          "elapsed_seconds": 7.469,
           "regressions": 3,
           "improvements": 0
         },
@@ -182,7 +182,7 @@
           "cost_usd": 0.1221,
           "cost_per_correct": 0.001454,
           "vs_direct": -0.7468662952646239,
-          "elapsed_seconds": 8.102,
+          "elapsed_seconds": 8.103,
           "regressions": 0,
           "improvements": 0
         },
@@ -194,7 +194,7 @@
           "cost_usd": 0.021876,
           "cost_per_correct": 0.00026,
           "vs_direct": -0.9547353760445683,
-          "elapsed_seconds": 6.148,
+          "elapsed_seconds": 6.749,
           "regressions": 0,
           "improvements": 0
         }
@@ -215,7 +215,7 @@
         "cost_usd": 0.223818,
         "cost_per_correct": 0.002356,
         "vs_direct": 0.0,
-        "elapsed_seconds": 19.181,
+        "elapsed_seconds": 19.182,
         "regressions": 0,
         "improvements": 0
       },
@@ -227,7 +227,7 @@
         "cost_usd": 0.024135,
         "cost_per_correct": 0.000251,
         "vs_direct": -0.8934634974533107,
-        "elapsed_seconds": 2.96,
+        "elapsed_seconds": 2.961,
         "regressions": 3,
         "improvements": 4
       },
@@ -241,7 +241,7 @@
           "cost_usd": 0.223818,
           "cost_per_correct": 0.002356,
           "vs_direct": 0.0,
-          "elapsed_seconds": 19.181,
+          "elapsed_seconds": 19.182,
           "regressions": 0,
           "improvements": 0
         },
@@ -301,7 +301,7 @@
           "cost_usd": 0.024135,
           "cost_per_correct": 0.000251,
           "vs_direct": -0.8934634974533107,
-          "elapsed_seconds": 2.96,
+          "elapsed_seconds": 2.961,
           "regressions": 3,
           "improvements": 4
         },
@@ -394,7 +394,7 @@
         "cost_usd": 0.250317,
         "cost_per_correct": 0.007152,
         "vs_direct": 0.0,
-        "elapsed_seconds": 7.442,
+        "elapsed_seconds": 7.448,
         "regressions": 0,
         "improvements": 0
       },
@@ -420,7 +420,7 @@
           "cost_usd": 0.250317,
           "cost_per_correct": 0.007152,
           "vs_direct": 0.0,
-          "elapsed_seconds": 7.442,
+          "elapsed_seconds": 7.448,
           "regressions": 0,
           "improvements": 0
         },
@@ -444,7 +444,7 @@
           "cost_usd": 0.201555,
           "cost_per_correct": 0.005759,
           "vs_direct": -0.19477069351230425,
-          "elapsed_seconds": 2.63,
+          "elapsed_seconds": 2.633,
           "regressions": 0,
           "improvements": 0
         },
@@ -456,7 +456,7 @@
           "cost_usd": 0.217878,
           "cost_per_correct": 0.006052,
           "vs_direct": -0.15380313199105144,
-          "elapsed_seconds": 5.89,
+          "elapsed_seconds": 5.894,
           "regressions": 0,
           "improvements": 1
         },
@@ -468,7 +468,7 @@
           "cost_usd": 0.217878,
           "cost_per_correct": 0.006052,
           "vs_direct": -0.15380313199105144,
-          "elapsed_seconds": 5.89,
+          "elapsed_seconds": 5.894,
           "regressions": 0,
           "improvements": 1
         },
@@ -480,7 +480,7 @@
           "cost_usd": 0.217878,
           "cost_per_correct": 0.006052,
           "vs_direct": -0.15380313199105144,
-          "elapsed_seconds": 5.891,
+          "elapsed_seconds": 5.894,
           "regressions": 0,
           "improvements": 1
         },
@@ -492,7 +492,7 @@
           "cost_usd": 0.217878,
           "cost_per_correct": 0.006052,
           "vs_direct": -0.15380313199105144,
-          "elapsed_seconds": 5.89,
+          "elapsed_seconds": 5.895,
           "regressions": 0,
           "improvements": 1
         },
@@ -504,7 +504,7 @@
           "cost_usd": 0.217878,
           "cost_per_correct": 0.006052,
           "vs_direct": -0.15380313199105144,
-          "elapsed_seconds": 5.89,
+          "elapsed_seconds": 5.894,
           "regressions": 0,
           "improvements": 1
         },
@@ -516,7 +516,7 @@
           "cost_usd": 0.108939,
           "cost_per_correct": 0.003026,
           "vs_direct": -0.5769015659955257,
-          "elapsed_seconds": 1805.89,
+          "elapsed_seconds": 1805.894,
           "regressions": 0,
           "improvements": 1
         },
@@ -540,7 +540,7 @@
           "cost_usd": 0.050539,
           "cost_per_correct": 0.001404,
           "vs_direct": -0.8036912751677853,
-          "elapsed_seconds": 4.191,
+          "elapsed_seconds": 4.205,
           "regressions": 0,
           "improvements": 1
         },
@@ -552,7 +552,7 @@
           "cost_usd": 0.112038,
           "cost_per_correct": 0.003112,
           "vs_direct": -0.5648769574944071,
-          "elapsed_seconds": 4.161,
+          "elapsed_seconds": 4.192,
           "regressions": 0,
           "improvements": 1
         }
@@ -573,7 +573,7 @@
         "cost_usd": 3.963279,
         "cost_per_correct": 0.062909,
         "vs_direct": 0.0,
-        "elapsed_seconds": 12.181,
+        "elapsed_seconds": 12.182,
         "regressions": 0,
         "improvements": 0
       },
@@ -599,7 +599,7 @@
           "cost_usd": 3.963279,
           "cost_per_correct": 0.062909,
           "vs_direct": 0.0,
-          "elapsed_seconds": 12.181,
+          "elapsed_seconds": 12.182,
           "regressions": 0,
           "improvements": 0
         },
@@ -611,7 +611,7 @@
           "cost_usd": 3.841125,
           "cost_per_correct": 0.062969,
           "vs_direct": 0.0009537586036971746,
-          "elapsed_seconds": 10.831,
+          "elapsed_seconds": 10.832,
           "regressions": 2,
           "improvements": 0
         },
@@ -623,7 +623,7 @@
           "cost_usd": 0.441669,
           "cost_per_correct": 0.00724,
           "vs_direct": -0.88491312848718,
-          "elapsed_seconds": 2.301,
+          "elapsed_seconds": 2.302,
           "regressions": 2,
           "improvements": 0
         },
@@ -683,7 +683,7 @@
           "cost_usd": 0.066382,
           "cost_per_correct": 0.001054,
           "vs_direct": -0.9832456405283823,
-          "elapsed_seconds": 2.801,
+          "elapsed_seconds": 2.802,
           "regressions": 0,
           "improvements": 0
         },
@@ -695,7 +695,7 @@
           "cost_usd": 0.224034,
           "cost_per_correct": 0.003556,
           "vs_direct": -0.9434739067542005,
-          "elapsed_seconds": 602.801,
+          "elapsed_seconds": 602.802,
           "regressions": 0,
           "improvements": 0
         },
@@ -707,7 +707,7 @@
           "cost_usd": 0.464984,
           "cost_per_correct": 0.007381,
           "vs_direct": -0.882671795768491,
-          "elapsed_seconds": 2.513,
+          "elapsed_seconds": 2.514,
           "regressions": 0,
           "improvements": 0
         },
@@ -719,7 +719,7 @@
           "cost_usd": 0.464984,
           "cost_per_correct": 0.007381,
           "vs_direct": -0.882671795768491,
-          "elapsed_seconds": 2.513,
+          "elapsed_seconds": 2.514,
           "regressions": 0,
           "improvements": 0
         },
@@ -752,7 +752,7 @@
         "cost_usd": 0.131106,
         "cost_per_correct": 0.001957,
         "vs_direct": 0.0,
-        "elapsed_seconds": 13.554,
+        "elapsed_seconds": 13.559,
         "regressions": 0,
         "improvements": 0
       },
@@ -764,7 +764,7 @@
         "cost_usd": 0.035455,
         "cost_per_correct": 0.000529,
         "vs_direct": -0.7296882984159427,
-        "elapsed_seconds": 6.154,
+        "elapsed_seconds": 6.157,
         "regressions": 0,
         "improvements": 0
       },
@@ -778,7 +778,7 @@
           "cost_usd": 0.131106,
           "cost_per_correct": 0.001957,
           "vs_direct": 0.0,
-          "elapsed_seconds": 13.554,
+          "elapsed_seconds": 13.559,
           "regressions": 0,
           "improvements": 0
         },
@@ -790,7 +790,7 @@
           "cost_usd": 0.121272,
           "cost_per_correct": 0.001956,
           "vs_direct": -0.0005109862033725321,
-          "elapsed_seconds": 12.194,
+          "elapsed_seconds": 12.195,
           "regressions": 5,
           "improvements": 0
         },
@@ -802,7 +802,7 @@
           "cost_usd": 0.077709,
           "cost_per_correct": 0.001295,
           "vs_direct": -0.3382728666326009,
-          "elapsed_seconds": 2.344,
+          "elapsed_seconds": 2.345,
           "regressions": 7,
           "improvements": 0
         },
@@ -814,7 +814,7 @@
           "cost_usd": 0.100404,
           "cost_per_correct": 0.001521,
           "vs_direct": -0.2227899846704139,
-          "elapsed_seconds": 4.215,
+          "elapsed_seconds": 4.217,
           "regressions": 1,
           "improvements": 0
         },
@@ -826,7 +826,7 @@
           "cost_usd": 0.089598,
           "cost_per_correct": 0.001337,
           "vs_direct": -0.31681144609095546,
-          "elapsed_seconds": 4.326,
+          "elapsed_seconds": 4.325,
           "regressions": 0,
           "improvements": 0
         },
@@ -838,7 +838,7 @@
           "cost_usd": 0.100404,
           "cost_per_correct": 0.001521,
           "vs_direct": -0.2227899846704139,
-          "elapsed_seconds": 4.214,
+          "elapsed_seconds": 4.216,
           "regressions": 1,
           "improvements": 0
         },
@@ -850,7 +850,7 @@
           "cost_usd": 0.100404,
           "cost_per_correct": 0.001521,
           "vs_direct": -0.2227899846704139,
-          "elapsed_seconds": 4.215,
+          "elapsed_seconds": 4.216,
           "regressions": 1,
           "improvements": 0
         },
@@ -862,7 +862,7 @@
           "cost_usd": 0.100404,
           "cost_per_correct": 0.001521,
           "vs_direct": -0.2227899846704139,
-          "elapsed_seconds": 4.215,
+          "elapsed_seconds": 4.22,
           "regressions": 1,
           "improvements": 0
         },
@@ -874,7 +874,7 @@
           "cost_usd": 0.050202,
           "cost_per_correct": 0.000761,
           "vs_direct": -0.6111394992335207,
-          "elapsed_seconds": 1204.215,
+          "elapsed_seconds": 1204.22,
           "regressions": 1,
           "improvements": 0
         },
@@ -886,7 +886,7 @@
           "cost_usd": 0.022268,
           "cost_per_correct": 0.000353,
           "vs_direct": -0.8196218702095044,
-          "elapsed_seconds": 2.54,
+          "elapsed_seconds": 2.541,
           "regressions": 4,
           "improvements": 0
         },
@@ -898,7 +898,7 @@
           "cost_usd": 0.035455,
           "cost_per_correct": 0.000529,
           "vs_direct": -0.7296882984159427,
-          "elapsed_seconds": 6.154,
+          "elapsed_seconds": 6.157,
           "regressions": 0,
           "improvements": 0
         },
@@ -910,7 +910,7 @@
           "cost_usd": 0.069084,
           "cost_per_correct": 0.001047,
           "vs_direct": -0.4649974450689831,
-          "elapsed_seconds": 5.512,
+          "elapsed_seconds": 5.518,
           "regressions": 1,
           "improvements": 0
         }

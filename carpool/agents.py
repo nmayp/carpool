@@ -42,6 +42,8 @@ def parse_claude_code(stdout: str) -> Completion:
         cached_input_tokens=read,
         output_tokens=u.get("output_tokens", 0) or 0,
         cost_usd=float(d.get("total_cost_usd", 0) or 0),
+        cache_write_tokens=write,
+        model=next(iter(d.get("modelUsage") or {}), ""),
     )
 
 

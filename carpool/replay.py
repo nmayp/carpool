@@ -32,6 +32,8 @@ import hashlib
 import json
 import math
 import platform
+import time
+import dataclasses
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -318,8 +320,23 @@ def _correct_ids(res: ExtractionResult, w: Workload) -> set:
 def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float = 0.7, seed: int = 0,
            prices: Optional[PriceTable] = None, thresholds: Optional[Thresholds] = None,
            compiled: Optional[Callable] = None, compressor: Optional[Callable] = None,
-           local_usd_per_hour: float = 0.0, workers: int = 8, warm: bool = True) -> dict:
+           local_usd_per_hour: float = 0.0, workers: int = 8, warm: bool = True,
+           isolate_cache: Optional[bool] = None) -> dict:
+    """`isolate_cache`: start every plan's prompts with its own run tag, so a provider that caches prompts
+    on its own (Claude Code caches whole prompts for an hour) cannot serve one plan from another plan's or an
+    earlier run's cache. Within a plan, and between its cold and warm runs, prompts are shared as usual.
+    Default: on, except for simulated backends (they cache nothing across plans, and their draws are seeded
+    on the prompt text, so a tag would make fixture results differ between runs)."""
+    if isolate_cache is None:
+        isolate_cache = not str(backends.describe.get("kind", "")).startswith("simulated")
     thresholds = thresholds or Thresholds()
+    run_id = hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:10]
+
+    def tagged(tag: str) -> Workload:
+        if not isolate_cache:
+            return w
+        return dataclasses.replace(w, instructions=f"[replay run {run_id}-{tag}]\n{w.instructions}")
+
     if not any(p.name == "direct" for p in plans):
         plans = [parse_plan("direct")] + plans  # the baseline and fallback is always plain `direct`
     tune, held = split(w.records, holdout, seed)
@@ -330,20 +347,21 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
     for plan in plans:
         calib: dict = {}
         k = threshold = None
+        wp = tagged(hashlib.sha256(plan.name.encode()).hexdigest()[:6])
         if plan.k == "auto" and plan.base in ("grouped", "plain"):
-            k, calib = choose_group_size(tune, w, backends.primary(), prices=prices)
+            k, calib = choose_group_size(tune, tagged("calib-k"), backends.primary(), prices=prices)
         if plan.routed == "threshold":
             if backends.cheap is None:
                 raise ValueError(f"plan {plan.name}: routing needs a cheap backend")
-            threshold, c2 = calibrate_threshold(tune, w, backends.cheap(), plan, prices=prices)
+            threshold, c2 = calibrate_threshold(tune, tagged("calib-route"), backends.cheap(), plan, prices=prices)
             calib.update(c2)
-        res, inst = run_plan(plan, w, held, backends, compiled=compiled, compressor=compressor, k=k,
+        res, inst = run_plan(plan, wp, held, backends, compiled=compiled, compressor=compressor, k=k,
                              threshold=threshold, workers=workers)
         state = "cold" if plan.cache else "none"
         rows.append(_row(plan, state, res, w, prices, local_usd_per_hour, calib))
         results[(plan.name, state)] = res
         if plan.cache and warm:
-            res2, _ = run_plan(plan, w, held, backends, compiled=compiled, compressor=compressor, k=k,
+            res2, _ = run_plan(plan, wp, held, backends, compiled=compiled, compressor=compressor, k=k,
                                threshold=threshold, instances=inst, workers=workers)
             rows.append(_row(plan, "warm", res2, w, prices, local_usd_per_hour, calib,
                              note="same backend right after the cold run: the cache was already filled"))
@@ -359,7 +377,9 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
         "workload": w.name,
         "records": {"total": len(w.records), "held_out": len(held), "tuning": len(tune), "holdout_fraction": holdout,
                     "seed": seed, "split": "sha256(seed:id) < holdout"},
-        "provenance": provenance(w, backends, prices, thresholds),
+        "provenance": {**provenance(w, backends, prices, thresholds),
+                       "cache_isolation": "per-plan run tag in every prompt" if isolate_cache else "off",
+                       "run_id": run_id},
         "rows": [asdict(r) for r in rows],
         "recommendation": rec,
     }

@@ -4,11 +4,11 @@
 `provenance.mock`. They show that the harness measures and decides as designed. They are not
 evidence that any plan saves money on a real model.
 
-Run 2026-11-28T12:38:47Z · carpool 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: simulated (carpool.mockllm)
+Run 2026-11-28T13:07:55Z · carpool 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: simulated (carpool.mockllm)
 
 | workload | kind | held out | recommendation | cost per correct vs direct | quality (direct → rec.) | unresolved | retries | elapsed s (direct → rec.) |
 |---|---|---|---|---|---|---|---|---|
-| invoices | bulk extraction | 84 | grouped+compiled | -95.5% | 100.0% → 100.0% | 0 | 0 | 16.5 → 6.5 |
+| invoices | bulk extraction | 84 | grouped+compiled | -95.5% | 100.0% → 100.0% | 0 | 0 | 16.5 → 6.1 |
 | tickets | classification | 99 | grouped+dedup | -89.3% | 96.0% → 97.0% | 0 | 0 | 19.2 → 3.0 |
 | contracts | long-context extraction | 36 | routed | -80.4% | 97.2% → 100.0% | 0 | 4 | 7.4 → 4.2 |
 | agent-fanout | agent fan-out | 63 | grouped+cache [cold] | -96.6% | 100.0% → 100.0% | 0 | 0 | 12.2 → 2.8 |

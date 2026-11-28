@@ -235,3 +235,26 @@ def test_direct_variants_do_not_replace_the_baseline():
                  thresholds=Thresholds(min_records=10))
     names = [r["plan"] for r in rep["rows"]]
     assert names[0] == "direct" and "direct:retries=1" in names and rep["recommendation"]["plan"]
+
+
+def test_live_backends_get_a_cache_isolating_tag_per_plan():
+    w = workload(40)
+    seen = []
+    mb = mock_backends(w)
+
+    def factory():
+        inner = mb.primary()
+
+        def call(prompt):
+            seen.append(prompt.split("\n", 1)[0])
+            return inner(prompt)
+        return call
+
+    replay(w, [parse_plan("grouped")], Backends(primary=factory, describe={"kind": "live"}),
+           thresholds=Thresholds(min_records=5))
+    tags = {s for s in seen if s.startswith("[replay run ")}
+    assert len(tags) == 2  # one per plan (direct, grouped)
+    seen.clear()
+    replay(w, [parse_plan("grouped")], Backends(primary=factory, describe={"kind": "simulated (test)"}),
+           thresholds=Thresholds(min_records=5))
+    assert not any(s.startswith("[replay run ") for s in seen)

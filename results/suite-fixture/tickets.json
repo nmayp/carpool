@@ -11,7 +11,7 @@
   "provenance": {
     "carpool": "0.3.0",
     "python": "3.13.18",
-    "run_at": "2026-11-28T12:38:50Z",
+    "run_at": "2026-11-28T13:07:58Z",
     "workload_file": "bench/suite/data/tickets/workload.json",
     "records_sha256": "69a8a5bea44800ad0e5b31712449e5d791102b04571cc10b612e628f962fd230",
     "dataset": {
@@ -84,7 +84,9 @@
       "min_records": 30,
       "min_saving": 0.05,
       "allow_warm": false
-    }
+    },
+    "cache_isolation": "off",
+    "run_id": "bedd609f31"
   },
   "rows": [
     {
@@ -104,7 +106,7 @@
       "output_tokens": 1704,
       "cost_usd": 0.223818,
       "cost_basis": "reported",
-      "local_seconds": 0.0012,
+      "local_seconds": 0.0009,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.002356,
       "wall_seconds": 0.008,
@@ -135,7 +137,7 @@
       "output_tokens": 1687,
       "cost_usd": 0.221448,
       "cost_basis": "reported",
-      "local_seconds": 0.0009,
+      "local_seconds": 0.0008,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.002356,
       "wall_seconds": 0.007,
@@ -253,7 +255,7 @@
       "output_tokens": 1727,
       "cost_usd": 0.037116,
       "cost_basis": "reported",
-      "local_seconds": 0.0006,
+      "local_seconds": 0.0005,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000403,
       "wall_seconds": 0.002,
@@ -302,7 +304,7 @@
       "output_tokens": 788,
       "cost_usd": 0.024135,
       "cost_basis": "reported",
-      "local_seconds": 0.0005,
+      "local_seconds": 0.0004,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000251,
       "wall_seconds": 0.002,
@@ -342,10 +344,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0009,
+      "local_seconds": 0.0007,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.004,
+      "wall_seconds": 0.003,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {
@@ -468,7 +470,7 @@
       "output_tokens": 1838,
       "cost_usd": 0.034498,
       "cost_basis": "reported",
-      "local_seconds": 0.0007,
+      "local_seconds": 0.0008,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000397,
       "wall_seconds": 0.005,
@@ -518,10 +520,10 @@
       "output_tokens": 1788,
       "cost_usd": 0.032718,
       "cost_basis": "reported",
-      "local_seconds": 0.001,
+      "local_seconds": 0.0007,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000368,
-      "wall_seconds": 0.005,
+      "wall_seconds": 0.004,
       "elapsed_seconds": 5.557,
       "tokens_estimated": true,
       "models": {
@@ -570,10 +572,10 @@
       "output_tokens": 1743,
       "cost_usd": 0.057102,
       "cost_basis": "reported",
-      "local_seconds": 0.0009,
+      "local_seconds": 0.0007,
       "local_cost_usd": 0.0,
       "cost_per_correct": 0.000607,
-      "wall_seconds": 0.004,
+      "wall_seconds": 0.003,
       "elapsed_seconds": 7.071,
       "tokens_estimated": true,
       "models": {

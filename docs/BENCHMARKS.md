@@ -402,6 +402,14 @@ CLINC150 with 30 few-shot examples (shared prefix 1,905 tokens), 138 held-out re
 the planner recommended `grouped+cache` and rejected the batch plans by one record. The cold cache is only partly used when requests are
 concurrent (38% of grouped input read). The savings model, scored on these predictions made beforehand, under-predicted every saving (mean error 8.2 points).
 
+### Can a rule or an audit keep routing's quality? (28 Nov 2026)
+
+Offline replay of the saved answers, with Haiku run live on each tuning split only ($0.024): [`results/real-api/escalation/`](../results/real-api/escalation/README.md).
+A length rule (the `routed:threshold` logic) learned nothing on CLINC150 and BFCL and escalated 92–98% of records on CUAD and Banking77, restoring quality by giving the saving
+up. A rule escalating risky cheap answers escalated nothing on CLINC150 and BFCL; on Banking77 it sent 8 records (all Haiku errors) and scored 67 and 66 against direct's 68 and 70 at about −90%; on CUAD 59 against 62 at −63%.
+Random re-checking by Sonnet reaches direct's quality only at about direct's cost. An audit gate (30 or 60 sampled records, 5% bound) refused routing in all 2,000 samples per run, correctly, at 22–63% of a full direct run's cost.
+No tested rule matched direct; the nearest, on Banking77, was 1–4 records short.
+
 ## Still to run
 
 Each command prints an estimate and sends nothing without `--yes`. The raw-API commands need an Anthropic API

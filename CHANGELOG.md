@@ -4,6 +4,15 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool convo-replay`: logged chat, RAG and agent turns rerun under conversation levers (`model:`, `effort:`,
+  `cache`, `trim-system:`, `compress-context:`, `history:`), judged pairwise against the baseline on the same
+  held-out conversations, against a noise floor (the baseline rerun), with a recommendation or the baseline.
+  `carpool convo-decide` re-decides a saved report. Real workloads: MT-Bench multi-turn chat (CC BY 4.0) and
+  SQuAD RAG (`docs/CONVERSATIONS.md`).
+- `carpool.judge` and `carpool judge-calibrate`: a pairwise model judge run in both orders, calibrated against
+  human labels (MT-Bench human judgments by default) with agreement intervals and kappa.
+- `carpool drift check` (realized numbers, free) and `carpool drift replay` (re-measure on fresh traffic),
+  exit 3 on drift, `--disable-on-drift`; weekly GitHub Actions example (`docs/DRIFT.md`).
 - Levers are plugins (`carpool/levers.py`): dedup, cache, batch, routing, compression, compiled code and a
   new `backend:<name>` lever are registered levers; teams add their own with `@lever` and load them with
   `--levers`, `CARPOOL_LEVERS` or the `carpool.levers` entry-point group. `carpool levers` lists them.

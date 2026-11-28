@@ -149,6 +149,19 @@ export OPENAI_BASE_URL=http://localhost:4020/v1
 An OpenAI-compatible endpoint that groups concurrent per-item requests, checks each answer, and falls back
 to the original request when a grouped answer fails. Works behind LiteLLM. Details: [docs/SERVE.md](docs/SERVE.md).
 
+### Test cheaper configurations for chat, RAG and agents
+
+```bash
+carpool judge-calibrate --judge-backend <spec> --out judge-cal.json --yes      # judge vs human labels
+carpool convo-replay convos.json --backend <spec> --cheap-backend <spec> --judge-backend <spec> \
+    --calibration judge-cal.json --plans model:cheap,effort:low,cache,trim-system:800,history:2 --yes
+```
+
+Reruns logged conversations under cheaper configurations, judges each answer against the baseline's
+(in both orders, with a judge checked against human labels), compares with a noise floor, and recommends a
+cheaper configuration only when it holds up. Details: [docs/CONVERSATIONS.md](docs/CONVERSATIONS.md).
+Drift checks for rolled-out changes: [docs/DRIFT.md](docs/DRIFT.md).
+
 ### Find expensive workflows
 
 ```bash

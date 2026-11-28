@@ -600,6 +600,147 @@ def cmd_levers(a):
         print(f"{lv.kind:12s} {lv.name:14s} {'built-in' if lv.builtin else 'plugin  '}  {lv.help}")
 
 
+def cmd_judge_calibrate(a):
+    from .backends import make_backend
+    from .judge import Judge, calibrate, mt_bench_pairs
+
+    if a.labelled:
+        labelled = [json.loads(l) for l in Path(a.labelled).read_text().splitlines() if l.strip()]
+        source = a.labelled
+    else:
+        labelled = mt_bench_pairs(a.n, a.seed)
+        source = f"lmsys/mt_bench_human_judgments (CC BY 4.0), human split, turn 1, {len(labelled)} pairs, seed {a.seed}"
+    if not a.yes:
+        print(f"judging {len(labelled)} labelled pairs in both orders makes {2 * len(labelled)} model calls; "
+              "re-run with --yes")
+        return 2
+    j = Judge(make_backend(a.judge_backend), name=a.judge_backend)
+    rep = calibrate(j, labelled, workers=a.workers)
+    rep["source"] = source
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(rep, indent=2) + "\n")
+    print(f"judge {a.judge_backend}: three-way agreement with humans {rep['agreement_3way']:.0%} "
+          f"[{rep['agreement_3way_ci'][0]:.0%}, {rep['agreement_3way_ci'][1]:.0%}]; on 'is B at least as good as A' "
+          f"{rep['agreement_noninferiority']:.0%} [{rep['agreement_noninferiority_ci'][0]:.0%}, "
+          f"{rep['agreement_noninferiority_ci'][1]:.0%}]; without ties {rep['agreement_without_ties']}; "
+          f"kappa {rep['kappa']}; order flips {rep['order_inconsistent_rate']:.0%}; ${rep['judge_cost_usd']:.2f}")
+    print(f"wrote {a.out}")
+
+
+def cmd_convo_replay(a):
+    from .backends import make_backend
+    from .convo import ConvoThresholds, backends_from_specs, convo_replay, load_convos, render_report
+    from .judge import Judge
+    from .levers import load_plugins
+    from .pricing import PriceTable
+
+    load_plugins(a.levers)
+    w = load_convos(a.workload)
+    plans = [p.strip() for p in a.plans.split(",") if p.strip()]
+    extra = dict(x.split("=", 1) for x in (a.extra_backend or []))
+    if not a.yes:
+        n = round(len(w.conversations) * min(1.0, a.holdout))
+        runs = 1 + (0 if a.no_noise_floor else 1) + sum(2 if "cache" in p else 1 for p in plans if p != "baseline")
+        print(f"about {n * runs} model calls for answers and {n * 2 * (runs - 1)} judge calls "
+              f"({n} held-out conversations, {runs} runs). Re-run with --yes.")
+        return 2
+    backends = backends_from_specs(a.backend, a.cheap_backend, extra)
+    j = Judge(make_backend(a.judge_backend), name=a.judge_backend)
+    if a.calibration:
+        j.calibration = json.loads(Path(a.calibration).read_text())
+    t = ConvoThresholds(min_noninferior=a.min_noninferior, max_gap_to_noise_floor=a.max_gap_to_noise_floor,
+                        use_bounds=a.use_bounds, min_saving=a.min_saving,
+                        max_elapsed_ratio=a.max_elapsed_ratio, min_conversations=a.min_conversations,
+                        min_judge_agreement=a.min_judge_agreement, allow_uncalibrated_judge=a.allow_uncalibrated_judge)
+    rep = convo_replay(w, plans, backends, j, holdout=a.holdout, seed=a.seed,
+                       prices=PriceTable.load(a.prices) if a.prices else None, thresholds=t, workers=a.workers,
+                       noise_floor=not a.no_noise_floor, grade=a.grade)
+    print(render_report(rep))
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
+
+
+def cmd_convo_decide(a):
+    from .convo import ConvoThresholds, redecide, render_report
+
+    rep = json.loads(Path(a.report).read_text())
+    t = ConvoThresholds(min_noninferior=a.min_noninferior, max_gap_to_noise_floor=a.max_gap_to_noise_floor,
+                        use_bounds=a.use_bounds, min_saving=a.min_saving, max_elapsed_ratio=a.max_elapsed_ratio,
+                        min_conversations=a.min_conversations, min_judge_agreement=a.min_judge_agreement,
+                        allow_uncalibrated_judge=a.allow_uncalibrated_judge, allow_warm=a.allow_warm)
+    rep = redecide(rep, t)
+    print(render_report(rep))
+    if a.write:
+        Path(a.report).write_text(json.dumps(rep, indent=2) + "\n")
+
+
+def cmd_drift(a):
+    from .drift import check, compare_replays, render
+    from .rollout import PolicyStore
+
+    store = PolicyStore(a.store) if a.store else None
+    if a.action == "check":
+        rep = check(a.log, store, window_days=a.window_days, baseline_days=a.baseline_days, tolerance=a.tolerance,
+                    min_records=a.min_records)
+        flagged = rep["drift"]
+    else:
+        if not (a.target and a.source and a.backend and (a.workflow or a.plan)):
+            sys.exit("carpool drift replay: needs a fresh workload, --source, --backend and --workflow or --plan")
+        plan = a.plan or (store.get(a.workflow).plan if store and store.get(a.workflow) else None)
+        if not plan:
+            sys.exit(f"carpool drift replay: no policy for {a.workflow!r} and no --plan")
+        if not a.yes:
+            print(f"re-runs {plan} and the baseline on up to {a.sample} fresh items (real calls); add --yes")
+            return 2
+        source = json.loads(Path(a.source).read_text())
+        if a.convo:
+            import random
+
+            from .backends import make_backend as _mb
+            from .convo import backends_from_specs, convo_replay, load_convos
+            from .judge import Judge
+
+            w = load_convos(a.target)
+            random.Random(a.seed).shuffle(w.conversations)
+            w.conversations = w.conversations[: a.sample]
+            j = Judge(_mb(a.judge_backend or a.backend), name=a.judge_backend or a.backend)
+            j.calibration = source["provenance"]["judge"].get("calibration")
+            fresh = convo_replay(w, [plan], backends_from_specs(a.backend, a.cheap_backend), j, holdout=1.0,
+                                 noise_floor=True)
+        else:
+            import random
+
+            from .replay import Backends, parse_plan, replay
+            from .workload import load_workload, make_extract_backend
+
+            w = load_workload(a.target)
+            ids = [r.id for r in w.records]
+            random.Random(a.seed).shuffle(ids)
+            w = w.subset(ids[: a.sample])
+            mk = (lambda s: (lambda: make_extract_backend(s, w)))
+            b = Backends(primary=mk(a.backend), cheap=mk(a.cheap_backend) if a.cheap_backend else None,
+                         describe={"kind": "mock" if a.backend.startswith("mock") else "live", "primary": a.backend})
+            if a.backend.startswith("mock"):
+                from .replay import mock_backends
+
+                b = mock_backends(w)
+            fresh = replay(w, [parse_plan(plan)], b, holdout=1.0)
+        rep = compare_replays(source, fresh, plan, a.tolerance)
+        rep["fresh_replay"] = fresh
+        flagged = [a.workflow or plan] if rep["drift"] else []
+    print(render(rep))
+    if a.json:
+        Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
+    if flagged and a.disable_on_drift and store:
+        for wf in flagged:
+            if store.get(wf):
+                store.disable(wf, "drift: " + "; ".join((rep.get("workflows", {}).get(wf, {}) or {}).get("findings", [])
+                                                        or rep.get("findings", [])))
+                print(f"disabled the policy for {wf}")
+    return 3 if flagged else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -813,6 +954,81 @@ def main(argv=None):
     s = sub.add_parser("levers", help="list the levers plans can use, built-in and plugins")
     s.add_argument("--levers", help="plugin modules to load first")
     s.set_defaults(fn=cmd_levers)
+
+    s = sub.add_parser("judge-calibrate", help="measure a model judge's agreement with human labels")
+    s.add_argument("--judge-backend", required=True)
+    s.add_argument("--labelled", help="JSONL of {context, answer_a, answer_b, human: A|B|tie}; default MT-Bench humans")
+    s.add_argument("--n", type=int, default=80)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--out", default="judge-calibration.json")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(fn=cmd_judge_calibrate)
+
+    s = sub.add_parser("convo-replay", help="replay logged conversations under cheaper configurations, judged")
+    s.add_argument("workload")
+    s.add_argument("--plans", default="model:cheap,effort:low,cache")
+    s.add_argument("--backend", required=True)
+    s.add_argument("--cheap-backend")
+    s.add_argument("--extra-backend", action="append", metavar="NAME=SPEC")
+    s.add_argument("--judge-backend", required=True)
+    s.add_argument("--calibration", help="output of carpool judge-calibrate")
+    s.add_argument("--levers", help="plugin modules with conversation levers")
+    s.add_argument("--prices")
+    s.add_argument("--holdout", type=float, default=0.7)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--workers", type=int, default=6)
+    s.add_argument("--min-noninferior", type=float, default=0.8, help="absolute floor for 'as good as baseline'")
+    s.add_argument("--max-gap-to-noise-floor", type=float, default=0.05,
+                   help="a plan must be within this of the baseline-vs-itself rate")
+    s.add_argument("--use-bounds", action="store_true")
+    s.add_argument("--min-saving", type=float, default=0.05)
+    s.add_argument("--max-elapsed-ratio", type=float)
+    s.add_argument("--min-conversations", type=int, default=30)
+    s.add_argument("--min-judge-agreement", type=float, default=0.7)
+    s.add_argument("--allow-uncalibrated-judge", action="store_true")
+    s.add_argument("--no-noise-floor", action="store_true", help="skip the baseline rerun")
+    s.add_argument("--grade", action="store_true", help="also grade every answer 1-5 against references")
+    s.add_argument("--json")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(fn=cmd_convo_replay)
+
+    s = sub.add_parser("convo-decide", help="decide again from a saved convo-replay report (no model calls)")
+    s.add_argument("report")
+    s.add_argument("--min-noninferior", type=float, default=0.8)
+    s.add_argument("--max-gap-to-noise-floor", type=float, default=0.05)
+    s.add_argument("--use-bounds", action="store_true")
+    s.add_argument("--min-saving", type=float, default=0.05)
+    s.add_argument("--max-elapsed-ratio", type=float)
+    s.add_argument("--min-conversations", type=int, default=30)
+    s.add_argument("--min-judge-agreement", type=float, default=0.7)
+    s.add_argument("--allow-uncalibrated-judge", action="store_true")
+    s.add_argument("--allow-warm", action="store_true")
+    s.add_argument("--write", action="store_true", help="save the new decision into the report")
+    s.set_defaults(fn=cmd_convo_decide)
+
+    s = sub.add_parser("drift", help="flag when a rolled-out change starts costing quality (exit 3 on drift)")
+    s.add_argument("action", choices=["check", "replay"])
+    s.add_argument("target", nargs="?", help="replay: a fresh workload (records or, with --convo, conversations)")
+    s.add_argument("--log", default="carpool-realized.jsonl", help="check: the rollout's realized log")
+    s.add_argument("--store", help="policy file (check: only active policies; --disable-on-drift)")
+    s.add_argument("--workflow")
+    s.add_argument("--plan", help="replay: the plan to re-measure (default: the workflow's policy)")
+    s.add_argument("--source", help="replay: the replay report that approved the plan")
+    s.add_argument("--backend")
+    s.add_argument("--cheap-backend")
+    s.add_argument("--judge-backend")
+    s.add_argument("--convo", action="store_true")
+    s.add_argument("--sample", type=int, default=60)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--window-days", type=float, default=7)
+    s.add_argument("--baseline-days", type=float, default=28)
+    s.add_argument("--tolerance", type=float, default=0.03)
+    s.add_argument("--min-records", type=int, default=50)
+    s.add_argument("--disable-on-drift", action="store_true")
+    s.add_argument("--json")
+    s.add_argument("--yes", action="store_true")
+    s.set_defaults(fn=cmd_drift)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

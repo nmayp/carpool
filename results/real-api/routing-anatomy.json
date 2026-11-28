@@ -1,0 +1,122 @@
+[
+ {
+  "set": "CLINC150",
+  "n": 138,
+  "direct_correct": 132,
+  "routed_correct": 129,
+  "A_haiku_wrong_sonnet_right": 3,
+  "B_haiku_right_sonnet_wrong": 0,
+  "C_both_wrong": 6,
+  "C_identical_answers": 6,
+  "A_ids": [
+   "clinc-034",
+   "clinc-091",
+   "clinc-171"
+  ]
+ },
+ {
+  "set": "BFCL",
+  "n": 105,
+  "direct_correct": 100,
+  "routed_correct": 93,
+  "A_haiku_wrong_sonnet_right": 9,
+  "B_haiku_right_sonnet_wrong": 2,
+  "C_both_wrong": 3,
+  "C_identical_answers": 3,
+  "A_ids": [
+   "simple_113",
+   "simple_55",
+   "simple_153",
+   "simple_158",
+   "simple_196",
+   "simple_30",
+   "simple_145",
+   "simple_395",
+   "simple_389"
+  ]
+ },
+ {
+  "set": "BFCL repeat",
+  "n": 105,
+  "direct_correct": 99,
+  "routed_correct": 92,
+  "A_haiku_wrong_sonnet_right": 10,
+  "B_haiku_right_sonnet_wrong": 3,
+  "C_both_wrong": 3,
+  "C_identical_answers": 3,
+  "A_ids": [
+   "simple_113",
+   "simple_55",
+   "simple_391",
+   "simple_153",
+   "simple_158",
+   "simple_196",
+   "simple_30",
+   "simple_145",
+   "simple_395",
+   "simple_389"
+  ]
+ },
+ {
+  "set": "CUAD",
+  "n": 102,
+  "direct_correct": 62,
+  "routed_correct": 57,
+  "A_haiku_wrong_sonnet_right": 12,
+  "B_haiku_right_sonnet_wrong": 7,
+  "C_both_wrong": 33,
+  "C_identical_answers": 15,
+  "A_ids": [
+   "cuad-037",
+   "cuad-040",
+   "cuad-044",
+   "cuad-070",
+   "cuad-076",
+   "cuad-083",
+   "cuad-086",
+   "cuad-091",
+   "cuad-099",
+   "cuad-105",
+   "cuad-106",
+   "cuad-115"
+  ]
+ },
+ {
+  "set": "Banking77",
+  "n": 96,
+  "direct_correct": 68,
+  "routed_correct": 65,
+  "A_haiku_wrong_sonnet_right": 7,
+  "B_haiku_right_sonnet_wrong": 4,
+  "C_both_wrong": 24,
+  "C_identical_answers": 20,
+  "A_ids": [
+   "b77-011",
+   "b77-029",
+   "b77-031",
+   "b77-055",
+   "b77-106",
+   "b77-121",
+   "b77-131"
+  ]
+ },
+ {
+  "set": "Banking77 repeat",
+  "n": 96,
+  "direct_correct": 70,
+  "routed_correct": 64,
+  "A_haiku_wrong_sonnet_right": 7,
+  "B_haiku_right_sonnet_wrong": 1,
+  "C_both_wrong": 25,
+  "C_identical_answers": 22,
+  "A_ids": [
+   "b77-011",
+   "b77-029",
+   "b77-031",
+   "b77-055",
+   "b77-106",
+   "b77-121",
+   "b77-131"
+  ]
+ }
+]

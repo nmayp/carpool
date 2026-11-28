@@ -121,6 +121,20 @@ saved by sharing the request.
 
 ## 4. Other ways to use it
 
+### Bulk structured extraction
+
+Replace a per-record extraction loop: records with stable IDs, one schema, per-record checks. carpool groups
+records, validates each result, retries only failures and reports what stayed unresolved.
+
+```python
+from carpool.extract import extract, grounded
+
+res = extract(records, "Extract the vendor and amount due.", schema, backend, checks=[grounded("vendor", "total")])
+print(res.summary(), [r.id for r in res.unresolved])
+```
+
+Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
+
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)
 
 ```bash

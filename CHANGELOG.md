@@ -2,6 +2,17 @@
 
 Changelog started 27 November 2026.
 
+## Unreleased
+
+- `carpool.extract` and `carpool extract`: bulk structured extraction. Records with stable IDs, shared
+  instructions, a JSON Schema or Pydantic schema and per-record checks; compatible records are grouped, every
+  result is validated, only failures are retried (with the rejection reason), and unresolved records are
+  reported. `max_batch=1` is the per-record baseline with the same rules; `plain=True` is positional batch
+  prompting. Options for dedup, prompt caching, compression, compiled code and model escalation
+  (`docs/EXTRACT.md`).
+- `carpool.mockllm`: a deterministic simulated model for extraction workloads, with every error and cost
+  assumption as a parameter. Fixture results from it are labelled as simulated.
+
 ## 0.3.0 — 27 Nov 2026
 
 - `carpool compile`: a model reads logged calls and writes a plain function that may abstain; it is kept only if it

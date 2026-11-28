@@ -6,6 +6,7 @@
   carpool bench  [tasks.jsonl]          # offline: 24 calls vs 1 carpool, mock model
   carpool stats  results/run.json       # summarise a saved benchmark (bench/real.py output)
   carpool compile calls.jsonl --task "..." --out compiled/solve.py   # logged model calls -> a plain function
+  carpool extract workload.json --backend mock --out results.jsonl   # bulk structured extraction
 """
 from __future__ import annotations
 
@@ -243,6 +244,37 @@ def cmd_bench(a):
         Path(a.json).write_text(json.dumps(out, indent=2))
 
 
+def cmd_extract(a):
+    from .extract import extract, score
+    from .workload import load_workload, make_extract_backend
+
+    try:
+        w = load_workload(a.workload, a.records)
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"carpool extract: {e}")
+    backend = make_extract_backend(a.backend, w)
+    res = extract(w.records, w.instructions, w.schema, backend, checks=w.checks, group_key=w.group_key,
+                  max_batch=a.max_batch, retries=a.retries, workers=a.workers, dedup=a.dedup, cache=a.cache)
+    lines = [json.dumps({"id": r.id, "status": r.status, "data": r.data, "route": r.route, "attempts": r.attempts,
+                         "errors": r.errors}, ensure_ascii=False) for r in res]
+    if a.out:
+        Path(a.out).write_text("\n".join(lines) + "\n")
+    else:
+        print("\n".join(lines))
+    s = res.summary()
+    est = " (estimated)" if s["tokens_estimated"] else ""
+    print(f"\n{s['records']} records: {s['ok']} ok, {s['unresolved']} unresolved; {s['requests']} requests "
+          f"({s['retry_requests']} retries), {s['input_tokens'] + s['output_tokens']:,} tokens{est}, "
+          f"${s['cost_usd']:.4f}", file=sys.stderr)
+    if w.expected:
+        sc = score(res, w.expected)
+        print(f"against expected answers: {sc['correct']}/{sc['n']} correct, {sc['schema_valid']} schema-valid "
+              "(schema-valid is not correct)", file=sys.stderr)
+    for r in res.unresolved:
+        print(f"UNRESOLVED {r.id}: {r.errors[-1] if r.errors else 'no answer'}", file=sys.stderr)
+    return 1 if res.unresolved else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -305,6 +337,18 @@ def main(argv=None):
     s.add_argument("--call-cost", type=float, help="what one model call costs you, in USD, to estimate break-even")
     s.add_argument("--json", help="write the report here")
     s.set_defaults(fn=cmd_compile)
+
+    s = sub.add_parser("extract", help="bulk structured extraction from a workload file")
+    s.add_argument("workload", help="workload JSON (instructions, schema, checks, records); see carpool/workload.py")
+    s.add_argument("--records", help="use this records JSONL instead of the one the workload names")
+    s.add_argument("--backend", default="mock", help="mock | anthropic[:model] | openai:<model> | litellm:<model> | ...")
+    s.add_argument("--max-batch", type=int, default=16)
+    s.add_argument("--retries", type=int, default=2)
+    s.add_argument("--workers", type=int, default=8)
+    s.add_argument("--dedup", action="store_true", help="extract identical records once")
+    s.add_argument("--cache", action="store_true", help="mark the shared prefix for provider prompt caching")
+    s.add_argument("--out", help="write results JSONL here (default: stdout)")
+    s.set_defaults(fn=cmd_extract)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

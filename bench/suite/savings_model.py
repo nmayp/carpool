@@ -71,11 +71,79 @@ def predict(F: float, d: dict, g: dict, p_in: float, p_out: float, out_ratio: fl
             "pred_saving": round(1 - grouped / direct, 4)}
 
 
+def plan_cost(n: int, k: int, F: float, r: float, o: float, price, cache: bool = False, batch: bool = False,
+              writers: int = 1, warm: bool = False, out_ratio: float = 1.0) -> float:
+    """USD for n records in requests of k records: the shared prefix F is written once per `writers` concurrent
+    first requests (cold) and read afterwards; batch takes `batch_discount` off everything. Cache hits inside a
+    batch are best effort, so a cache+batch figure is the optimistic end."""
+    reqs = -(-n // k)
+    usd = 0.0
+    for i in range(reqs):
+        recs = min(k, n - i * k)
+        pref_rate = price.input
+        if cache:
+            pref_rate = price.read if (warm or i >= writers) else price.write
+        usd += (F * pref_rate + recs * r * price.input + recs * o * out_ratio * price.output) / 1e6
+    return usd * (1 - price.batch_discount) if batch else usd
+
+
+def predict_fewshot(out: str, prices_file: str, base_report: str, workload_file: str, n: int = 138, k: int = 10,
+                    calibration_file: str = "results/model/savings-model.json") -> dict:
+    """Predict every plan of the few-shot CLINC150 replay BEFORE it runs. F is chars/4 times the calibration fitted
+    on the synthetic suite; r and o come from the existing clinc150 direct run (same utterances, no few-shot
+    block), so nothing from the new workload's own run is used."""
+    pt = PriceTable.load(prices_file).get("claude-sonnet-5-5")
+    price = type("P", (), {"input": pt.input, "output": pt.output, "read": pt.cache_read if pt.cache_read is not None else 0.1 * pt.input,
+                           "write": pt.cache_write if pt.cache_write is not None else 1.25 * pt.input,
+                           "batch_discount": pt.batch_discount})
+    c = json.loads(Path(calibration_file).read_text())["calibration"]["tokens_per_estimated_token"]
+    base = json.loads(Path(base_report).read_text())
+    d, g = rows(base)
+    F_old = prefix_chars_tokens(base["provenance"]["workload_file"]) * c
+    r = d["input_tokens"] / d["n"] - F_old
+    o = d["output_tokens"] / d["n"]
+    o_ratio = (g["output_tokens"] / g["n"]) / o
+    F = prefix_chars_tokens(workload_file) * c
+    plans = {
+        "direct": dict(k=1), "direct+cache (cold)": dict(k=1, cache=True),
+        "grouped": dict(k=k), "grouped+cache (cold)": dict(k=k, cache=True),
+        "grouped+batch": dict(k=k, batch=True), "grouped+cache+batch (cache hits best effort)": dict(k=k, cache=True, batch=True),
+    }
+    res = {"inputs": {"F_tokens": round(F), "r_tokens": round(r), "o_tokens_per_record": round(o, 1), "k": k, "n": n,
+                      "calibration": c, "r_o_from": base_report, "output_ratio_grouped_over_direct_in_base_run": round(o_ratio, 3),
+                      "price": {"input": price.input, "output": price.output, "cache_read": price.read,
+                                "cache_write": price.write, "batch_discount": price.batch_discount}},
+           "plans": {}}
+    ref = plan_cost(n, 1, F, r, o, price)
+    for name, kw in plans.items():
+        kk = kw.get("k", 1)
+        base_kw = {x: v for x, v in kw.items() if x != "k"}
+        row = {"cost_usd": round(plan_cost(n, kk, F, r, o, price, **base_kw), 4)}
+        row["saving_vs_direct"] = round(1 - row["cost_usd"] / ref, 4)
+        if kk > 1:  # the model as published assumes output per record is unchanged by grouping; the second figure carries the base run's output ratio
+            row["cost_usd_with_base_output_ratio"] = round(plan_cost(n, kk, F, r, o, price, out_ratio=o_ratio, **base_kw), 4)
+            ref_r = ref
+            row["saving_with_base_output_ratio"] = round(1 - row["cost_usd_with_base_output_ratio"] / ref_r, 4)
+        if base_kw.get("cache"):
+            row["cost_usd_if_8_requests_write_the_cache"] = round(plan_cost(n, kk, F, r, o, price, writers=8, **base_kw), 4)
+            row["cost_usd_warm"] = round(plan_cost(n, kk, F, r, o, price, warm=True, **base_kw), 4)
+        res["plans"][name] = row
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps(res, indent=2) + "\n")
+    return res
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--predict-fewshot", metavar="OUT", help="write predictions for the few-shot CLINC150 replay and exit")
     ap.add_argument("--prices", default="bench/suite/prices.anthropic.json")
     ap.add_argument("--out")
     a = ap.parse_args()
+    if a.predict_fewshot:
+        res = predict_fewshot(a.predict_fewshot, a.prices, "results/real-api/clinc150/clinc150.json",
+                              "bench/suite/data/clinc150-fewshot/workload.json")
+        print(json.dumps(res, indent=1))
+        return 0
     price = PriceTable.load(a.prices).get("claude-sonnet-5-5")
     p_in, p_out = price.input, price.output
     truth = json.loads(Path(PREFIX_TOKENS).read_text())

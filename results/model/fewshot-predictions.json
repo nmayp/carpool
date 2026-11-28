@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "F_tokens": 1726,
+    "r_tokens": 188,
+    "o_tokens_per_record": 66.5,
+    "k": 10,
+    "n": 138,
+    "calibration": 1.417,
+    "r_o_from": "results/real-api/clinc150/clinc150.json",
+    "output_ratio_grouped_over_direct_in_base_run": 0.517,
+    "price": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.1,
+      "cache_write": 2.5,
+      "batch_discount": 0.5
+    }
+  },
+  "plans": {
+    "direct": {
+      "cost_usd": 0.6198,
+      "saving_vs_direct": 0.0
+    },
+    "direct+cache (cold)": {
+      "cost_usd": 0.1714,
+      "saving_vs_direct": 0.7235,
+      "cost_usd_if_8_requests_write_the_cache": 0.2004,
+      "cost_usd_warm": 0.1673
+    },
+    "grouped": {
+      "cost_usd": 0.1918,
+      "saving_vs_direct": 0.6906,
+      "cost_usd_with_base_output_ratio": 0.1475,
+      "saving_with_base_output_ratio": 0.762
+    },
+    "grouped+cache (cold)": {
+      "cost_usd": 0.15,
+      "saving_vs_direct": 0.758,
+      "cost_usd_with_base_output_ratio": 0.1057,
+      "saving_with_base_output_ratio": 0.8295,
+      "cost_usd_if_8_requests_write_the_cache": 0.179,
+      "cost_usd_warm": 0.1459
+    },
+    "grouped+batch": {
+      "cost_usd": 0.0959,
+      "saving_vs_direct": 0.8453,
+      "cost_usd_with_base_output_ratio": 0.0737,
+      "saving_with_base_output_ratio": 0.8811
+    },
+    "grouped+cache+batch (cache hits best effort)": {
+      "cost_usd": 0.075,
+      "saving_vs_direct": 0.879,
+      "cost_usd_with_base_output_ratio": 0.0529,
+      "saving_with_base_output_ratio": 0.9147,
+      "cost_usd_if_8_requests_write_the_cache": 0.0895,
+      "cost_usd_warm": 0.0729
+    }
+  }
+}

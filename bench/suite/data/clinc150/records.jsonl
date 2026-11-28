@@ -1,0 +1,200 @@
+{"id": "clinc-000", "text": "rent the tuxedo the day before", "expected": {"intent": "oos"}}
+{"id": "clinc-001", "text": "that would be correct", "expected": {"intent": "yes"}}
+{"id": "clinc-002", "text": "is there a fee for cancelling a flight i've booked", "expected": {"intent": "oos"}}
+{"id": "clinc-003", "text": "if i want to go to x, do i need a travel visa", "expected": {"intent": "international_visa"}}
+{"id": "clinc-004", "text": "how much is auto febreeze on amazon", "expected": {"intent": "oos"}}
+{"id": "clinc-005", "text": "what company made this ai", "expected": {"intent": "who_made_you"}}
+{"id": "clinc-006", "text": "can you find my car in the parking lot", "expected": {"intent": "oos"}}
+{"id": "clinc-007", "text": "what can i get with my mastercard points", "expected": {"intent": "redeem_rewards"}}
+{"id": "clinc-008", "text": "how many weeks ago was my car in the shop", "expected": {"intent": "last_maintenance"}}
+{"id": "clinc-009", "text": "what activities can i to do outside today", "expected": {"intent": "oos"}}
+{"id": "clinc-010", "text": "both could be", "expected": {"intent": "maybe"}}
+{"id": "clinc-011", "text": "tack on a gallon of milk to the grocery list", "expected": {"intent": "shopping_list_update"}}
+{"id": "clinc-012", "text": "order me a blue pin stripe suit from saville row", "expected": {"intent": "oos"}}
+{"id": "clinc-013", "text": "make sure to put eggs on the grocery list", "expected": {"intent": "shopping_list_update"}}
+{"id": "clinc-014", "text": "what things are on my todo list", "expected": {"intent": "todo_list"}}
+{"id": "clinc-015", "text": "tell me some fun activities to do in oklahoma city", "expected": {"intent": "travel_suggestion"}}
+{"id": "clinc-016", "text": "please read my shopping list", "expected": {"intent": "shopping_list"}}
+{"id": "clinc-017", "text": "what is a normal resting heart rate", "expected": {"intent": "oos"}}
+{"id": "clinc-018", "text": "we have to speak in english", "expected": {"intent": "change_language"}}
+{"id": "clinc-019", "text": "how can i locate my credit score", "expected": {"intent": "credit_score"}}
+{"id": "clinc-020", "text": "do you know the total for taxes for my income", "expected": {"intent": "taxes"}}
+{"id": "clinc-021", "text": "what is the la's time zone", "expected": {"intent": "timezone"}}
+{"id": "clinc-022", "text": "pardon, i didn't hear you", "expected": {"intent": "repeat"}}
+{"id": "clinc-023", "text": "how many hits have i done today", "expected": {"intent": "oos"}}
+{"id": "clinc-024", "text": "how can i request a new credit card", "expected": {"intent": "replacement_card_duration"}}
+{"id": "clinc-025", "text": "take tennis practice off my to do list", "expected": {"intent": "todo_list_update"}}
+{"id": "clinc-026", "text": "how many people are jobless in america", "expected": {"intent": "oos"}}
+{"id": "clinc-027", "text": "can you find me a salsa recipe", "expected": {"intent": "recipe"}}
+{"id": "clinc-028", "text": "how can i get a limit increase on my discover card", "expected": {"intent": "credit_limit_change"}}
+{"id": "clinc-029", "text": "what movies are playing at my local cinemax", "expected": {"intent": "oos"}}
+{"id": "clinc-030", "text": "do i have a ways to go or am i close to getting to penn station", "expected": {"intent": "distance"}}
+{"id": "clinc-031", "text": "how much data does my phone have left this month", "expected": {"intent": "oos"}}
+{"id": "clinc-032", "text": "has my application for the hsbc card been approved yet", "expected": {"intent": "application_status"}}
+{"id": "clinc-033", "text": "what's the annual percentage rate for my credit card", "expected": {"intent": "apr"}}
+{"id": "clinc-034", "text": "look up the average temperature changes over the last 30 years for my area", "expected": {"intent": "oos"}}
+{"id": "clinc-035", "text": "please speak a bit faster", "expected": {"intent": "change_speed"}}
+{"id": "clinc-036", "text": "get reservations at olive garden for two at 7:00pm under michael", "expected": {"intent": "restaurant_reservation"}}
+{"id": "clinc-037", "text": "can you check to see if my shopping list already has milk", "expected": {"intent": "shopping_list"}}
+{"id": "clinc-038", "text": "what are the travel conditions for haiti", "expected": {"intent": "travel_alert"}}
+{"id": "clinc-039", "text": "which came first; greek mythology or roman mythology", "expected": {"intent": "oos"}}
+{"id": "clinc-040", "text": "what ingredients are necessary to make spaghetti carbonara", "expected": {"intent": "ingredients_list"}}
+{"id": "clinc-041", "text": "the song that goes, \"starships were meant to fly\", play it", "expected": {"intent": "play_music"}}
+{"id": "clinc-042", "text": "bump some jams", "expected": {"intent": "play_music"}}
+{"id": "clinc-043", "text": "where's my phone", "expected": {"intent": "find_phone"}}
+{"id": "clinc-044", "text": "does osteria francescana take reservations", "expected": {"intent": "accept_reservations"}}
+{"id": "clinc-045", "text": "can i speak spanish to you hombre", "expected": {"intent": "change_language"}}
+{"id": "clinc-046", "text": "have i earned points with my venture card, and how many", "expected": {"intent": "rewards_balance"}}
+{"id": "clinc-047", "text": "what hobbies do you like to do", "expected": {"intent": "what_are_your_hobbies"}}
+{"id": "clinc-048", "text": "give me some tips on building up my credit score", "expected": {"intent": "improve_credit_score"}}
+{"id": "clinc-049", "text": "so how busy is the outback steakhouse at 5 pm", "expected": {"intent": "how_busy"}}
+{"id": "clinc-050", "text": "what is the cheapest new car for this year", "expected": {"intent": "oos"}}
+{"id": "clinc-051", "text": "what is my card's apr rate", "expected": {"intent": "apr"}}
+{"id": "clinc-052", "text": "what do you like to do during your leisure time", "expected": {"intent": "what_are_your_hobbies"}}
+{"id": "clinc-053", "text": "can you tell me what the best places are to look for a job online", "expected": {"intent": "oos"}}
+{"id": "clinc-054", "text": "look up the rate of exchange between pesos and usd", "expected": {"intent": "exchange_rate"}}
+{"id": "clinc-055", "text": "tell me my gas tank levels", "expected": {"intent": "gas"}}
+{"id": "clinc-056", "text": "who is the best local real estate agent", "expected": {"intent": "oos"}}
+{"id": "clinc-057", "text": "is the review ned's have good", "expected": {"intent": "restaurant_reviews"}}
+{"id": "clinc-058", "text": "how does the weather feel", "expected": {"intent": "weather"}}
+{"id": "clinc-059", "text": "what is the bank's routing number", "expected": {"intent": "routing"}}
+{"id": "clinc-060", "text": "can i redeem my points on gas", "expected": {"intent": "redeem_rewards"}}
+{"id": "clinc-061", "text": "can a polar bear live in alabama", "expected": {"intent": "oos"}}
+{"id": "clinc-062", "text": "let me know the date tomorrow", "expected": {"intent": "date"}}
+{"id": "clinc-063", "text": "which health plan do i have, again", "expected": {"intent": "insurance"}}
+{"id": "clinc-064", "text": "are you from around here", "expected": {"intent": "where_are_you_from"}}
+{"id": "clinc-065", "text": "tell me my to-do list", "expected": {"intent": "todo_list"}}
+{"id": "clinc-066", "text": "how much is alorie intake", "expected": {"intent": "calories"}}
+{"id": "clinc-067", "text": "where should i go to find the routing number for well's fargo", "expected": {"intent": "routing"}}
+{"id": "clinc-068", "text": "can you place an order for the olive oil i just finished", "expected": {"intent": "order"}}
+{"id": "clinc-069", "text": "i do not want my phone synced anymore", "expected": {"intent": "sync_device"}}
+{"id": "clinc-070", "text": "call me mike from now on", "expected": {"intent": "change_user_name"}}
+{"id": "clinc-071", "text": "can you let me know the status of my discover credit card application status", "expected": {"intent": "application_status"}}
+{"id": "clinc-072", "text": "what day did i set on my calendar for the first day of school", "expected": {"intent": "calendar"}}
+{"id": "clinc-073", "text": "please put in a vacation request", "expected": {"intent": "pto_request"}}
+{"id": "clinc-074", "text": "do vegans really want to blame cows for climate change", "expected": {"intent": "oos"}}
+{"id": "clinc-075", "text": "how long do i cook this for", "expected": {"intent": "cook_time"}}
+{"id": "clinc-076", "text": "who do i contact to report fraud on my visa", "expected": {"intent": "report_fraud"}}
+{"id": "clinc-077", "text": "how many mpg does this car get in the city", "expected": {"intent": "mpg"}}
+{"id": "clinc-078", "text": "is there a fork in the road sign at main & 1st avenue", "expected": {"intent": "oos"}}
+{"id": "clinc-079", "text": "what is the weather", "expected": {"intent": "weather"}}
+{"id": "clinc-080", "text": "i need $360 transfered from savings to checking account", "expected": {"intent": "transfer"}}
+{"id": "clinc-081", "text": "what is the timezone for houston", "expected": {"intent": "timezone"}}
+{"id": "clinc-082", "text": "put the dishes on my list of things to do", "expected": {"intent": "todo_list_update"}}
+{"id": "clinc-083", "text": "define epicurean", "expected": {"intent": "definition"}}
+{"id": "clinc-084", "text": "you call me what", "expected": {"intent": "user_name"}}
+{"id": "clinc-085", "text": "what is the largest transaction i have made on video games this month", "expected": {"intent": "transactions"}}
+{"id": "clinc-086", "text": "what size pipes are used for sinks", "expected": {"intent": "oos"}}
+{"id": "clinc-087", "text": "do i have any appointments on my calendar march 22nd", "expected": {"intent": "calendar"}}
+{"id": "clinc-088", "text": "let me know about the status of my credit card application", "expected": {"intent": "application_status"}}
+{"id": "clinc-089", "text": "can you confirm that i have a reservation for 2/20 at 6:00 pm", "expected": {"intent": "confirm_reservation"}}
+{"id": "clinc-090", "text": "so i have any vacation days left", "expected": {"intent": "pto_balance"}}
+{"id": "clinc-091", "text": "for this design, what company did it", "expected": {"intent": "who_made_you"}}
+{"id": "clinc-092", "text": "if i want to set up direct deposit, how do i do it", "expected": {"intent": "direct_deposit"}}
+{"id": "clinc-093", "text": "i can't remember if i added the fun run to my calendar yet; did i", "expected": {"intent": "calendar"}}
+{"id": "clinc-094", "text": "what are some good resources to learn about mental illness", "expected": {"intent": "oos"}}
+{"id": "clinc-095", "text": "what did you just say", "expected": {"intent": "repeat"}}
+{"id": "clinc-096", "text": "what is the name you have for me", "expected": {"intent": "user_name"}}
+{"id": "clinc-097", "text": "i want to find a new car under $25000", "expected": {"intent": "oos"}}
+{"id": "clinc-098", "text": "i want to report a damaged card", "expected": {"intent": "damaged_card"}}
+{"id": "clinc-099", "text": "what ingredients are in beef jerkey", "expected": {"intent": "ingredients_list"}}
+{"id": "clinc-100", "text": "are there any new job postings in my area in the last hour for jobs on craigslist", "expected": {"intent": "oos"}}
+{"id": "clinc-101", "text": "can you please instruct me on the proper way to change the oil in my car", "expected": {"intent": "oil_change_how"}}
+{"id": "clinc-102", "text": "i need reviews for places serving tacos in chicago", "expected": {"intent": "restaurant_suggestion"}}
+{"id": "clinc-103", "text": "is there any consensun regarding lifes true meaning", "expected": {"intent": "meaning_of_life"}}
+{"id": "clinc-104", "text": "how is the weather", "expected": {"intent": "weather"}}
+{"id": "clinc-105", "text": "is there meaning in life", "expected": {"intent": "meaning_of_life"}}
+{"id": "clinc-106", "text": "i have to pay my water bill but need help doing it", "expected": {"intent": "pay_bill"}}
+{"id": "clinc-107", "text": "how do you say dog in spanish", "expected": {"intent": "translate"}}
+{"id": "clinc-108", "text": "book a flight to los angeles from las vegas on american airlines", "expected": {"intent": "book_flight"}}
+{"id": "clinc-109", "text": "where can i find the best divorce lawyer", "expected": {"intent": "oos"}}
+{"id": "clinc-110", "text": "may i finish washing then i give you please", "expected": {"intent": "oos"}}
+{"id": "clinc-111", "text": "when is my meeting with ann", "expected": {"intent": "meeting_schedule"}}
+{"id": "clinc-112", "text": "are you allowed to call someone a dirty name as part of free speech", "expected": {"intent": "oos"}}
+{"id": "clinc-113", "text": "how do i apply for american express", "expected": {"intent": "new_card"}}
+{"id": "clinc-114", "text": "flip a coin into the air", "expected": {"intent": "flip_coin"}}
+{"id": "clinc-115", "text": "that will be all have a nice day!", "expected": {"intent": "goodbye"}}
+{"id": "clinc-116", "text": "what does yolo mean", "expected": {"intent": "definition"}}
+{"id": "clinc-117", "text": "what is the usd mxn exchange rate", "expected": {"intent": "exchange_rate"}}
+{"id": "clinc-118", "text": "your factory settings need to be reset", "expected": {"intent": "reset_settings"}}
+{"id": "clinc-119", "text": "please add this song to my country music playlist", "expected": {"intent": "update_playlist"}}
+{"id": "clinc-120", "text": "when did i last make a purchase", "expected": {"intent": "transactions"}}
+{"id": "clinc-121", "text": "is it safe for me to go to turkey", "expected": {"intent": "travel_alert"}}
+{"id": "clinc-122", "text": "revert to the original configuration", "expected": {"intent": "reset_settings"}}
+{"id": "clinc-123", "text": "i cannot remember when i last took my car to the shop", "expected": {"intent": "last_maintenance"}}
+{"id": "clinc-124", "text": "i need to know how many days off i have used so far", "expected": {"intent": "pto_used"}}
+{"id": "clinc-125", "text": "what kid of subjects do you excel in", "expected": {"intent": "what_can_i_ask_you"}}
+{"id": "clinc-126", "text": "send a text that says hi to abby", "expected": {"intent": "text"}}
+{"id": "clinc-127", "text": "what are the nutrition facts for peanut butter", "expected": {"intent": "nutrition_info"}}
+{"id": "clinc-128", "text": "which type of pets do you have", "expected": {"intent": "do_you_have_pets"}}
+{"id": "clinc-129", "text": "how do you repel a bear when you're out on a hike", "expected": {"intent": "oos"}}
+{"id": "clinc-130", "text": "make a list of all community gardens near me", "expected": {"intent": "oos"}}
+{"id": "clinc-131", "text": "where is the nearest circuit city", "expected": {"intent": "directions"}}
+{"id": "clinc-132", "text": "find out who is the representative of my district", "expected": {"intent": "oos"}}
+{"id": "clinc-133", "text": "help me add this song to my country music playlist", "expected": {"intent": "update_playlist"}}
+{"id": "clinc-134", "text": "clear my calendar for february 29th", "expected": {"intent": "calendar_update"}}
+{"id": "clinc-135", "text": "in what movie did mrs congeniality feature a contestant championing for world peace", "expected": {"intent": "oos"}}
+{"id": "clinc-136", "text": "have a good day, bye", "expected": {"intent": "goodbye"}}
+{"id": "clinc-137", "text": "is my apr rate above average", "expected": {"intent": "apr"}}
+{"id": "clinc-138", "text": "i'd like to make a reservation at rooth chris, can you do that", "expected": {"intent": "restaurant_reservation"}}
+{"id": "clinc-139", "text": "list my todo list items", "expected": {"intent": "todo_list"}}
+{"id": "clinc-140", "text": "why is the sky blue", "expected": {"intent": "oos"}}
+{"id": "clinc-141", "text": "let me know how long until the next day off", "expected": {"intent": "next_holiday"}}
+{"id": "clinc-142", "text": "when was the term \"zombie\" first used", "expected": {"intent": "oos"}}
+{"id": "clinc-143", "text": "consult the gq website to find what men wear to weddings", "expected": {"intent": "oos"}}
+{"id": "clinc-144", "text": "what is the total amount i spent last week", "expected": {"intent": "spending_history"}}
+{"id": "clinc-145", "text": "why didn't my card work", "expected": {"intent": "card_declined"}}
+{"id": "clinc-146", "text": "i have a rash, what can i use for it", "expected": {"intent": "oos"}}
+{"id": "clinc-147", "text": "give me a list of places that serve the best wings in charlotte", "expected": {"intent": "restaurant_suggestion"}}
+{"id": "clinc-148", "text": "i'm unable to use my card because it's been ruined", "expected": {"intent": "damaged_card"}}
+{"id": "clinc-149", "text": "tell me where my package is currently", "expected": {"intent": "order_status"}}
+{"id": "clinc-150", "text": "i need a reminder to take dinner out of the oven", "expected": {"intent": "reminder_update"}}
+{"id": "clinc-151", "text": "what's the limit on my discover card", "expected": {"intent": "credit_limit"}}
+{"id": "clinc-152", "text": "do we actually have a soul", "expected": {"intent": "oos"}}
+{"id": "clinc-153", "text": "what's the apr on my capital one venture card", "expected": {"intent": "apr"}}
+{"id": "clinc-154", "text": "what ingredients are in filet mignon", "expected": {"intent": "ingredients_list"}}
+{"id": "clinc-155", "text": "why is my bank account locked", "expected": {"intent": "account_blocked"}}
+{"id": "clinc-156", "text": "what are the weather conditions like in seattle", "expected": {"intent": "weather"}}
+{"id": "clinc-157", "text": "in september i changed my tires are they in need of changing", "expected": {"intent": "tire_change"}}
+{"id": "clinc-158", "text": "could you please put a stop on my bank account", "expected": {"intent": "freeze_account"}}
+{"id": "clinc-159", "text": "i would like to increase my credit limit, can i do so by 500 dollars", "expected": {"intent": "credit_limit_change"}}
+{"id": "clinc-160", "text": "turn on metallicas greatest hits", "expected": {"intent": "play_music"}}
+{"id": "clinc-161", "text": "i need an alarm", "expected": {"intent": "alarm"}}
+{"id": "clinc-162", "text": "i must understand the nearest gas station to glendale", "expected": {"intent": "directions"}}
+{"id": "clinc-163", "text": "it is no", "expected": {"intent": "no"}}
+{"id": "clinc-164", "text": "what are the benefits of having this insurance", "expected": {"intent": "insurance"}}
+{"id": "clinc-165", "text": "can i use lettuce instead of rice", "expected": {"intent": "ingredient_substitution"}}
+{"id": "clinc-166", "text": "how much do i need to pay for my electricity and water bills", "expected": {"intent": "bill_balance"}}
+{"id": "clinc-167", "text": "how can i make my living room appear to be bigger than it is", "expected": {"intent": "oos"}}
+{"id": "clinc-168", "text": "tell me how to apply for a credit card", "expected": {"intent": "new_card"}}
+{"id": "clinc-169", "text": "what day's my pay coming next", "expected": {"intent": "payday"}}
+{"id": "clinc-170", "text": "is laundry on my todo list", "expected": {"intent": "todo_list"}}
+{"id": "clinc-171", "text": "i need you to find me a hotel with good reviews in phoenix", "expected": {"intent": "book_hotel"}}
+{"id": "clinc-172", "text": "what are the visa requirements for brazil", "expected": {"intent": "international_visa"}}
+{"id": "clinc-173", "text": "is there a way to change your houses address", "expected": {"intent": "oos"}}
+{"id": "clinc-174", "text": "i want to buy some nintendo switch game", "expected": {"intent": "oos"}}
+{"id": "clinc-175", "text": "did i add \"cleaning the foyer\" to my todo list yet", "expected": {"intent": "todo_list"}}
+{"id": "clinc-176", "text": "how many calories are in a taco", "expected": {"intent": "calories"}}
+{"id": "clinc-177", "text": "please explain the word catastrophic to me", "expected": {"intent": "definition"}}
+{"id": "clinc-178", "text": "can i redeem my points by transferring them to someone as a gift", "expected": {"intent": "redeem_rewards"}}
+{"id": "clinc-179", "text": "what's my routing number", "expected": {"intent": "routing"}}
+{"id": "clinc-180", "text": "i need an alarm set now", "expected": {"intent": "alarm"}}
+{"id": "clinc-181", "text": "can you say that again, please", "expected": {"intent": "repeat"}}
+{"id": "clinc-182", "text": "thanks for trying", "expected": {"intent": "thank_you"}}
+{"id": "clinc-183", "text": "talk to me in a different accent", "expected": {"intent": "change_accent"}}
+{"id": "clinc-184", "text": "don't forget to set an alarm for noon", "expected": {"intent": "alarm"}}
+{"id": "clinc-185", "text": "nice seeing you bye", "expected": {"intent": "goodbye"}}
+{"id": "clinc-186", "text": "how many parks are within 20 miles of me", "expected": {"intent": "oos"}}
+{"id": "clinc-187", "text": "i no longer want my reservation anymore", "expected": {"intent": "cancel_reservation"}}
+{"id": "clinc-188", "text": "how many weeks of vacation time have i earned", "expected": {"intent": "pto_balance"}}
+{"id": "clinc-189", "text": "what do i go by", "expected": {"intent": "user_name"}}
+{"id": "clinc-190", "text": "is new york in mountain timezone", "expected": {"intent": "timezone"}}
+{"id": "clinc-191", "text": "zip the back of the brides maid dress", "expected": {"intent": "oos"}}
+{"id": "clinc-192", "text": "tell me about my health benefits", "expected": {"intent": "insurance"}}
+{"id": "clinc-193", "text": "i think there's a fraudulent charge from mcdonald's on my account", "expected": {"intent": "report_fraud"}}
+{"id": "clinc-194", "text": "change my name to bob", "expected": {"intent": "change_user_name"}}
+{"id": "clinc-195", "text": "where can i find bluetooth speakers", "expected": {"intent": "order"}}
+{"id": "clinc-196", "text": "can you book me a flight to memphis from st louis on delta airlines", "expected": {"intent": "book_flight"}}
+{"id": "clinc-197", "text": "definitely", "expected": {"intent": "yes"}}
+{"id": "clinc-198", "text": "\"i'll leave to lax and go to phl for $120 on nov 5th", "expected": {"intent": "book_flight"}}
+{"id": "clinc-199", "text": "book me a flight to jackson, mississippi from austin texas on american airlines", "expected": {"intent": "book_flight"}}

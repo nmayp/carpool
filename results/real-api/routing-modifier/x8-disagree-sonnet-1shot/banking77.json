@@ -1,0 +1,610 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "correct": 74,
+   "direct_correct": 68,
+   "net": 6,
+   "escalated": 11,
+   "parse_failures": 0,
+   "sonnet_usd": 0.04444,
+   "gate_cost_usd": 0.08575,
+   "direct_cost_usd": 0.33115,
+   "saving": 0.7411,
+   "passes": true,
+   "answers": {
+    "b77-001": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-002": {
+     "intent": "top_up_failed"
+    },
+    "b77-003": {
+     "intent": "top_up_reverted"
+    },
+    "b77-004": {
+     "intent": "pending_top_up"
+    },
+    "b77-005": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-008": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-010": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-011": {
+     "intent": "transfer_fee_charged"
+    },
+    "b77-014": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-015": {
+     "intent": "top_up_reverted"
+    },
+    "b77-016": {
+     "intent": "top_up_reverted"
+    },
+    "b77-017": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-020": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-022": {
+     "intent": "top_up_reverted"
+    },
+    "b77-023": {
+     "intent": "get_physical_card"
+    },
+    "b77-029": {
+     "intent": "wrong_amount_of_cash_received"
+    },
+    "b77-030": {
+     "intent": "top_up_by_card_charge"
+    },
+    "b77-031": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-033": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-034": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-036": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-037": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-039": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-040": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-043": {
+     "intent": "fiat_currency_support"
+    },
+    "b77-044": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-046": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-047": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-048": {
+     "intent": "top_up_reverted"
+    },
+    "b77-051": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-052": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-054": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-055": {
+     "intent": "order_physical_card"
+    },
+    "b77-056": {
+     "intent": "pending_top_up"
+    },
+    "b77-060": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-062": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-064": {
+     "intent": "pending_top_up"
+    },
+    "b77-065": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-067": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-068": {
+     "intent": "cancel_transfer"
+    },
+    "b77-069": {
+     "intent": "transfer_timing"
+    },
+    "b77-070": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-071": {
+     "intent": "pending_top_up"
+    },
+    "b77-072": {
+     "intent": "country_support"
+    },
+    "b77-073": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-074": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-076": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-077": {
+     "intent": "top_up_reverted"
+    },
+    "b77-078": {
+     "intent": "order_physical_card"
+    },
+    "b77-079": {
+     "intent": "top_up_failed"
+    },
+    "b77-080": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-081": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-082": {
+     "intent": "pending_top_up"
+    },
+    "b77-085": {
+     "intent": "pending_top_up"
+    },
+    "b77-087": {
+     "intent": "country_support"
+    },
+    "b77-088": {
+     "intent": "supported_cards_and_currencies"
+    },
+    "b77-089": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-091": {
+     "intent": "cash_withdrawal_charge"
+    },
+    "b77-093": {
+     "intent": "exchange_charge"
+    },
+    "b77-095": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-096": {
+     "intent": "top_up_reverted"
+    },
+    "b77-097": {
+     "intent": "supported_cards_and_currencies"
+    },
+    "b77-100": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-103": {
+     "intent": "pending_top_up"
+    },
+    "b77-104": {
+     "intent": "pending_top_up"
+    },
+    "b77-105": {
+     "intent": "cancel_transfer"
+    },
+    "b77-106": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-107": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-108": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-109": {
+     "intent": "order_physical_card"
+    },
+    "b77-110": {
+     "intent": "pending_top_up"
+    },
+    "b77-111": {
+     "intent": "order_physical_card"
+    },
+    "b77-112": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-114": {
+     "intent": "cancel_transfer"
+    },
+    "b77-115": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-116": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-117": {
+     "intent": "top_up_failed"
+    },
+    "b77-118": {
+     "intent": "top_up_reverted"
+    },
+    "b77-120": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-121": {
+     "intent": "top_up_failed"
+    },
+    "b77-124": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-126": {
+     "intent": "pending_top_up"
+    },
+    "b77-127": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-130": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-131": {
+     "intent": "cancel_transfer"
+    },
+    "b77-134": {
+     "intent": "atm_support"
+    },
+    "b77-135": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-136": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-137": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-138": {
+     "intent": "cancel_transfer"
+    },
+    "b77-139": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-143": {
+     "intent": "cash_withdrawal_charge"
+    },
+    "b77-145": {
+     "intent": "top_up_failed"
+    },
+    "b77-146": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-148": {
+     "intent": "top_up_reverted"
+    },
+    "b77-149": {
+     "intent": "order_physical_card"
+    }
+   }
+  },
+  {
+   "run": 2,
+   "correct": 73,
+   "direct_correct": 68,
+   "net": 5,
+   "escalated": 11,
+   "parse_failures": 0,
+   "sonnet_usd": 0.02283,
+   "gate_cost_usd": 0.06414,
+   "direct_cost_usd": 0.33115,
+   "saving": 0.8063,
+   "passes": true,
+   "answers": {
+    "b77-001": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-002": {
+     "intent": "top_up_failed"
+    },
+    "b77-003": {
+     "intent": "top_up_reverted"
+    },
+    "b77-004": {
+     "intent": "pending_top_up"
+    },
+    "b77-005": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-008": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-010": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-011": {
+     "intent": "transfer_fee_charged"
+    },
+    "b77-014": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-015": {
+     "intent": "top_up_reverted"
+    },
+    "b77-016": {
+     "intent": "top_up_reverted"
+    },
+    "b77-017": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-020": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-022": {
+     "intent": "top_up_reverted"
+    },
+    "b77-023": {
+     "intent": "get_physical_card"
+    },
+    "b77-029": {
+     "intent": "wrong_amount_of_cash_received"
+    },
+    "b77-030": {
+     "intent": "top_up_by_card_charge"
+    },
+    "b77-031": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-033": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-034": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-036": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-037": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-039": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-040": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-043": {
+     "intent": "fiat_currency_support"
+    },
+    "b77-044": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-046": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-047": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-048": {
+     "intent": "top_up_reverted"
+    },
+    "b77-051": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-052": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-054": {
+     "intent": "transfer_not_received_by_recipient"
+    },
+    "b77-055": {
+     "intent": "order_physical_card"
+    },
+    "b77-056": {
+     "intent": "pending_top_up"
+    },
+    "b77-060": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-062": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-064": {
+     "intent": "pending_top_up"
+    },
+    "b77-065": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-067": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-068": {
+     "intent": "cancel_transfer"
+    },
+    "b77-069": {
+     "intent": "transfer_timing"
+    },
+    "b77-070": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-071": {
+     "intent": "pending_top_up"
+    },
+    "b77-072": {
+     "intent": "country_support"
+    },
+    "b77-073": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-074": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-076": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-077": {
+     "intent": "top_up_reverted"
+    },
+    "b77-078": {
+     "intent": "order_physical_card"
+    },
+    "b77-079": {
+     "intent": "top_up_failed"
+    },
+    "b77-080": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-081": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-082": {
+     "intent": "pending_top_up"
+    },
+    "b77-085": {
+     "intent": "pending_top_up"
+    },
+    "b77-087": {
+     "intent": "country_support"
+    },
+    "b77-088": {
+     "intent": "supported_cards_and_currencies"
+    },
+    "b77-089": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-091": {
+     "intent": "cash_withdrawal_charge"
+    },
+    "b77-093": {
+     "intent": "exchange_charge"
+    },
+    "b77-095": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-096": {
+     "intent": "top_up_reverted"
+    },
+    "b77-097": {
+     "intent": "supported_cards_and_currencies"
+    },
+    "b77-100": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-103": {
+     "intent": "pending_top_up"
+    },
+    "b77-104": {
+     "intent": "pending_top_up"
+    },
+    "b77-105": {
+     "intent": "cancel_transfer"
+    },
+    "b77-106": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-107": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-108": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-109": {
+     "intent": "order_physical_card"
+    },
+    "b77-110": {
+     "intent": "pending_top_up"
+    },
+    "b77-111": {
+     "intent": "order_physical_card"
+    },
+    "b77-112": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-114": {
+     "intent": "cancel_transfer"
+    },
+    "b77-115": {
+     "intent": "virtual_card_not_working"
+    },
+    "b77-116": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-117": {
+     "intent": "top_up_failed"
+    },
+    "b77-118": {
+     "intent": "top_up_reverted"
+    },
+    "b77-120": {
+     "intent": "wrong_exchange_rate_for_cash_withdrawal"
+    },
+    "b77-121": {
+     "intent": "top_up_failed"
+    },
+    "b77-124": {
+     "intent": "top_up_by_cash_or_cheque"
+    },
+    "b77-126": {
+     "intent": "pending_top_up"
+    },
+    "b77-127": {
+     "intent": "extra_charge_on_statement"
+    },
+    "b77-130": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-131": {
+     "intent": "cancel_transfer"
+    },
+    "b77-134": {
+     "intent": "cash_withdrawal_charge"
+    },
+    "b77-135": {
+     "intent": "card_payment_not_recognised"
+    },
+    "b77-136": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-137": {
+     "intent": "card_payment_fee_charged"
+    },
+    "b77-138": {
+     "intent": "cancel_transfer"
+    },
+    "b77-139": {
+     "intent": "top_up_by_bank_transfer_charge"
+    },
+    "b77-143": {
+     "intent": "cash_withdrawal_charge"
+    },
+    "b77-145": {
+     "intent": "top_up_failed"
+    },
+    "b77-146": {
+     "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+    },
+    "b77-148": {
+     "intent": "top_up_reverted"
+    },
+    "b77-149": {
+     "intent": "order_physical_card"
+    }
+   }
+  }
+ ]
+}

@@ -27,14 +27,15 @@ PLAIN = Path("results/real-api/routing-modifier/x1-effort")
 SHOTS = Path("results/real-api/routing-modifier/x2-shots")
 AGREE = Path("results/real-api/agree")
 OUT = Path("results/real-api/routing-modifier/x7-disagree-sonnet-shots")
-K = 4
+OUT_DIR = OUT
+K = 4  # examples for Sonnet on escalated records; X8 uses --k 1
 SONNET = "anthropic:claude-sonnet-5-5"
 
 
-def prompt_for(w, idx, rec) -> CachedPrompt:
+def prompt_for(w, idx, rec, k=None) -> CachedPrompt:
     prefix = (f"{w.instructions.strip()}\n\nOutput schema (JSON Schema) for the record:\n{Schema(w.schema).text()}\n\n"
               "Answer the record below with one JSON object matching the schema. Reply with JSON only.")
-    return CachedPrompt(prefix, "\n\n" + with_shots(idx, rec.text, K) + "\n")
+    return CachedPrompt(prefix, "\n\n" + with_shots(idx, rec.text, k or K) + "\n")
 
 
 def parse(text: str):
@@ -72,14 +73,18 @@ def main() -> int:
     ap.add_argument("--estimate", action="store_true")
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--k", type=int, default=K)
+    ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args()
+    global OUT_DIR
+    OUT_DIR = Path(a.out)
     prices = PriceTable.load("bench/suite/prices.anthropic.json")
     sonnet = prices.get("claude-sonnet-5-5")
     if a.estimate:
         tot = 0.0
         for name in SETS:
             w, idx, held, keep, esc = plan_run(name)
-            inp = sum(estimate_tokens(prompt_for(w, idx, r).prefix + prompt_for(w, idx, r).suffix) for r in esc)
+            inp = sum(estimate_tokens(prompt_for(w, idx, r, a.k).prefix + prompt_for(w, idx, r, a.k).suffix) for r in esc)
             usd = a.runs * (inp * sonnet.input + len(esc) * 60 * sonnet.output) / 1e6
             tot += usd
             print(f"{name:12s} escalated {len(esc):3d} of {len(held)}  ~{inp:,} input tokens per run  ~${usd:.3f} for {a.runs} runs")
@@ -89,7 +94,7 @@ def main() -> int:
         print("re-run with --yes to spend it")
         return 2
     backend = make_backend(SONNET)
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     total = 0.0
     summary = []
     for name in SETS:
@@ -102,7 +107,7 @@ def main() -> int:
         runs = []
         for run in range(1, a.runs + 1):
             with ThreadPoolExecutor(8) as ex:
-                res = list(ex.map(lambda r: (r, backend(prompt_for(w, idx, r))), esc))
+                res = list(ex.map(lambda r: (r, backend(prompt_for(w, idx, r, a.k))), esc))
             sonnet_usd, final, bad = 0.0, dict(keep), 0
             for r, c in res:
                 sonnet_usd += prices.cost(c, "claude-sonnet-5-5")[0] or 0.0
@@ -122,12 +127,12 @@ def main() -> int:
                          "passes": bool(len(d_ok) - len(ok) <= 2 and 1 - cost / d_cost >= 0.60),
                          "answers": {i: final.get(i) for i in held_ids(held)}})
         summary.append({"set": name, "n": len(held), "runs": [{k: v for k, v in x.items() if k != "answers"} for x in runs]})
-        (OUT / f"{name}.json").write_text(json.dumps({"runs": runs}, indent=1) + "\n")
+        (OUT_DIR / f"{name}.json").write_text(json.dumps({"runs": runs}, indent=1) + "\n")
         for x in runs:
             print(f"{name:12s} run {x['run']}: gate {x['correct']} vs direct {x['direct_correct']} (net {x['net']:+d})  "
                   f"escalated {x['escalated']}  saving {x['saving']:.1%}  parse failures {x['parse_failures']}  "
                   f"{'PASS' if x['passes'] else 'fail'}")
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (OUT_DIR / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(f"spend ${total:.4f}")
     return 0
 

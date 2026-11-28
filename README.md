@@ -139,6 +139,16 @@ results = invoice.map(docs)       # grouped, validated, retried; None where unre
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
 
+### Group calls without changing your code
+
+```bash
+carpool serve --upstream https://api.openai.com/v1 --port 4020
+export OPENAI_BASE_URL=http://localhost:4020/v1
+```
+
+An OpenAI-compatible endpoint that groups concurrent per-item requests, checks each answer, and falls back
+to the original request when a grouped answer fails. Works behind LiteLLM. Details: [docs/SERVE.md](docs/SERVE.md).
+
 ### Find expensive workflows
 
 ```bash

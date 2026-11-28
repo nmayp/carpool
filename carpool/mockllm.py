@@ -78,6 +78,8 @@ class MockLLM:
 
     # -------------------------------------------------------------- answering
     def _answer(self, rid: str, text: str, n: int, ktok: float, salt: str) -> Optional[dict]:
+        if rid not in self.expected:  # an ID the caller made up (e.g. carpool serve): find the record by its text
+            rid = self.by_text.get(_norm(text), rid)
         gold = self.expected.get(rid)
         if gold is None:
             return {}
@@ -128,11 +130,14 @@ class MockLLM:
         salt = hashlib.sha256(prompt.encode()).hexdigest()[:12]
         ktok = estimate_tokens(prompt) / 1000
         blocks = _BLOCK.findall(prompt)
+        free_text = '"answer": {' in prompt.split("### RECORD", 1)[0]  # carpool serve's free-text answer schema
         if blocks:
             rows = []
             for rid, text in blocks:
                 d = self._answer(rid, text, len(blocks), ktok, salt)
                 if d is not None:
+                    if free_text and "answer" not in d:
+                        d = {"answer": json.dumps(d, sort_keys=True)}
                     rows.append({"id": rid, "data": d})
             return json.dumps(rows)
         plain = _PLAIN.findall(prompt)

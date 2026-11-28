@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool serve`: an OpenAI-compatible endpoint that groups concurrent per-item chat requests on the way
+  upstream, never mixing callers, checks each answer and falls back to the original request; a LiteLLM
+  config and offline smoke test put it behind a LiteLLM proxy (`docs/SERVE.md`). Measured live: −81% cost
+  on 30 concurrent invoice requests, 30/30 correct either way.
 - `carpool.map`, `carpool.amap` and the `@carpool.task` decorator: one-line adoption for code that loops over
   items, on top of `carpool.extract`.
 - `carpool.extract` and `carpool extract`: bulk structured extraction. Records with stable IDs, shared

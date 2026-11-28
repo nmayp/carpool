@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -478,6 +479,27 @@ def cmd_mock_gateway(a):
         gw.stop()
 
 
+def cmd_serve(a):
+    from .serve import BackendUpstream, Carpooler, HTTPUpstream, make_server
+
+    if bool(a.upstream) == bool(a.backend):
+        sys.exit("carpool serve: give exactly one of --upstream URL or --backend SPEC")
+    if a.upstream:
+        up = HTTPUpstream(a.upstream, os.environ.get(a.upstream_key_env) if a.upstream_key_env else None)
+    else:
+        up = BackendUpstream(make_backend(a.backend))
+    cp = Carpooler(up, max_batch=a.max_batch, max_wait_ms=a.max_wait_ms, log_path=a.log)
+    srv = make_server(cp, a.host, a.port)
+    print(f"carpool serve on http://{a.host}:{srv.server_address[1]}/v1 -> {a.upstream or a.backend} "
+          f"(max batch {a.max_batch}, max wait {a.max_wait_ms:g} ms). Ctrl-C stops it.", file=sys.stderr)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        cp.close()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="carpool", description="Many agent tasks, one ride.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -636,6 +658,17 @@ def main(argv=None):
     s.add_argument("--port", type=int, default=4010)
     s.add_argument("--log", help="append a usage line per request here (for carpool audit)")
     s.set_defaults(fn=cmd_mock_gateway)
+
+    s = sub.add_parser("serve", help="OpenAI-compatible endpoint that groups per-item requests on the way upstream")
+    s.add_argument("--upstream", help="OpenAI-compatible base URL, e.g. https://api.openai.com/v1 or a LiteLLM proxy")
+    s.add_argument("--upstream-key-env", help="env var with the upstream key (used when callers send no Authorization)")
+    s.add_argument("--backend", help="instead of --upstream: any carpool backend spec (e.g. claude-lean:<model>)")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=4020)
+    s.add_argument("--max-batch", type=int, default=16)
+    s.add_argument("--max-wait-ms", type=float, default=200, help="longest a request waits for others to join")
+    s.add_argument("--log", help="append one usage line per upstream call (for carpool audit)")
+    s.set_defaults(fn=cmd_serve)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

@@ -38,6 +38,8 @@ def score(directory: Path, sets=tuple(SETS)) -> dict:
         row = {"n_eval": len(ev), "n_pool": len(held), "sonnet_correct": len(son_ok), "sonnet_cost_usd": son_cost,
                "choice": rule[s]["choice"], "runs": {}}
         for run in ("haiku-run1", "haiku-run2"):
+            if not (directory / run / f"{s}-answers.json").exists():
+                continue          # run missing (e.g. the API key stopped working): reported as incomplete, not scored
             ans = json.loads((directory / run / f"{s}-answers.json").read_text())["plans"]
             cost = _costs(json.loads((directory / run / f"{s}.json").read_text()))
             plans = {}
@@ -50,11 +52,12 @@ def score(directory: Path, sets=tuple(SETS)) -> dict:
             row["runs"][run] = plans
         ch = row["choice"]
         if ch in row["runs"]["haiku-run1"]:
-            row["works"] = all(row["runs"][r][ch]["meets"] for r in row["runs"])
+            vals = [row["runs"][r][ch]["meets"] for r in row["runs"]]
+            row["works"] = False if not all(vals) else (True if len(vals) == 2 else "incomplete (one run only)")
         else:
             row["works"] = None       # planner kept direct: nothing cheaper to test
         out["sets"][s] = row
-    out["works_overall"] = all(v["works"] for v in out["sets"].values())
+    out["works_overall"] = all(v["works"] is True for v in out["sets"].values())
     return out
 
 

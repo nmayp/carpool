@@ -70,3 +70,65 @@ one half of a split held on the other half; a negative result would mean it was 
 
 | run | spend |
 |---|---|
+| Sonnet 5.5 direct, 4 sets (209 records, once) | $0.705 |
+| Haiku, 3 plans x 4 sets, run 1 | $0.260 |
+| Haiku, 3 plans x 3 sets (CLINC150, BFCL, CUAD), run 2 | $0.222 |
+| Haiku, Banking77 run 2 (only the plain `direct` row paid, $0.011; the shots rows made no successful request) | $0.011 |
+| **total** | **$1.20** (approved about $2, hard stop $3) |
+
+An earlier attempt of the first batch exited with `ModuleNotFoundError: anthropic` before any request (no cost); `pip install anthropic` fixed it.
+
+# Results (run 29 Nov 2026)
+
+Scored by `bench/suite/planner_holdout_score.py` into `summary.json`; per-record answers for every run are in `sonnet/`, `haiku-run1/`,
+`haiku-run2/` (`<set>-answers.json`, with `<set>.json` reports holding cost and provenance).
+
+## What was not completed: Banking77, run 2
+
+During Banking77 run 2 **every request of the two shots plans failed with zero tokens and no cost, and a rerun failed for all three
+plans.** A single probe then returned `401 authentication_error: invalid x-api-key` (request ID `[request ID omitted]`): the workspace
+key stopped being accepted partway through the run. Per the study's rule I stopped, made no further calls, and did not substitute anything.
+The failed outputs are kept in `haiku-run2/failed-attempt-banking77/` (attempt 1 has a valid plain-Haiku row, 35/54, and two all-unresolved
+shots rows; `attempt2/` is all-unresolved). They are not scored. **Banking77's criterion needs two runs; it has one, so its verdict is incomplete.**
+
+## Per set (evaluation records = old tuning split; Sonnet direct fresh, once)
+
+| set (n eval) | Sonnet direct | chosen plan (rule) | run 1 correct (saving) | run 2 correct (saving) | verdict |
+|---|---|---|---|---|---|
+| CLINC150 (62) | 56 | (a) plain Haiku | 57 (94.5%) | 59 (94.2%) | **works** (Haiku +1, +3) |
+| BFCL (45) | 43 | (b) shots:4 | 39 (85.7%) | 38 (85.6%) | **fails on quality**: 4 and 5 records short (limit 2) |
+| CUAD (48) | 33 | (b) shots:4 | 38 (82.0%) | 37 (82.0%) | **works** (Haiku +5, +4) |
+| Banking77 (54) | 38 | (b) shots:4 | 44 (93.7%) | not obtained (key rejected) | **incomplete**: run 1 passes (+6); no repeat |
+
+**Works overall: no.** It works on 2 of 4 sets (CLINC150, CUAD) in both runs, fails on BFCL (short by 4-5 records, direction: Haiku worse; cost was fine), and
+Banking77 is untested for the second run (run 1 passes). Even if Banking77's second run had passed, BFCL's failure keeps the answer "no".
+
+## The other candidates on the same records (not part of the criterion)
+
+| set | plain Haiku, run 1 / 2 | shots:4 | shots:12 |
+|---|---|---|---|
+| CLINC150 (Sonnet 56) | 57 / 59 | 57 / 56 | 57 / 57 |
+| BFCL (Sonnet 43) | 39 / 39 | 39 / 38 | 39 / 40 (72.5% saving) |
+| CUAD (Sonnet 33) | 32 / 34 | 38 / 37 | 38 / 38 (62.5% saving) |
+| Banking77 (Sonnet 38) | 34 / 35 (plain run 2 from the failed attempt) | 44 / n.a. | 42 / n.a. |
+
+No candidate passes BFCL on these records (shots:12 in run 2, 40 vs 43, is still 3 short). So the BFCL miss is not a choice error among the three candidates.
+
+## Reading
+
+- The rule's choices held for CLINC150 and CUAD and, in its one run, Banking77; they did not hold for BFCL. BFCL on the old held-out records was 99 of
+  100 for shots:4; on fresh records Sonnet direct got 43/45 and Haiku 38-39. At 45 records, 4-5 records is 9-11%; the earlier "within 2" on 105 records was
+  a looser fraction (about 2%), so part of the difference is that the same absolute tolerance is tighter in relative terms here, and part is likely noise in a set this small.
+  The evidence cannot separate "the choice was overfit to the first half" from "this half is harder for Haiku": Sonnet's own score is 43/45 (96%) here against 100/105 (95%) before, so
+  Sonnet did not find these records harder; Haiku's did drop (99/105 = 94% before, 38-39/45 = 84-87% now). That favours a real, if small-sample, regression for shots:4 on BFCL.
+- Savings held on every set (82-95%), so cost was never the failing criterion.
+- Banking77 and CUAD pass by a wide margin because Haiku with examples beats zero-shot Sonnet (+4 to +6 records), as in the earlier study: examples carry label conventions.
+  Sonnet with the same examples was not run.
+- Sonnet direct's own run-to-run spread (1-3 records) is inside the reference; it was run once. CLINC150 Sonnet 56/62 = 90% here against 132/138 = 96% before:
+  the fresh half is harder for Sonnet there, which makes CLINC150's pass easier.
+
+## What this test does and does not show
+
+Fresh records and disjoint examples, but the same four datasets, the same two models, labelled examples needed (here from the benchmark's gold labels; in production from
+reviewed logs), 45-62 records per set, one split, Banking77 incomplete. It shows the per-set rule held on 2 of 4 sets in both runs and failed on 1; it does not show that it transfers to other data or models,
+and a 2-record tolerance is 3-4% at this size.

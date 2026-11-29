@@ -442,3 +442,10 @@ key for the command (`ANTHROPIC_API_KEY`; with a key tied to a workspace, no ext
 Still unproven after these: other providers and models, real workloads from your own traffic (the public sets above
 are real but small and replayed), more than ~100 held-out records per workload, repeated runs to put an interval on run-to-run noise, and production
 effects such as warm caches, rate limits and batch queue times.
+
+### Planner choice on fresh records (29 Nov 2026)
+
+[`results/real-api/planner-holdout/`](../results/real-api/planner-holdout/README.md). The per-set plan rule (fixed from the saved routing-modifier runs before any
+live call: CLINC150 plain Haiku, the others `direct+shots:4`) was scored on records never scored or used as examples (the old tuning split, 45-62 per set), against a fresh Sonnet
+direct run, two Haiku runs each. **Works overall: no.** CLINC150 and CUAD pass in both runs (82-95% cheaper); BFCL fails on quality (38-39 vs 43, 4-5 records short);
+Banking77 passes in run 1 (44 vs 38) and has no run 2 because the API key stopped being accepted mid-run (401, `[request ID omitted]`). Small n, same datasets and models, labelled examples needed. Cost $1.20.

@@ -445,6 +445,7 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   nearest labelled tuning-split examples (`+shots:4`, TF-IDF retrieval) scored within 2 records of Sonnet direct on BFCL (99, 99 vs 100), CUAD (61, 64 vs 62) and Banking77 (74, 74 vs 68) in two runs, at −81% to −93% cost,
   and missed on CLINC150 (129, 128 vs 132); reasoning effort (low/medium/high) and Haiku's own confidence as a gate each reached the criterion on at most 2 of 4 sets
   (`results/real-api/routing-modifier/README.md`; $1.57). Haiku-with-examples is compared with Sonnet without; Sonnet with examples was not run.
+  A per-workload choice between them, fixed by a rule before any live call and tested on never-scored records, held on CLINC150 and CUAD, failed on BFCL (4-5 records short) and is incomplete on Banking77 (45-62 records per set; `results/real-api/planner-holdout/README.md`).
 
 ## Limits
 

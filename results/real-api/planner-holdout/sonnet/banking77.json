@@ -1,0 +1,207 @@
+{
+  "workload": "banking77",
+  "records": {
+    "total": 150,
+    "held_out": 54,
+    "tuning": 96,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-29T15:26:06Z",
+    "workload_file": "bench/suite/data/banking77/workload.json",
+    "records_sha256": "886eca191ea731617ff432d85105ae23335948fe440d0b49e201d09902b683b7",
+    "dataset": {
+      "generator": "bench/suite/real_banking77.py",
+      "seed": 77,
+      "records": 150,
+      "synthetic": false,
+      "kind": "classification (real data)",
+      "source": "PolyAI/banking77 test split via datasets-server.huggingface.co",
+      "license": "CC BY 4.0",
+      "citation": "Casanueva et al. 2020",
+      "records_sha256": "7258960ef47bcc4037f251f0f9c654e29d4ef2ea3da9860b93913ec6ec700d11",
+      "mock": {
+        "large": {
+          "overhead": 600,
+          "error_rate": 0.12,
+          "undetectable": 1.0
+        },
+        "small": {
+          "overhead": 600,
+          "error_rate": 0.25,
+          "undetectable": 1.0
+        }
+      }
+    },
+    "instructions_sha256": "4b37f02107dd406a6111a652251fffbc3e809afe702b0681e5e7789473874873",
+    "schema_sha256": "c92694a83323eabe4a0b05bf20c985dde00200d09cee92e632fb1326e2363d5b",
+    "checks": [
+      {
+        "type": "one_of",
+        "field": "intent",
+        "values": [
+          "activate_my_card",
+          "age_limit",
+          "apple_pay_or_google_pay",
+          "atm_support",
+          "automatic_top_up",
+          "balance_not_updated_after_bank_transfer",
+          "balance_not_updated_after_cheque_or_cash_deposit",
+          "beneficiary_not_allowed",
+          "cancel_transfer",
+          "card_about_to_expire",
+          "card_acceptance",
+          "card_arrival",
+          "card_delivery_estimate",
+          "card_linking",
+          "card_not_working",
+          "card_payment_fee_charged",
+          "card_payment_not_recognised",
+          "card_payment_wrong_exchange_rate",
+          "card_swallowed",
+          "cash_withdrawal_charge",
+          "cash_withdrawal_not_recognised",
+          "change_pin",
+          "compromised_card",
+          "contactless_not_working",
+          "country_support",
+          "declined_card_payment",
+          "declined_cash_withdrawal",
+          "declined_transfer",
+          "direct_debit_payment_not_recognised",
+          "disposable_card_limits",
+          "edit_personal_details",
+          "exchange_charge",
+          "exchange_rate",
+          "exchange_via_app",
+          "extra_charge_on_statement",
+          "failed_transfer",
+          "fiat_currency_support",
+          "get_disposable_virtual_card",
+          "get_physical_card",
+          "getting_spare_card",
+          "getting_virtual_card",
+          "lost_or_stolen_card",
+          "lost_or_stolen_phone",
+          "order_physical_card",
+          "passcode_forgotten",
+          "pending_card_payment",
+          "pending_cash_withdrawal",
+          "pending_top_up",
+          "pending_transfer",
+          "pin_blocked",
+          "receiving_money",
+          "Refund_not_showing_up",
+          "request_refund",
+          "reverted_card_payment?",
+          "supported_cards_and_currencies",
+          "terminate_account",
+          "top_up_by_bank_transfer_charge",
+          "top_up_by_card_charge",
+          "top_up_by_cash_or_cheque",
+          "top_up_failed",
+          "top_up_limits",
+          "top_up_reverted",
+          "topping_up_by_card",
+          "transaction_charged_twice",
+          "transfer_fee_charged",
+          "transfer_into_account",
+          "transfer_not_received_by_recipient",
+          "transfer_timing",
+          "unable_to_verify_identity",
+          "verify_my_identity",
+          "verify_source_of_funds",
+          "verify_top_up",
+          "virtual_card_not_working",
+          "visa_or_mastercard",
+          "why_verify_identity",
+          "wrong_amount_of_cash_received",
+          "wrong_exchange_rate_for_cash_withdrawal"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": null,
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "d3eda1c91e"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 54,
+      "correct": 38,
+      "quality": 0.7037037037037037,
+      "quality_basis": "expected answers",
+      "schema_valid": 54,
+      "unresolved": 0,
+      "requests": 54,
+      "retry_requests": 0,
+      "input_tokens": 60463,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 7216,
+      "cost_usd": 0.193086,
+      "cost_basis": "price table",
+      "local_seconds": 0.0011,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.005081,
+      "wall_seconds": 11.455,
+      "elapsed_seconds": 11.455,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 54
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.5717,
+        0.8086
+      ],
+      "regression_rate_upper": 0.0664,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      }
+    ]
+  }
+}

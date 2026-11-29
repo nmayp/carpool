@@ -1,0 +1,1596 @@
+{
+ "expected_from": "workload",
+ "split": "evaluation = old tuning (u >= holdout); example pool = old held-out",
+ "plans": {
+  "direct": {
+   "cuad-001": {
+    "data": {
+     "document_name": "FORM OF BLOCKCHAIN ADMINISTRATION AND DEVELOPMENT AGREEMENT",
+     "agreement_date": "[___], 2020",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-004": {
+    "data": {
+     "document_name": "ERCHONIA CORPORATION EXCLUSIVE DISTRIBUTOR AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-008": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of [***], without regard to the conflicts of law principles thereof, and [***]."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-017": {
+    "data": {
+     "agreement_date": "17th day of November, 2015",
+     "document_name": "GAS FRANCHISE AGREEMENT",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-018": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in accordance with the laws of the State of New York without regard to conflict of laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-021": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted under the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-022": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in all respects, including validity, interpretation, and effect, by, and construed in accordance with, the laws of the State of Delaware executed and to be performed wholly within the State of Delaware, without giving effect to the choice of law or conflict of law principles thereof or of any other jurisdiction to the extent that such principles would require or permit the application of the laws of another jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-023": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed and enforced in accordance with, the laws of the State of Delaware, without regard to any conflict or choice-of-law provision or rule (whether of the State of Delaware or any other jurisdiction) that would cause the application of the laws of any jurisdiction other than the State of Delaware."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-029": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and all disputes arising out of or related to this Agreement or any breach hereof shall be governed by and construed in accordance with the laws of the State of New York, without giving effect to any choice of law principles that would result in the application of the laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-031": {
+    "data": {
+     "document_name": "Broker Dealer Marketing and Servicing Agreement for Variable Annuity Contracts",
+     "agreement_date": null,
+     "effective_date": "this ______ day of ________________, 2013",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-035": {
+    "data": {
+     "document_name": "MANUFACTURING AND SUPPLY AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-036": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement was entered into in the State of Florida, and its validity, construction, interpretation, and legal effect shall be governed by the laws and judicial decisions of the State of Florida applicable to contracts entered into and performed entirely within the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-039": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "The validity, construction and interpretation of this Agreement and the rights and duties of the parties hereto shall be governed by the internal laws of the State of Wisconsin, excluding its principles of conflict of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-043": {
+    "data": {
+     "agreement_date": null,
+     "document_name": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the laws of the state where a suit is properly filed under the terms of this paragraph, being either Illinois or New York, and without giving effect to conflict of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-046": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "3. This Termination Agreement shall be governed by the laws of the PRC, without regard to conflicts of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-048": {
+    "data": {
+     "agreement_date": "1 st  day of May 2006",
+     "document_name": "OUTSOURCING AGREEMENT",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-050": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of New York, without giving effect to the principles of conflict of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-053": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed pursuant to the laws of the State of Indiana, U.S.A., without reference to principals of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-056": {
+    "data": {
+     "document_name": "Strategic Alliance Agreement",
+     "agreement_date": "15 th day of July, 2010",
+     "effective_date": "15 th day of July, 2010",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-058": {
+    "data": {
+     "document_name": "PRODUCT SALE AND MARKETING AGREEMENT",
+     "agreement_date": "12th day of November, 2018",
+     "effective_date": "12th day of November, 2018",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-062": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "THIS AGREEMENT SHALL BE GOVERNED IN ALL RESPECTS, INCLUDING WITHOUT LIMITATION VALIDITY, INTERPRETATION AND EFFECT, BY THE LAWS OF THE STATE OF DELAWARE APPLICABLE TO CONTRACTS EXECUTED AND TO BE PERFORMED WHOLLY WITHIN SUCH STATE WITHOUT GIVING EFFECT TO THE CHOICE OF LAW PRINCIPLES OF SUCH STATE."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-064": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "Governing Law and Dispute Resolution. The terms of the Governing Law and Dispute Resolution provisions of the Distribution Agreement will apply to this Addendum."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-067": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the substantive Laws of the [* * *], excluding any rules of conflicts of laws that would apply the substantive laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-072": {
+    "data": {
+     "agreement_date": "7th day of April, 2003",
+     "document_name": "DISTRIBUTOR AGREEMENT",
+     "effective_date": "7th day of April, 2003",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-078": {
+    "data": {
+     "document_name": "SPONSORSHIP AGREEMENT",
+     "agreement_date": "February 4, 2005",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-079": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the substantive laws of the State of New York, without regard for its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-084": {
+    "data": {
+     "agreement_date": "June 8, 2018",
+     "document_name": "COLLABORATIVE RESEARCH, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-085": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and interpreted in accordance with the laws of the State of New York, USA without regard to conflict of  laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-087": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any matters arising out of or related to this Agreement will be governed by the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-088": {
+    "data": {
+     "document_name": "(TRANSLATION) OUTSOURCING AGREEMENT",
+     "agreement_date": null,
+     "effective_date": "the 1st day of January, 2009",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-089": {
+    "data": {
+     "agreement_date": "June 26, 2015",
+     "document_name": "INTELLECTUAL PROPERTY AGREEMENT",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-090": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any dispute, controversy or claim arising out of or in connection with it or its subject matter, existence, negotiation, validity, termination, breach or enforceability (including non-contractual disputes or claims) shall be governed by and construed in accordance with the laws of England and Wales."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-093": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed in accordance with the laws of Taiwan."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-094": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed, construed and interpreted in accordance with the laws of the State of California (without respect to principles of conflicts of law)."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-097": {
+    "data": {
+     "document_name": "INTELLECTUAL PROPERTY RIGHTS AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-098": {
+    "data": {
+     "document_name": "PROMOTION AGREEMENT",
+     "agreement_date": "made as of June 27, 2006",
+     "effective_date": "June 27, 2006",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-108": {
+    "data": {
+     "agreement_date": null,
+     "document_name": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be exclusively governed by and construed in accordance with the laws of the State of New York, USA without regard to its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-116": {
+    "data": {
+     "document_name": "TRANSPORTATION SERVICES AGREEMENT",
+     "agreement_date": "14t h day of April, 2015",
+     "effective_date": "14t h day of April, 2015",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-117": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "Any disputes or claims arising under this Agreement shall be governed by the laws of the State of Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-118": {
+    "data": {
+     "document_name": "JOINT VENTURE AGREEMENT",
+     "agreement_date": "20th day of Friday, March 2020",
+     "effective_date": null,
+     "governing_law": "By this Agreement the Members enter into a joint venture (the \"Venture\") in accordance with the laws of the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-121": {
+    "data": {
+     "document_name": "ct  Completion.",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shad be deemed a contract made under and shall be construed in accordance with and governed by the laws ofthe State ofTexas  and that actions arising out ofthis Agreement may be litigated in courts having situs in Harris County, Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-125": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "Governing Law: This Agreement is subject to and shall be construed in accordance with the laws of the Commonwealth of Virginia with jurisdiction and venue in federal and Virginia courts in Alexandria and Arlington, Virginia."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-131": {
+    "data": {
+     "document_name": "E-CENTIVES - EXCITE@HOME CO-BRANDING AGREEMENT",
+     "agreement_date": "16th day of February, 2000",
+     "effective_date": "16th day of February, 2000",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-132": {
+    "data": {
+     "document_name": "AGENCY AGREEMENT",
+     "agreement_date": "April 18, 2018",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-136": {
+    "data": {
+     "document_name": "CONSULTING AGREEMENT",
+     "agreement_date": "May 1, 2019",
+     "effective_date": "May 1, 2019",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-144": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted in accordance with the laws of the State of Indiana."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-146": {
+    "data": {
+     "agreement_date": null,
+     "document_name": "AMENDMENT NO. 3 TO THE NONEXCLUSIVE VALUE ADDED DISTRIBUTOR AGREEMENT",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-148": {
+    "data": {
+     "agreement_date": null,
+     "document_name": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be construed, and legal relations between the parties hereto shall be determined, in accordance with the laws of the State of Maryland applicable to contracts solely executed and wholly to be performed within the State of Maryland without giving effect to the principles of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   }
+  },
+  "direct+shots:4": {
+   "cuad-001": {
+    "data": {
+     "document_name": "BLOCKCHAIN ADMINISTRATION AND DEVELOPMENT AGREEMENT",
+     "agreement_date": "[___], 2020",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-004": {
+    "data": {
+     "document_name": "ERCHONIA CORPORATION EXCLUSIVE DISTRIBUTOR AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-008": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of [***], without regard to the conflicts of law principles thereof, and [***]."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-017": {
+    "data": {
+     "document_name": "GAS FRANCHISE AGREEMENT",
+     "agreement_date": "17th day of November, 2015",
+     "effective_date": "January 1, 2016",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-018": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in accordance with the laws of the State of New York without regard to conflict of laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-021": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted under the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-022": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in all respects, including validity, interpretation, and effect, by, and construed in accordance with, the laws of the State of Delaware executed and to be performed wholly within the State of Delaware, without giving effect to the choice of law or conflict of law principles thereof or of any other jurisdiction to the extent that such principles would require or permit the application of the laws of another jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-023": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed and enforced in accordance with, the laws of the State of Delaware, without regard to any conflict or choice-of-law provision or rule (whether of the State of Delaware or any other jurisdiction) that would cause the application of the laws of any jurisdiction other than the State of Delaware."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-029": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and all disputes arising out of or related to this Agreement or any breach hereof shall be governed by and construed in accordance with the laws of the State of New York, without giving effect to any choice of law principles that would result in the application of the laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-031": {
+    "data": {
+     "document_name": "BROKER DEALER   MARKETING AND SERVICING AGREEMENT   FOR VARIABLE ANNUITY CONTRACTS",
+     "agreement_date": "this ______ day of ________________, 2013",
+     "effective_date": "this ______ day of ________________, 2013",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-035": {
+    "data": {
+     "document_name": "MANUFACTURING AND SUPPLY AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-036": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement was entered into in the State of Florida, and its validity, construction, interpretation, and legal effect shall be governed by the laws and judicial decisions of the State of Florida applicable to contracts entered into and performed entirely within the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-039": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "The validity, construction and interpretation of this Agreement and the rights and duties of the parties hereto shall be governed by the internal laws of the State of Wisconsin, excluding its principles of conflict of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-043": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the laws of the state where a suit is properly filed under the terms of this paragraph, being either Illinois or New York, and without giving effect to conflict of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-046": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Termination Agreement shall be governed by the laws of the PRC, without regard to conflicts of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-048": {
+    "data": {
+     "document_name": "OUTSOURCING AGREEMENT",
+     "agreement_date": "1 st  day of May 2006",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-050": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of New York, without giving effect to the principles of conflict of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-053": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed pursuant to the laws of the State of Indiana, U.S.A., without reference to principals of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-056": {
+    "data": {
+     "document_name": "Strategic Alliance Agreement",
+     "agreement_date": "15 th day of July, 2010",
+     "effective_date": "15 th day of July, 2010",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-058": {
+    "data": {
+     "document_name": "PRODUCT SALE AND MARKETING AGREEMENT",
+     "agreement_date": "12th day of November, 2018",
+     "effective_date": "12th day of November, 2018",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-062": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "THIS AGREEMENT SHALL BE GOVERNED IN ALL RESPECTS, INCLUDING WITHOUT LIMITATION VALIDITY, INTERPRETATION AND EFFECT, BY THE LAWS OF THE STATE OF DELAWARE APPLICABLE TO CONTRACTS EXECUTED AND TO BE PERFORMED WHOLLY WITHIN SUCH STATE WITHOUT GIVING EFFECT TO THE CHOICE OF LAW PRINCIPLES OF SUCH STATE."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-064": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "The terms of the Governing Law and Dispute Resolution provisions of the Distribution Agreement will apply to this Addendum."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-067": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the substantive Laws of the [* * *], excluding any rules of conflicts of laws that would apply the substantive laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-072": {
+    "data": {
+     "document_name": "DISTRIBUTOR AGREEMENT",
+     "agreement_date": "7th day of April, 2003",
+     "effective_date": "7th day of April, 2003",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-078": {
+    "data": {
+     "document_name": "SPONSORSHIP AGREEMENT",
+     "agreement_date": "February 4, 2005",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-079": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the substantive laws of the State of New York, without regard for its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-084": {
+    "data": {
+     "document_name": "COLLABORATIVE RESEARCH, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+     "agreement_date": "June 8, 2018",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-085": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and interpreted in accordance with the laws of the State of New York, USA without regard to conflict of  laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-087": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any matters arising out of or related to this Agreement will be governed by the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-088": {
+    "data": {
+     "document_name": "(TRANSLATION) OUTSOURCING AGREEMENT",
+     "agreement_date": null,
+     "effective_date": "1st day of January, 2009",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-089": {
+    "data": {
+     "document_name": "INTELLECTUAL PROPERTY AGREEMENT",
+     "agreement_date": "June 26, 2015",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-090": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any dispute, controversy or claim arising out of or in connection with it or its subject matter, existence, negotiation, validity, termination, breach or enforceability (including non-contractual disputes or claims) shall be governed by and construed in accordance with the laws of England and Wales."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-093": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed in accordance with the laws of Taiwan."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-094": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed, construed and interpreted in accordance with the laws of the State of California (without respect to principles of conflicts of law)."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-097": {
+    "data": {
+     "document_name": "INTELLECTUAL PROPERTY RIGHTS AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-098": {
+    "data": {
+     "document_name": "PROMOTION AGREEMENT",
+     "agreement_date": "June 27, 2006",
+     "effective_date": "June 27, 2006",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-108": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be exclusively governed by and construed in accordance with the laws of the State of New York, USA without regard to its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-116": {
+    "data": {
+     "document_name": "TRANSPORTATION SERVICES AGREEMENT",
+     "agreement_date": "14t h day of April, 2015",
+     "effective_date": "14t h day of April, 2015",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-117": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "Any disputes or claims arising under this Agreement shall be governed by the laws of the State of Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-118": {
+    "data": {
+     "document_name": "JOINT VENTURE AGREEMENT",
+     "agreement_date": "20th day of Friday, March 2020",
+     "effective_date": "The duration of this Venture (the \"Term\") will begin on March 1, 2020 and continue in full force and effect until February 28, 2025 or as otherwise provided in this Agreement.",
+     "governing_law": "By this Agreement the Members enter into a joint venture (the \"Venture\") in accordance with the laws of the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-121": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shad be deemed a contract made under and shall be construed in accordance with and governed by the laws ofthe State ofTexas  and that actions arising out ofthis Agreement may be litigated in courts having situs in Harris County, Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-125": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement is subject to and shall be construed in accordance with the laws of the Commonwealth of Virginia with jurisdiction and venue in federal and Virginia courts in Alexandria and Arlington, Virginia."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-131": {
+    "data": {
+     "document_name": "E-CENTIVES - EXCITE@HOME CO-BRANDING AGREEMENT",
+     "agreement_date": "16th day of February, 2000",
+     "effective_date": "16th day of February, 2000",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-132": {
+    "data": {
+     "document_name": "AGENCY AGREEMENT",
+     "agreement_date": "April 18, 2018",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-136": {
+    "data": {
+     "document_name": "CONSULTING AGREEMENT",
+     "agreement_date": "May 1, 2019",
+     "effective_date": "May 1, 2019",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-144": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted in accordance with the laws of the State of Indiana."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-146": {
+    "data": {
+     "document_name": "AMENDMENT NO. 3 TO THE NONEXCLUSIVE VALUE ADDED DISTRIBUTOR AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-148": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be construed, and legal relations between the parties hereto shall be determined, in accordance with the laws of the State of Maryland applicable to contracts solely executed and wholly to be performed within the State of Maryland without giving effect to the principles of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   }
+  },
+  "direct+shots:12": {
+   "cuad-001": {
+    "data": {
+     "document_name": "FORM OF BLOCKCHAIN ADMINISTRATION AND DEVELOPMENT AGREEMENT",
+     "agreement_date": "[___], 2020",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-004": {
+    "data": {
+     "document_name": "ERCHONIA CORPORATION EXCLUSIVE DISTRIBUTOR AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-008": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of [***], without regard to the conflicts of law principles thereof, and [***]."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-017": {
+    "data": {
+     "document_name": "GAS FRANCHISE AGREEMENT",
+     "agreement_date": "17th day of November, 2015",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-018": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in accordance with the laws of the State of New York without regard to conflict of laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-021": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted under the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-022": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed in all respects, including validity, interpretation, and effect, by, and construed in accordance with, the laws of the State of Delaware executed and to be performed wholly within the State of Delaware, without giving effect to the choice of law or conflict of law principles thereof or of any other jurisdiction to the extent that such principles would require or permit the application of the laws of another jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-023": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed and enforced in accordance with, the laws of the State of Delaware, without regard to any conflict or choice-of-law provision or rule (whether of the State of Delaware or any other jurisdiction) that would cause the application of the laws of any jurisdiction other than the State of Delaware."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-029": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and all disputes arising out of or related to this Agreement or any breach hereof shall be governed by and construed in accordance with the laws of the State of New York, without giving effect to any choice of law principles that would result in the application of the laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-031": {
+    "data": {
+     "document_name": "BROKER DEALER MARKETING AND SERVICING AGREEMENT FOR VARIABLE ANNUITY CONTRACTS",
+     "agreement_date": null,
+     "effective_date": "______ day of ________________, 2013",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-035": {
+    "data": {
+     "document_name": "MANUFACTURING AND SUPPLY AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-036": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement was entered into in the State of Florida, and its validity, construction, interpretation, and legal effect shall be governed by the laws and judicial decisions of the State of Florida applicable to contracts entered into and performed entirely within the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-039": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "The validity, construction and interpretation of this Agreement and the rights and duties of the parties hereto shall be governed by the internal laws of the State of Wisconsin, excluding its principles of conflict of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-043": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the laws of the state where a suit is properly filed under the terms of this paragraph, being either Illinois or New York, and without giving effect to conflict of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-046": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Termination Agreement shall be governed by the laws of the PRC, without regard to conflicts of law principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-048": {
+    "data": {
+     "document_name": "OUTSOURCING AGREEMENT",
+     "agreement_date": "1 st  day of May 2006",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-050": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the        laws of New York, without giving effect to the principles of conflict of        laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-053": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed pursuant to the laws of the State of Indiana, U.S.A., without reference to principals of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-056": {
+    "data": {
+     "document_name": "Strategic Alliance Agreement",
+     "agreement_date": "15 th day of July, 2010",
+     "effective_date": "15 th day of July, 2010",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-058": {
+    "data": {
+     "document_name": "PRODUCT SALE AND MARKETING AGREEMENT",
+     "agreement_date": "12th day of November, 2018",
+     "effective_date": "12th day of November, 2018",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-062": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "THIS AGREEMENT SHALL BE GOVERNED IN ALL RESPECTS, INCLUDING WITHOUT LIMITATION VALIDITY, INTERPRETATION AND EFFECT, BY THE LAWS OF THE STATE OF DELAWARE APPLICABLE TO CONTRACTS EXECUTED AND TO BE PERFORMED WHOLLY WITHIN SUCH STATE WITHOUT GIVING EFFECT TO THE CHOICE OF LAW PRINCIPLES OF SUCH STATE."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-064": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "The terms of the Governing Law and Dispute Resolution provisions of the Distribution Agreement will apply to this Addendum."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-067": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and construed in accordance with the substantive Laws of the [* * *], excluding any rules of conflicts of laws that would apply the substantive laws of any other jurisdiction."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-072": {
+    "data": {
+     "document_name": "DISTRIBUTOR AGREEMENT",
+     "agreement_date": "7th day of April, 2003",
+     "effective_date": "7th day of April, 2003",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-078": {
+    "data": {
+     "document_name": "SPONSORSHIP AGREEMENT",
+     "agreement_date": "February 4, 2005",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-079": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement will be governed by the substantive laws of the State of New York, without regard for its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-084": {
+    "data": {
+     "document_name": "COLLABORATIVE RESEARCH, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+     "agreement_date": "June 8, 2018",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-085": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by and interpreted in accordance with the laws of the State of New York, USA without regard to conflict of  laws principles."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-087": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any matters arising out of or related to this Agreement will be governed by the laws of the State of Nevada."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-088": {
+    "data": {
+     "document_name": "OUTSOURCING AGREEMENT",
+     "agreement_date": null,
+     "effective_date": "1st day of January, 2009",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-089": {
+    "data": {
+     "document_name": "INTELLECTUAL PROPERTY AGREEMENT",
+     "agreement_date": "June 26, 2015",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-090": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement and any dispute, controversy or claim arising out of or in connection with it or its subject matter, existence, negotiation, validity, termination, breach or enforceability (including non-contractual disputes or claims) shall be governed by and construed in accordance with the laws of England and Wales."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-093": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed by, and construed in accordance with the laws of Taiwan."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-094": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be governed, construed and interpreted in accordance with the laws of the State of California (without respect to principles of conflicts of law)."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-097": {
+    "data": {
+     "document_name": "INTELLECTUAL PROPERTY RIGHTS AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-098": {
+    "data": {
+     "document_name": "PROMOTION AGREEMENT",
+     "agreement_date": "June 27, 2006",
+     "effective_date": "June 27, 2006",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-108": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be exclusively governed by and construed in accordance with the laws of the State of New York, USA without regard to its conflict of laws provisions."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-116": {
+    "data": {
+     "document_name": "TRANSPORTATION SERVICES AGREEMENT",
+     "agreement_date": "14t h day of April, 2015",
+     "effective_date": "14t h day of April, 2015",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-117": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "Any disputes or claims arising under this Agreement shall be governed by the laws of the State of Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-118": {
+    "data": {
+     "document_name": "JOINT VENTURE AGREEMENT",
+     "agreement_date": "20th day of Friday, March 2020",
+     "effective_date": "The duration of this Venture (the \"Term\") will begin on March 1, 2020 and continue in full force and effect until February 28, 2025 or as otherwise provided in this Agreement.",
+     "governing_law": "By this Agreement the Members enter into a joint venture (the \"Venture\") in accordance with the laws of the State of Florida."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-121": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shad be deemed a contract made under and shall be construed in accordance with and governed by the laws ofthe State ofTexas  and that actions arising out ofthis Agreement may be litigated in courts having situs in Harris County, Texas."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-125": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement is subject to and shall be construed in accordance with the laws of the Commonwealth of Virginia with jurisdiction and venue in federal and Virginia courts in Alexandria and Arlington, Virginia."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-131": {
+    "data": {
+     "document_name": "E-CENTIVES - EXCITE@HOME CO-BRANDING AGREEMENT",
+     "agreement_date": "the 16th day of February, 2000",
+     "effective_date": "the 16th day of February, 2000",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-132": {
+    "data": {
+     "document_name": "AGENCY AGREEMENT",
+     "agreement_date": "April 18, 2018",
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-136": {
+    "data": {
+     "document_name": "CONSULTING AGREEMENT",
+     "agreement_date": "May 1, 2019",
+     "effective_date": "May 1, 2019",
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-144": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be interpreted in accordance with the laws of the State of Indiana."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-146": {
+    "data": {
+     "document_name": "AMENDMENT NO. 3 TO THE NONEXCLUSIVE VALUE ADDED DISTRIBUTOR AGREEMENT",
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": null
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "cuad-148": {
+    "data": {
+     "document_name": null,
+     "agreement_date": null,
+     "effective_date": null,
+     "governing_law": "This Agreement shall be construed, and legal relations between the parties hereto shall be determined, in accordance with the laws of the State of Maryland applicable to contracts solely executed and wholly to be performed within the State of Maryland without giving effect to the principles of conflicts of laws."
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   }
+  }
+ }
+}

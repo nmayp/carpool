@@ -191,7 +191,7 @@ quality against a direct-call control arm, and switch back to direct calls by ha
 
 ### What to expect, and how to check before you spend
 
-What each lever saved, measured live on the Anthropic API (Sonnet 5.5, Haiku 5.5; cost per correct record against one call per record, one run each; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)):
+What each lever saved, measured live on the Anthropic API (Sonnet 5.5, Haiku 5.5; cost per correct record against one call per record, see [benchmark methods](docs/BENCHMARKS.md), [synthetic suite results](results/suite-api/), and [public-data results](results/real-api/)):
 
 | lever | synthetic suite | real public data | caveat |
 |---|---|---|---|
@@ -206,6 +206,8 @@ replays (7.4 points mean error on the real workloads, scored blind). The planner
 keeps direct calls when a cheaper plan does not hold quality. The synthetic suite is easy (no plan needed a retry); real
 data is where the lower, mixed numbers come from. Reproduce the offline suite with
 `python bench/suite/run.py --mode fixture`; evaluate carpool on your own application: [docs/EVALUATE.md](docs/EVALUATE.md).
+On fresh records, the pre-registered planner rule passed on two of four datasets, failed on BFCL, and had an incomplete Banking77 run. All live measurements here use Anthropic models. [Planner holdout results](results/real-api/planner-holdout/README.md).
+
 Submitted results, failures included: [docs/BOARD.md](docs/BOARD.md).
 
 ### MCP server (Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI, Claude Desktop)

@@ -6,6 +6,8 @@ real SEC-filed contracts; four verbatim spans to extract (document name, agreeme
 governing law); gold = the lawyers' annotated span, or null. Check: `grounded` on all four fields.
 Scoring: exact match, case and spacing ignored. 102 held out, 48 for tuning.
 
+The raw excerpts are generated locally. See [dataset provenance and reproduction instructions](../../../docs/DATASETS.md).
+
 Files: `cuad.json` (the `carpool replay` report, run 2026-11-28T16:32Z), `diagnostic-direct-sonnet.json`
 (a second direct run, per record, from `bench/suite/diagnose.py`).
 

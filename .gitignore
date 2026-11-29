@@ -5,3 +5,4 @@ build/
 dist/
 .venv/
 examples/logs/*.jsonl
+/bench/suite/data/cuad/records.jsonl

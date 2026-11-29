@@ -136,7 +136,7 @@ def test_lone_request_is_passed_through_after_the_wait():
 def test_http_end_to_end_against_mock_gateway_and_streaming(tmp_path):
     texts = {f"t{i}": f"Invoice from Vendor{i}. Amount due: {100 + i} EUR." for i in range(6)}
     exp = {k: {"answer": f"Vendor{k[1:]}"} for k in texts}
-    gw = MockGateway({"mock-large": MockLLM(exp, texts, error_rate=0.0)}).start()
+    gw = MockGateway({"mock-large": MockLLM(exp, texts, error_rate=0.0, crowding=0.0)}).start()
     log = tmp_path / "u.jsonl"
     try:
         with CarpoolServer(HTTPUpstream(gw.url), max_batch=6, max_wait_ms=400, log_path=str(log)) as srv:

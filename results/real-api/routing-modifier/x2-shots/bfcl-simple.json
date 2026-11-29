@@ -1,0 +1,244 @@
+{
+  "workload": "bfcl-simple",
+  "records": {
+    "total": 150,
+    "held_out": 105,
+    "tuning": 45,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T19:36:14Z",
+    "workload_file": "bench/suite/data/bfcl-simple/workload.json",
+    "records_sha256": "5fbeaeb80a76c816fa1667f17967d43e2e69bd3c44929490eb4f5e5e7ac5f933",
+    "dataset": {
+      "generator": "bench/suite/real_bfcl.py",
+      "seed": 3,
+      "records": 150,
+      "synthetic": false,
+      "kind": "function calling (real data)",
+      "source": "gorilla-llm/Berkeley-Function-Calling-Leaderboard BFCL_v3_simple.json and possible_answer/BFCL_v3_simple.json on huggingface.co",
+      "source_sha256": {
+        "BFCL_v3_simple.json": "fbc37b2ad252bf9af985582e0e07b456173fe627d957491472ea9cef5fb83158",
+        "possible_answer/BFCL_v3_simple.json": "2911a2bc00df82c4f999ffa64fedb0164cb88e96212ffa5972087eb91fd496ee"
+      },
+      "license": "Apache 2.0",
+      "citation": "Patil et al., BFCL, ICML 2025",
+      "questions_in_category": 400,
+      "unambiguous_gold": 173,
+      "records_sha256": "7d6222139c895e5e02b35f011d840a43eeef48a0bde11b66a483a3c57bf9cfa4",
+      "mock": {
+        "large": {
+          "overhead": 300,
+          "error_rate": 0.05,
+          "undetectable": 0.5
+        },
+        "small": {
+          "overhead": 300,
+          "error_rate": 0.15,
+          "undetectable": 0.5
+        }
+      }
+    },
+    "instructions_sha256": "91ac38d4e5dc755f72bb455bd7ae2b7aca5b5f9eb249678edc752a131c73d5a7",
+    "schema_sha256": "2b99ac3de3546deb2f139230b69839d8df25c5d0bb82ecdebb6083d120a55461",
+    "checks": [
+      {
+        "type": "tool_call",
+        "name_field": "name",
+        "args_field": "arguments",
+        "spec_key": "function"
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-haiku-5-5,effort=medium",
+      "cheap": null,
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "3d4eec7e56"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 105,
+      "correct": 94,
+      "quality": 0.8952380952380953,
+      "quality_basis": "expected answers",
+      "schema_valid": 105,
+      "unresolved": 0,
+      "requests": 105,
+      "retry_requests": 0,
+      "input_tokens": 68075,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 22710,
+      "cost_usd": 0.018162,
+      "cost_basis": "price table",
+      "local_seconds": 0.003,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000193,
+      "wall_seconds": 17.619,
+      "elapsed_seconds": 17.619,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 105
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.8221,
+        0.9405
+      ],
+      "regression_rate_upper": 0.0353,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+shots:4",
+      "cache_state": "none",
+      "n": 105,
+      "correct": 99,
+      "quality": 0.9428571428571428,
+      "quality_basis": "expected answers",
+      "schema_valid": 105,
+      "unresolved": 0,
+      "requests": 105,
+      "retry_requests": 0,
+      "input_tokens": 205325,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 18275,
+      "cost_usd": 0.02967,
+      "cost_basis": "price table",
+      "local_seconds": 0.038,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.0003,
+      "wall_seconds": 16.347,
+      "elapsed_seconds": 16.347,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 105
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.8809,
+        0.9736
+      ],
+      "regression_rate_upper": 0.0353,
+      "saving_ci": [
+        -0.617,
+        -0.4821
+      ],
+      "improvements": [
+        "simple_150",
+        "simple_203",
+        "simple_355",
+        "simple_391",
+        "simple_393"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct+shots:12",
+      "cache_state": "none",
+      "n": 105,
+      "correct": 99,
+      "quality": 0.9428571428571428,
+      "quality_basis": "expected answers",
+      "schema_valid": 105,
+      "unresolved": 0,
+      "requests": 107,
+      "retry_requests": 2,
+      "input_tokens": 465911,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 19134,
+      "cost_usd": 0.056158,
+      "cost_basis": "price table",
+      "local_seconds": 0.0251,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000567,
+      "wall_seconds": 17.588,
+      "elapsed_seconds": 17.588,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 107
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.8809,
+        0.9736
+      ],
+      "regression_rate_upper": 0.0353,
+      "saving_ci": [
+        -2.0605,
+        -1.796
+      ],
+      "improvements": [
+        "simple_150",
+        "simple_203",
+        "simple_30",
+        "simple_391",
+        "simple_393"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct",
+    "cache_state": "none",
+    "fallback": true,
+    "reason": "no cheaper plan met every threshold; keep direct calls",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct+shots:4",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "saves -55.4% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "direct+shots:12",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "saves -193.8% per correct record (need 5%)"
+        ]
+      }
+    ]
+  }
+}

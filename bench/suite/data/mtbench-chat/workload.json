@@ -1,0 +1,14 @@
+{
+  "name": "mtbench-chat",
+  "conversations": "conversations.jsonl",
+  "provenance": {
+    "source": "lmsys/mt_bench_human_judgments (human split, turn 2, GPT-4 conversations) via datasets-server",
+    "license": "CC BY 4.0",
+    "citation": "Zheng et al. 2023, Judging LLM-as-a-judge with MT-Bench and Chatbot Arena",
+    "system_prompt": "synthetic: assistant guidelines written for this benchmark (bench/suite/real_conversations.py)",
+    "kind": "multi-turn chat",
+    "synthetic": false,
+    "conversations": 80,
+    "sha256": "9a77dc13dd8a24a59627285bf0dc556434b8430541e73aedcf343073eaa62e3d"
+  }
+}

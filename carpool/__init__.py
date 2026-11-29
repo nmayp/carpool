@@ -13,7 +13,11 @@ from .compile import Cascade, Gate, compile_log, load_compiled
 from .exact import ContractError, Index
 from .ledger import Ledger, regressions, score
 from .router import Result, run_carpool, run_compact_individual, run_individual
-from .types import Answer, Completion, Source, Task
+from .types import Answer, CachedPrompt, Completion, Source, Task
+from .extract import ExtractedRecord, ExtractionResult, Record, extract, grounded
+from .schema import Schema
+from .easy import ItemTask, Unresolved, amap, map, task  # noqa: A004 - carpool.map is the point
+from .extract import in_range, matches, one_of, required
 
 __version__ = "0.3.0"
 __all__ = [
@@ -23,4 +27,6 @@ __all__ = [
     "Ledger", "regressions", "score", "Result", "run_carpool", "run_compact_individual", "run_individual",
     "Answer", "Completion", "Source", "Task",
     "Cascade", "Gate", "compile_log", "load_compiled",
+    "CachedPrompt", "ExtractedRecord", "ExtractionResult", "Record", "Schema", "extract", "grounded",
+    "ItemTask", "Unresolved", "amap", "map", "task", "in_range", "matches", "one_of", "required",
 ]

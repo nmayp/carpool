@@ -1,0 +1,172 @@
+"""Levers: the ways a plan can change how work is run, as plugins of one planner.
+
+A lever is a named function that adjusts one plan's run. Record levers adjust a `carpool.extract` call
+(`carpool replay`), conversation levers adjust one replayed chat request (`carpool convo-replay`). The
+built-in ones are registered here; teams add their own with `@lever`:
+
+    from carpool.levers import lever
+
+    @lever("finetuned", kind="records", help="answer with our fine-tuned model")
+    def finetuned(ctx, arg):
+        ctx.backend = ctx.backends.extra["finetuned"]()     # from --extra-backend finetuned=openai:ft:...
+
+    # then: carpool replay w.json --plans direct,grouped+finetuned --levers mypkg.levers
+
+Plugins load from `--levers module[,module]`, from the CARPOOL_LEVERS environment variable, and from the
+`carpool.levers` entry-point group of installed packages. `carpool levers` lists what is available.
+"""
+from __future__ import annotations
+
+import importlib
+import os
+from dataclasses import dataclass, field
+from typing import Any, Callable, Optional
+
+
+@dataclass
+class Lever:
+    name: str
+    kind: str  # "records" | "conversation"
+    fn: Callable
+    help: str = ""
+    warm_rows: bool = False  # the planner also reports a warm-cache row for plans using it
+    builtin: bool = False
+
+
+REGISTRY: dict[tuple[str, str], Lever] = {}
+_LOADED: set[str] = set()
+
+
+def lever(name: str, kind: str = "records", help: str = "", warm_rows: bool = False,  # noqa: A002
+          builtin: bool = False) -> Callable:
+    if kind not in ("records", "conversation"):
+        raise ValueError("kind must be 'records' or 'conversation'")
+
+    def wrap(fn: Callable) -> Callable:
+        REGISTRY[(kind, name)] = Lever(name, kind, fn, help, warm_rows, builtin)
+        return fn
+
+    return wrap
+
+
+def get(name: str, kind: str = "records") -> Optional[Lever]:
+    load_plugins()
+    return REGISTRY.get((kind, name))
+
+
+def load_plugins(modules: Optional[str] = None) -> list[str]:
+    """Import plugin modules (they register levers on import). Returns the modules loaded this call."""
+    names = [m for m in ((modules or "") + "," + os.environ.get("CARPOOL_LEVERS", "")).split(",") if m.strip()]
+    done = []
+    for m in names:
+        m = m.strip()
+        if m not in _LOADED:
+            importlib.import_module(m)
+            _LOADED.add(m)
+            done.append(m)
+    if "entry-points" not in _LOADED:
+        _LOADED.add("entry-points")
+        try:
+            from importlib.metadata import entry_points
+
+            for ep in entry_points(group="carpool.levers"):
+                ep.load()
+                done.append(ep.name)
+        except Exception:  # noqa: BLE001 - a broken third-party plugin must not break carpool
+            pass
+    return done
+
+
+def available(kind: Optional[str] = None) -> list[Lever]:
+    load_plugins()
+    return sorted((v for (k, _), v in REGISTRY.items() if kind is None or k == kind), key=lambda v: (v.kind, v.name))
+
+
+# ------------------------------------------------------------------- record levers (carpool replay)
+@dataclass
+class RecordContext:
+    """What a record lever can change. `kwargs` go to carpool.extract; `backend` / `retry_backend` are the
+    backends it will use; `inst` holds backend instances (reused for warm-cache rows)."""
+
+    plan: Any
+    workload: Any
+    backends: Any
+    inst: dict
+    backend: Callable
+    kwargs: dict = field(default_factory=dict)
+    compiled: Optional[Callable] = None
+    compressor: Optional[Callable] = None
+    threshold: Optional[int] = None
+    tuning: list = field(default_factory=list)  # records outside the held-out set (labelled ones may serve as examples)
+
+
+def _instance(ctx: RecordContext, key: str, factory) -> Callable:
+    if key not in ctx.inst:
+        ctx.inst[key] = factory()
+    return ctx.inst[key]
+
+
+@lever("dedup", help="extract records with identical text once", builtin=True)
+def _dedup(ctx: RecordContext, arg: str) -> None:
+    ctx.kwargs["dedup"] = True
+
+
+@lever("cache", help="mark the shared prefix for provider prompt caching (cold and warm rows)", warm_rows=True,
+       builtin=True)
+def _cache(ctx: RecordContext, arg: str) -> None:
+    ctx.kwargs["cache"] = True
+
+
+@lever("batch", help="send through the batch backend (asynchronous batch API)", builtin=True)
+def _batch(ctx: RecordContext, arg: str) -> None:
+    if ctx.backends.batch is None:
+        raise ValueError(f"plan {ctx.plan.name}: no batch backend configured")
+    ctx.backend = _instance(ctx, "batch", ctx.backends.batch)
+
+
+@lever("routed", help="cheap model first, failures escalate (routed:threshold learns a length cut-off; routed:agree escalates when two cheap passes disagree)",
+       builtin=True)
+def _routed(ctx: RecordContext, arg: str) -> None:
+    if ctx.backends.cheap is None:
+        raise ValueError(f"plan {ctx.plan.name}: routing needs a cheap backend (--cheap-backend)")
+    ctx.kwargs["retry_backend"] = ctx.backend
+    ctx.backend = _instance(ctx, "cheap", ctx.backends.cheap)
+    if (arg or "cascade") == "threshold" and ctx.threshold is not None:
+        ctx.kwargs["strong_first"] = lambda r, t=ctx.threshold: len(r.text) >= t
+
+
+@lever("compress", help="compress record text on the first attempt (extractive or LLMLingua)", builtin=True)
+def _compress(ctx: RecordContext, arg: str) -> None:
+    if ctx.compressor is None:
+        raise ValueError(f"plan {ctx.plan.name}: needs a compressor")
+    ctx.kwargs["compress"] = ctx.compressor
+
+
+@lever("compiled", help="compiled code answers first; its answers are validated", builtin=True)
+def _compiled(ctx: RecordContext, arg: str) -> None:
+    if ctx.compiled is None:
+        raise ValueError(f"plan {ctx.plan.name}: needs --compiled")
+    ctx.kwargs["compiled"] = ctx.compiled
+
+
+@lever("backend", help="run on a named extra backend (backend:<name>, from --extra-backend name=spec)",
+       builtin=True)
+def _backend(ctx: RecordContext, arg: str) -> None:
+    extra = getattr(ctx.backends, "extra", {}) or {}
+    if arg not in extra:
+        raise ValueError(f"plan {ctx.plan.name}: no extra backend {arg!r} (have {sorted(extra)})")
+    ctx.backend = _instance(ctx, f"extra:{arg}", extra[arg])
+
+
+@lever("shots", help="put the k nearest labelled tuning-split examples in each request (shots:4); tuning-split only",
+       builtin=True)
+def _shots(ctx: RecordContext, arg: str) -> None:
+    from .shots import ShotIndex, with_shots
+
+    k = int(arg or 4)
+    idx = ShotIndex(ctx.tuning)
+    if not idx.items:
+        raise ValueError(f"plan {ctx.plan.name}: shots needs labelled tuning records (a held-out fraction below 1, "
+                         "and expected answers)")
+    prev = ctx.kwargs.get("compress")
+    ctx.kwargs["compress"] = lambda text, inst, i=idx, k=k, p=prev: with_shots(i, p(text, inst) if p else text, k)

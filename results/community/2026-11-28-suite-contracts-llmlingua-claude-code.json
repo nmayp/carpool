@@ -1,0 +1,141 @@
+{
+  "format": "carpool-replay-submission/1",
+  "submitted_at": "2026-11-28T13:55:38Z",
+  "task": "carpool suite: contracts, LLMLingua-2",
+  "kind": "long-context",
+  "data": "synthetic (bench/suite)",
+  "by": "carpool maintainers",
+  "notes": "",
+  "records": {
+    "held_out": 36,
+    "tuning": 12,
+    "holdout_fraction": 0.7,
+    "seed": 0
+  },
+  "setup": {
+    "carpool": "0.3.0",
+    "backends": {
+      "kind": "live",
+      "primary": "claude-lean:claude-sonnet-5-5",
+      "cheap": null,
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "cache_isolation": null,
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false
+    },
+    "run_at": "2026-11-28T13:01:21Z",
+    "records_sha256": "cf19b3b88412a831e6ea0e768526f8da4437ee35868f27a45f825343638c1e6a"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 36,
+      "correct": 36,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "unresolved": 0,
+      "requests": 36,
+      "retry_requests": 0,
+      "input_tokens": 126809,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 126737,
+      "output_tokens": 2114,
+      "cost_usd": 0.528232,
+      "cost_basis": "reported",
+      "cost_per_correct": 0.014673,
+      "elapsed_seconds": 27.169,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 36
+      },
+      "quality_ci": [
+        0.9036,
+        1.0
+      ],
+      "regression_rate_upper": 0.0964,
+      "saving_ci": null,
+      "regressions": 0,
+      "improvements": 0
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 36,
+      "correct": 36,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 85731,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 85717,
+      "output_tokens": 1961,
+      "cost_usd": 0.362506,
+      "cost_basis": "reported",
+      "cost_per_correct": 0.01007,
+      "elapsed_seconds": 7.785,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "quality_ci": [
+        0.9036,
+        1.0
+      ],
+      "regression_rate_upper": 0.0964,
+      "saving_ci": null,
+      "regressions": 0,
+      "improvements": 0
+    },
+    {
+      "plan": "grouped+compress",
+      "cache_state": "none",
+      "n": 36,
+      "correct": 36,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "unresolved": 0,
+      "requests": 4,
+      "retry_requests": 0,
+      "input_tokens": 35353,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 35345,
+      "output_tokens": 3275,
+      "cost_usd": 0.174146,
+      "cost_basis": "reported",
+      "cost_per_correct": 0.004837,
+      "elapsed_seconds": 134.765,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 4
+      },
+      "quality_ci": [
+        0.9036,
+        1.0
+      ],
+      "regression_rate_upper": 0.0964,
+      "saving_ci": null,
+      "regressions": 0,
+      "improvements": 0
+    }
+  ],
+  "recommendation": {
+    "plan": "grouped+compress",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.6703,
+    "reason": "lowest cost per correct record among plans that met every threshold (67.0% below direct)"
+  }
+}

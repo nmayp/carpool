@@ -1,0 +1,12 @@
+# LiteLLM proxy whose model sends traffic through `carpool serve`, so per-item calls are grouped without any
+# change to the code that calls the proxy.
+#   carpool serve --upstream <provider or mock base URL> --port 4020 &
+#   LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.serve.yaml --port 4000
+model_list:
+  - model_name: extract-model
+    litellm_params:
+      model: openai/mock-large           # the upstream model name carpool serve forwards
+      api_base: http://127.0.0.1:4020/v1
+      api_key: upstream-key-or-anything  # forwarded upstream by carpool serve
+litellm_settings:
+  callbacks: carpool_callback.usage_logger

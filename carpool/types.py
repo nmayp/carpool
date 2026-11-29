@@ -50,6 +50,9 @@ class Completion:
     seconds: float = 0.0
     estimated: bool = False  # True when the backend cannot report real usage
     cost_usd: float = 0.0  # when the backend reports a price (list price, not your bill)
+    cache_write_tokens: int = 0  # input tokens written to a provider prompt cache (part of input_tokens)
+    model: str = ""  # which model served the call, when the backend knows
+    batch: bool = False  # served through an asynchronous batch API (discounted, slower)
 
     @property
     def total_tokens(self) -> int:
@@ -67,3 +70,17 @@ class Answer:
     source_id: str
     route: str  # "batch-compact" | "batch-full" | "single-full" | "exact"
     fallback_reason: Optional[str] = None
+
+
+class CachedPrompt(str):
+    """A prompt in two parts: a `prefix` that repeats across calls (instructions, schema) and a `suffix`
+    that changes. It is a plain `str` to every backend; backends that support provider prompt caching send
+    the prefix as a cacheable block. Built by `carpool.extract` when caching is requested."""
+
+    prefix: str
+    suffix: str
+
+    def __new__(cls, prefix: str, suffix: str) -> "CachedPrompt":
+        s = super().__new__(cls, prefix + suffix)
+        s.prefix, s.suffix = prefix, suffix
+        return s

@@ -1,0 +1,16 @@
+# LiteLLM proxy in front of the real Anthropic API (no Claude Code CLI in between).
+#   ANTHROPIC_API_KEY=... LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.anthropic.yaml --port 4000
+model_list:
+  - model_name: claude-sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      api_base: https://api.anthropic.com
+  - model_name: claude-haiku
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      api_base: https://api.anthropic.com
+
+litellm_settings:
+  callbacks: carpool_callback.usage_logger

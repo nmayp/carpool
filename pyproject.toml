@@ -22,6 +22,7 @@ Changelog = "https://github.com/nmayp/carpool/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 anthropic = ["anthropic"]
+litellm = ["litellm"]
 card = ["Pillow>=10.1"]
 dev = ["pytest", "Pillow>=10.1"]
 

@@ -1,0 +1,385 @@
+{
+  "workload": "lean-api",
+  "records": {
+    "total": 100,
+    "held_out": 67,
+    "tuning": 33,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T13:21:06Z",
+    "workload_file": "bench/suite/data/lean-api/workload.json",
+    "records_sha256": "17c01313032f4951c8b7a22db6121906d88d636ec6e6f0eacaf56e015c027774",
+    "dataset": {
+      "generator": "bench/suite/generate.py lean_api",
+      "seed": 505,
+      "records": 100,
+      "synthetic": true,
+      "kind": "control: little to share",
+      "mock": {
+        "large": {
+          "overhead": 40,
+          "error_rate": 0.02,
+          "crowding": 0.01,
+          "undetectable": 0.3
+        },
+        "small": {
+          "overhead": 40,
+          "error_rate": 0.06,
+          "crowding": 0.015,
+          "undetectable": 0.3
+        }
+      },
+      "records_sha256": "9b9074eb5da724adf747de5b82b5ca340946a7130f5fb62ca2c2c0e742685ee0"
+    },
+    "instructions_sha256": "782ab01d8e0e04137c9124db4f5c665490471dd27f0f7c06c778c69b91c8f440",
+    "schema_sha256": "7cd69e21138a20284a40d73fb78236783cedcc980d4a4c19a051208213dfd508",
+    "checks": [
+      {
+        "type": "grounded",
+        "fields": [
+          "name",
+          "years"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "claude-lean:claude-sonnet-5-5",
+      "cheap": "claude-lean:claude-haiku-5-5",
+      "batch": null,
+      "settings": "carpool backend defaults (max_tokens 16000; provider-default effort)"
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": 3.0,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "1aa2941604"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 67,
+      "retry_requests": 0,
+      "input_tokens": 120782,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 120648,
+      "output_tokens": 2409,
+      "cost_usd": 0.50695,
+      "cost_basis": "reported",
+      "local_seconds": 0.0051,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.007566,
+      "wall_seconds": 32.102,
+      "elapsed_seconds": 32.638,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 67
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct-unchecked",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 67,
+      "retry_requests": 0,
+      "input_tokens": 120917,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 120783,
+      "output_tokens": 2346,
+      "cost_usd": 0.50686,
+      "cost_basis": "reported",
+      "local_seconds": 0.0052,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.007565,
+      "wall_seconds": 33.659,
+      "elapsed_seconds": 33.951,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 67
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "plain",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 37503,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 37489,
+      "output_tokens": 1688,
+      "cost_usd": 0.166864,
+      "cost_basis": "reported",
+      "local_seconds": 0.0057,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002491,
+      "wall_seconds": 5.796,
+      "elapsed_seconds": 5.796,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 38363,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 38349,
+      "output_tokens": 1977,
+      "cost_usd": 0.173194,
+      "cost_basis": "reported",
+      "local_seconds": 0.0048,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002585,
+      "wall_seconds": 6.078,
+      "elapsed_seconds": 6.078,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+dedup",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 38377,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 38363,
+      "output_tokens": 1977,
+      "cost_usd": 0.17325,
+      "cost_basis": "reported",
+      "local_seconds": 0.0052,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002586,
+      "wall_seconds": 5.701,
+      "elapsed_seconds": 5.701,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "cold",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 38359,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 38345,
+      "output_tokens": 1977,
+      "cost_usd": 0.173178,
+      "cost_basis": "reported",
+      "local_seconds": 0.0048,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.002585,
+      "wall_seconds": 6.02,
+      "elapsed_seconds": 6.02,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+cache",
+      "cache_state": "warm",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 38364,
+      "cached_input_tokens": 34127,
+      "cache_write_tokens": 4223,
+      "output_tokens": 1977,
+      "cost_usd": 0.040103,
+      "cost_basis": "reported",
+      "local_seconds": 0.0081,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000599,
+      "wall_seconds": 5.903,
+      "elapsed_seconds": 5.903,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": "same backend right after the cold run: the cache was already filled"
+    },
+    {
+      "plan": "routed",
+      "cache_state": "none",
+      "n": 67,
+      "correct": 67,
+      "quality": 1.0,
+      "quality_basis": "expected answers",
+      "schema_valid": 67,
+      "unresolved": 0,
+      "requests": 7,
+      "retry_requests": 0,
+      "input_tokens": 38496,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 38482,
+      "output_tokens": 4671,
+      "cost_usd": 0.010033,
+      "cost_basis": "reported",
+      "local_seconds": 0.0083,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.00015,
+      "wall_seconds": 7.161,
+      "elapsed_seconds": 7.161,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 7
+      },
+      "regressions": [],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "routed",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.9802,
+    "reason": "lowest cost per correct record among plans that met every threshold (98.0% below direct)",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct-unchecked",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": [
+          "saves 0.0% per correct record (need 5%)"
+        ]
+      },
+      {
+        "plan": "plain",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+dedup",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "cold",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+cache",
+        "cache_state": "warm",
+        "qualifies": false,
+        "reasons": [
+          "warm-cache row (pass --allow-warm only if production keeps this cache warm)"
+        ]
+      },
+      {
+        "plan": "routed",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      }
+    ]
+  },
+  "mode": "live"
+}

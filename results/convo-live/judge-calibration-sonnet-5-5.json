@@ -1,0 +1,38 @@
+{
+  "judge": "claude-lean:claude-sonnet-5-5",
+  "n": 80,
+  "agreement_3way": 0.75,
+  "agreement_3way_ci": [
+    0.6452,
+    0.8319
+  ],
+  "agreement_noninferiority": 0.8375,
+  "agreement_noninferiority_ci": [
+    0.7416,
+    0.9025
+  ],
+  "agreement_without_ties": 0.9057,
+  "pairs_without_ties": 53,
+  "kappa": 0.6198,
+  "confusion_human_by_judge": {
+    "A": {
+      "A": 24,
+      "B": 4,
+      "tie": 6
+    },
+    "B": {
+      "A": 1,
+      "B": 24,
+      "tie": 3
+    },
+    "tie": {
+      "A": 2,
+      "B": 4,
+      "tie": 12
+    }
+  },
+  "order_inconsistent_rate": 0.0875,
+  "judge_calls": 160,
+  "judge_cost_usd": 1.493454,
+  "source": "lmsys/mt_bench_human_judgments (CC BY 4.0), human split, turn 1, 80 pairs, seed 0"
+}

@@ -1,0 +1,150 @@
+{"id": "t-000", "text": "Customer message: The lamp is smaller than described.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-001", "text": "Customer message: The jacket stopped working after 15 days. this is urgent, i need it fixed today.", "expected": {"category": "product", "priority": "high"}}
+{"id": "t-002", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-003", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-004", "text": "Customer message: A part of the kettle is missing.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-005", "text": "Customer message: Please change the email on my account.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-006", "text": "Customer message: Refund still missing after 26 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-007", "text": "Customer message: My parcel has not arrived.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-008", "text": "Customer message: Refund still missing after 27 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-009", "text": "Customer message: The invoice total is wrong.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-010", "text": "Customer message: Please change the email on my account.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-011", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-012", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-013", "text": "Customer message: Please change the email on my account. this is urgent, i need it fixed today.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-014", "text": "Customer message: Please remove me from the newsletter. this is urgent, i need it fixed today.", "expected": {"category": "other", "priority": "high"}}
+{"id": "t-015", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-016", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-017", "text": "Customer message: The kettle stopped working after 16 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-018", "text": "Customer message: Please remove me from the newsletter. this is urgent, i need it fixed today.", "expected": {"category": "other", "priority": "high"}}
+{"id": "t-019", "text": "Customer message: My parcel has not arrived.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-020", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-021", "text": "Customer message: Return window for order 21338.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-022", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-023", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-024", "text": "Customer message: I was charged twice for order 69492.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-025", "text": "Customer message: I was charged twice for order 37218. this is urgent, i need it fixed today.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-026", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-027", "text": "Customer message: The drill is smaller than described.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-028", "text": "Customer message: I was charged twice for order 88975.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-029", "text": "Customer message: Return window for order 42936.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-030", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-031", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-032", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-033", "text": "Customer message: Please change the email on my account.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-034", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-035", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-036", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-037", "text": "Customer message: Refund still missing after 29 days. this is urgent, i need it fixed today.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-038", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-039", "text": "Customer message: The jacket stopped working after 23 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-040", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-041", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-042", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-043", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-044", "text": "Customer message: How do i send back the lamp.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-045", "text": "Customer message: Return window for order 89285.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-046", "text": "Customer message: The invoice total is wrong.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-047", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-048", "text": "Customer message: Return window for order 20235.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-049", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-050", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-051", "text": "Customer message: My parcel has not arrived. this is urgent, i need it fixed today.", "expected": {"category": "shipping", "priority": "high"}}
+{"id": "t-052", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-053", "text": "Customer message: The invoice total is wrong.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-054", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-055", "text": "Customer message: The drill is smaller than described.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-056", "text": "Customer message: The invoice total is wrong. this is urgent, i need it fixed today.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-057", "text": "Customer message: I was charged twice for order 28678.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-058", "text": "Customer message: The drill is smaller than described.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-059", "text": "Customer message: 2fa codes never arrive. this is urgent, i need it fixed today.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-060", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-061", "text": "Customer message: The jacket stopped working after 18 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-062", "text": "Customer message: The lamp stopped working after 22 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-063", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-064", "text": "Customer message: Please change the email on my account.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-065", "text": "Customer message: Refund still missing after 25 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-066", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-067", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-068", "text": "Customer message: How do i send back the drill. this is urgent, i need it fixed today.", "expected": {"category": "returns", "priority": "high"}}
+{"id": "t-069", "text": "Customer message: The return label does not print. this is urgent, i need it fixed today.", "expected": {"category": "returns", "priority": "high"}}
+{"id": "t-070", "text": "Customer message: How do i send back the drill.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-071", "text": "Customer message: I was charged twice for order 61203.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-072", "text": "Customer message: Please change the email on my account. this is urgent, i need it fixed today.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-073", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-074", "text": "Customer message: Please remove me from the newsletter. this is urgent, i need it fixed today.", "expected": {"category": "other", "priority": "high"}}
+{"id": "t-075", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-076", "text": "Customer message: A part of the jacket is missing.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-077", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-078", "text": "Customer message: My parcel has not arrived.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-079", "text": "Customer message: Please change the email on my account.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-080", "text": "Customer message: How do i send back the kettle.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-081", "text": "Customer message: The invoice total is wrong.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-082", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-083", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-084", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-085", "text": "Customer message: I was charged twice for order 94778.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-086", "text": "Customer message: The jacket is smaller than described. this is urgent, i need it fixed today.", "expected": {"category": "product", "priority": "high"}}
+{"id": "t-087", "text": "Customer message: Refund still missing after 11 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-088", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-089", "text": "Customer message: Refund still missing after 27 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-090", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-091", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-092", "text": "Customer message: Return window for order 91054.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-093", "text": "Customer message: I was charged twice for order 77579.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-094", "text": "Customer message: The jacket is smaller than described. this is urgent, i need it fixed today.", "expected": {"category": "product", "priority": "high"}}
+{"id": "t-095", "text": "Customer message: The drill stopped working after 9 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-096", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-097", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-098", "text": "Customer message: The lamp stopped working after 22 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-099", "text": "Customer message: Tracking shows no movement for 13 days.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-100", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-101", "text": "Customer message: Please remove me from the newsletter. this is urgent, i need it fixed today.", "expected": {"category": "other", "priority": "high"}}
+{"id": "t-102", "text": "Customer message: Return window for order 89285.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-103", "text": "Customer message: The jacket is smaller than described. this is urgent, i need it fixed today.", "expected": {"category": "product", "priority": "high"}}
+{"id": "t-104", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-105", "text": "Customer message: The jacket stopped working after 23 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-106", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-107", "text": "Customer message: Refund still missing after 25 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-108", "text": "Customer message: Tracking shows no movement for 13 days.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-109", "text": "Customer message: Tracking shows no movement for 13 days.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-110", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-111", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-112", "text": "Customer message: I was charged twice for order 94778.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-113", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-114", "text": "Customer message: The lamp stopped working after 22 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-115", "text": "Customer message: How do i send back the kettle.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-116", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-117", "text": "Customer message: Return window for order 91054.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-118", "text": "Customer message: Are you hiring.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-119", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-120", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-121", "text": "Customer message: I was charged twice for order 88975.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-122", "text": "Customer message: A part of the jacket is missing.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-123", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-124", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-125", "text": "Customer message: Tracking shows no movement for 13 days.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-126", "text": "Customer message: A part of the kettle is missing.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-127", "text": "Customer message: Do you ship to iceland.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-128", "text": "Customer message: Refund still missing after 25 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-129", "text": "Customer message: Return window for order 21338.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-130", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-131", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-132", "text": "Customer message: I was charged twice for order 69492.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-133", "text": "Customer message: I was charged twice for order 61203.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-134", "text": "Customer message: The invoice total is wrong.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-135", "text": "Customer message: The return label does not print.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-136", "text": "Customer message: The jacket stopped working after 23 days.", "expected": {"category": "product", "priority": "normal"}}
+{"id": "t-137", "text": "Customer message: The courier left it at the wrong address.", "expected": {"category": "shipping", "priority": "normal"}}
+{"id": "t-138", "text": "Customer message: Refund still missing after 27 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-139", "text": "Customer message: Return window for order 91054.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-140", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-141", "text": "Customer message: Please remove me from the newsletter.", "expected": {"category": "other", "priority": "low"}}
+{"id": "t-142", "text": "Customer message: The return label does not print. this is urgent, i need it fixed today.", "expected": {"category": "returns", "priority": "high"}}
+{"id": "t-143", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-144", "text": "Customer message: How do i send back the drill.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-145", "text": "Customer message: Refund still missing after 26 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-146", "text": "Customer message: Refund still missing after 26 days.", "expected": {"category": "billing", "priority": "high"}}
+{"id": "t-147", "text": "Customer message: I cannot log in since the update.", "expected": {"category": "account", "priority": "high"}}
+{"id": "t-148", "text": "Customer message: Return window for order 20235.", "expected": {"category": "returns", "priority": "low"}}
+{"id": "t-149", "text": "Customer message: 2fa codes never arrive.", "expected": {"category": "account", "priority": "high"}}

@@ -1,0 +1,30 @@
+name: Replay result (results board)
+description: Share what carpool replay found on your workload, including "keep direct calls".
+title: "[result] <task>"
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Make the file with `carpool submit replay.json --task ... --kind ... --data ... --by ...`.
+        It holds no prompts or record IDs, but it does name your models, settings and task: read it first.
+  - type: input
+    id: task
+    attributes: {label: Task, description: "What the workload does, in a few words"}
+    validations: {required: true}
+  - type: dropdown
+    id: data
+    attributes:
+      label: Data
+      options: ["real (production or public dataset)", "synthetic"]
+    validations: {required: true}
+  - type: textarea
+    id: submission
+    attributes:
+      label: Submission file
+      description: Paste the JSON that carpool submit wrote, or attach it.
+      render: json
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Anything else, description: "Surprises, failures, what you changed afterwards"}

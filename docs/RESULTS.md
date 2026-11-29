@@ -385,11 +385,73 @@ Caveats:
 - Choosing `loose` matching was a reaction to the first rejection. Its result is on new calls, but the choice
   was not fixed beforehand.
 
+## 14. Bulk extraction, audit, replay and rollout
+
+Measured through Claude Code (lean harness), Claude Sonnet 5.5 with Claude Haiku 5.5 for routing, on the
+five synthetic workloads of the benchmark suite. Full tables and caveats: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-28-nov-2026);
+raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded first run.
+
+- Grouping cut cost per correct record by 66–84% on four workloads and 32% on long contracts, with no
+  quality change, except classification (`tickets`), where every grouped plan lost 2–4 records and the
+  planner kept direct calls.
+- Routing to Haiku 5.5 cut cost per correct record by 96–99% and held quality on four of five workloads.
+- No plan needed a retry on the synthetic sets. On real Banking77 messages (77 intents), grouping cost −85%
+  but scored 69.8% against 72.9% for direct calls (5 regressions, 2 improvements), so the planner kept direct.
+- LLMLingua-2 at rate 0.33 on contracts: −67% cost per correct record against direct, no quality loss, 5×
+  the elapsed time on CPU.
+- `carpool compile` by Sonnet 5.5 produced invoice code that got 84/84 held-out invoices right.
+- Conversations (judge calibrated on MT-Bench humans, 84% agreement on 'B at least as good as A'):
+  on RAG and multi-turn chat no cheaper configuration held up. Haiku 5.5 lost 9 and 18 points against
+  the noise floor; dropping history broke 54 of 57 follow-ups. The chat run is inconclusive at 57
+  conversations because the baseline matched its own rerun only 72% of the time.
+- The first suite run was confounded by Claude Code's prompt cache across plans; `carpool replay` now
+  isolates plans, and the rerun is the one reported.
+- **The same suite on the raw Anthropic API** (`results/suite-api/`, $5.23 in all; cost from reported `usage`
+  times a price table): routing to Haiku 5.5 again won on 4 of 5 workloads (−95% to −98%, quality equal to
+  direct), and no retries were needed. Grouping saved less than through Claude Code (−10% to −71% against
+  −32% to −84%) because the raw API has no ~1,100-token harness to amortise. `tickets` was not a fallback on
+  the API (`grouped+dedup` −78% at 91%) where the CLI run lost 2–4 records; one run each, so treat it as noise
+  until repeated. Explicit `cache_control` caching paid only on `invoices` (−70% → −79% warm); the API
+  reported no cache writes on the other four because their shared prefixes (229–325 tokens) are under the
+  512-token minimum for Sonnet 5.5 (`results/suite-api/cache-prefix-tokens.json`; a padded prefix did cache,
+  `results/suite-api/cache-probe.json`); `carpool replay` now notes this. The Batches API, on all five
+  workloads (`results/suite-api/batch/`), cut cost 55–86% against direct at equal quality but took 7–16×
+  direct's elapsed time, so the planner kept direct (it chose the local compiled plan on `invoices`). LiteLLM proxy → API on 30 invoices: 30/30 correct, grouping −72%,
+  all 33 calls logged and audited. Details: [BENCHMARKS.md](BENCHMARKS.md#live-measurements-on-the-anthropic-api-28-nov-2026).
+
+- **Real, labelled public data on the raw API** (`results/real-api/`, about $20 in all, repeats and the retry investigations included; details in
+  [BENCHMARKS.md](BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026)): contract clauses (CUAD), 150-intent
+  classification with out-of-scope (CLINC150), function calling (BFCL simple) and WildChat traffic. The
+  planner kept direct on CLINC150 (grouping −80% cost but 3 records lower, the same as Banking77) and kept the
+  baseline on WildChat chat (Haiku as good as Sonnet in 20% of 40 conversations,
+  `results/real-api/wildchat/convo-replay.json`). It chose grouping on BFCL (−38%, 101 vs 100 of 105,
+  `results/real-api/bfcl-simple/bfcl-simple.json`), where routing to Haiku lost 8 points (92 vs 100). On CUAD,
+  grouping saved ~10% and its quality edge (63 vs 62) is inside run-to-run noise: one plan's score ranged 56–65
+  of 102 records over five runs and the planner's pick changed, so CUAD's routing loss and the apparent
+  `direct-unchecked` deficit (gap +0.6, 95% interval −7.1 to +8.3 over five runs,
+  `results/real-api/cuad/direct-vs-unchecked-summary.json`) are not established, while BFCL's routing loss (7–8 records, 3 of 3) and
+  its grouping pick (3 of 3) repeated (`results/real-api/NOISE.md`). Validation and retries did fire on real data (CUAD,
+  BFCL routed, WildChat triage: `results/real-api/wildchat/triage-replay.json`, 7 retry requests and 2
+  unresolved in direct, 23 and 0 in grouped), but every rejection that could be itemised was an unparseable
+  reply, never a wrong value: no `grounded`, `one_of` or `tool_call` check caught an incorrect answer.
+
+- Added 28 Nov 2026, raw Anthropic API, real data. `grouped+routed:agree` (Haiku answers twice, Sonnet re-answers disagreements) recovered 1–3 of the
+  records plain routing lost, and stayed 2–5 below direct on CLINC150, BFCL, CUAD and Banking77, at −54% to −91% cost; real Haiku errors are mostly shared by the two passes
+  (`results/real-api/agree/README.md`, `diagnostic.json`; $3.44). On a CLINC150 workload with a 1,905-token few-shot prefix, caching and batching gave `direct+cache` −75%, `grouped+cache`
+  −87% cold, `grouped+cache+batch` −96%, with the savings model under-predicting each by 2.5–13 points
+  (`results/real-api/clinc150-fewshot/README.md`, `results/model/fewshot-out-of-sample.json`; $1.23).
+
+- Added 28 Nov 2026, raw Anthropic API, real data, criterion pre-registered. A routing modifier that keeps quality: Haiku 5.5 answering one record per request with the 4
+  nearest labelled tuning-split examples (`+shots:4`, TF-IDF retrieval) scored within 2 records of Sonnet direct on BFCL (99, 99 vs 100), CUAD (61, 64 vs 62) and Banking77 (74, 74 vs 68) in two runs, at −81% to −93% cost,
+  and missed on CLINC150 (129, 128 vs 132); reasoning effort (low/medium/high) and Haiku's own confidence as a gate each reached the criterion on at most 2 of 4 sets
+  (`results/real-api/routing-modifier/README.md`; $1.57). Haiku-with-examples is compared with Sonnet without; Sonnet with examples was not run.
+  A per-workload choice between them, fixed by a rule before any live call and tested on never-scored records, held on CLINC150 and CUAD, failed on BFCL (4-5 records short) and is incomplete on Banking77 (45-62 records per set; `results/real-api/planner-holdout/README.md`).
+
 ## Limits
 
-- Two setups: Claude Code with Claude Sonnet 5.5, and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and
+- Three setups: Claude Code with Claude Sonnet 5.5, the Anthropic API directly (§14), and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and
   OpenAI-compatible backends are implemented and unit-tested against recorded payloads, but not benchmarked.
 - USD is list price from the CLI. Cache state varies between runs: a cold first run costs more, which is why
   repeats are reported separately rather than averaged.
-- 24 and 48 tasks per set, with short extractive answers. Long-form or open-ended answers are untested.
+- 24 and 48 tasks per set, with short extractive answers on the synthetic sets, and 40–140 held-out records on the real ones, one run each.
 - The ops24 tasks were written by the authors. SQuAD is public but easy for current models.

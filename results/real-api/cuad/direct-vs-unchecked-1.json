@@ -1,0 +1,203 @@
+{
+  "workload": "cuad",
+  "records": {
+    "total": 150,
+    "held_out": 102,
+    "tuning": 48,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T17:46:45Z",
+    "workload_file": "bench/suite/data/cuad/workload.json",
+    "records_sha256": "9e099db97806fbbec069fb39dac54164c4786412aae8ab46ad5835c8e1d16bf6",
+    "dataset": {
+      "generator": "bench/suite/real_cuad.py",
+      "seed": 5,
+      "records": 150,
+      "synthetic": false,
+      "kind": "long-ish extraction with verbatim spans (real data)",
+      "source": "theatticusproject/cuad CUAD_v1/CUAD_v1.json on huggingface.co",
+      "source_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+      "license": "CC BY 4.0",
+      "citation": "Hendrycks, Burns, Chen, Ball 2021 (CUAD, NeurIPS D&B)",
+      "window_chars": 3000,
+      "non_null_expected": {
+        "document_name": 67,
+        "agreement_date": 66,
+        "effective_date": 50,
+        "governing_law": 78
+      },
+      "records_sha256": "84ed68a86e545453fa61fa644ec264270291ed0289adce22515a2c85158dadfe",
+      "mock": {
+        "large": {
+          "overhead": 500,
+          "error_rate": 0.1,
+          "undetectable": 0.5
+        },
+        "small": {
+          "overhead": 500,
+          "error_rate": 0.25,
+          "undetectable": 0.5
+        }
+      }
+    },
+    "instructions_sha256": "87fb0b03ad1b0b4316418d59aa85b94bd8aeee6c07b4b3c632d43a75233ff1ff",
+    "schema_sha256": "94a83344f5dab70a41e1d8ef1843fb26998c660d0c62ba1ce471a3afecf2a8a1",
+    "checks": [
+      {
+        "type": "grounded",
+        "fields": [
+          "document_name",
+          "agreement_date",
+          "effective_date",
+          "governing_law"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": null,
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "0c1294e466"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 56,
+      "quality": 0.5490196078431373,
+      "quality_basis": "expected answers",
+      "schema_valid": 101,
+      "unresolved": 1,
+      "requests": 104,
+      "retry_requests": 2,
+      "input_tokens": 157642,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 15189,
+      "cost_usd": 0.467174,
+      "cost_basis": "price table",
+      "local_seconds": 0.0143,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.008342,
+      "wall_seconds": 23.774,
+      "elapsed_seconds": 23.774,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 104
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.4524,
+        0.6421
+      ],
+      "regression_rate_upper": 0.0363,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "direct-unchecked",
+      "cache_state": "none",
+      "n": 102,
+      "correct": 65,
+      "quality": 0.6372549019607843,
+      "quality_basis": "expected answers",
+      "schema_valid": 102,
+      "unresolved": 0,
+      "requests": 102,
+      "retry_requests": 0,
+      "input_tokens": 154982,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 13942,
+      "cost_usd": 0.449384,
+      "cost_basis": "price table",
+      "local_seconds": 0.0131,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.006914,
+      "wall_seconds": 17.832,
+      "elapsed_seconds": 17.832,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 102
+      },
+      "regressions": [
+        "cuad-041",
+        "cuad-140"
+      ],
+      "quality_ci": [
+        0.5405,
+        0.724
+      ],
+      "regression_rate_upper": 0.0687,
+      "saving_ci": [
+        0.0718,
+        0.2713
+      ],
+      "improvements": [
+        "cuad-002",
+        "cuad-012",
+        "cuad-028",
+        "cuad-069",
+        "cuad-076",
+        "cuad-111",
+        "cuad-112",
+        "cuad-124",
+        "cuad-137",
+        "cuad-139",
+        "cuad-143"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "direct-unchecked",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.1712,
+    "reason": "lowest cost per correct record among plans that met every threshold (17.1% below direct)",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "direct-unchecked",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      }
+    ]
+  }
+}

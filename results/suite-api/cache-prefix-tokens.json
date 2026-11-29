@@ -1,0 +1,27 @@
+{
+ "invoices": {
+  "chars": 4419,
+  "claude-sonnet-5-5": 1638,
+  "claude-haiku-5-5": 1638
+ },
+ "tickets": {
+  "chars": 956,
+  "claude-sonnet-5-5": 325,
+  "claude-haiku-5-5": 325
+ },
+ "contracts": {
+  "chars": 819,
+  "claude-sonnet-5-5": 289,
+  "claude-haiku-5-5": 289
+ },
+ "agent-fanout": {
+  "chars": 780,
+  "claude-sonnet-5-5": 289,
+  "claude-haiku-5-5": 289
+ },
+ "lean-api": {
+  "chars": 656,
+  "claude-sonnet-5-5": 229,
+  "claude-haiku-5-5": 229
+ }
+}

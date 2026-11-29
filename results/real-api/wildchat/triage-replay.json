@@ -1,0 +1,285 @@
+{
+  "workload": "wildchat-triage",
+  "records": {
+    "total": 220,
+    "held_out": 136,
+    "tuning": 84,
+    "holdout_fraction": 0.7,
+    "seed": 0,
+    "split": "sha256(seed:id) < holdout"
+  },
+  "provenance": {
+    "carpool": "0.3.0",
+    "python": "3.13.18",
+    "run_at": "2026-11-28T16:57:43Z",
+    "workload_file": "bench/suite/data/wildchat/triage.json",
+    "records_sha256": "12d3b9575abff3426a5dc950b394cd97c33cb5cb8fe1a2a6bb246d484bb21b26",
+    "dataset": {
+      "source": "allenai/WildChat-1M train split via datasets-server.huggingface.co",
+      "license": "ODC-BY 1.0",
+      "citation": "Zhao et al. 2024 (WildChat, ICLR)",
+      "synthetic": false,
+      "kind": "public chat traffic replay (not production)",
+      "generator": "bench/suite/real_wildchat.py",
+      "seed": 11,
+      "rows_read": 6000,
+      "conversations_kept": 2821,
+      "records_sha256": "b0b3e7274584645756c8ac9577c8eaa056dd021e601c2561313c809b7aab1579",
+      "records": 220,
+      "labels": "none: quality is the check pass rate"
+    },
+    "instructions_sha256": "c8776115aac6e0f97831e5233b60ff956f677e71858b4c6865721998ea9dd853",
+    "schema_sha256": "6615b2b8c06bc0037c3dd540017061fcc8dbb2654441a675b21cbfb23ab33c3f",
+    "checks": [
+      {
+        "type": "one_of",
+        "field": "category",
+        "values": [
+          "coding",
+          "creative_writing",
+          "roleplay",
+          "translation",
+          "rewrite_or_summarize",
+          "factual_question",
+          "math_or_reasoning",
+          "advice_or_how_to",
+          "data_or_business_task",
+          "other"
+        ]
+      },
+      {
+        "type": "grounded",
+        "fields": [
+          "quote"
+        ]
+      }
+    ],
+    "group_key": null,
+    "backends": {
+      "kind": "live",
+      "primary": "anthropic:claude-sonnet-5-5",
+      "cheap": "anthropic:claude-haiku-5-5",
+      "batch": null
+    },
+    "prices": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+    "thresholds": {
+      "min_quality": null,
+      "max_quality_drop": 0.0,
+      "max_regressions": null,
+      "max_unresolved_rate": 0.05,
+      "max_elapsed_s": null,
+      "max_elapsed_ratio": null,
+      "min_records": 30,
+      "min_saving": 0.05,
+      "allow_warm": false,
+      "use_bounds": false,
+      "max_regression_rate": null
+    },
+    "cache_isolation": "per-plan run tag in every prompt",
+    "run_id": "3f90010029"
+  },
+  "rows": [
+    {
+      "plan": "direct",
+      "cache_state": "none",
+      "n": 136,
+      "correct": 134,
+      "quality": 0.9852941176470589,
+      "quality_basis": "passed schema and checks (no expected answers: not accuracy)",
+      "schema_valid": 134,
+      "unresolved": 2,
+      "requests": 143,
+      "retry_requests": 7,
+      "input_tokens": 82438,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 13667,
+      "cost_usd": 0.301546,
+      "cost_basis": "price table",
+      "local_seconds": 0.007,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.00225,
+      "wall_seconds": 25.82,
+      "elapsed_seconds": 25.82,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 143
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.948,
+        0.996
+      ],
+      "regression_rate_upper": 0.0275,
+      "saving_ci": [
+        0.0,
+        0.0
+      ],
+      "improvements": [],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped",
+      "cache_state": "none",
+      "n": 136,
+      "correct": 136,
+      "quality": 1.0,
+      "quality_basis": "passed schema and checks (no expected answers: not accuracy)",
+      "schema_valid": 136,
+      "unresolved": 0,
+      "requests": 37,
+      "retry_requests": 23,
+      "input_tokens": 40867,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 12727,
+      "cost_usd": 0.209004,
+      "cost_basis": "price table",
+      "local_seconds": 0.005,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001537,
+      "wall_seconds": 19.821,
+      "elapsed_seconds": 19.821,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 37
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.9725,
+        1.0
+      ],
+      "regression_rate_upper": 0.0275,
+      "saving_ci": [
+        0.3069,
+        0.3324
+      ],
+      "improvements": [
+        "wt-073",
+        "wt-199"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "grouped+dedup",
+      "cache_state": "none",
+      "n": 136,
+      "correct": 136,
+      "quality": 1.0,
+      "quality_basis": "passed schema and checks (no expected answers: not accuracy)",
+      "schema_valid": 136,
+      "unresolved": 0,
+      "requests": 35,
+      "retry_requests": 21,
+      "input_tokens": 39141,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 11668,
+      "cost_usd": 0.194962,
+      "cost_basis": "price table",
+      "local_seconds": 0.0048,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.001434,
+      "wall_seconds": 15.554,
+      "elapsed_seconds": 15.554,
+      "tokens_estimated": false,
+      "models": {
+        "claude-sonnet-5-5": 35
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.9725,
+        1.0
+      ],
+      "regression_rate_upper": 0.0275,
+      "saving_ci": [
+        0.3535,
+        0.3772
+      ],
+      "improvements": [
+        "wt-073",
+        "wt-199"
+      ],
+      "calibration": {},
+      "note": ""
+    },
+    {
+      "plan": "routed",
+      "cache_state": "none",
+      "n": 136,
+      "correct": 136,
+      "quality": 1.0,
+      "quality_basis": "passed schema and checks (no expected answers: not accuracy)",
+      "schema_valid": 136,
+      "unresolved": 0,
+      "requests": 14,
+      "retry_requests": 0,
+      "input_tokens": 26039,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 27865,
+      "cost_usd": 0.016536,
+      "cost_basis": "price table",
+      "local_seconds": 0.0043,
+      "local_cost_usd": 0.0,
+      "cost_per_correct": 0.000122,
+      "wall_seconds": 15.676,
+      "elapsed_seconds": 15.676,
+      "tokens_estimated": false,
+      "models": {
+        "claude-haiku-5-5": 14
+      },
+      "regressions": [],
+      "quality_ci": [
+        0.9725,
+        1.0
+      ],
+      "regression_rate_upper": 0.0275,
+      "saving_ci": [
+        0.9452,
+        0.9472
+      ],
+      "improvements": [
+        "wt-073",
+        "wt-199"
+      ],
+      "calibration": {},
+      "note": ""
+    }
+  ],
+  "recommendation": {
+    "plan": "routed",
+    "cache_state": "none",
+    "fallback": false,
+    "saving_per_correct": 0.9458,
+    "reason": "lowest cost per correct record among plans that met every threshold (94.6% below direct); quality is the check pass rate, not accuracy: add expected answers",
+    "verdicts": [
+      {
+        "plan": "direct",
+        "cache_state": "none",
+        "qualifies": false,
+        "reasons": []
+      },
+      {
+        "plan": "grouped",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "grouped+dedup",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      },
+      {
+        "plan": "routed",
+        "cache_state": "none",
+        "qualifies": true,
+        "reasons": []
+      }
+    ]
+  }
+}

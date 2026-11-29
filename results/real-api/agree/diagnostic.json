@@ -1,0 +1,640 @@
+[
+ {
+  "dataset": "clinc150",
+  "n": 138,
+  "correct": {
+   "direct": 132,
+   "grouped": 130,
+   "routed": 129,
+   "grouped+routed:agree": 130
+  },
+  "cost_usd": {
+   "direct": 0.445374,
+   "grouped": 0.089038,
+   "routed": 0.006701,
+   "grouped+routed:agree": 0.039059
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.797,
+   "routed": -0.9846,
+   "grouped+routed:agree": -0.9111
+  },
+  "recommendation": "direct",
+  "accepted_by_agreement": 136,
+  "escalated": 2,
+  "escalation_rate": 0.0145,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 154,
+   "haiku": 152,
+   "sonnet": 2,
+   "retry_requests": 0
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.0065,
+   "cheap_passes_haiku": 0.0326,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 9,
+  "fixed_by_agree": 1,
+  "routed_wrong_still_wrong_in_agree": 8,
+  "wrong_accepted_shared_by_both_cheap_passes": 7,
+  "wrong_after_escalation_to_sonnet": 1,
+  "routed_right_but_agree_wrong": 0,
+  "direct_wrong": 6,
+  "shared_wrong_also_wrong_in_direct": 5,
+  "escalated_and_sonnet_wrong_in_direct_too": 1,
+  "examples_shared_wrong": [
+   {
+    "id": "clinc-002",
+    "text": "is there a fee for cancelling a flight i've booked",
+    "gold": "{\"intent\": \"oos\"}",
+    "both_cheap_passes_said": "{\"intent\": \"cancel_reservation\"}",
+    "direct_sonnet_said": "{\"intent\": \"cancel_reservation\"}"
+   },
+   {
+    "id": "clinc-024",
+    "text": "how can i request a new credit card",
+    "gold": "{\"intent\": \"replacement_card_duration\"}",
+    "both_cheap_passes_said": "{\"intent\": \"new_card\"}",
+    "direct_sonnet_said": "{\"intent\": \"new_card\"}"
+   },
+   {
+    "id": "clinc-034",
+    "text": "look up the average temperature changes over the last 30 years for my area",
+    "gold": "{\"intent\": \"oos\"}",
+    "both_cheap_passes_said": "{\"intent\": \"weather\"}",
+    "direct_sonnet_said": "{\"intent\": \"oos\"}"
+   },
+   {
+    "id": "clinc-091",
+    "text": "for this design, what company did it",
+    "gold": "{\"intent\": \"who_made_you\"}",
+    "both_cheap_passes_said": "{\"intent\": \"oos\"}",
+    "direct_sonnet_said": "{\"intent\": \"who_made_you\"}"
+   },
+   {
+    "id": "clinc-102",
+    "text": "i need reviews for places serving tacos in chicago",
+    "gold": "{\"intent\": \"restaurant_suggestion\"}",
+    "both_cheap_passes_said": "{\"intent\": \"restaurant_reviews\"}",
+    "direct_sonnet_said": "{\"intent\": \"restaurant_reviews\"}"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "clinc-171",
+    "text": "i need you to find me a hotel with good reviews in phoenix",
+    "gold": "{\"intent\": \"book_hotel\"}",
+    "routed_said": "{\"intent\": \"travel_suggestion\"}",
+    "agree_final": "{\"intent\": \"book_hotel\"}",
+    "route": "agree"
+   }
+  ]
+ },
+ {
+  "dataset": "bfcl-simple",
+  "n": 105,
+  "correct": {
+   "direct": 100,
+   "grouped": 102,
+   "routed": 93,
+   "grouped+routed:agree": 96
+  },
+  "cost_usd": {
+   "direct": 0.19831,
+   "grouped": 0.126914,
+   "routed": 0.011524,
+   "grouped+routed:agree": 0.041882
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.3727,
+   "routed": -0.9375,
+   "grouped+routed:agree": -0.7801
+  },
+  "recommendation": "grouped",
+  "accepted_by_agreement": 98,
+  "escalated": 7,
+  "escalation_rate": 0.0667,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 124,
+   "haiku": 117,
+   "sonnet": 7,
+   "retry_requests": 1
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.0132,
+   "cheap_passes_haiku": 0.0287,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 12,
+  "fixed_by_agree": 4,
+  "routed_wrong_still_wrong_in_agree": 8,
+  "wrong_accepted_shared_by_both_cheap_passes": 7,
+  "wrong_after_escalation_to_sonnet": 2,
+  "routed_right_but_agree_wrong": 1,
+  "direct_wrong": 5,
+  "shared_wrong_also_wrong_in_direct": 2,
+  "escalated_and_sonnet_wrong_in_direct_too": 2,
+  "examples_shared_wrong": [
+   {
+    "id": "simple_113",
+    "text": "Function specification:\n{\n \"name\": \"probability.dice_roll\",\n \"description\": \"Calculate the probability of rolling a certain number on a six-sided die a certain ",
+    "gold": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2}}",
+    "both_cheap_passes_said": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2, \"die_sides\": 6}}",
+    "direct_sonnet_said": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2}}"
+   },
+   {
+    "id": "simple_55",
+    "text": "Function specification:\n{\n \"name\": \"biology.get_cell_info\",\n \"description\": \"Retrieve information about the structure and functioning of a specified type of cel",
+    "gold": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human\", \"detailed\": true}}",
+    "both_cheap_passes_said": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human cell\", \"detailed\": true}}",
+    "direct_sonnet_said": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human\", \"detailed\": true}}"
+   },
+   {
+    "id": "simple_203",
+    "text": "Function specification:\n{\n \"name\": \"get_air_quality\",\n \"description\": \"Retrieve real-time air quality and pollution data for a specific location.\",\n \"parameters",
+    "gold": "{\"name\": \"get_air_quality\", \"arguments\": {\"location\": \"Chicago\", \"detail\": true}}",
+    "both_cheap_passes_said": "{\"name\": \"get_air_quality\", \"arguments\": {\"location\": \"Chicago\"}}",
+    "direct_sonnet_said": "{\"name\": \"get_air_quality\", \"arguments\": {\"location\": \"Chicago\"}}"
+   },
+   {
+    "id": "simple_30",
+    "text": "Function specification:\n{\n \"name\": \"kinematics.final_velocity_from_distance\",\n \"description\": \"Calculate the final velocity of an object given the acceleration ",
+    "gold": "{\"name\": \"kinematics.final_velocity_from_distance\", \"arguments\": {\"acceleration\": 4, \"distance\": 300}}",
+    "both_cheap_passes_said": "{\"name\": \"kinematics.final_velocity_from_distance\", \"arguments\": {\"acceleration\": 4, \"distance\": 300, \"initia…",
+    "direct_sonnet_said": "{\"name\": \"kinematics.final_velocity_from_distance\", \"arguments\": {\"acceleration\": 4, \"distance\": 300}}"
+   },
+   {
+    "id": "simple_85",
+    "text": "Function specification:\n{\n \"name\": \"geo_distance.calculate\",\n \"description\": \"Calculate the geographic distance between two given locations.\",\n \"parameters\": {\n",
+    "gold": "{\"name\": \"geo_distance.calculate\", \"arguments\": {\"start_location\": \"Boston, MA\", \"end_location\": \"Washington,…",
+    "both_cheap_passes_said": "{\"name\": \"geo_distance.calculate\", \"arguments\": {\"start_location\": \"Boston, MA\", \"end_location\": \"Washington,…",
+    "direct_sonnet_said": "{\"name\": \"geo_distance.calculate\", \"arguments\": {\"start_location\": \"Boston, MA\", \"end_location\": \"Washington,…"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "simple_153",
+    "text": "Function specification:\n{\n \"name\": \"calculate_compounded_interest\",\n \"description\": \"Calculate the compounded interest for a given initial deposit, interest rat",
+    "gold": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.03, \"time\": 5, \"n\": 4}}",
+    "routed_said": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 3.0, \"time\": 5, \"n\": 4}}",
+    "agree_final": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.03, \"time\": 5, \"n\": 4}}",
+    "route": "escalated"
+   },
+   {
+    "id": "simple_158",
+    "text": "Function specification:\n{\n \"name\": \"get_criminal_records\",\n \"description\": \"Retrieve the criminal records of a specific person in a specific area during a certa",
+    "gold": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York, NY\", \"from_year\": 2012…",
+    "routed_said": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York\", \"from_year\": 2012, \"t…",
+    "agree_final": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York, NY\", \"from_year\": 2012…",
+    "route": "escalated"
+   },
+   {
+    "id": "simple_196",
+    "text": "Function specification:\n{\n \"name\": \"air_quality\",\n \"description\": \"Retrieve the air quality index for a specific location.\",\n \"parameters\": {\n  \"type\": \"dict\",\n",
+    "gold": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"08-16-2022\"}}",
+    "routed_said": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"2022/08/16\"}}",
+    "agree_final": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"08-16-2022\"}}",
+    "route": "escalated"
+   }
+  ]
+ },
+ {
+  "dataset": "cuad",
+  "n": 102,
+  "correct": {
+   "direct": 62,
+   "grouped": 63,
+   "routed": 57,
+   "grouped+routed:agree": 60
+  },
+  "cost_usd": {
+   "direct": 0.4466,
+   "grouped": 0.430902,
+   "routed": 0.032803,
+   "grouped+routed:agree": 0.19905
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.0504,
+   "routed": -0.9202,
+   "grouped+routed:agree": -0.5395
+  },
+  "recommendation": "grouped",
+  "accepted_by_agreement": 75,
+  "escalated": 27,
+  "escalation_rate": 0.2647,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 144,
+   "haiku": 116,
+   "sonnet": 28,
+   "retry_requests": 4
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.1226,
+   "cheap_passes_haiku": 0.0765,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 45,
+  "fixed_by_agree": 8,
+  "routed_wrong_still_wrong_in_agree": 37,
+  "wrong_accepted_shared_by_both_cheap_passes": 24,
+  "wrong_after_escalation_to_sonnet": 18,
+  "routed_right_but_agree_wrong": 5,
+  "direct_wrong": 40,
+  "shared_wrong_also_wrong_in_direct": 21,
+  "escalated_and_sonnet_wrong_in_direct_too": 14,
+  "examples_shared_wrong": [
+   {
+    "id": "cuad-016",
+    "text": "Exhibit 10.2   FORM OF CONTENT LICENSE AGREEMENT   THIS CONTENT LICENSE AGREEMENT (this \"Agreement\"), dated as of ___________, 2015 (the \"Effective Date\"), is e",
+    "gold": "{\"document_name\": \"FORM OF CONTENT LICENSE AGREEMENT\", \"agreement_date\": \"___________, 2015\", \"effective_date…",
+    "both_cheap_passes_said": "{\"document_name\": \"FORM OF CONTENT LICENSE AGREEMENT\", \"agreement_date\": \"___________, 2015\", \"effective_date…",
+    "direct_sonnet_said": "{\"document_name\": \"CONTENT LICENSE AGREEMENT\", \"agreement_date\": \"dated as of ___________, 2015\", \"effective_…"
+   },
+   {
+    "id": "cuad-028",
+    "text": "Exhibit 10.3\n\n[***] Certain information in this document has been excluded pursuant to Regulation S-K, Item 601(b)(10). Such excluded information is not materia",
+    "gold": "{\"document_name\": \"LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT\", \"agreement_date\": \"FEBRUARY 4, 2020…",
+    "both_cheap_passes_said": "{\"document_name\": \"LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT\", \"agreement_date\": \"DATED AS OF FEBR…",
+    "direct_sonnet_said": "{\"document_name\": \"LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT\", \"agreement_date\": \"DATED AS OF FEBR…"
+   },
+   {
+    "id": "cuad-045",
+    "text": "Exhibit 10.1    STRATEGIC ALLIANCE AGREEMENT    This Strategic Alliance Agreement (this \"Agreement\"), effective as of 15 April, 2009 (the \"Effective Date\"), is ",
+    "gold": "{\"document_name\": \"Strategic Alliance Agreement\", \"agreement_date\": \"15 April, 2009\", \"effective_date\": \"15 A…",
+    "both_cheap_passes_said": "{\"document_name\": \"STRATEGIC ALLIANCE AGREEMENT\", \"agreement_date\": null, \"effective_date\": \"15 April, 2009\",…",
+    "direct_sonnet_said": "{\"document_name\": \"STRATEGIC ALLIANCE AGREEMENT\", \"agreement_date\": null, \"effective_date\": \"15 April, 2009\",…"
+   },
+   {
+    "id": "cuad-051",
+    "text": "EXHIBIT 10.17\n\n                        TRANSPORTATION SERVICE AGREEMENT                          UNDER RATE SCHEDULE FTS OR ITS\n\n         THIS AGREEMENT (\"Agree",
+    "gold": "{\"document_name\": null, \"agreement_date\": \"May 20, 1992\", \"effective_date\": null, \"governing_law\": null}",
+    "both_cheap_passes_said": "{\"document_name\": \"TRANSPORTATION SERVICE AGREEMENT\", \"agreement_date\": \"May 20, 1992\", \"effective_date\": nul…",
+    "direct_sonnet_said": "{\"document_name\": \"TRANSPORTATION SERVICE AGREEMENT                          UNDER RATE SCHEDULE FTS OR ITS\",…"
+   },
+   {
+    "id": "cuad-054",
+    "text": "r other causes beyond its control.\n\nH.       This Agreement may not be assigned by either party without prior written permission from the other party, which per",
+    "gold": "{\"document_name\": \"DISTRIBUTOR AGREEMENT\", \"agreement_date\": null, \"effective_date\": null, \"governing_law\": \"…",
+    "both_cheap_passes_said": "{\"document_name\": \"INGRAM NETGEAR Distributor Agreement\", \"agreement_date\": null, \"effective_date\": null, \"go…",
+    "direct_sonnet_said": "{\"document_name\": \"INGRAM NETGEAR Distributor Agreement\", \"agreement_date\": null, \"effective_date\": null, \"go…"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "cuad-040",
+    "text": "Exhibit 10.11\n\nDATED 26 September 2019\n\nBicycleTX Ltd\n\nand\n\nNigel Crockett\n\n___________________________________________________\n\nSERVICE AGREEMENT\n\n____________",
+    "gold": "{\"document_name\": \"SERVICE AGREEMENT\", \"agreement_date\": \"26 September 2019\", \"effective_date\": \"26 September…",
+    "routed_said": "{\"document_name\": \"SERVICE AGREEMENT\", \"agreement_date\": \"THIS AGREEMENT is made on 26 September 2019\", \"effe…",
+    "agree_final": "{\"document_name\": \"SERVICE AGREEMENT\", \"agreement_date\": \"26 September 2019\", \"effective_date\": \"26  Septembe…",
+    "route": "escalated"
+   },
+   {
+    "id": "cuad-044",
+    "text": "rmination. This Agreement may be terminated by Company at any time upon written notice to FIIOC. FIIOC may terminate this Agreement at any time upon ninety (90)",
+    "gold": "{\"document_name\": null, \"agreement_date\": null, \"effective_date\": null, \"governing_law\": \"This Agreement shal…",
+    "routed_said": "{\"document_name\": null, \"agreement_date\": null, \"effective_date\": null, \"governing_law\": \"5. Applicable Law. …",
+    "agree_final": "{\"document_name\": null, \"agreement_date\": null, \"effective_date\": null, \"governing_law\": \"This Agreement shal…",
+    "route": "agree"
+   },
+   {
+    "id": "cuad-070",
+    "text": "ENDORSEMENT AGREEMENT    entered into by and between     ANDY NORTH     and     GOLFERS INCORPORATED\n\n   Effective February 21, 2011\n\n\n\nSource: PERFORMANCE SPOR",
+    "gold": "{\"document_name\": \"ENDORSEMENT AGREEMENT\", \"agreement_date\": \"21s t day of February 2011\", \"effective_date\": …",
+    "routed_said": "{\"document_name\": \"ENDORSEMENT AGREEMENT\", \"agreement_date\": \"21s t day of February 2011\", \"effective_date\": …",
+    "agree_final": "{\"document_name\": \"ENDORSEMENT AGREEMENT\", \"agreement_date\": \"21s t day of February 2011\", \"effective_date\": …",
+    "route": "escalated"
+   }
+  ]
+ },
+ {
+  "dataset": "banking77",
+  "n": 96,
+  "correct": {
+   "direct": 68,
+   "grouped": 70,
+   "routed": 65,
+   "grouped+routed:agree": 66
+  },
+  "cost_usd": {
+   "direct": 0.331146,
+   "grouped": 0.081132,
+   "routed": 0.006528,
+   "grouped+routed:agree": 0.081378
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.762,
+   "routed": -0.9795,
+   "grouped+routed:agree": -0.7468
+  },
+  "recommendation": "grouped",
+  "accepted_by_agreement": 84,
+  "escalated": 12,
+  "escalation_rate": 0.125,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 118,
+   "haiku": 106,
+   "sonnet": 12,
+   "retry_requests": 0
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.0414,
+   "cheap_passes_haiku": 0.04,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 31,
+  "fixed_by_agree": 5,
+  "routed_wrong_still_wrong_in_agree": 26,
+  "wrong_accepted_shared_by_both_cheap_passes": 24,
+  "wrong_after_escalation_to_sonnet": 6,
+  "routed_right_but_agree_wrong": 4,
+  "direct_wrong": 28,
+  "shared_wrong_also_wrong_in_direct": 22,
+  "escalated_and_sonnet_wrong_in_direct_too": 6,
+  "examples_shared_wrong": [
+   {
+    "id": "b77-002",
+    "text": "I topped up but it didn't complete",
+    "gold": "{\"intent\": \"pending_top_up\"}",
+    "both_cheap_passes_said": "{\"intent\": \"top_up_failed\"}",
+    "direct_sonnet_said": "{\"intent\": \"top_up_failed\"}"
+   },
+   {
+    "id": "b77-023",
+    "text": "How do I get an actual card?",
+    "gold": "{\"intent\": \"order_physical_card\"}",
+    "both_cheap_passes_said": "{\"intent\": \"get_physical_card\"}",
+    "direct_sonnet_said": "{\"intent\": \"get_physical_card\"}"
+   },
+   {
+    "id": "b77-029",
+    "text": "Can you explain your exchange rate policy? I don't think I received the correct amount of cash in my ATM transaction.",
+    "gold": "{\"intent\": \"wrong_exchange_rate_for_cash_withdrawal\"}",
+    "both_cheap_passes_said": "{\"intent\": \"wrong_amount_of_cash_received\"}",
+    "direct_sonnet_said": "{\"intent\": \"wrong_exchange_rate_for_cash_withdrawal\"}"
+   },
+   {
+    "id": "b77-030",
+    "text": "If I make a top-up are there charges applied?",
+    "gold": "{\"intent\": \"top_up_by_bank_transfer_charge\"}",
+    "both_cheap_passes_said": "{\"intent\": \"top_up_by_card_charge\"}",
+    "direct_sonnet_said": "{\"intent\": \"top_up_by_card_charge\"}"
+   },
+   {
+    "id": "b77-033",
+    "text": "How much does it cost in fees to use your card?",
+    "gold": "{\"intent\": \"order_physical_card\"}",
+    "both_cheap_passes_said": "{\"intent\": \"card_payment_fee_charged\"}",
+    "direct_sonnet_said": "{\"intent\": \"card_payment_fee_charged\"}"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "b77-011",
+    "text": "Will I be charged a fee if I receive a SEPA transfer",
+    "gold": "{\"intent\": \"top_up_by_bank_transfer_charge\"}",
+    "routed_said": "{\"intent\": \"transfer_fee_charged\"}",
+    "agree_final": "{\"intent\": \"top_up_by_bank_transfer_charge\"}",
+    "route": "escalated"
+   },
+   {
+    "id": "b77-031",
+    "text": "How can the recipient see my money transaction?",
+    "gold": "{\"intent\": \"transfer_not_received_by_recipient\"}",
+    "routed_said": "{\"intent\": \"transfer_into_account\"}",
+    "agree_final": "{\"intent\": \"transfer_not_received_by_recipient\"}",
+    "route": "escalated"
+   },
+   {
+    "id": "b77-055",
+    "text": "What will I be charged for a physical card?",
+    "gold": "{\"intent\": \"order_physical_card\"}",
+    "routed_said": "{\"intent\": \"get_physical_card\"}",
+    "agree_final": "{\"intent\": \"order_physical_card\"}",
+    "route": "escalated"
+   }
+  ]
+ },
+ {
+  "dataset": "bfcl-simple-repeat1",
+  "n": 105,
+  "correct": {
+   "direct": 99,
+   "grouped": 101,
+   "routed": 92,
+   "grouped+routed:agree": 94
+  },
+  "cost_usd": {
+   "direct": 0.19848,
+   "grouped": 0.128268,
+   "routed": 0.013607,
+   "grouped+routed:agree": 0.036524
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.3666,
+   "routed": -0.9262,
+   "grouped+routed:agree": -0.806
+  },
+  "recommendation": "grouped",
+  "accepted_by_agreement": 100,
+  "escalated": 5,
+  "escalation_rate": 0.0476,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 122,
+   "haiku": 117,
+   "sonnet": 5,
+   "retry_requests": 1
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.0095,
+   "cheap_passes_haiku": 0.0271,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 13,
+  "fixed_by_agree": 4,
+  "routed_wrong_still_wrong_in_agree": 9,
+  "wrong_accepted_shared_by_both_cheap_passes": 9,
+  "wrong_after_escalation_to_sonnet": 2,
+  "routed_right_but_agree_wrong": 2,
+  "direct_wrong": 6,
+  "shared_wrong_also_wrong_in_direct": 3,
+  "escalated_and_sonnet_wrong_in_direct_too": 2,
+  "examples_shared_wrong": [
+   {
+    "id": "simple_113",
+    "text": "Function specification:\n{\n \"name\": \"probability.dice_roll\",\n \"description\": \"Calculate the probability of rolling a certain number on a six-sided die a certain ",
+    "gold": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2}}",
+    "both_cheap_passes_said": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2, \"die_sides\": 6}}",
+    "direct_sonnet_said": "{\"name\": \"probability.dice_roll\", \"arguments\": {\"desired_number\": 6, \"number_of_rolls\": 2}}"
+   },
+   {
+    "id": "simple_355",
+    "text": "Function specification:\n{\n \"name\": \"recipe_info.get_calories\",\n \"description\": \"Retrieve the amount of calories from a specific recipe in a food website.\",\n \"pa",
+    "gold": "{\"name\": \"recipe_info.get_calories\", \"arguments\": {\"website\": \"Foodnetwork.com\", \"recipe\": \"Beef Lasagna\"}}",
+    "both_cheap_passes_said": "{\"name\": \"recipe_info.get_calories\", \"arguments\": {\"website\": \"Foodnetwork.com\", \"recipe\": \"Beef Lasagna Reci…",
+    "direct_sonnet_said": "{\"name\": \"recipe_info.get_calories\", \"arguments\": {\"website\": \"Foodnetwork.com\", \"recipe\": \"Beef Lasagna Reci…"
+   },
+   {
+    "id": "simple_391",
+    "text": "Function specification:\n{\n \"name\": \"get_exchange_rate_with_fee\",\n \"description\": \"Retrieve the exchange rate between two currencies including transaction fee.\",",
+    "gold": "{\"name\": \"get_exchange_rate_with_fee\", \"arguments\": {\"base_currency\": \"GBP\", \"target_currency\": \"JPY\", \"fee\":…",
+    "both_cheap_passes_said": "{\"name\": \"get_exchange_rate_with_fee\", \"arguments\": {\"base_currency\": \"British pounds\", \"target_currency\": \"J…",
+    "direct_sonnet_said": "{\"name\": \"get_exchange_rate_with_fee\", \"arguments\": {\"base_currency\": \"GBP\", \"target_currency\": \"JPY\", \"fee\":…"
+   },
+   {
+    "id": "simple_393",
+    "text": "Function specification:\n{\n \"name\": \"convert_currency\",\n \"description\": \"Converts an amount from a particular currency to another currency.\",\n \"parameters\": {\n  ",
+    "gold": "{\"name\": \"convert_currency\", \"arguments\": {\"base_currency\": \"JPY\", \"target_currency\": \"USD\", \"amount\": 20000}}",
+    "both_cheap_passes_said": "{\"name\": \"convert_currency\", \"arguments\": {\"base_currency\": \"Japanese Yen\", \"target_currency\": \"United States…",
+    "direct_sonnet_said": "{\"name\": \"convert_currency\", \"arguments\": {\"base_currency\": \"Japanese Yen\", \"target_currency\": \"United States…"
+   },
+   {
+    "id": "simple_158",
+    "text": "Function specification:\n{\n \"name\": \"get_criminal_records\",\n \"description\": \"Retrieve the criminal records of a specific person in a specific area during a certa",
+    "gold": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York, NY\", \"from_year\": 2012…",
+    "both_cheap_passes_said": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York\", \"from_year\": 2012, \"t…",
+    "direct_sonnet_said": "{\"name\": \"get_criminal_records\", \"arguments\": {\"name\": \"Mr. X\", \"location\": \"New York, NY\", \"from_year\": 2012…"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "simple_55",
+    "text": "Function specification:\n{\n \"name\": \"biology.get_cell_info\",\n \"description\": \"Retrieve information about the structure and functioning of a specified type of cel",
+    "gold": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human\", \"detailed\": true}}",
+    "routed_said": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human cell\", \"detailed\": true}}",
+    "agree_final": "{\"name\": \"biology.get_cell_info\", \"arguments\": {\"cell_type\": \"human\", \"detailed\": true}}",
+    "route": "escalated"
+   },
+   {
+    "id": "simple_153",
+    "text": "Function specification:\n{\n \"name\": \"calculate_compounded_interest\",\n \"description\": \"Calculate the compounded interest for a given initial deposit, interest rat",
+    "gold": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.03, \"time\": 5, \"n\": 4}}",
+    "routed_said": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 3, \"time\": 5, \"n\": 4}}",
+    "agree_final": "{\"name\": \"calculate_compounded_interest\", \"arguments\": {\"principal\": 5000, \"rate\": 0.03, \"time\": 5, \"n\": 4}}",
+    "route": "escalated"
+   },
+   {
+    "id": "simple_196",
+    "text": "Function specification:\n{\n \"name\": \"air_quality\",\n \"description\": \"Retrieve the air quality index for a specific location.\",\n \"parameters\": {\n  \"type\": \"dict\",\n",
+    "gold": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"08-16-2022\"}}",
+    "routed_said": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"2022/08/16\"}}",
+    "agree_final": "{\"name\": \"air_quality\", \"arguments\": {\"location\": \"London\", \"date\": \"08-16-2022\"}}",
+    "route": "agree"
+   }
+  ]
+ },
+ {
+  "dataset": "banking77-repeat1",
+  "n": 96,
+  "correct": {
+   "direct": 70,
+   "grouped": 71,
+   "routed": 64,
+   "grouped+routed:agree": 66
+  },
+  "cost_usd": {
+   "direct": 0.332166,
+   "grouped": 0.084012,
+   "routed": 0.006878,
+   "grouped+routed:agree": 0.073484
+  },
+  "cost_per_correct_vs_direct": {
+   "grouped": -0.7507,
+   "routed": -0.9774,
+   "grouped+routed:agree": -0.7654
+  },
+  "recommendation": "grouped",
+  "accepted_by_agreement": 86,
+  "escalated": 10,
+  "escalation_rate": 0.1042,
+  "escalation_rate_assumed_by_estimator": 0.2,
+  "requests": {
+   "total": 117,
+   "haiku": 107,
+   "sonnet": 10,
+   "retry_requests": 1
+  },
+  "cost_split_estimate_usd": {
+   "escalations_sonnet": 0.0346,
+   "cheap_passes_haiku": 0.0389,
+   "basis": "escalation cost = Sonnet requests x direct's cost per request"
+  },
+  "routed_wrong": 32,
+  "fixed_by_agree": 4,
+  "routed_wrong_still_wrong_in_agree": 28,
+  "wrong_accepted_shared_by_both_cheap_passes": 25,
+  "wrong_after_escalation_to_sonnet": 5,
+  "routed_right_but_agree_wrong": 2,
+  "direct_wrong": 26,
+  "shared_wrong_also_wrong_in_direct": 22,
+  "escalated_and_sonnet_wrong_in_direct_too": 4,
+  "examples_shared_wrong": [
+   {
+    "id": "b77-002",
+    "text": "I topped up but it didn't complete",
+    "gold": "{\"intent\": \"pending_top_up\"}",
+    "both_cheap_passes_said": "{\"intent\": \"top_up_failed\"}",
+    "direct_sonnet_said": "{\"intent\": \"top_up_failed\"}"
+   },
+   {
+    "id": "b77-023",
+    "text": "How do I get an actual card?",
+    "gold": "{\"intent\": \"order_physical_card\"}",
+    "both_cheap_passes_said": "{\"intent\": \"get_physical_card\"}",
+    "direct_sonnet_said": "{\"intent\": \"get_physical_card\"}"
+   },
+   {
+    "id": "b77-029",
+    "text": "Can you explain your exchange rate policy? I don't think I received the correct amount of cash in my ATM transaction.",
+    "gold": "{\"intent\": \"wrong_exchange_rate_for_cash_withdrawal\"}",
+    "both_cheap_passes_said": "{\"intent\": \"wrong_amount_of_cash_received\"}",
+    "direct_sonnet_said": "{\"intent\": \"wrong_exchange_rate_for_cash_withdrawal\"}"
+   },
+   {
+    "id": "b77-030",
+    "text": "If I make a top-up are there charges applied?",
+    "gold": "{\"intent\": \"top_up_by_bank_transfer_charge\"}",
+    "both_cheap_passes_said": "{\"intent\": \"top_up_by_card_charge\"}",
+    "direct_sonnet_said": "{\"intent\": \"top_up_by_card_charge\"}"
+   },
+   {
+    "id": "b77-033",
+    "text": "How much does it cost in fees to use your card?",
+    "gold": "{\"intent\": \"order_physical_card\"}",
+    "both_cheap_passes_said": "{\"intent\": \"card_payment_fee_charged\"}",
+    "direct_sonnet_said": "{\"intent\": \"card_payment_fee_charged\"}"
+   }
+  ],
+  "examples_fixed": [
+   {
+    "id": "b77-031",
+    "text": "How can the recipient see my money transaction?",
+    "gold": "{\"intent\": \"transfer_not_received_by_recipient\"}",
+    "routed_said": "{\"intent\": \"transfer_into_account\"}",
+    "agree_final": "{\"intent\": \"transfer_not_received_by_recipient\"}",
+    "route": "escalated"
+   },
+   {
+    "id": "b77-106",
+    "text": "Why is my virtual card is being declined?",
+    "gold": "{\"intent\": \"virtual_card_not_working\"}",
+    "routed_said": "{\"intent\": \"declined_card_payment\"}",
+    "agree_final": "{\"intent\": \"virtual_card_not_working\"}",
+    "route": "escalated"
+   },
+   {
+    "id": "b77-121",
+    "text": "What happened to my top-up?",
+    "gold": "{\"intent\": \"top_up_reverted\"}",
+    "routed_said": "{\"intent\": \"top_up_failed\"}",
+    "agree_final": "{\"intent\": \"top_up_reverted\"}",
+    "route": "escalated"
+   }
+  ]
+ }
+]

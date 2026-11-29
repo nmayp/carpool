@@ -1,0 +1,5231 @@
+{
+ "expected_from": "workload",
+ "plans": {
+  "direct": {
+   "simple_4": {
+    "data": {
+     "name": "solve_quadratic_equation",
+     "arguments": {
+      "a": 2,
+      "b": 6,
+      "c": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_377": {
+    "data": {
+     "name": "get_current_time",
+     "arguments": {
+      "city": "Sydney",
+      "country": "Australia"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_113": {
+    "data": {
+     "name": "probability.dice_roll",
+     "arguments": {
+      "desired_number": 6,
+      "number_of_rolls": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_112": {
+    "data": {
+     "name": "calculate_probability",
+     "arguments": {
+      "total_outcomes": 52,
+      "favorable_outcomes": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_121": {
+    "data": {
+     "name": "calc_binomial_prob",
+     "arguments": {
+      "num_trials": 100,
+      "num_success": 60,
+      "prob_success": 0.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_55": {
+    "data": {
+     "name": "biology.get_cell_info",
+     "arguments": {
+      "cell_type": "human",
+      "detailed": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_263": {
+    "data": {
+     "name": "get_sculpture_info",
+     "arguments": {
+      "artist_name": "James Plensa",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_310": {
+    "data": {
+     "name": "get_career_stats",
+     "arguments": {
+      "player_name": "LeBron James"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_325": {
+    "data": {
+     "name": "sports.match_results",
+     "arguments": {
+      "team1": "Chicago Bulls",
+      "team2": "Los Angeles Lakers"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_290": {
+    "data": {
+     "name": "concert.find_details",
+     "arguments": {
+      "artist": "The Weeknd",
+      "month": "December"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_74": {
+    "data": {
+     "name": "calculate_bacteria_evolution_rate",
+     "arguments": {
+      "start_population": 5000,
+      "duplication_frequency": 1,
+      "duration": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_128": {
+    "data": {
+     "name": "finance.calculate_quarterly_dividend_per_share",
+     "arguments": {
+      "total_payout": 50000000,
+      "outstanding_shares": 100000000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_117": {
+    "data": {
+     "name": "probability_of_event",
+     "arguments": {
+      "success_outcomes": 13,
+      "total_outcomes": 52,
+      "format_as_ratio": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_281": {
+    "data": {
+     "name": "get_instrument_info",
+     "arguments": {
+      "name": "Violin",
+      "maker": "Stradivarius",
+      "year": 1721
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_336": {
+    "data": {
+     "name": "cards.shuffle_and_draw",
+     "arguments": {
+      "num_cards": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_163": {
+    "data": {
+     "name": "property_records.get",
+     "arguments": {
+      "address": "123 main street",
+      "parcel_number": "1234567890",
+      "county": "Santa Clara",
+      "include_owner": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_251": {
+    "data": {
+     "name": "get_earliest_reference",
+     "arguments": {
+      "name": "Jesus Christ",
+      "source": "historical records"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_353": {
+    "data": {
+     "name": "find_recipes",
+     "arguments": {
+      "diet": "gluten-free",
+      "meal_type": "dinner"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_51": {
+    "data": {
+     "name": "calculate_entropy_change",
+     "arguments": {
+      "initial_temp": 300,
+      "final_temp": 400,
+      "heat_capacity": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_272": {
+    "data": {
+     "name": "calculate_circle_dimensions",
+     "arguments": {
+      "radius": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_261": {
+    "data": {
+     "name": "draw_rectangle",
+     "arguments": {
+      "width": 20,
+      "height": 10,
+      "color": "red"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_221": {
+    "data": {
+     "name": "population_growth_estimate",
+     "arguments": {
+      "location": "London",
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_129": {
+    "data": {
+     "name": "calculate_discounted_cash_flow",
+     "arguments": {
+      "coupon_payment": 100,
+      "period": 5,
+      "discount_rate": 0.04
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_355": {
+    "data": {
+     "name": "recipe_info.get_calories",
+     "arguments": {
+      "website": "Foodnetwork.com",
+      "recipe": "Beef Lasagna Recipe"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_70": {
+    "data": {
+     "name": "calculate_vehicle_emission",
+     "arguments": {
+      "vehicle_type": "gas",
+      "miles_driven": 1500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_150": {
+    "data": {
+     "name": "calculate_roi",
+     "arguments": {
+      "deposit": 1000,
+      "annual_interest_rate": 3,
+      "years": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_391": {
+    "data": {
+     "name": "get_exchange_rate_with_fee",
+     "arguments": {
+      "base_currency": "GBP",
+      "target_currency": "JPY",
+      "fee": 0.02
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_36": {
+    "data": {
+     "name": "get_shortest_driving_distance",
+     "arguments": {
+      "origin": "New York City",
+      "destination": "Washington D.C."
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_393": {
+    "data": {
+     "name": "convert_currency",
+     "arguments": {
+      "base_currency": "Japanese Yen",
+      "target_currency": "United States Dollar",
+      "amount": 20000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_54": {
+    "data": {
+     "name": "get_protein_sequence",
+     "arguments": {
+      "gene": "BRCA1"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_86": {
+    "data": {
+     "name": "city_distance.find_shortest",
+     "arguments": {
+      "start_city": "New York",
+      "end_city": "Los Angeles",
+      "transportation": "train",
+      "allow_transfer": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_215": {
+    "data": {
+     "name": "movie_details.brief",
+     "arguments": {
+      "title": "Interstellar"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_107": {
+    "data": {
+     "name": "calculate_bmi",
+     "arguments": {
+      "weight": 70,
+      "height": 175
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_69": {
+    "data": {
+     "name": "ecology.get_turtle_population",
+     "arguments": {
+      "location": "Mississippi river",
+      "year": 2020,
+      "species": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_11": {
+    "data": {
+     "name": "calculate_triangle_area",
+     "arguments": {
+      "base": 10,
+      "height": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_329": {
+    "data": {
+     "name": "monopoly_odds_calculator",
+     "arguments": {
+      "number": 7,
+      "dice_number": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_24": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 12,
+      "num2": 18
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_53": {
+    "data": {
+     "name": "fetch_DNA_sequence",
+     "arguments": {
+      "DNA_id": "DNA123"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_217": {
+    "data": {
+     "name": "fMRI.analyze",
+     "arguments": {
+      "data_source": "~/data/myfMRI.nii",
+      "sequence_type": "multi-band",
+      "smooth": 6,
+      "voxel_size": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_293": {
+    "data": {
+     "name": "music_composer.create_mix",
+     "arguments": {
+      "scale": "C Major",
+      "note_duration": "quarter",
+      "track_length": 180
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_171": {
+    "data": {
+     "name": "fetch_law_case_details",
+     "arguments": {
+      "case_number": 43403,
+      "court": "New York",
+      "year": 2018
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_28": {
+    "data": {
+     "name": "calculate_displacement",
+     "arguments": {
+      "initial_velocity": 10,
+      "time": 5,
+      "acceleration": 9.8
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_136": {
+    "data": {
+     "name": "compound_interest",
+     "arguments": {
+      "principal": 10000,
+      "annual_rate": 5.0,
+      "compounding_freq": "monthly",
+      "time_in_years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_60": {
+    "data": {
+     "name": "mutation_type.find",
+     "arguments": {
+      "snp_id": "rs6034464"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_138": {
+    "data": {
+     "name": "portfolio_future_value",
+     "arguments": {
+      "stock": "X",
+      "invested_amount": 5000,
+      "expected_annual_return": 0.05,
+      "years": 7
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_394": {
+    "data": {
+     "name": "maps.get_distance_duration",
+     "arguments": {
+      "start_location": "Eiffel Tower",
+      "end_location": "Louvre Museum"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_354": {
+    "data": {
+     "name": "get_vegan_recipe",
+     "arguments": {
+      "dish_type": "soup",
+      "cooking_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_258": {
+    "data": {
+     "name": "mix_paint_color",
+     "arguments": {
+      "color1": "yellow",
+      "color2": "blue",
+      "lightness": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_95": {
+    "data": {
+     "name": "calc_area_triangle",
+     "arguments": {
+      "base": 5,
+      "height": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_246": {
+    "data": {
+     "name": "science_history.get_discovery_details",
+     "arguments": {
+      "discovery": "Gravity"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_241": {
+    "data": {
+     "name": "US_President_During_Event",
+     "arguments": {
+      "event": "Civil War"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_280": {
+    "data": {
+     "name": "find_instrument",
+     "arguments": {
+      "budget": 1000,
+      "type": "acoustic"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_153": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "rate": 0.03,
+      "time": 5,
+      "n": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_335": {
+    "data": {
+     "name": "find_card_in_deck",
+     "arguments": {
+      "rank": "Queen",
+      "suit": "Hearts"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_311": {
+    "data": {
+     "name": "sports_db.find_athlete",
+     "arguments": {
+      "name": "Lebron James",
+      "sport": "Basketball"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_158": {
+    "data": {
+     "name": "get_criminal_records",
+     "arguments": {
+      "name": "Mr. X",
+      "location": "New York, NY",
+      "from_year": 2012,
+      "to_year": 2015
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_19": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 40,
+      "num2": 50
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_196": {
+    "data": {
+     "name": "air_quality",
+     "arguments": {
+      "location": "London",
+      "date": "08-16-2022"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_348": {
+    "data": {
+     "name": "create_player_profile",
+     "arguments": {
+      "player_name": "StarPlayer",
+      "_class": "Mage",
+      "starting_level": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_139": {
+    "data": {
+     "name": "estimate_mutual_fund_return",
+     "arguments": {
+      "yearly_yield": 5.0,
+      "investment_amount": 2000,
+      "years": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_356": {
+    "data": {
+     "name": "recipe_finder.find",
+     "arguments": {
+      "servings": 2,
+      "diet": "vegan",
+      "prep_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_243": {
+    "data": {
+     "name": "get_discoverer",
+     "arguments": {
+      "discovery": "neutron",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_323": {
+    "data": {
+     "name": "sports_ranking.get_top_player",
+     "arguments": {
+      "sport": "tennis",
+      "gender": "woman"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_343": {
+    "data": {
+     "name": "game_stats.fetch_player_statistics",
+     "arguments": {
+      "game": "Zelda",
+      "username": "Sam",
+      "platform": "Switch"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_175": {
+    "data": {
+     "name": "lawyer.get_experience",
+     "arguments": {
+      "name": "John Doe",
+      "law_type": "Bankruptcy"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_203": {
+    "data": {
+     "name": "get_air_quality",
+     "arguments": {
+      "location": "Chicago"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_30": {
+    "data": {
+     "name": "kinematics.final_velocity_from_distance",
+     "arguments": {
+      "acceleration": 4,
+      "distance": 300
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_6": {
+    "data": {
+     "name": "solve_quadratic",
+     "arguments": {
+      "a": 2,
+      "b": 5,
+      "c": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_66": {
+    "data": {
+     "name": "ecology_data.precipitation_stats",
+     "arguments": {
+      "location": "Amazon rainforest",
+      "time_frame": "six_months"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_85": {
+    "data": {
+     "name": "geo_distance.calculate",
+     "arguments": {
+      "start_location": "Boston, MA",
+      "end_location": "Washington, D.C.",
+      "units": "miles"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_27": {
+    "data": {
+     "name": "final_velocity",
+     "arguments": {
+      "initial_velocity": 10,
+      "acceleration": 2,
+      "time": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_249": {
+    "data": {
+     "name": "religion.history_info",
+     "arguments": {
+      "religion": "Christianity",
+      "till_century": 14
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_145": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "interest_rate": 0.05,
+      "period": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_41": {
+    "data": {
+     "name": "electromagnetic_force",
+     "arguments": {
+      "charge1": 5,
+      "charge2": 7,
+      "distance": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_23": {
+    "data": {
+     "name": "prime_factorize",
+     "arguments": {
+      "number": 60,
+      "return_type": "dictionary"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_351": {
+    "data": {
+     "name": "multiplayer_game_finder",
+     "arguments": {
+      "platform": "Windows 10",
+      "rating": 4.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_34": {
+    "data": {
+     "name": "travel_itinerary_generator",
+     "arguments": {
+      "destination": "Tokyo",
+      "days": 7,
+      "daily_budget": 100,
+      "exploration_type": "nature"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_18": {
+    "data": {
+     "name": "number_analysis.prime_factors",
+     "arguments": {
+      "number": 123456
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_306": {
+    "data": {
+     "name": "average_batting_score",
+     "arguments": {
+      "player_name": "Virat Kohli",
+      "matches": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_111": {
+    "data": {
+     "name": "random.normalvariate",
+     "arguments": {
+      "mu": 0,
+      "sigma": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_167": {
+    "data": {
+     "name": "law.civil.get_case_details",
+     "arguments": {
+      "case_title": "Roe v. Wade",
+      "include_dissent": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_362": {
+    "data": {
+     "name": "get_best_sushi_places",
+     "arguments": {
+      "city": "Tokyo",
+      "top": 5,
+      "review_rate": 4.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_46": {
+    "data": {
+     "name": "calculate_final_temperature",
+     "arguments": {
+      "mass1": 20,
+      "temperature1": 30,
+      "mass2": 15,
+      "temperature2": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_395": {
+    "data": {
+     "name": "parking_lot.find_nearest",
+     "arguments": {
+      "location": "Central Park, NY",
+      "radius": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_12": {
+    "data": {
+     "name": "geometry.circumference",
+     "arguments": {
+      "radius": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_44": {
+    "data": {
+     "name": "calculate_electric_field_strength",
+     "arguments": {
+      "charge": 0.01,
+      "distance": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_104": {
+    "data": {
+     "name": "geometry.area_triangle",
+     "arguments": {
+      "base": 6,
+      "height": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_254": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "start_year": 300,
+      "end_year": 400
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_223": {
+    "data": {
+     "name": "group_dynamics.pattern",
+     "arguments": {
+      "total": 50,
+      "extroverts": 15,
+      "introverts": 35
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_106": {
+    "data": {
+     "name": "train_random_forest_classifier",
+     "arguments": {
+      "dataset": "your_dataset_name",
+      "max_depth": 5,
+      "n_estimators": 100
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_264": {
+    "data": {
+     "name": "sculpture.get_details",
+     "arguments": {
+      "artist": "Michelangelo",
+      "title": "David",
+      "detail": "size"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_360": {
+    "data": {
+     "name": "find_recipe",
+     "arguments": {
+      "recipeName": "pasta carbonara",
+      "maxCalories": 500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_253": {
+    "data": {
+     "name": "retrieve_religion_info",
+     "arguments": {
+      "religion_name": "Buddhism",
+      "detail_level": "full"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_78": {
+    "data": {
+     "name": "average_temperature",
+     "arguments": {
+      "location": "Austin",
+      "days": 3,
+      "temp_unit": "Celsius"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_38": {
+    "data": {
+     "name": "calculate_electrostatic_potential",
+     "arguments": {
+      "charge1": 1e-09,
+      "charge2": 2e-09,
+      "distance": 0.05
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_266": {
+    "data": {
+     "name": "get_sculpture_value",
+     "arguments": {
+      "sculpture": "The Thinker",
+      "artist": "Rodin"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_252": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "century": 16,
+      "sort_by": "importance",
+      "count": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_389": {
+    "data": {
+     "name": "currency_converter",
+     "arguments": {
+      "base_currency": "USD",
+      "target_currency": "GBP",
+      "amount": 200.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_172": {
+    "data": {
+     "name": "legal_case.fetch",
+     "arguments": {
+      "case_id": "R vs Adams",
+      "details": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_98": {
+    "data": {
+     "name": "calculate_clock_angle",
+     "arguments": {
+      "hours": 6,
+      "minutes": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_48": {
+    "data": {
+     "name": "calculate_density",
+     "arguments": {
+      "mass": 45,
+      "volume": 15
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_88": {
+    "data": {
+     "name": "calculate_BMI",
+     "arguments": {
+      "weight_kg": 70,
+      "height_m": 1.75
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_338": {
+    "data": {
+     "name": "card_game_probability.calculate",
+     "arguments": {
+      "total_cards": 52,
+      "desired_cards": 13
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_3": {
+    "data": {
+     "name": "algebra.quadratic_roots",
+     "arguments": {
+      "a": 1,
+      "b": -3,
+      "c": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_342": {
+    "data": {
+     "name": "game_list.get_games",
+     "arguments": {
+      "release_year": 2019,
+      "multiplayer": true,
+      "ESRB_rating": "Everyone"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   }
+  },
+  "grouped": {
+   "simple_4": {
+    "data": {
+     "name": "solve_quadratic_equation",
+     "arguments": {
+      "a": 2,
+      "b": 6,
+      "c": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_377": {
+    "data": {
+     "name": "get_current_time",
+     "arguments": {
+      "city": "Sydney",
+      "country": "Australia"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_113": {
+    "data": {
+     "name": "probability.dice_roll",
+     "arguments": {
+      "desired_number": 6,
+      "number_of_rolls": 2,
+      "die_sides": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_112": {
+    "data": {
+     "name": "calculate_probability",
+     "arguments": {
+      "total_outcomes": 52,
+      "favorable_outcomes": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_121": {
+    "data": {
+     "name": "calc_binomial_prob",
+     "arguments": {
+      "num_trials": 100,
+      "num_success": 60,
+      "prob_success": 0.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_55": {
+    "data": {
+     "name": "biology.get_cell_info",
+     "arguments": {
+      "cell_type": "human",
+      "detailed": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_263": {
+    "data": {
+     "name": "get_sculpture_info",
+     "arguments": {
+      "artist_name": "James Plensa",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_310": {
+    "data": {
+     "name": "get_career_stats",
+     "arguments": {
+      "player_name": "LeBron James"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_325": {
+    "data": {
+     "name": "sports.match_results",
+     "arguments": {
+      "team1": "Chicago Bulls",
+      "team2": "Los Angeles Lakers"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_290": {
+    "data": {
+     "name": "concert.find_details",
+     "arguments": {
+      "artist": "The Weeknd",
+      "month": "December"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_74": {
+    "data": {
+     "name": "calculate_bacteria_evolution_rate",
+     "arguments": {
+      "start_population": 5000,
+      "duplication_frequency": 1,
+      "duration": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_128": {
+    "data": {
+     "name": "finance.calculate_quarterly_dividend_per_share",
+     "arguments": {
+      "total_payout": 50000000,
+      "outstanding_shares": 100000000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_117": {
+    "data": {
+     "name": "probability_of_event",
+     "arguments": {
+      "success_outcomes": 13,
+      "total_outcomes": 52,
+      "format_as_ratio": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_281": {
+    "data": {
+     "name": "get_instrument_info",
+     "arguments": {
+      "name": "Violin",
+      "maker": "Stradivarius",
+      "year": 1721
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_336": {
+    "data": {
+     "name": "cards.shuffle_and_draw",
+     "arguments": {
+      "num_cards": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_163": {
+    "data": {
+     "name": "property_records.get",
+     "arguments": {
+      "address": "123 main street",
+      "parcel_number": "1234567890",
+      "county": "Santa Clara",
+      "include_owner": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_251": {
+    "data": {
+     "name": "get_earliest_reference",
+     "arguments": {
+      "name": "Jesus Christ",
+      "source": "historical records"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_353": {
+    "data": {
+     "name": "find_recipes",
+     "arguments": {
+      "diet": "gluten-free",
+      "meal_type": "dinner"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_51": {
+    "data": {
+     "name": "calculate_entropy_change",
+     "arguments": {
+      "initial_temp": 300,
+      "final_temp": 400,
+      "heat_capacity": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_272": {
+    "data": {
+     "name": "calculate_circle_dimensions",
+     "arguments": {
+      "radius": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_261": {
+    "data": {
+     "name": "draw_rectangle",
+     "arguments": {
+      "width": 20,
+      "height": 10,
+      "color": "red"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_221": {
+    "data": {
+     "name": "population_growth_estimate",
+     "arguments": {
+      "location": "London",
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_129": {
+    "data": {
+     "name": "calculate_discounted_cash_flow",
+     "arguments": {
+      "coupon_payment": 100,
+      "period": 5,
+      "discount_rate": 0.04
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_355": {
+    "data": {
+     "name": "recipe_info.get_calories",
+     "arguments": {
+      "website": "Foodnetwork.com",
+      "recipe": "Beef Lasagna"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_70": {
+    "data": {
+     "name": "calculate_vehicle_emission",
+     "arguments": {
+      "vehicle_type": "gas",
+      "miles_driven": 1500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_150": {
+    "data": {
+     "name": "calculate_roi",
+     "arguments": {
+      "deposit": 1000,
+      "annual_interest_rate": 3,
+      "years": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_391": {
+    "data": {
+     "name": "get_exchange_rate_with_fee",
+     "arguments": {
+      "base_currency": "GBP",
+      "target_currency": "JPY",
+      "fee": 0.02
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_36": {
+    "data": {
+     "name": "get_shortest_driving_distance",
+     "arguments": {
+      "origin": "New York City",
+      "destination": "Washington D.C."
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_393": {
+    "data": {
+     "name": "convert_currency",
+     "arguments": {
+      "base_currency": "JPY",
+      "target_currency": "USD",
+      "amount": 20000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_54": {
+    "data": {
+     "name": "get_protein_sequence",
+     "arguments": {
+      "gene": "BRCA1"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_86": {
+    "data": {
+     "name": "city_distance.find_shortest",
+     "arguments": {
+      "start_city": "New York",
+      "end_city": "Los Angeles",
+      "transportation": "train",
+      "allow_transfer": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_215": {
+    "data": {
+     "name": "movie_details.brief",
+     "arguments": {
+      "title": "Interstellar"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_107": {
+    "data": {
+     "name": "calculate_bmi",
+     "arguments": {
+      "weight": 70,
+      "height": 175
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_69": {
+    "data": {
+     "name": "ecology.get_turtle_population",
+     "arguments": {
+      "location": "Mississippi river",
+      "year": 2020,
+      "species": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_11": {
+    "data": {
+     "name": "calculate_triangle_area",
+     "arguments": {
+      "base": 10,
+      "height": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_329": {
+    "data": {
+     "name": "monopoly_odds_calculator",
+     "arguments": {
+      "number": 7,
+      "dice_number": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_24": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 12,
+      "num2": 18
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_53": {
+    "data": {
+     "name": "fetch_DNA_sequence",
+     "arguments": {
+      "DNA_id": "DNA123"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_217": {
+    "data": {
+     "name": "fMRI.analyze",
+     "arguments": {
+      "data_source": "~/data/myfMRI.nii",
+      "sequence_type": "multi-band",
+      "smooth": 6,
+      "voxel_size": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_293": {
+    "data": {
+     "name": "music_composer.create_mix",
+     "arguments": {
+      "scale": "C Major",
+      "note_duration": "quarter",
+      "track_length": 180
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_171": {
+    "data": {
+     "name": "fetch_law_case_details",
+     "arguments": {
+      "case_number": 43403,
+      "court": "New York",
+      "year": 2018
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_28": {
+    "data": {
+     "name": "calculate_displacement",
+     "arguments": {
+      "initial_velocity": 10,
+      "time": 5,
+      "acceleration": 9.8
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_136": {
+    "data": {
+     "name": "compound_interest",
+     "arguments": {
+      "principal": 10000,
+      "annual_rate": 5.0,
+      "compounding_freq": "monthly",
+      "time_in_years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_60": {
+    "data": {
+     "name": "mutation_type.find",
+     "arguments": {
+      "snp_id": "rs6034464"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_138": {
+    "data": {
+     "name": "portfolio_future_value",
+     "arguments": {
+      "stock": "X",
+      "invested_amount": 5000,
+      "expected_annual_return": 0.05,
+      "years": 7
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_394": {
+    "data": {
+     "name": "maps.get_distance_duration",
+     "arguments": {
+      "start_location": "Eiffel Tower",
+      "end_location": "Louvre Museum"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_354": {
+    "data": {
+     "name": "get_vegan_recipe",
+     "arguments": {
+      "dish_type": "soup",
+      "cooking_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_258": {
+    "data": {
+     "name": "mix_paint_color",
+     "arguments": {
+      "color1": "yellow",
+      "color2": "blue",
+      "lightness": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_95": {
+    "data": {
+     "name": "calc_area_triangle",
+     "arguments": {
+      "base": 5,
+      "height": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_246": {
+    "data": {
+     "name": "science_history.get_discovery_details",
+     "arguments": {
+      "discovery": "Gravity"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_241": {
+    "data": {
+     "name": "US_President_During_Event",
+     "arguments": {
+      "event": "Civil War"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_280": {
+    "data": {
+     "name": "find_instrument",
+     "arguments": {
+      "budget": 1000,
+      "type": "acoustic"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_153": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "rate": 0.03,
+      "time": 5,
+      "n": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_335": {
+    "data": {
+     "name": "find_card_in_deck",
+     "arguments": {
+      "rank": "Queen",
+      "suit": "Hearts"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_311": {
+    "data": {
+     "name": "sports_db.find_athlete",
+     "arguments": {
+      "name": "Lebron James",
+      "sport": "Basketball"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_158": {
+    "data": {
+     "name": "get_criminal_records",
+     "arguments": {
+      "name": "Mr. X",
+      "location": "New York, NY",
+      "from_year": 2012,
+      "to_year": 2015
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_19": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 40,
+      "num2": 50
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_196": {
+    "data": {
+     "name": "air_quality",
+     "arguments": {
+      "location": "London",
+      "date": "08-16-2022"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_348": {
+    "data": {
+     "name": "create_player_profile",
+     "arguments": {
+      "player_name": "StarPlayer",
+      "_class": "Mage",
+      "starting_level": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_139": {
+    "data": {
+     "name": "estimate_mutual_fund_return",
+     "arguments": {
+      "yearly_yield": 5.0,
+      "investment_amount": 2000,
+      "years": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_356": {
+    "data": {
+     "name": "recipe_finder.find",
+     "arguments": {
+      "servings": 2,
+      "diet": "vegan",
+      "prep_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_243": {
+    "data": {
+     "name": "get_discoverer",
+     "arguments": {
+      "discovery": "neutron",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_323": {
+    "data": {
+     "name": "sports_ranking.get_top_player",
+     "arguments": {
+      "sport": "tennis",
+      "gender": "women"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_343": {
+    "data": {
+     "name": "game_stats.fetch_player_statistics",
+     "arguments": {
+      "game": "Zelda",
+      "username": "Sam",
+      "platform": "Switch"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_175": {
+    "data": {
+     "name": "lawyer.get_experience",
+     "arguments": {
+      "name": "John Doe",
+      "law_type": "Bankruptcy"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_203": {
+    "data": {
+     "name": "get_air_quality",
+     "arguments": {
+      "location": "Chicago"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_30": {
+    "data": {
+     "name": "kinematics.final_velocity_from_distance",
+     "arguments": {
+      "acceleration": 4,
+      "distance": 300
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_6": {
+    "data": {
+     "name": "solve_quadratic",
+     "arguments": {
+      "a": 2,
+      "b": 5,
+      "c": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_66": {
+    "data": {
+     "name": "ecology_data.precipitation_stats",
+     "arguments": {
+      "location": "Amazon rainforest",
+      "time_frame": "six_months"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_85": {
+    "data": {
+     "name": "geo_distance.calculate",
+     "arguments": {
+      "start_location": "Boston, MA",
+      "end_location": "Washington, D.C.",
+      "units": "miles"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_27": {
+    "data": {
+     "name": "final_velocity",
+     "arguments": {
+      "initial_velocity": 10,
+      "acceleration": 2,
+      "time": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_249": {
+    "data": {
+     "name": "religion.history_info",
+     "arguments": {
+      "religion": "Christianity",
+      "till_century": 14
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_145": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "interest_rate": 0.05,
+      "period": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_41": {
+    "data": {
+     "name": "electromagnetic_force",
+     "arguments": {
+      "charge1": 5,
+      "charge2": 7,
+      "distance": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_23": {
+    "data": {
+     "name": "prime_factorize",
+     "arguments": {
+      "number": 60,
+      "return_type": "dictionary"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_351": {
+    "data": {
+     "name": "multiplayer_game_finder",
+     "arguments": {
+      "platform": "Windows 10",
+      "rating": 4.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_34": {
+    "data": {
+     "name": "travel_itinerary_generator",
+     "arguments": {
+      "destination": "Tokyo",
+      "days": 7,
+      "daily_budget": 100,
+      "exploration_type": "nature"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_18": {
+    "data": {
+     "name": "number_analysis.prime_factors",
+     "arguments": {
+      "number": 123456
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_306": {
+    "data": {
+     "name": "average_batting_score",
+     "arguments": {
+      "player_name": "Virat Kohli",
+      "matches": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_111": {
+    "data": {
+     "name": "random.normalvariate",
+     "arguments": {
+      "mu": 0,
+      "sigma": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_167": {
+    "data": {
+     "name": "law.civil.get_case_details",
+     "arguments": {
+      "case_title": "Roe v. Wade",
+      "include_dissent": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_362": {
+    "data": {
+     "name": "get_best_sushi_places",
+     "arguments": {
+      "city": "Tokyo",
+      "top": 5,
+      "review_rate": 4.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_46": {
+    "data": {
+     "name": "calculate_final_temperature",
+     "arguments": {
+      "mass1": 20,
+      "temperature1": 30,
+      "mass2": 15,
+      "temperature2": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_395": {
+    "data": {
+     "name": "parking_lot.find_nearest",
+     "arguments": {
+      "location": "Central Park, NY",
+      "radius": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_12": {
+    "data": {
+     "name": "geometry.circumference",
+     "arguments": {
+      "radius": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_44": {
+    "data": {
+     "name": "calculate_electric_field_strength",
+     "arguments": {
+      "charge": 0.01,
+      "distance": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_104": {
+    "data": {
+     "name": "geometry.area_triangle",
+     "arguments": {
+      "base": 6,
+      "height": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_254": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "start_year": 300,
+      "end_year": 400
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_223": {
+    "data": {
+     "name": "group_dynamics.pattern",
+     "arguments": {
+      "total": 50,
+      "extroverts": 15,
+      "introverts": 35
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_106": {
+    "data": {
+     "name": "train_random_forest_classifier",
+     "arguments": {
+      "dataset": "your_dataset_name",
+      "max_depth": 5,
+      "n_estimators": 100
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_264": {
+    "data": {
+     "name": "sculpture.get_details",
+     "arguments": {
+      "artist": "Michelangelo",
+      "title": "David",
+      "detail": "size"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_360": {
+    "data": {
+     "name": "find_recipe",
+     "arguments": {
+      "recipeName": "pasta carbonara",
+      "maxCalories": 500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_253": {
+    "data": {
+     "name": "retrieve_religion_info",
+     "arguments": {
+      "religion_name": "Buddhism",
+      "detail_level": "full"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_78": {
+    "data": {
+     "name": "average_temperature",
+     "arguments": {
+      "location": "Austin",
+      "days": 3,
+      "temp_unit": "Celsius"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_38": {
+    "data": {
+     "name": "calculate_electrostatic_potential",
+     "arguments": {
+      "charge1": 1e-09,
+      "charge2": 2e-09,
+      "distance": 0.05
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_266": {
+    "data": {
+     "name": "get_sculpture_value",
+     "arguments": {
+      "sculpture": "The Thinker",
+      "artist": "Rodin"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_252": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "century": 16,
+      "sort_by": "importance",
+      "count": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_389": {
+    "data": {
+     "name": "currency_converter",
+     "arguments": {
+      "base_currency": "USD",
+      "target_currency": "GBP",
+      "amount": 200
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_172": {
+    "data": {
+     "name": "legal_case.fetch",
+     "arguments": {
+      "case_id": "R vs Adams",
+      "details": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_98": {
+    "data": {
+     "name": "calculate_clock_angle",
+     "arguments": {
+      "hours": 6,
+      "minutes": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_48": {
+    "data": {
+     "name": "calculate_density",
+     "arguments": {
+      "mass": 45,
+      "volume": 15
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_88": {
+    "data": {
+     "name": "calculate_BMI",
+     "arguments": {
+      "weight_kg": 70,
+      "height_m": 1.75
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_338": {
+    "data": {
+     "name": "card_game_probability.calculate",
+     "arguments": {
+      "total_cards": 52,
+      "desired_cards": 13
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_3": {
+    "data": {
+     "name": "algebra.quadratic_roots",
+     "arguments": {
+      "a": 1,
+      "b": -3,
+      "c": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_342": {
+    "data": {
+     "name": "game_list.get_games",
+     "arguments": {
+      "release_year": 2019,
+      "multiplayer": true,
+      "ESRB_rating": "Everyone"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   }
+  },
+  "routed": {
+   "simple_4": {
+    "data": {
+     "name": "solve_quadratic_equation",
+     "arguments": {
+      "a": 2,
+      "b": 6,
+      "c": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_377": {
+    "data": {
+     "name": "get_current_time",
+     "arguments": {
+      "city": "Sydney",
+      "country": "Australia"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_113": {
+    "data": {
+     "name": "probability.dice_roll",
+     "arguments": {
+      "desired_number": 6,
+      "number_of_rolls": 2,
+      "die_sides": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_112": {
+    "data": {
+     "name": "calculate_probability",
+     "arguments": {
+      "total_outcomes": 52,
+      "favorable_outcomes": 4
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "single"
+   },
+   "simple_121": {
+    "data": {
+     "name": "calc_binomial_prob",
+     "arguments": {
+      "num_trials": 100,
+      "num_success": 60,
+      "prob_success": 0.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_55": {
+    "data": {
+     "name": "biology.get_cell_info",
+     "arguments": {
+      "cell_type": "human cell",
+      "detailed": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_263": {
+    "data": {
+     "name": "get_sculpture_info",
+     "arguments": {
+      "artist_name": "James Plensa",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_310": {
+    "data": {
+     "name": "get_career_stats",
+     "arguments": {
+      "player_name": "LeBron James"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_325": {
+    "data": {
+     "name": "sports.match_results",
+     "arguments": {
+      "team1": "Chicago Bulls",
+      "team2": "Los Angeles Lakers"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_290": {
+    "data": {
+     "name": "concert.find_details",
+     "arguments": {
+      "artist": "The Weeknd",
+      "month": "December"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_74": {
+    "data": {
+     "name": "calculate_bacteria_evolution_rate",
+     "arguments": {
+      "start_population": 5000,
+      "duplication_frequency": 1,
+      "duration": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_128": {
+    "data": {
+     "name": "finance.calculate_quarterly_dividend_per_share",
+     "arguments": {
+      "total_payout": 50000000,
+      "outstanding_shares": 100000000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_117": {
+    "data": {
+     "name": "probability_of_event",
+     "arguments": {
+      "success_outcomes": 13,
+      "total_outcomes": 52,
+      "format_as_ratio": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_281": {
+    "data": {
+     "name": "get_instrument_info",
+     "arguments": {
+      "name": "Violin",
+      "maker": "Stradivarius",
+      "year": 1721
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_336": {
+    "data": {
+     "name": "cards.shuffle_and_draw",
+     "arguments": {
+      "num_cards": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_163": {
+    "data": {
+     "name": "property_records.get",
+     "arguments": {
+      "address": "123 main street",
+      "parcel_number": "1234567890",
+      "county": "Santa Clara",
+      "include_owner": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_251": {
+    "data": {
+     "name": "get_earliest_reference",
+     "arguments": {
+      "name": "Jesus Christ",
+      "source": "historical records"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_353": {
+    "data": {
+     "name": "find_recipes",
+     "arguments": {
+      "diet": "gluten-free",
+      "meal_type": "dinner"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_51": {
+    "data": {
+     "name": "calculate_entropy_change",
+     "arguments": {
+      "initial_temp": 300,
+      "final_temp": 400,
+      "heat_capacity": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_272": {
+    "data": {
+     "name": "calculate_circle_dimensions",
+     "arguments": {
+      "radius": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_261": {
+    "data": {
+     "name": "draw_rectangle",
+     "arguments": {
+      "width": 20,
+      "height": 10,
+      "color": "red"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_221": {
+    "data": {
+     "name": "population_growth_estimate",
+     "arguments": {
+      "location": "London",
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_129": {
+    "data": {
+     "name": "calculate_discounted_cash_flow",
+     "arguments": {
+      "coupon_payment": 100,
+      "period": 5,
+      "discount_rate": 0.04
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_355": {
+    "data": {
+     "name": "recipe_info.get_calories",
+     "arguments": {
+      "website": "Foodnetwork.com",
+      "recipe": "Beef Lasagna Recipe"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_70": {
+    "data": {
+     "name": "calculate_vehicle_emission",
+     "arguments": {
+      "vehicle_type": "gas",
+      "miles_driven": 1500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_150": {
+    "data": {
+     "name": "calculate_roi",
+     "arguments": {
+      "deposit": 1000,
+      "annual_interest_rate": 0.03,
+      "years": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_391": {
+    "data": {
+     "name": "get_exchange_rate_with_fee",
+     "arguments": {
+      "base_currency": "British pounds",
+      "target_currency": "Japanese yen",
+      "fee": 0.02
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_36": {
+    "data": {
+     "name": "get_shortest_driving_distance",
+     "arguments": {
+      "origin": "New York City",
+      "destination": "Washington D.C."
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_393": {
+    "data": {
+     "name": "convert_currency",
+     "arguments": {
+      "base_currency": "Japanese Yen",
+      "target_currency": "United States Dollar",
+      "amount": 20000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_54": {
+    "data": {
+     "name": "get_protein_sequence",
+     "arguments": {
+      "gene": "BRCA1"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_86": {
+    "data": {
+     "name": "city_distance.find_shortest",
+     "arguments": {
+      "start_city": "New York",
+      "end_city": "Los Angeles",
+      "transportation": "train",
+      "allow_transfer": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_215": {
+    "data": {
+     "name": "movie_details.brief",
+     "arguments": {
+      "title": "Interstellar"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_107": {
+    "data": {
+     "name": "calculate_bmi",
+     "arguments": {
+      "weight": 70,
+      "height": 175
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_69": {
+    "data": {
+     "name": "ecology.get_turtle_population",
+     "arguments": {
+      "location": "Mississippi river",
+      "year": 2020,
+      "species": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_11": {
+    "data": {
+     "name": "calculate_triangle_area",
+     "arguments": {
+      "base": 10,
+      "height": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_329": {
+    "data": {
+     "name": "monopoly_odds_calculator",
+     "arguments": {
+      "number": 7,
+      "dice_number": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_24": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 12,
+      "num2": 18
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_53": {
+    "data": {
+     "name": "fetch_DNA_sequence",
+     "arguments": {
+      "DNA_id": "DNA123"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_217": {
+    "data": {
+     "name": "fMRI.analyze",
+     "arguments": {
+      "data_source": "~/data/myfMRI.nii",
+      "sequence_type": "multi-band",
+      "smooth": 6,
+      "voxel_size": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_293": {
+    "data": {
+     "name": "music_composer.create_mix",
+     "arguments": {
+      "scale": "C Major",
+      "note_duration": "quarter",
+      "track_length": 180
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_171": {
+    "data": {
+     "name": "fetch_law_case_details",
+     "arguments": {
+      "case_number": 43403,
+      "court": "New York",
+      "year": 2018
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_28": {
+    "data": {
+     "name": "calculate_displacement",
+     "arguments": {
+      "initial_velocity": 10,
+      "time": 5,
+      "acceleration": 9.8
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_136": {
+    "data": {
+     "name": "compound_interest",
+     "arguments": {
+      "principal": 10000,
+      "annual_rate": 5.0,
+      "compounding_freq": "monthly",
+      "time_in_years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_60": {
+    "data": {
+     "name": "mutation_type.find",
+     "arguments": {
+      "snp_id": "rs6034464"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_138": {
+    "data": {
+     "name": "portfolio_future_value",
+     "arguments": {
+      "stock": "X",
+      "invested_amount": 5000,
+      "expected_annual_return": 0.05,
+      "years": 7
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_394": {
+    "data": {
+     "name": "maps.get_distance_duration",
+     "arguments": {
+      "start_location": "Eiffel Tower",
+      "end_location": "Louvre Museum"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_354": {
+    "data": {
+     "name": "get_vegan_recipe",
+     "arguments": {
+      "dish_type": "soup",
+      "cooking_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_258": {
+    "data": {
+     "name": "mix_paint_color",
+     "arguments": {
+      "color1": "yellow",
+      "color2": "blue",
+      "lightness": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_95": {
+    "data": {
+     "name": "calc_area_triangle",
+     "arguments": {
+      "base": 5,
+      "height": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_246": {
+    "data": {
+     "name": "science_history.get_discovery_details",
+     "arguments": {
+      "discovery": "Gravity"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_241": {
+    "data": {
+     "name": "US_President_During_Event",
+     "arguments": {
+      "event": "Civil War"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_280": {
+    "data": {
+     "name": "find_instrument",
+     "arguments": {
+      "budget": 1000,
+      "type": "acoustic"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_153": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "rate": 3,
+      "time": 5,
+      "n": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_335": {
+    "data": {
+     "name": "find_card_in_deck",
+     "arguments": {
+      "rank": "Queen",
+      "suit": "Hearts"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_311": {
+    "data": {
+     "name": "sports_db.find_athlete",
+     "arguments": {
+      "name": "Lebron James",
+      "sport": "Basketball"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_158": {
+    "data": {
+     "name": "get_criminal_records",
+     "arguments": {
+      "name": "Mr. X",
+      "location": "New York",
+      "from_year": 2012,
+      "to_year": 2015
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_19": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 40,
+      "num2": 50
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_196": {
+    "data": {
+     "name": "air_quality",
+     "arguments": {
+      "location": "London",
+      "date": "2022/08/16"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_348": {
+    "data": {
+     "name": "create_player_profile",
+     "arguments": {
+      "player_name": "StarPlayer",
+      "_class": "Mage",
+      "starting_level": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_139": {
+    "data": {
+     "name": "estimate_mutual_fund_return",
+     "arguments": {
+      "yearly_yield": 5,
+      "investment_amount": 2000,
+      "years": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_356": {
+    "data": {
+     "name": "recipe_finder.find",
+     "arguments": {
+      "servings": 2,
+      "diet": "vegan",
+      "prep_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_243": {
+    "data": {
+     "name": "get_discoverer",
+     "arguments": {
+      "discovery": "neutron",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_323": {
+    "data": {
+     "name": "sports_ranking.get_top_player",
+     "arguments": {
+      "sport": "tennis",
+      "gender": "women"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_343": {
+    "data": {
+     "name": "game_stats.fetch_player_statistics",
+     "arguments": {
+      "game": "Zelda",
+      "username": "Sam",
+      "platform": "Switch"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_175": {
+    "data": {
+     "name": "lawyer.get_experience",
+     "arguments": {
+      "name": "John Doe",
+      "law_type": "Bankruptcy"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_203": {
+    "data": {
+     "name": "get_air_quality",
+     "arguments": {
+      "location": "Chicago",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_30": {
+    "data": {
+     "name": "kinematics.final_velocity_from_distance",
+     "arguments": {
+      "acceleration": 4,
+      "distance": 300,
+      "initial_velocity": 0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_6": {
+    "data": {
+     "name": "solve_quadratic",
+     "arguments": {
+      "a": 2,
+      "b": 5,
+      "c": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_66": {
+    "data": {
+     "name": "ecology_data.precipitation_stats",
+     "arguments": {
+      "location": "Amazon rainforest",
+      "time_frame": "six_months"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_85": {
+    "data": {
+     "name": "geo_distance.calculate",
+     "arguments": {
+      "start_location": "Boston, MA",
+      "end_location": "Washington, D.C.",
+      "units": "miles"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_27": {
+    "data": {
+     "name": "final_velocity",
+     "arguments": {
+      "initial_velocity": 10,
+      "acceleration": 2,
+      "time": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_249": {
+    "data": {
+     "name": "religion.history_info",
+     "arguments": {
+      "religion": "Christianity",
+      "till_century": 14
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_145": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "interest_rate": 5.0,
+      "period": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_41": {
+    "data": {
+     "name": "electromagnetic_force",
+     "arguments": {
+      "charge1": 5,
+      "charge2": 7,
+      "distance": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_23": {
+    "data": {
+     "name": "prime_factorize",
+     "arguments": {
+      "number": 60,
+      "return_type": "dictionary"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_351": {
+    "data": {
+     "name": "multiplayer_game_finder",
+     "arguments": {
+      "platform": "Windows 10",
+      "rating": 4.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_34": {
+    "data": {
+     "name": "travel_itinerary_generator",
+     "arguments": {
+      "destination": "Tokyo",
+      "days": 7,
+      "daily_budget": 100,
+      "exploration_type": "nature"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_18": {
+    "data": {
+     "name": "number_analysis.prime_factors",
+     "arguments": {
+      "number": 123456
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_306": {
+    "data": {
+     "name": "average_batting_score",
+     "arguments": {
+      "player_name": "Virat Kohli",
+      "matches": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_111": {
+    "data": {
+     "name": "random.normalvariate",
+     "arguments": {
+      "mu": 0,
+      "sigma": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_167": {
+    "data": {
+     "name": "law.civil.get_case_details",
+     "arguments": {
+      "case_title": "Roe v. Wade",
+      "include_dissent": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_362": {
+    "data": {
+     "name": "get_best_sushi_places",
+     "arguments": {
+      "city": "Tokyo",
+      "top": 5,
+      "review_rate": 4.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_46": {
+    "data": {
+     "name": "calculate_final_temperature",
+     "arguments": {
+      "mass1": 20,
+      "temperature1": 30,
+      "mass2": 15,
+      "temperature2": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_395": {
+    "data": {
+     "name": "parking_lot.find_nearest",
+     "arguments": {
+      "location": "Central Park, New York",
+      "radius": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_12": {
+    "data": {
+     "name": "geometry.circumference",
+     "arguments": {
+      "radius": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_44": {
+    "data": {
+     "name": "calculate_electric_field_strength",
+     "arguments": {
+      "charge": 0.01,
+      "distance": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_104": {
+    "data": {
+     "name": "geometry.area_triangle",
+     "arguments": {
+      "base": 6,
+      "height": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_254": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "start_year": 300,
+      "end_year": 400
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_223": {
+    "data": {
+     "name": "group_dynamics.pattern",
+     "arguments": {
+      "total": 50,
+      "extroverts": 15,
+      "introverts": 35
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_106": {
+    "data": {
+     "name": "train_random_forest_classifier",
+     "arguments": {
+      "dataset": "your_dataset_name",
+      "max_depth": 5,
+      "n_estimators": 100
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_264": {
+    "data": {
+     "name": "sculpture.get_details",
+     "arguments": {
+      "artist": "Michelangelo",
+      "title": "David",
+      "detail": "size"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_360": {
+    "data": {
+     "name": "find_recipe",
+     "arguments": {
+      "recipeName": "pasta carbonara",
+      "maxCalories": 500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_253": {
+    "data": {
+     "name": "retrieve_religion_info",
+     "arguments": {
+      "religion_name": "Buddhism",
+      "detail_level": "full"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_78": {
+    "data": {
+     "name": "average_temperature",
+     "arguments": {
+      "location": "Austin",
+      "days": 3,
+      "temp_unit": "Celsius"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_38": {
+    "data": {
+     "name": "calculate_electrostatic_potential",
+     "arguments": {
+      "charge1": 1e-09,
+      "charge2": 2e-09,
+      "distance": 0.05
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_266": {
+    "data": {
+     "name": "get_sculpture_value",
+     "arguments": {
+      "sculpture": "The Thinker",
+      "artist": "Rodin"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_252": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "century": 16,
+      "sort_by": "importance",
+      "count": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_389": {
+    "data": {
+     "name": "currency_converter",
+     "arguments": {
+      "base_currency": "US dollars",
+      "target_currency": "British Pounds",
+      "amount": 200.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_172": {
+    "data": {
+     "name": "legal_case.fetch",
+     "arguments": {
+      "case_id": "R vs Adams",
+      "details": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_98": {
+    "data": {
+     "name": "calculate_clock_angle",
+     "arguments": {
+      "hours": 6,
+      "minutes": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_48": {
+    "data": {
+     "name": "calculate_density",
+     "arguments": {
+      "mass": 45,
+      "volume": 15
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_88": {
+    "data": {
+     "name": "calculate_BMI",
+     "arguments": {
+      "weight_kg": 70,
+      "height_m": 1.75
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_338": {
+    "data": {
+     "name": "card_game_probability.calculate",
+     "arguments": {
+      "total_cards": 52,
+      "desired_cards": 13
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "single"
+   },
+   "simple_3": {
+    "data": {
+     "name": "algebra.quadratic_roots",
+     "arguments": {
+      "a": 1,
+      "b": -3,
+      "c": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   },
+   "simple_342": {
+    "data": {
+     "name": "game_list.get_games",
+     "arguments": {
+      "release_year": 2019,
+      "multiplayer": true,
+      "ESRB_rating": "Everyone"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "group"
+   }
+  },
+  "grouped+routed:agree": {
+   "simple_4": {
+    "data": {
+     "name": "solve_quadratic_equation",
+     "arguments": {
+      "a": 2,
+      "b": 6,
+      "c": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_377": {
+    "data": {
+     "name": "get_current_time",
+     "arguments": {
+      "city": "Sydney",
+      "country": "Australia"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_113": {
+    "data": {
+     "name": "probability.dice_roll",
+     "arguments": {
+      "desired_number": 6,
+      "number_of_rolls": 2,
+      "die_sides": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_112": {
+    "data": {
+     "name": "calculate_probability",
+     "arguments": {
+      "total_outcomes": 52,
+      "favorable_outcomes": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_121": {
+    "data": {
+     "name": "calc_binomial_prob",
+     "arguments": {
+      "num_trials": 100,
+      "num_success": 60,
+      "prob_success": 0.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_55": {
+    "data": {
+     "name": "biology.get_cell_info",
+     "arguments": {
+      "cell_type": "human",
+      "detailed": true
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "escalated"
+   },
+   "simple_263": {
+    "data": {
+     "name": "get_sculpture_info",
+     "arguments": {
+      "artist_name": "James Plensa",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_310": {
+    "data": {
+     "name": "get_career_stats",
+     "arguments": {
+      "player_name": "LeBron James"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_325": {
+    "data": {
+     "name": "sports.match_results",
+     "arguments": {
+      "team1": "Chicago Bulls",
+      "team2": "Los Angeles Lakers"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_290": {
+    "data": {
+     "name": "concert.find_details",
+     "arguments": {
+      "artist": "The Weeknd",
+      "month": "December"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_74": {
+    "data": {
+     "name": "calculate_bacteria_evolution_rate",
+     "arguments": {
+      "start_population": 5000,
+      "duplication_frequency": 1,
+      "duration": 6
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_128": {
+    "data": {
+     "name": "finance.calculate_quarterly_dividend_per_share",
+     "arguments": {
+      "total_payout": 50000000,
+      "outstanding_shares": 100000000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_117": {
+    "data": {
+     "name": "probability_of_event",
+     "arguments": {
+      "success_outcomes": 13,
+      "total_outcomes": 52,
+      "format_as_ratio": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_281": {
+    "data": {
+     "name": "get_instrument_info",
+     "arguments": {
+      "name": "Violin",
+      "maker": "Stradivarius",
+      "year": 1721
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_336": {
+    "data": {
+     "name": "cards.shuffle_and_draw",
+     "arguments": {
+      "num_cards": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_163": {
+    "data": {
+     "name": "property_records.get",
+     "arguments": {
+      "address": "123 main street",
+      "parcel_number": "1234567890",
+      "county": "Santa Clara",
+      "include_owner": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_251": {
+    "data": {
+     "name": "get_earliest_reference",
+     "arguments": {
+      "name": "Jesus Christ",
+      "source": "historical records"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_353": {
+    "data": {
+     "name": "find_recipes",
+     "arguments": {
+      "diet": "gluten-free",
+      "meal_type": "dinner"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_51": {
+    "data": {
+     "name": "calculate_entropy_change",
+     "arguments": {
+      "initial_temp": 300,
+      "final_temp": 400,
+      "heat_capacity": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_272": {
+    "data": {
+     "name": "calculate_circle_dimensions",
+     "arguments": {
+      "radius": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_261": {
+    "data": {
+     "name": "draw_rectangle",
+     "arguments": {
+      "width": 20,
+      "height": 10,
+      "color": "red"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_221": {
+    "data": {
+     "name": "population_growth_estimate",
+     "arguments": {
+      "location": "London",
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_129": {
+    "data": {
+     "name": "calculate_discounted_cash_flow",
+     "arguments": {
+      "coupon_payment": 100,
+      "period": 5,
+      "discount_rate": 0.04
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_355": {
+    "data": {
+     "name": "recipe_info.get_calories",
+     "arguments": {
+      "website": "Foodnetwork.com",
+      "recipe": "Beef Lasagna Recipe"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_70": {
+    "data": {
+     "name": "calculate_vehicle_emission",
+     "arguments": {
+      "vehicle_type": "gas",
+      "miles_driven": 1500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_150": {
+    "data": {
+     "name": "calculate_roi",
+     "arguments": {
+      "deposit": 1000,
+      "annual_interest_rate": 3,
+      "years": 1
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "escalated"
+   },
+   "simple_391": {
+    "data": {
+     "name": "get_exchange_rate_with_fee",
+     "arguments": {
+      "base_currency": "British pounds",
+      "target_currency": "Japanese yen",
+      "fee": 0.02
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_36": {
+    "data": {
+     "name": "get_shortest_driving_distance",
+     "arguments": {
+      "origin": "New York City",
+      "destination": "Washington D.C."
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_393": {
+    "data": {
+     "name": "convert_currency",
+     "arguments": {
+      "base_currency": "Japanese Yen",
+      "target_currency": "United States Dollar",
+      "amount": 20000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_54": {
+    "data": {
+     "name": "get_protein_sequence",
+     "arguments": {
+      "gene": "BRCA1"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_86": {
+    "data": {
+     "name": "city_distance.find_shortest",
+     "arguments": {
+      "start_city": "New York",
+      "end_city": "Los Angeles",
+      "transportation": "train",
+      "allow_transfer": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_215": {
+    "data": {
+     "name": "movie_details.brief",
+     "arguments": {
+      "title": "Interstellar"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_107": {
+    "data": {
+     "name": "calculate_bmi",
+     "arguments": {
+      "weight": 70,
+      "height": 175
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_69": {
+    "data": {
+     "name": "ecology.get_turtle_population",
+     "arguments": {
+      "location": "Mississippi river",
+      "year": 2020,
+      "species": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_11": {
+    "data": {
+     "name": "calculate_triangle_area",
+     "arguments": {
+      "base": 10,
+      "height": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_329": {
+    "data": {
+     "name": "monopoly_odds_calculator",
+     "arguments": {
+      "number": 7,
+      "dice_number": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_24": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 12,
+      "num2": 18
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_53": {
+    "data": {
+     "name": "fetch_DNA_sequence",
+     "arguments": {
+      "DNA_id": "DNA123"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_217": {
+    "data": {
+     "name": "fMRI.analyze",
+     "arguments": {
+      "data_source": "~/data/myfMRI.nii",
+      "sequence_type": "multi-band",
+      "smooth": 6,
+      "voxel_size": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_293": {
+    "data": {
+     "name": "music_composer.create_mix",
+     "arguments": {
+      "scale": "C Major",
+      "note_duration": "quarter",
+      "track_length": 180
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_171": {
+    "data": {
+     "name": "fetch_law_case_details",
+     "arguments": {
+      "case_number": 43403,
+      "court": "New York",
+      "year": 2018
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_28": {
+    "data": {
+     "name": "calculate_displacement",
+     "arguments": {
+      "initial_velocity": 10,
+      "time": 5,
+      "acceleration": 9.8
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_136": {
+    "data": {
+     "name": "compound_interest",
+     "arguments": {
+      "principal": 10000,
+      "annual_rate": 5,
+      "compounding_freq": "monthly",
+      "time_in_years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_60": {
+    "data": {
+     "name": "mutation_type.find",
+     "arguments": {
+      "snp_id": "rs6034464"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_138": {
+    "data": {
+     "name": "portfolio_future_value",
+     "arguments": {
+      "stock": "X",
+      "invested_amount": 5000,
+      "expected_annual_return": 0.05,
+      "years": 7
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_394": {
+    "data": {
+     "name": "maps.get_distance_duration",
+     "arguments": {
+      "start_location": "Eiffel Tower",
+      "end_location": "Louvre Museum"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_354": {
+    "data": {
+     "name": "get_vegan_recipe",
+     "arguments": {
+      "dish_type": "soup",
+      "cooking_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_258": {
+    "data": {
+     "name": "mix_paint_color",
+     "arguments": {
+      "color1": "yellow",
+      "color2": "blue",
+      "lightness": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_95": {
+    "data": {
+     "name": "calc_area_triangle",
+     "arguments": {
+      "base": 5,
+      "height": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_246": {
+    "data": {
+     "name": "science_history.get_discovery_details",
+     "arguments": {
+      "discovery": "Gravity"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_241": {
+    "data": {
+     "name": "US_President_During_Event",
+     "arguments": {
+      "event": "Civil War"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_280": {
+    "data": {
+     "name": "find_instrument",
+     "arguments": {
+      "budget": 1000,
+      "type": "acoustic"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_153": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "rate": 0.03,
+      "time": 5,
+      "n": 4
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "escalated"
+   },
+   "simple_335": {
+    "data": {
+     "name": "find_card_in_deck",
+     "arguments": {
+      "rank": "Queen",
+      "suit": "Hearts"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_311": {
+    "data": {
+     "name": "sports_db.find_athlete",
+     "arguments": {
+      "name": "Lebron James",
+      "sport": "Basketball"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_158": {
+    "data": {
+     "name": "get_criminal_records",
+     "arguments": {
+      "name": "Mr. X",
+      "location": "New York",
+      "from_year": 2012,
+      "to_year": 2015
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_19": {
+    "data": {
+     "name": "math.gcd",
+     "arguments": {
+      "num1": 40,
+      "num2": 50
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_196": {
+    "data": {
+     "name": "air_quality",
+     "arguments": {
+      "location": "London",
+      "date": "08-16-2022"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_348": {
+    "data": {
+     "name": "create_player_profile",
+     "arguments": {
+      "player_name": "StarPlayer",
+      "_class": "Mage",
+      "starting_level": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_139": {
+    "data": {
+     "name": "estimate_mutual_fund_return",
+     "arguments": {
+      "yearly_yield": 5,
+      "investment_amount": 2000,
+      "years": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_356": {
+    "data": {
+     "name": "recipe_finder.find",
+     "arguments": {
+      "servings": 2,
+      "diet": "vegan",
+      "prep_time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_243": {
+    "data": {
+     "name": "get_discoverer",
+     "arguments": {
+      "discovery": "neutron",
+      "detail": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_323": {
+    "data": {
+     "name": "sports_ranking.get_top_player",
+     "arguments": {
+      "sport": "tennis",
+      "gender": "women"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_343": {
+    "data": {
+     "name": "game_stats.fetch_player_statistics",
+     "arguments": {
+      "game": "Zelda",
+      "username": "Sam",
+      "platform": "Switch"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_175": {
+    "data": {
+     "name": "lawyer.get_experience",
+     "arguments": {
+      "name": "John Doe",
+      "law_type": "Bankruptcy"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_203": {
+    "data": {
+     "name": "get_air_quality",
+     "arguments": {
+      "location": "Chicago"
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "escalated"
+   },
+   "simple_30": {
+    "data": {
+     "name": "kinematics.final_velocity_from_distance",
+     "arguments": {
+      "acceleration": 4,
+      "distance": 300,
+      "initial_velocity": 0.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_6": {
+    "data": {
+     "name": "solve_quadratic",
+     "arguments": {
+      "a": 2,
+      "b": 5,
+      "c": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_66": {
+    "data": {
+     "name": "ecology_data.precipitation_stats",
+     "arguments": {
+      "location": "Amazon rainforest",
+      "time_frame": "six_months"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_85": {
+    "data": {
+     "name": "geo_distance.calculate",
+     "arguments": {
+      "start_location": "Boston, MA",
+      "end_location": "Washington, D.C.",
+      "units": "miles"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_27": {
+    "data": {
+     "name": "final_velocity",
+     "arguments": {
+      "initial_velocity": 10,
+      "acceleration": 2,
+      "time": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_249": {
+    "data": {
+     "name": "religion.history_info",
+     "arguments": {
+      "religion": "Christianity",
+      "till_century": 14
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_145": {
+    "data": {
+     "name": "calculate_compounded_interest",
+     "arguments": {
+      "principal": 5000,
+      "interest_rate": 5.0,
+      "period": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_41": {
+    "data": {
+     "name": "electromagnetic_force",
+     "arguments": {
+      "charge1": 5,
+      "charge2": 7,
+      "distance": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_23": {
+    "data": {
+     "name": "prime_factorize",
+     "arguments": {
+      "number": 60,
+      "return_type": "dictionary"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_351": {
+    "data": {
+     "name": "multiplayer_game_finder",
+     "arguments": {
+      "platform": "Windows 10",
+      "rating": 4.5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_34": {
+    "data": {
+     "name": "travel_itinerary_generator",
+     "arguments": {
+      "destination": "Tokyo",
+      "days": 7,
+      "daily_budget": 100,
+      "exploration_type": "nature"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_18": {
+    "data": {
+     "name": "number_analysis.prime_factors",
+     "arguments": {
+      "number": 123456
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_306": {
+    "data": {
+     "name": "average_batting_score",
+     "arguments": {
+      "player_name": "Virat Kohli",
+      "matches": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_111": {
+    "data": {
+     "name": "random.normalvariate",
+     "arguments": {
+      "mu": 0,
+      "sigma": 1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_167": {
+    "data": {
+     "name": "law.civil.get_case_details",
+     "arguments": {
+      "case_title": "Roe v. Wade",
+      "include_dissent": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_362": {
+    "data": {
+     "name": "get_best_sushi_places",
+     "arguments": {
+      "city": "Tokyo",
+      "top": 5,
+      "review_rate": 4.0
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_46": {
+    "data": {
+     "name": "calculate_final_temperature",
+     "arguments": {
+      "mass1": 20,
+      "temperature1": 30,
+      "mass2": 15,
+      "temperature2": 60
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_395": {
+    "data": {
+     "name": "parking_lot.find_nearest",
+     "arguments": {
+      "location": "Central Park, New York",
+      "radius": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_12": {
+    "data": {
+     "name": "geometry.circumference",
+     "arguments": {
+      "radius": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_44": {
+    "data": {
+     "name": "calculate_electric_field_strength",
+     "arguments": {
+      "charge": 0.01,
+      "distance": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_104": {
+    "data": {
+     "name": "geometry.area_triangle",
+     "arguments": {
+      "base": 6,
+      "height": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_254": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "start_year": 300,
+      "end_year": 400
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_223": {
+    "data": {
+     "name": "group_dynamics.pattern",
+     "arguments": {
+      "total": 50,
+      "extroverts": 15,
+      "introverts": 35
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_106": {
+    "data": {
+     "name": "train_random_forest_classifier",
+     "arguments": {
+      "dataset": "your_dataset_name",
+      "max_depth": 5,
+      "n_estimators": 100
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_264": {
+    "data": {
+     "name": "sculpture.get_details",
+     "arguments": {
+      "artist": "Michelangelo",
+      "title": "David",
+      "detail": "size"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_360": {
+    "data": {
+     "name": "find_recipe",
+     "arguments": {
+      "recipeName": "pasta carbonara",
+      "maxCalories": 500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_253": {
+    "data": {
+     "name": "retrieve_religion_info",
+     "arguments": {
+      "religion_name": "Buddhism",
+      "detail_level": "full"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_78": {
+    "data": {
+     "name": "average_temperature",
+     "arguments": {
+      "location": "Austin",
+      "days": 3,
+      "temp_unit": "Celsius"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_38": {
+    "data": {
+     "name": "calculate_electrostatic_potential",
+     "arguments": {
+      "charge1": 1e-09,
+      "charge2": 2e-09,
+      "distance": 0.05
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_266": {
+    "data": {
+     "name": "get_sculpture_value",
+     "arguments": {
+      "sculpture": "The Thinker",
+      "artist": "Rodin"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_252": {
+    "data": {
+     "name": "get_religion_history",
+     "arguments": {
+      "religion": "Christianity",
+      "century": 16,
+      "sort_by": "importance",
+      "count": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_389": {
+    "data": {
+     "name": "currency_converter",
+     "arguments": {
+      "base_currency": "USD",
+      "target_currency": "GBP",
+      "amount": 200.0
+     }
+    },
+    "ok": true,
+    "tier": "strong",
+    "route": "escalated"
+   },
+   "simple_172": {
+    "data": {
+     "name": "legal_case.fetch",
+     "arguments": {
+      "case_id": "R vs Adams",
+      "details": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_98": {
+    "data": {
+     "name": "calculate_clock_angle",
+     "arguments": {
+      "hours": 6,
+      "minutes": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_48": {
+    "data": {
+     "name": "calculate_density",
+     "arguments": {
+      "mass": 45,
+      "volume": 15
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_88": {
+    "data": {
+     "name": "calculate_BMI",
+     "arguments": {
+      "weight_kg": 70,
+      "height_m": 1.75
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_338": {
+    "data": {
+     "name": "card_game_probability.calculate",
+     "arguments": {
+      "total_cards": 52,
+      "desired_cards": 13
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_3": {
+    "data": {
+     "name": "algebra.quadratic_roots",
+     "arguments": {
+      "a": 1,
+      "b": -3,
+      "c": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   },
+   "simple_342": {
+    "data": {
+     "name": "game_list.get_games",
+     "arguments": {
+      "release_year": 2019,
+      "multiplayer": true,
+      "ESRB_rating": "Everyone"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "agree"
+   }
+  }
+ }
+}

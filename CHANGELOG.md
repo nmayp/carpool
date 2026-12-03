@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool serve --api anthropic --cache-system` adds native Anthropic prompt caching for repeated system
+  prompts while preserving model, content and generation settings. The proxy reports cache writes and reads
+  for regular and streaming Messages responses (`docs/SERVE.md`).
 - `carpool serve --upstream` defaults to Chat Completions passthrough, including native SSE, tool-call
   deltas and upstream errors. Stats show how many calls reported usage and cost. Set `--max-batch` above 1
   to enable grouping (`docs/SERVE.md`).

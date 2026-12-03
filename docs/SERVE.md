@@ -1,4 +1,4 @@
-# Chat Completions proxy (`carpool serve`)
+# LLM proxy (`carpool serve`)
 
 Point your OpenAI-compatible Chat Completions client at `carpool serve` to measure usage on your existing
 calls. By default it forwards each request body as sent, including the model, messages, tools and settings.
@@ -13,6 +13,29 @@ export OPENAI_BASE_URL=http://localhost:4020/v1      # your OpenAI client now go
 `--upstream` is any OpenAI-compatible base URL: a provider, a LiteLLM proxy, vLLM, Ollama's OpenAI endpoint.
 The caller's `Authorization` header is forwarded. `--backend <carpool spec>` uses any carpool backend
 instead (for example `claude-lean:claude-sonnet-5-5`).
+
+## Cache repeated Anthropic system prompts
+
+For native Anthropic SDKs and clients, point their base URL at carpool and enable provider prompt caching.
+
+```bash
+carpool serve --api anthropic --upstream https://api.anthropic.com/v1 --cache-system --log serve.jsonl
+export ANTHROPIC_BASE_URL=http://127.0.0.1:4020
+```
+
+carpool adds an ephemeral cache marker at the end of the system prompt. The model, tool definitions,
+system text, conversation history and generation settings stay the same. Anthropic generates a fresh
+response for each request and can charge a lower input price when it reads the same cached prefix.
+Applications that set their own cache policy keep it. The client's `x-api-key` or `Authorization` and
+Anthropic API headers are forwarded. Use `--upstream-key-env` to name an environment variable that
+provides a key to clients without provider credentials.
+
+This helps when calls share a sufficiently long system prompt and tool definitions within the provider's
+five-minute cache window. A cache write costs more than uncached input, so unique prefixes may cost more.
+Compare traffic with and without `--cache-system` using `upstream_cached_input_tokens` and
+`upstream_cache_write_tokens` in `/carpool/stats`. Apply your provider prices to the reported tokens to
+compare cost. `CARPOOL_KILL_SWITCH=1` bypasses carpool's cache marker.
+[Anthropic prompt caching documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
 
 ## Opt in to grouping
 
@@ -86,8 +109,8 @@ request is answered in, so measure on your own traffic (`carpool replay`) before
 
 ## Limits
 
-- **API coverage.** The proxy handles Chat Completions with a `Content-Length` request body. Other API
-  endpoints, including Responses, are outside this interface.
+- **API coverage.** OpenAI-compatible mode handles Chat Completions. Anthropic mode handles Messages and
+  Messages token counting. Both modes use a `Content-Length` request body.
 - **Added latency.** Each request can wait up to `--max-wait-ms`. The wait only pays off under concurrency;
   a request that ends up alone gains nothing.
 - **Multi-turn conversations and tool calls are never grouped.**

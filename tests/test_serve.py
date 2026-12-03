@@ -11,7 +11,7 @@ import pytest
 
 from carpool.mock_gateway import MockGateway
 from carpool.mockllm import MockLLM
-from carpool.serve import BackendUpstream, Carpooler, CarpoolServer, HTTPUpstream, group_key
+from carpool.serve import AnthropicUpstream, BackendUpstream, Carpooler, CarpoolServer, HTTPUpstream, group_key
 from carpool.types import Completion
 
 
@@ -169,7 +169,7 @@ def test_http_grouping_end_to_end_against_mock_gateway(tmp_path):
 
 
 @contextmanager
-def http_upstream(respond):
+def http_upstream(respond, upstream_type=HTTPUpstream, **options):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -184,7 +184,7 @@ def http_upstream(respond):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            yield HTTPUpstream(f"http://127.0.0.1:{server.server_port}/v1", timeout=4)
+            yield upstream_type(f"http://127.0.0.1:{server.server_port}/v1", timeout=4, **options)
         finally:
             server.shutdown()
             thread.join()
@@ -347,3 +347,106 @@ def test_backend_upstream_wraps_any_carpool_backend():
 
     code, body, _ = BackendUpstream(backend).chat(req("hi"))
     assert code == 200 and body["choices"][0]["message"]["content"] == "hello" and body["usage"]["cost"] == 0.001
+
+
+def test_native_anthropic_cache_preserves_requests_and_tracks_writes_and_hits():
+    system = [{"type": "text", "text": "Follow these instructions."},
+              {"type": "text", "text": "Shared reference material. " * 300}]
+    request = {"model": "claude-sonnet-5", "system": system, "max_tokens": 200,
+               "messages": [{"role": "user", "content": "What is the reference about?"}],
+               "tools": [{"name": "lookup", "input_schema": {"type": "object"}}],
+               "tool_choice": {"type": "auto"}, "temperature": 0}
+    upstream_requests = []
+    prefixes = set()
+    stream_payloads = []
+
+    def respond(handler, data):
+        sent = json.loads(data)
+        upstream_requests.append((sent, handler.headers))
+        prefix = json.dumps(sent["system"])
+        counters = {"input_tokens": 20, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
+        if "cache_control" in sent["system"][-1]:
+            field = "cache_read_input_tokens" if prefix in prefixes else "cache_creation_input_tokens"
+            counters[field] = 1600
+            prefixes.add(prefix)
+        else:
+            counters["input_tokens"] += 1600
+        content = {"type": "text", "text": "Reference material."}
+        if sent.get("stream"):
+            events = {
+                "message_start": {"message": {"model": sent["model"], "usage": {**counters, "output_tokens": 1}}},
+                "content_block_delta": {"index": 0, "delta": {"type": "text_delta", "text": content["text"]}},
+                "message_delta": {"delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 8}},
+                "message_stop": {},
+            }
+            payload = "".join(f"event: {event}\ndata: {json.dumps(dict(fields, type=event))}\n\n"
+                              for event, fields in events.items()).encode()
+            stream_payloads.append(payload)
+            mime = "text/event-stream"
+        else:
+            payload = json.dumps({"model": sent["model"], "content": [content],
+                                  "usage": {**counters, "output_tokens": 8}}).encode()
+            mime = "application/json"
+        handler.send_response(200)
+        handler.send_header("Content-Type", mime)
+        handler.send_header("Content-Length", str(len(payload)))
+        handler.end_headers()
+        handler.wfile.write(payload)
+
+    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, CarpoolServer(upstream) as proxy:
+        headers = {"Content-Type": "application/json", "X-Api-Key": "test-credential",
+                   "Anthropic-Version": "2023-06-01"}
+        url = proxy.url + "/messages"
+        with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(request).encode(),
+                                                           headers=headers), timeout=3) as response:
+            original = json.load(response)
+            assert original["usage"]["cache_creation_input_tokens"] == 1600
+        next_request = {**request, "stream": True,
+                        "messages": [{"role": "user", "content": "Summarize the reference."}]}
+        with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(next_request).encode(),
+                                                           headers=headers), timeout=3) as response:
+            stream = response.read()
+            assert response.headers.get_content_type() == "text/event-stream"
+        assert stream == stream_payloads[0]
+        assert original["content"][0]["text"].encode() in stream
+        stats = wait_for_calls(proxy.carpooler, 2)
+        assert stats["upstream_usage_calls"] == 2 and stats["upstream_output_tokens"] == 16
+        assert stats["upstream_input_tokens"] == 3240
+        assert stats["upstream_cache_write_tokens"] == stats["upstream_cached_input_tokens"] == 1600
+    for (forwarded, headers), original in zip(upstream_requests, [request, next_request]):
+        assert headers["anthropic-version"] == "2023-06-01" and headers["x-api-key"] == "test-credential"
+        assert forwarded["system"][-1].pop("cache_control") == {"type": "ephemeral"}
+        assert forwarded == original
+
+
+@pytest.mark.parametrize("mode", ["disabled", "existing", "kill-switch", "count-tokens", "plain-system"])
+def test_anthropic_cache_respects_existing_policy_and_only_changes_messages(mode, monkeypatch):
+    body = {"model": "claude-sonnet-5", "system": "Shared instructions.\n",
+            "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 50}
+    if mode == "existing":
+        body["messages"][0]["content"] = [{"type": "text", "text": "Hello",
+                                           "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
+    if mode == "kill-switch":
+        monkeypatch.setenv("CARPOOL_KILL_SWITCH", "1")
+    path = "/messages/count_tokens" if mode == "count-tokens" else "/messages"
+    raw = json.dumps(body, indent=2).encode()
+    received = []
+
+    def respond(handler, data):
+        received.append((handler.path, handler.headers["x-api-key"], data))
+        handler.send_response(200)
+        handler.send_header("Content-Length", "0")
+        handler.end_headers()
+
+    with http_upstream(respond, AnthropicUpstream, cache_system=mode != "disabled",
+                       api_key="fixture-key") as upstream, CarpoolServer(upstream) as proxy:
+        request = urllib.request.Request(proxy.url + path, data=raw, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=3) as response:
+            assert response.status == 200
+    [(upstream_path, key, data)] = received
+    assert upstream_path == "/v1" + path and key == "fixture-key"
+    if mode == "plain-system":
+        body["system"] = [{"type": "text", "text": body["system"], "cache_control": {"type": "ephemeral"}}]
+        assert json.loads(data) == body
+    else:
+        assert data == raw

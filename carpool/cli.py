@@ -497,12 +497,20 @@ def cmd_mock_gateway(a):
 
 
 def cmd_serve(a):
-    from .serve import BackendUpstream, Carpooler, HTTPUpstream, make_server
+    from .serve import AnthropicUpstream, BackendUpstream, Carpooler, HTTPUpstream, make_server
 
     if bool(a.upstream) == bool(a.backend):
         sys.exit("carpool serve: give exactly one of --upstream URL or --backend SPEC")
+    if a.api == "anthropic" and (not a.upstream or a.max_batch > 1):
+        sys.exit("carpool serve: --api anthropic requires --upstream and uses one request per call")
+    if a.cache_system and a.api != "anthropic":
+        sys.exit("carpool serve: --cache-system requires --api anthropic")
     if a.upstream:
-        up = HTTPUpstream(a.upstream, os.environ.get(a.upstream_key_env) if a.upstream_key_env else None)
+        key = os.environ.get(a.upstream_key_env) if a.upstream_key_env else None
+        if a.api == "anthropic":
+            up = AnthropicUpstream(a.upstream, key, cache_system=a.cache_system)
+        else:
+            up = HTTPUpstream(a.upstream, key)
     else:
         up = BackendUpstream(make_backend(a.backend))
     cp = Carpooler(up, max_batch=a.max_batch, max_wait_ms=a.max_wait_ms, log_path=a.log)
@@ -913,9 +921,11 @@ def main(argv=None):
     s.add_argument("--log", help="append a usage line per request here (for carpool audit)")
     s.set_defaults(fn=cmd_mock_gateway)
 
-    s = sub.add_parser("serve", help="proxy OpenAI-compatible Chat Completions with optional grouping")
-    s.add_argument("--upstream", help="OpenAI-compatible base URL, e.g. https://api.openai.com/v1 or a LiteLLM proxy")
-    s.add_argument("--upstream-key-env", help="env var with the upstream key (used when callers send no Authorization)")
+    s = sub.add_parser("serve", help="proxy Chat Completions or Anthropic Messages with optional cost savings")
+    s.add_argument("--upstream", help="upstream API base URL, e.g. https://api.openai.com/v1")
+    s.add_argument("--upstream-key-env", help="env var with the upstream key for clients without provider credentials")
+    s.add_argument("--api", choices=("openai", "anthropic"), default="openai", help="upstream API (default openai)")
+    s.add_argument("--cache-system", action="store_true", help="enable native system-prefix caching for Anthropic")
     s.add_argument("--backend", help="instead of --upstream: any carpool backend spec (e.g. claude-lean:<model>)")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=4020)

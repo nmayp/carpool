@@ -150,6 +150,9 @@ The OpenAI-compatible proxy forwards regular and streaming Chat Completions and 
 upstream reports it. Enable grouping with `--max-batch` greater than 1 to share concurrent, compatible per-item
 calls with checked answers and fallback. Works behind LiteLLM. [Proxy documentation](docs/SERVE.md)
 
+For Anthropic Messages, use `--api anthropic --cache-system` to reuse a repeated system prompt through
+the provider's prompt cache. [Setup and cache costs](docs/SERVE.md#cache-repeated-anthropic-system-prompts)
+
 ### Test cheaper configurations for chat, RAG and agents
 
 ```bash

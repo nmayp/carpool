@@ -1,4 +1,4 @@
-"""OpenAI-compatible Chat Completions passthrough with optional per-item grouping."""
+"""Streaming proxy with optional chat grouping and native Anthropic prompt caching."""
 from __future__ import annotations
 
 import hashlib
@@ -47,6 +47,10 @@ def _json_object(data: bytes) -> Optional[dict]:
     return value if isinstance(value, dict) else None
 
 
+def _optimizations_enabled() -> bool:
+    return os.environ.get("CARPOOL_KILL_SWITCH", "") in ("", "0")
+
+
 def _text(content: Any) -> Optional[str]:
     """Plain text of a message, or None if it has non-text parts (images, audio, files)."""
     if isinstance(content, str):
@@ -70,17 +74,21 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class HTTPUpstream:
     """An OpenAI-compatible endpoint (a provider, a LiteLLM proxy, a local server)."""
 
+    paths = ("/chat/completions",)
+    key_header = "authorization"
+    key_prefix = "Bearer "
+
     def __init__(self, base_url: str, api_key: Optional[str] = None, timeout: float = 600):
         self.base, self.key, self.timeout = base_url.rstrip("/"), api_key, timeout
         self._opener = urllib.request.build_opener(_NoRedirect())
 
-    def open_chat(self, data: bytes, headers, query: str = ""):
+    def open_request(self, path: str, data: bytes, headers, query: str = ""):
         # urllib sets the host and frames the body for the upstream connection.
         h = {k.lower(): v for k, v in _end_to_end_headers(headers)
              if k.lower() not in ("content-length", "expect", "host")}
-        if self.key and "authorization" not in h:
-            h["authorization"] = f"Bearer {self.key}"
-        req = urllib.request.Request(f"{self.base}/chat/completions{query}", data=data, headers=h, method="POST")
+        if self.key and "authorization" not in h and self.key_header not in h:
+            h[self.key_header] = self.key_prefix + self.key
+        req = urllib.request.Request(f"{self.base}{path}{query}", data=data, headers=h, method="POST")
         try:
             return self._opener.open(req, timeout=self.timeout)
         except urllib.error.HTTPError as e:
@@ -91,13 +99,63 @@ class HTTPUpstream:
         for k, v in (headers or {}).items():
             if k.lower() in ("authorization", "api-key", "x-api-key") or k.lower().startswith(("x-carpool", "openai-")):
                 h[k] = v
-        with self.open_chat(json.dumps(body).encode(), h) as r:
+        with self.open_request("/chat/completions", json.dumps(body).encode(), h) as r:
             try:
                 return r.status, json.loads(r.read()), dict(r.headers)
             except ValueError:
                 if 200 <= r.status < 300:
                     raise
                 return r.status, {"error": {"message": r.reason}}, dict(r.headers)
+
+
+def _has_cache_control(value) -> bool:
+    if isinstance(value, dict):
+        return "cache_control" in value or any(_has_cache_control(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_has_cache_control(item) for item in value)
+    return False
+
+
+def _cache_system_prefix(data: bytes) -> bytes:
+    body = _json_object(data)
+    if body is None or not isinstance(body.get("messages"), list) or not body["messages"]:
+        return data
+    system = body.get("system")
+    if isinstance(system, str) and system.strip():
+        system = [{"type": "text", "text": system}]
+    elif not (isinstance(system, list) and system and isinstance(system[-1], dict)
+              and system[-1].get("type") == "text" and isinstance(system[-1].get("text"), str)
+              and system[-1]["text"].strip()):
+        return data
+    try:
+        if _has_cache_control(body):
+            return data  # The application already chose its cache policy.
+        system[-1]["cache_control"] = {"type": "ephemeral"}
+        body["system"] = system
+        return json.dumps(body, allow_nan=False).encode()
+    except (ValueError, RecursionError):
+        return data
+
+
+class AnthropicUpstream(HTTPUpstream):
+    """Anthropic Messages with an optional cache breakpoint at the end of the system prompt."""
+
+    paths = ("/messages", "/messages/count_tokens")
+    key_header = "x-api-key"
+    key_prefix = ""
+
+    def __init__(self, base_url: str, api_key: Optional[str] = None, timeout: float = 600, *, cache_system=False):
+        super().__init__(base_url, api_key, timeout)
+        self.cache_system = cache_system
+
+    def open_request(self, path: str, data: bytes, headers, query: str = ""):
+        h = {name.lower(): value for name, value in headers.items()}
+        if (path == "/messages" and self.cache_system and _optimizations_enabled()
+                and h.get("content-encoding", "identity").lower() == "identity"
+                and h.get("content-type", "").partition(";")[0].strip().lower() == "application/json"
+                and not any(name in h for name in ("content-digest", "content-md5", "digest", "signature"))):
+            data = _cache_system_prefix(data)
+        return super().open_request(path, data, headers, query)
 
 
 class BackendUpstream:
@@ -163,7 +221,7 @@ def _reported_cost(value) -> Optional[float]:
 class _ResponseUsage:
     """Read usage from uncompressed JSON or SSE without buffering the relayed body."""
 
-    def __init__(self, response):
+    def __init__(self, response, *, anthropic=False):
         content_type = response.headers.get_content_type()
         self.stream = content_type == "text/event-stream"
         self.enabled = response.headers.get("content-encoding", "identity").lower() == "identity" and (
@@ -174,6 +232,7 @@ class _ResponseUsage:
         self.error = False
         self._buffer = bytearray()
         self._discard = False
+        self._anthropic_usage = {} if anthropic else None
 
     def feed(self, chunk: bytes) -> None:
         if not self.enabled:
@@ -215,6 +274,11 @@ class _ResponseUsage:
             return
         if payload.get("error") is not None:
             self.error = True
+        if self._anthropic_usage is not None and payload.get("type") == "message_start":
+            message = payload.get("message")
+            if not isinstance(message, dict):
+                return
+            payload = message
         if isinstance(payload.get("model"), str):
             self.model = payload["model"]
         usage = payload.get("usage")
@@ -223,6 +287,9 @@ class _ResponseUsage:
         cost = _reported_cost(usage.get("cost"))
         if cost is not None:
             self.cost = cost
+        if self._anthropic_usage is not None:
+            self._record_anthropic_usage(usage)
+            return
         inp, out = usage.get("prompt_tokens"), usage.get("completion_tokens")
         if type(inp) is not int or type(out) is not int or min(inp, out) < 0:
             return
@@ -232,6 +299,19 @@ class _ResponseUsage:
         self.completion = Completion(text="", input_tokens=inp, output_tokens=out, model=self.model,
                                      cached_input_tokens=cached if type(cached) is int and cached >= 0 else 0,
                                      cache_write_tokens=written if type(written) is int and written >= 0 else 0)
+
+    def _record_anthropic_usage(self, usage: dict) -> None:
+        totals = self._anthropic_usage
+        for key in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+            value = usage.get(key)
+            if type(value) is int and value >= 0:
+                totals[key] = value  # Anthropic deltas report cumulative counters.
+        if "input_tokens" in totals and "output_tokens" in totals:
+            cached = totals.get("cache_read_input_tokens", 0)
+            written = totals.get("cache_creation_input_tokens", 0)
+            self.completion = Completion(text="", input_tokens=totals["input_tokens"] + cached + written,
+                                         output_tokens=totals["output_tokens"], model=self.model,
+                                         cached_input_tokens=cached, cache_write_tokens=written)
 
 
 # ------------------------------------------------------------------- grouping
@@ -320,7 +400,7 @@ class Carpooler:
             return dict(self.stats)
 
     def _grouping_enabled(self) -> bool:
-        return self.max_batch > 1 and os.environ.get("CARPOOL_KILL_SWITCH", "") in ("", "0")
+        return self.max_batch > 1 and _optimizations_enabled()
 
     def handle(self, body: dict, headers: dict, *, allow_grouping: bool = True) -> tuple[int, dict, dict]:
         with self._lock:
@@ -489,9 +569,15 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
 
         def do_POST(self):
             path, separator, query = self.path.partition("?")
-            if path.rstrip("/") not in ("/v1/chat/completions", "/chat/completions"):
+            path = path.rstrip("/")
+            if path.startswith("/v1/"):
+                path = path[3:]
+            upstream = carpooler.up
+            paths = upstream.paths if isinstance(upstream, HTTPUpstream) else HTTPUpstream.paths
+            if path not in paths:
                 self.close_connection = True
-                return self._send(404, {"error": {"message": "carpool serve handles /v1/chat/completions"}})
+                endpoints = ", ".join("/v1" + endpoint for endpoint in paths)
+                return self._send(404, {"error": {"message": f"carpool serve handles {endpoints}"}})
             if self.headers.get("transfer-encoding"):
                 self.close_connection = True
                 return self._send(411, {"error": {"message": "carpool serve requires a Content-Length request"}})
@@ -507,13 +593,13 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
                 self.close_connection = True
                 return self._send(400, {"error": {"message": "incomplete request body"}})
             headers = dict(self.headers)
-            if isinstance(carpooler.up, HTTPUpstream):
-                if carpooler._grouping_enabled() and not separator:
+            if isinstance(upstream, HTTPUpstream):
+                if path == "/chat/completions" and carpooler._grouping_enabled() and not separator:
                     body = _json_object(data)
                     if body is not None and group_key(body, headers) is not None:
                         code, resp, h = carpooler.handle(body, headers)
                         return self._send(code, resp, h)
-                return self._relay(data, separator + query)
+                return self._relay(path, data, separator + query)
 
             body = _json_object(data)
             if body is None:
@@ -525,7 +611,7 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
             code, resp, h = carpooler.handle(body, headers)
             self._send(code, resp, h)
 
-        def _relay(self, data: bytes, query: str):
+        def _relay(self, path: str, data: bytes, query: str):
             started = time.perf_counter()
             usage = None
             status = "error"
@@ -534,14 +620,14 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
                 carpooler.stats["passthrough"] += 1
             try:
                 try:
-                    response = carpooler.up.open_chat(data, self.headers, query)
+                    response = carpooler.up.open_request(path, data, self.headers, query)
                 except (OSError, http.client.HTTPException) as exc:
                     reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
                     if isinstance(reason, TimeoutError):
                         return self._send(504, {"error": {"message": "carpool: upstream timed out"}})
                     return self._send(502, {"error": {"message": "carpool: could not reach upstream"}})
                 with response:
-                    usage = _ResponseUsage(response)
+                    usage = _ResponseUsage(response, anthropic=path == "/messages")
                     self._copy_response(response, usage)
                     status = "ok" if 200 <= response.status < 300 and not usage.error else "error"
             except (OSError, http.client.HTTPException):

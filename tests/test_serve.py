@@ -450,3 +450,77 @@ def test_anthropic_cache_respects_existing_policy_and_only_changes_messages(mode
         assert json.loads(data) == body
     else:
         assert data == raw
+
+
+def test_anthropic_sdk_can_stream_a_tool_call_then_submit_the_result(monkeypatch):
+    anthropic = pytest.importorskip("anthropic")
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    model = "claude-sonnet-5-5"
+    calls = []
+    reply_text = "The order has shipped."
+    tool = {"type": "tool_use", "id": "toolu_test", "name": "look_up_order", "input": {}}
+
+    def respond(handler, data):
+        sent = json.loads(data)
+        calls.append((handler.path, sent))
+        message = {"type": "message", "id": "msg_test", "role": "assistant", "model": model,
+                   "content": [], "stop_reason": None, "stop_sequence": None}
+        if handler.path == "/v1/messages/count_tokens":
+            mime, payload = "application/json", b'{"input_tokens":1600}'
+        elif sent.get("stream"):
+            message["usage"] = {"input_tokens": 30, "output_tokens": 1, "cache_creation_input_tokens": 1500}
+            events = [
+                ("message_start", {"message": message}),
+                ("content_block_start", {"index": 0, "content_block": tool}),
+                ("content_block_delta", {"index": 0, "delta": {"type": "input_json_delta",
+                                                               "partial_json": '{"order_id":"A123"}'}}),
+                ("content_block_stop", {"index": 0}),
+                ("message_delta", {"delta": {"stop_reason": "tool_use", "stop_sequence": None},
+                                   "usage": {"output_tokens": 15}}),
+                ("message_stop", {}),
+            ]
+            mime = "text/event-stream"
+            payload = "".join(f"event: {event}\ndata: {json.dumps(dict(fields, type=event))}\n\n"
+                              for event, fields in events).encode()
+        else:
+            message.update(content=[{"type": "text", "text": reply_text}], stop_reason="end_turn",
+                           usage={"input_tokens": 70, "output_tokens": 6, "cache_read_input_tokens": 1500})
+            mime, payload = "application/json", json.dumps(message).encode()
+        handler.send_response(200)
+        handler.send_header("Content-Type", mime)
+        handler.send_header("Content-Length", str(len(payload)))
+        handler.end_headers()
+        handler.wfile.write(payload)
+
+    tools = [{"name": "look_up_order", "description": "Retrieve an order's status.",
+              "input_schema": {"type": "object", "properties": {"order_id": {"type": "string"}},
+                               "required": ["order_id"]}}]
+    order_states = "\n".join(f"State {code:03d} is an internal processing stage. Quote the tool's status for that stage."
+                             for code in range(75))
+    system = f"Verify the order with the order tool before answering.\n\nOrder status guide\n{order_states}"
+    request = {"model": model, "system": system, "tools": tools}
+    messages = [{"role": "user", "content": "Where is order A123?"}]
+    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, CarpoolServer(upstream) as proxy:
+        base_url = proxy.url.removesuffix("/v1")
+        with anthropic.Anthropic(base_url=base_url, api_key="fixture-key", max_retries=0, timeout=3) as client:
+            counts = client.messages.count_tokens(**request, messages=messages)
+            assert counts.input_tokens == 1600
+            with client.messages.stream(**request, messages=messages, max_tokens=64) as stream:
+                first = stream.get_final_message()
+            [tool_call] = first.content
+            assert first.stop_reason == "tool_use" and tool_call.input == {"order_id": "A123"}
+            messages += [
+                {"role": "assistant", "content": [tool_call.model_dump(exclude_none=True)]},
+                {"role": "user", "content": [{"type": "tool_result", "tool_use_id": tool_call.id,
+                                               "content": "shipped"}]},
+            ]
+            final = client.messages.create(**request, messages=messages, max_tokens=64)
+            assert final.content[0].text == reply_text and final.usage.cache_read_input_tokens == 1500
+        stats = wait_for_calls(proxy.carpooler, 3)
+        assert stats["upstream_usage_calls"] == 2 and stats["upstream_output_tokens"] == 21
+        assert stats["upstream_cache_write_tokens"] == stats["upstream_cached_input_tokens"] == 1500
+    assert calls[0][0] == "/v1/messages/count_tokens" and calls[0][1]["system"] == system
+    expected_prefix = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+    assert calls[1][1]["system"] == calls[2][1]["system"] == expected_prefix
+    assert calls[1][1]["tools"] == calls[2][1]["tools"] == tools
+    assert calls[2][1]["messages"] == messages

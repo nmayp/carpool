@@ -18,8 +18,9 @@ instead (for example `claude-lean:claude-sonnet-5-5`).
 
 `--policies FILE` lets the same proxy apply a conversation plan or a checked extraction plan to a named
 workflow. It works with OpenAI Chat Completions and Responses, native Anthropic Messages, and the text
-backend adapter. Choose a plan evaluated for the model, client request shape, and workload you intend to run.
-Start at a small `rollout_pct` and use the original requests in the control arm when comparing savings and quality.
+backend adapter. By default the proxy forwards the original request when a configured plan lacks qualifying
+evidence. Set `trial: true` in a dedicated config to evaluate plans on your own workflows. Use `rollout_pct`
+to choose how much trial traffic can receive the plan.
 
 ```bash
 carpool serve --api anthropic --upstream https://api.anthropic.com/v1 --policies proxy-policies.json
@@ -33,12 +34,13 @@ The server reads the policy file at startup.
 
 ```json
 {
+  "trial": true,
   "default_workflow": "dev-review",
   "policies": {
     "dev-review": {
       "kind": "conversation",
       "model": "claude-sonnet-5-5",
-      "plan": "effort:low+cache",
+      "plan": "tool-context:0.65",
       "rollout_pct": 10
     },
     "invoice-extract": {
@@ -83,12 +85,24 @@ For focused code inspection, set a conversation policy to `"plan": "tool-context
 maximum fraction of each file result's original characters after excerpting. The policy matches the native
 tool-result ID with a preceding `Read(file_path=...)` or `read_file(path=...)` call. Excerpts keep exact
 numbered source lines and mark omitted ranges. Short files, partial reads, ambiguous queries, unsupported
-formats, and requests asking for the entire file retain their original content.
+formats, edits, and requests asking for the entire file retain their original content. A repeat read of the
+same file in one exchange returns the complete tool result.
+
+For native Anthropic Messages, the client must send `"thinking": {"type": "disabled"}` to use this policy.
+Thinking blocks can be signed against the exact conversation sent to Anthropic. The policy forwards sessions
+that use thinking or rely on the provider default with the complete original tool result.
 
 The policy applies to the current tool-return request. Later requests carry the history supplied by the
 client, which can include the full file and change cache reuse. Use representative code-inspection tasks
-to compare costs and correctness before increasing the rollout percentage. Refer to the capture guide for
-the native request format and paired checks. [Developer traffic benchmark](DEV-TRAFFIC.md)
+to compare costs and correctness before increasing the rollout percentage.
+
+In a config that omits `trial`, set `evidence` in the workflow to the path to its paired report, relative to
+the policy file. The proxy checks the report at startup. Automatic qualification currently applies to a
+standalone file-read policy on native Anthropic Messages with `output_config.effort` set to `medium`. The
+client's request must also explicitly disable thinking. The workflow name, model, provider URL, plan and
+file excerpt implementation must match. Use a report from
+a trusted benchmark on the workflow you plan to serve. Startup logs show the qualification outcome.
+[Developer workflow benchmark](DEV-TRAFFIC.md#compare-completed-developer-workflows)
 
 ## Cache repeated Anthropic system prompts
 

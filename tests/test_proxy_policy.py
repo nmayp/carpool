@@ -14,7 +14,7 @@ from test_serve import http_upstream, wait_for_calls
 
 def configured(tmp_path, **values):
     path = tmp_path / "policies.json"
-    path.write_text(json.dumps({"default_workflow": "dev", "policies": {"dev": {"model": "large", **values}}}))
+    path.write_text(json.dumps({"trial": True, "default_workflow": "dev", "policies": {"dev": {"model": "large", **values}}}))
     return ProxyPolicies(path)
 
 

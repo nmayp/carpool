@@ -146,9 +146,10 @@ carpool serve --upstream https://api.openai.com/v1 --port 4020
 export OPENAI_BASE_URL=http://localhost:4020/v1
 ```
 
-The proxy serves Chat Completions, Responses and Anthropic Messages, including streaming. Set `--policies`
-to deploy evaluated workload plans, including model or effort selection, context reduction and checked record
-processing. OpenAI-compatible mode works behind LiteLLM. [Proxy policies](docs/SERVE.md#deploy-an-optimization-policy)
+The proxy serves Chat Completions, Responses and Anthropic Messages, including streaming. It forwards the
+original request by default. Use `--policies` to trial workload plans and to enable a file-read policy backed
+by qualifying live results. OpenAI-compatible mode works behind LiteLLM.
+[Proxy policies](docs/SERVE.md#deploy-an-optimization-policy)
 
 For Anthropic Messages, use `--api anthropic --cache-system` to reuse a repeated system prompt through
 the provider's prompt cache. [Setup and cache costs](docs/SERVE.md#cache-repeated-anthropic-system-prompts)

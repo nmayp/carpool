@@ -28,8 +28,18 @@ def test_excerpt_retains_original_lines_and_full_matching_function():
     assert all(line in original for line in excerpt.split("\n") if not line.startswith("["))
 
 
+def test_excerpt_retains_relevant_helpers_across_functions():
+    code = ["def open_stream():", "    return 'transport streaming socket'", "",
+            "def emit_sse(stream):", "    return 'streaming SSE delivery'", "", *SOURCE.split("\n")[4:]]
+    numbered = "\n".join(f"{i}\t{line}" for i, line in enumerate(code, 1))
+    excerpt = excerpt_python_read(numbered, "Explain transport streaming and SSE delivery.", 0.65)
+    assert len(excerpt) < len(numbered)
+    assert "return 'transport streaming socket'" in excerpt
+    assert "return 'streaming SSE delivery'" in excerpt
+
+
 @pytest.mark.parametrize("value,query", [(NUMBERED, "Show every line"), (NUMBERED, "Read the file"), (SOURCE, QUERY),
-                                         ("2" + NUMBERED[1:], QUERY)])
+                                         ("2" + NUMBERED[1:], QUERY), (NUMBERED, "Fix streaming and SSE delivery.")])
 def test_excerpt_leaves_ambiguous_or_unrecognized_evidence_intact(value, query):
     assert excerpt_python_read(value, query, 0.65) == value
 
@@ -53,6 +63,8 @@ def test_native_tool_context_preserves_tool_links_stream_and_settings(path):
         result = last = {"type": "function_call_output", "call_id": "call1", "output": NUMBERED}
         field, value_key = "input", "output"
     request = {"model": "large", "stream": True, "tools": [{"name": "Read"}], field: [first, proposal, last]}
+    if path == MESSAGES:
+        request["thinking"] = {"type": "disabled"}
     policy = ProxyPolicy("dev", "large", "tool-context:0.65")
     output, cache = transform_conversation(path, request, policy)
     new_result = output[field][-1]["content"][0] if path == MESSAGES else output[field][-1]
@@ -62,6 +74,9 @@ def test_native_tool_context_preserves_tool_links_stream_and_settings(path):
     excerpt = new_result[value_key]
     assert len(excerpt) < len(NUMBERED) and "def emit_sse(stream)" in excerpt
     assert result[value_key] == NUMBERED and output["tools"] == request["tools"]
+    if path == MESSAGES:
+        default = {k: v for k, v in request.items() if k != "thinking"}
+        assert transform_conversation(path, default, policy) == (default, False)
 
 
 @pytest.mark.parametrize("variant", ["error", "wrong_id", "partial", "new_instruction"])
@@ -78,9 +93,21 @@ def test_tool_context_declines_unmatched_or_incomplete_reads(variant):
     last = [result]
     if variant == "new_instruction":
         last.append({"type": "text", "text": "Now read the whole file."})
-    request = {"model": "large", "messages": [{"role": "user", "content": QUERY},
+    request = {"model": "large", "thinking": {"type": "disabled"},
+               "messages": [{"role": "user", "content": QUERY},
                                                 {"role": "assistant", "content": [proposal]},
                                                 {"role": "user", "content": last}]}
+    assert transform_conversation(MESSAGES, request, ProxyPolicy("dev", "large", "tool-context")) == (request, False)
+
+
+def test_repeated_read_returns_complete_source():
+    calls = [{"role": "user", "content": QUERY}]
+    for identifier in ("call1", "call2"):
+        calls.extend([{"role": "assistant", "content": [{"type": "tool_use", "name": "Read", "id": identifier,
+                        "input": {"file_path": "src/transport.py"}}]},
+                      {"role": "user", "content": [{"type": "tool_result", "tool_use_id": identifier,
+                                                        "content": NUMBERED}]}])
+    request = {"model": "large", "messages": calls, "thinking": {"type": "disabled"}}
     assert transform_conversation(MESSAGES, request, ProxyPolicy("dev", "large", "tool-context")) == (request, False)
 
 

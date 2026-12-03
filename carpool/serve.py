@@ -734,7 +734,8 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
             if carpooler.policies is not None and _optimizations_enabled():
                 normalized = {k.lower(): v for k, v in headers.items()}
                 body = _json_object(data) if _can_rewrite(normalized) else None
-                policy = carpooler.policies.select(path, data, body, normalized) if body is not None else None
+                policy = (carpooler.policies.select(path, data, body, normalized, getattr(upstream, "base", None))
+                          if body is not None else None)
                 if policy is not None:
                     return self._apply_policy(path, data, separator + query, body, headers, policy)
             if isinstance(upstream, HTTPUpstream):

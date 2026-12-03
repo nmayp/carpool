@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool serve --policies` keeps the original request for plans without qualifying live evidence. Trial mode lets
+  developers compare a plan before enabling it. The paired developer workflow runner counts every model
+  call and checks task completion across both arms (`docs/DEV-TRAFFIC.md`).
 - The `tool-context` proxy policy can send exact, line-numbered excerpts from native Python file-read results
   for focused code inspection. It preserves tool IDs, the caller's cache markers and streaming settings.
 - `carpool serve --policies` deploys conversation and checked record plans across Chat Completions, Responses

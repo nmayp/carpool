@@ -15,6 +15,8 @@ _NUMBERED = re.compile(r" *([0-9]+)\t(.*)")
 _IDENTIFIER_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|_+")
 _PYTHON_PATH = re.compile(r"[\w./-]+\.py\b", re.I)
 _WHOLE_FILE = re.compile(r"\b(?:entire|whole|exhaustive(?:ly)?|every|all\s+(?:lines|functions|references|uses))\b", re.I)
+_EDIT = re.compile(r"\b(?:edit|modify|rewrite|patch|implement|refactor|replace|fix)\b", re.I)
+_NO_EDIT = re.compile(r"\b(?:do not|don['’]t|never)\s+(?:edit|modify|rewrite|patch|implement|refactor|replace|fix)\b", re.I)
 _GENERIC = stems("read reviewing repo repository checkout carpool public file path source code test testing cite relevant "
                  "describe coverage final answer report keep line find look edit inspect call tell show please python py "
                  "files lines calls your our you them not never only also all could should would must")
@@ -28,7 +30,8 @@ def _terms(text):
 
 def excerpt_python_read(value: str, query: str, ratio: float) -> str:
     """Keep all matches for discriminating query terms, nearby lines and original declarations."""
-    if not 1000 <= len(value) <= 200_000 or len(query) > 8192 or _WHOLE_FILE.search(query):
+    if (not 1000 <= len(value) <= 200_000 or len(query) > 8192 or _WHOLE_FILE.search(query)
+            or _EDIT.search(_NO_EDIT.sub("", query))):
         return value
     lines = value.split("\n")
     if not lines[-1]:
@@ -53,8 +56,7 @@ def excerpt_python_read(value: str, query: str, ratio: float) -> str:
     for i, terms in enumerate(indexed):
         if terms & anchors:
             include.update(range(max(0, i - 1), min(len(code), i + 2)))
-    best = None
-    best_score = (0, 0, 0)
+    relevant = []
     for node in ast.walk(tree):
         if not isinstance(node, _DECLARATIONS):
             continue
@@ -64,14 +66,17 @@ def excerpt_python_read(value: str, query: str, ratio: float) -> str:
         if isinstance(node, ast.ClassDef):
             continue
         found = set().union(*indexed[start:node.end_lineno]) & anchors
-        score = (len(found), len(_terms(node.name) & anchors), -(node.end_lineno - start))
-        if len(found) >= 2 and score > best_score:
-            best, best_score = (start, node.end_lineno), score
-    if best is None:
+        # A question can depend on behavior split across helpers. Preserve each function with
+        # multiple matching terms, and named functions where one matching term is in the signature.
+        if len(found) >= 2 or found & _terms(node.name):
+            relevant.append((start, node.end_lineno))
+    if not relevant:
         return value
-    include.update(range(*best))
+    for start, stop in relevant:
+        include.update(range(start, stop))
 
-    chunks = ["[Carpool file excerpt. Original line numbers are retained. Omitted lines are marked below.]"]
+    chunks = ["[Carpool file excerpt. Original line numbers are retained. Omitted lines are marked below. "
+              "Read this file again if the omitted lines are needed.]"]
     for kept, group in groupby(range(len(lines)), include.__contains__):
         indices = list(group)
         if kept:
@@ -147,6 +152,10 @@ def _calls_in_exchange(path, turns):
 
 def compact_tool_reads(path: str, body: dict, ratio: float) -> dict:
     """Rewrite supported recent read results only, preserving call IDs and provider metadata."""
+    # Anthropic can sign thinking blocks against the compacted request. The client can later
+    # replay those blocks with its original, longer context, which fails provider validation.
+    if path == "/messages" and body.get("thinking") != {"type": "disabled"}:
+        return body
     field = "input" if path == "/responses" else "messages"
     turns = body.get(field)
     if not isinstance(turns, list) or not turns or not all(isinstance(turn, dict) for turn in turns):
@@ -159,14 +168,15 @@ def compact_tool_reads(path: str, body: dict, ratio: float) -> dict:
             break
     else:
         return body
-    calls = list(_calls_in_exchange(path, turns[index + 1:]))
+    calls = [(identifier, _read_path(call, path)) for identifier, call in _calls_in_exchange(path, turns[index + 1:])]
+    reads = Counter(filename for _, filename in calls if filename is not None)
     out = None
     for pos, result in enumerate(tail):
         ref = result.get(id_key)
         if not isinstance(ref, str) or not ref or result.get("is_error"):
             continue
-        matches = [call for identifier, call in calls if identifier == ref]
-        if len(matches) != 1 or _read_path(matches[0], path) is None:
+        matches = [filename for identifier, filename in calls if identifier == ref]
+        if len(matches) != 1 or matches[0] is None or reads[matches[0]] != 1:
             continue
         value = result.get(value_key)
         text = _text(value)

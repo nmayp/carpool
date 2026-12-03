@@ -591,6 +591,9 @@ def cmd_serve(a):
     srv = make_server(cp, a.host, a.port)
     print(f"carpool serve on http://{a.host}:{srv.server_address[1]}/v1 -> {a.upstream or a.backend} "
           f"(max batch {a.max_batch}, max wait {a.max_wait_ms:g} ms). Ctrl-C stops it.", file=sys.stderr)
+    if policies is not None:
+        for workflow, status in policies.status.items():
+            print(f"{workflow}: {', '.join(status)}", file=sys.stderr)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

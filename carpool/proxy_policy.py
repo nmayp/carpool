@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from .compress import extractive, llmlingua
 from .convo import Conversation, apply_levers
+from .qualification import assessment, fingerprint
 from .read_context import compact_tool_reads
 from .replay import Plan, load_compiled_fn, parse_plan
 from .rollout import bucket
@@ -59,21 +60,54 @@ class ProxyPolicies:
         path = Path(path)
         config = json.loads(path.read_text(encoding="utf-8"))
         self.default = config.get("default_workflow")
-        self.policies = {name: _load_policy(name, values, path.parent) for name, values in config["policies"].items()}
+        self.trial = config.get("trial", False)
+        if type(self.trial) is not bool:
+            raise ValueError("trial must be a boolean")
+        self.policies = {name: _load_policy(name, values, path.parent, trial=self.trial)
+                         for name, values in config["policies"].items()}
         if self.default is not None and self.default not in self.policies:
             raise ValueError("default_workflow must name a configured policy")
+        self.verified = {}
+        self.status = {}
+        for name, policy in self.policies.items():
+            values = config["policies"][name]
+            filename = values.get("evidence")
+            reasons = ["trial enabled"] if self.trial else ["no qualifying live evidence"]
+            if not self.trial and filename:
+                try:
+                    result = json.loads((path.parent / filename).read_text(encoding="utf-8"))
+                    expected = fingerprint(name, policy.model, policy.plan, result["path"], result["upstream"])
+                    same_file_plan = (result.get("path") == MESSAGES and policy.kind == "conversation"
+                                      and policy.plan.partition(":")[0] == "tool-context"
+                                      and "+" not in policy.plan)
+                    if not same_file_plan or result.get("fingerprint") != expected:
+                        reasons = ["evidence does not match the deployed file-context policy"]
+                    else:
+                        passed, reasons, _ = assessment(result)
+                        if passed:
+                            self.verified[name] = (result["path"], result["upstream"].rstrip("/"))
+                except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                    reasons = ["evidence could not be verified"]
+            self.status[name] = reasons or ["live evidence qualified"]
 
-    def select(self, path: str, data: bytes, body: dict, headers: dict) -> Optional[ProxyPolicy]:
+    def select(self, path: str, data: bytes, body: dict, headers: dict, upstream: Optional[str] = None) -> Optional[ProxyPolicy]:
         if path not in GENERATION_PATHS:
             return None
         policy = self.policies.get(headers.get("x-carpool-workflow", self.default))
         if policy is None or not policy.enabled or body.get("model") != policy.model:
             return None
+        if not self.trial and self.verified.get(policy.name) != (path, (upstream or "").rstrip("/")):
+            return None
+        if not self.trial:
+            output = body.get("output_config")
+            if (not isinstance(output, dict) or output.get("effort") != "medium"
+                    or body.get("thinking") != {"type": "disabled"}):
+                return None
         key = headers.get("x-carpool-item-id") or hashlib.sha256(data).hexdigest()
         return policy if bucket(policy.name, key) < policy.rollout_pct else None
 
 
-def _load_policy(name, values, directory) -> ProxyPolicy:
+def _load_policy(name, values, directory, *, trial=True) -> ProxyPolicy:
     p = ProxyPolicy(name, values["model"], values["plan"], kind=values.get("kind", "conversation"),
                     rollout_pct=values.get("rollout_pct", 100), enabled=values.get("enabled", True),
                     models=values.get("models", {}), cache_key=values.get("cache_key"))
@@ -105,6 +139,8 @@ def _load_policy(name, values, directory) -> ProxyPolicy:
 
     if p.kind != "records":
         raise ValueError(f"{name}: kind must be conversation or records")
+    if not trial:
+        return p  # No native record plan qualifies under the current developer-workflow report.
     p.records = parse_plan(p.plan)
     if p.records.batch:
         raise ValueError(f"{name}: provider Batch APIs use `carpool rollout run` with a batch backend")

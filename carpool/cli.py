@@ -686,6 +686,7 @@ def cmd_levers(a):
     load_plugins(a.levers)
     for lv in available():
         print(f"{lv.kind:12s} {lv.name:14s} {'built-in' if lv.builtin else 'plugin  '}  {lv.help}")
+    print("proxy        tool-context   built-in  keep query-relevant excerpts from native Python file reads")
 
 
 def cmd_judge_calibrate(a):

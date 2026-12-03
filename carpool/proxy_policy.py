@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from .compress import extractive, llmlingua
 from .convo import Conversation, apply_levers
+from .read_context import compact_tool_reads
 from .replay import Plan, load_compiled_fn, parse_plan
 from .rollout import bucket
 from .types import CachedPrompt
@@ -20,7 +21,7 @@ CHAT = "/chat/completions"
 MESSAGES = "/messages"
 RESPONSES = "/responses"
 GENERATION_PATHS = (CHAT, MESSAGES, RESPONSES)
-CONVERSATION_LEVERS = {"model", "effort", "cache", "trim-system", "compress-context", "history"}
+CONVERSATION_LEVERS = {"model", "effort", "cache", "trim-system", "compress-context", "history", "tool-context"}
 TEXT_LEVERS = {"trim-system", "compress-context", "history"}
 ANSWER_SCHEMA = {"type": "object", "properties": {"answer": {"type": "string", "minLength": 1}},
                  "required": ["answer"], "additionalProperties": False}
@@ -98,7 +99,8 @@ def _load_policy(name, values, directory) -> ProxyPolicy:
                 raise ValueError(f"{name}: compress-context needs opening and closing context_tags")
             p.context_tags = tuple(tags)
         # Validate arguments through the same command implementation used during replay.
-        apply_levers(p.plan, Conversation("", [{"role": "user", "content": ""}], context=[""]))
+        base, _ = _split_tool_policy(p.plan)
+        apply_levers(base, Conversation("", [{"role": "user", "content": ""}], context=[""]))
         return p
 
     if p.kind != "records":
@@ -232,11 +234,28 @@ def _tool_links_closed(path, turns):
     return True
 
 
+def _split_tool_policy(plan):
+    parts = []
+    ratio = None
+    for part in plan.split("+"):
+        name, _, arg = part.partition(":")
+        if name != "tool-context":
+            parts.append(part)
+            continue
+        if ratio is not None:
+            raise ValueError("a conversation plan can contain one tool-context lever")
+        ratio = float(arg or 0.65)
+        if not 0 < ratio < 1:
+            raise ValueError("tool-context ratio must be between 0 and 1")
+    return "+".join(parts) or "baseline", ratio
+
+
 def transform_conversation(path, body, policy):
     """Apply an enabled conversation plan while retaining native wire format."""
     if policy.plan == "baseline" or _has_state(body):
         return body, False
-    names = {part.partition(":")[0] for part in policy.plan.split("+")}
+    plan, tool_ratio = _split_tool_policy(policy.plan)
+    names = {part.partition(":")[0] for part in plan.split("+")}
     system, messages, context = "", [{"role": "user", "content": ""}], []
     view, tagged, exchanges = None, None, None
     if names & TEXT_LEVERS:
@@ -260,7 +279,7 @@ def transform_conversation(path, body, policy):
             tagged = before, start, end, after
             context = [inside]
             messages[-1]["content"] = before + after
-    ctx = apply_levers(policy.plan, Conversation("", messages, system, context))
+    ctx = apply_levers(plan, Conversation("", messages, system, context))
     out = dict(body)
     if ctx.backend != "primary":
         out["model"] = policy.models[ctx.backend]
@@ -296,6 +315,8 @@ def transform_conversation(path, body, policy):
         out["input" if path == RESPONSES else "messages"] = turns
     if ctx.cache and path != MESSAGES and policy.cache_key:
         out.setdefault("prompt_cache_key", policy.cache_key)
+    if tool_ratio is not None:
+        out = compact_tool_reads(path, out, tool_ratio)
     return out, ctx.cache and path == MESSAGES
 
 

@@ -58,6 +58,7 @@ The server reads the policy file at startup.
 | Native chat, tool calls and streams | `model:<alias>` and `effort:<level>` use the provider's own fields. `cache` adds an Anthropic system cache marker when the caller has no cache policy. On OpenAI-compatible endpoints set `cache_key` in the policy to use the provider's `prompt_cache_key`. |
 | Conversation history | `history:<k>` keeps the current exchange and the previous k exchanges. For supported tool protocols, an exchange includes tool calls and their results. Server-held conversation state passes through. |
 | System text and RAG | `trim-system:<n>` or `trim-system:file=<path>` applies to readable system text. `compress-context:<ratio>` applies to the passage between the configured `context_tags` in the final user turn. |
+| Native file-read results | `tool-context:<ratio>` applies to numbered, complete Python reads in the current tool-return request. It keeps matching source lines, their line numbers, nearby context and declarations. The original tool-call IDs, cache markers and streaming settings are preserved. |
 | Independent records | `grouped`, `dedup`, `cache`, `compiled`, `compress`, `routed`, `routed:threshold`, `routed:agree`, `shots` and named `backend` levers run through the same checked extraction planner as replay. This entry point accepts non-streaming requests matching the workload's instructions and JSON schema. The one-field `answer` contract also supports plain text. Responses must specify `store: false` for local or grouped answers. |
 | Asynchronous provider Batch API | `carpool extract --plan ...+batch` or `carpool rollout run` with a `+batch` policy uses `--batch-backend`. Batch jobs can outlive a synchronous HTTP request. |
 
@@ -75,6 +76,19 @@ cannot support its plan follows the regular passthrough. Conversation edits can 
 comparison on the intended workflow, including actual tool results for agent traffic.
 
 Policies define their own grouping and caching. The standalone flags below are for use without a policy file.
+
+### Reduce file-read context
+
+For focused code inspection, set a conversation policy to `"plan": "tool-context:0.65"`. The ratio sets the
+maximum fraction of each file result's original characters after excerpting. The policy matches the native
+tool-result ID with a preceding `Read(file_path=...)` or `read_file(path=...)` call. Excerpts keep exact
+numbered source lines and mark omitted ranges. Short files, partial reads, ambiguous queries, unsupported
+formats, and requests asking for the entire file retain their original content.
+
+The policy applies to the current tool-return request. Later requests carry the history supplied by the
+client, which can include the full file and change cache reuse. Use representative code-inspection tasks
+to compare costs and correctness before increasing the rollout percentage. Refer to the capture guide for
+the native request format and paired checks. [Developer traffic benchmark](DEV-TRAFFIC.md)
 
 ## Cache repeated Anthropic system prompts
 

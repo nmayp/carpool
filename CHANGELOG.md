@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The `tool-context` proxy policy can send exact, line-numbered excerpts from native Python file-read results
+  for focused code inspection. It preserves tool IDs, the caller's cache markers and streaming settings.
 - `carpool serve --policies` deploys conversation and checked record plans across Chat Completions, Responses
   and Messages. The proxy preserves native streams and tool payloads and falls back to the original request
   when a record plan cannot validate an answer (`docs/SERVE.md`).

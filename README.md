@@ -139,16 +139,16 @@ results = invoice.map(docs)       # grouped, validated, retried; None where unre
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
 
-### Send Chat Completions through carpool
+### Send LLM requests through carpool
 
 ```bash
 carpool serve --upstream https://api.openai.com/v1 --port 4020
 export OPENAI_BASE_URL=http://localhost:4020/v1
 ```
 
-The OpenAI-compatible proxy forwards regular and streaming Chat Completions and records usage when the
-upstream reports it. Enable grouping with `--max-batch` greater than 1 to share concurrent, compatible per-item
-calls with checked answers and fallback. Works behind LiteLLM. [Proxy documentation](docs/SERVE.md)
+The proxy serves Chat Completions, Responses and Anthropic Messages, including streaming. Set `--policies`
+to deploy evaluated workload plans, including model or effort selection, context reduction and checked record
+processing. OpenAI-compatible mode works behind LiteLLM. [Proxy policies](docs/SERVE.md#deploy-an-optimization-policy)
 
 For Anthropic Messages, use `--api anthropic --cache-system` to reuse a repeated system prompt through
 the provider's prompt cache. [Setup and cache costs](docs/SERVE.md#cache-repeated-anthropic-system-prompts)

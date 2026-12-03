@@ -1,6 +1,6 @@
 # LLM proxy (`carpool serve`)
 
-Point your OpenAI-compatible Chat Completions client at `carpool serve` to measure usage on your existing
+Point your OpenAI-compatible Chat Completions or Responses client at `carpool serve` to measure usage on your existing
 calls. By default it forwards each request body as sent, including the model, messages, tools and settings.
 It relays upstream responses and errors, and forwards server-sent events as they arrive, including tool call
 deltas and usage events.
@@ -13,6 +13,68 @@ export OPENAI_BASE_URL=http://localhost:4020/v1      # your OpenAI client now go
 `--upstream` is any OpenAI-compatible base URL: a provider, a LiteLLM proxy, vLLM, Ollama's OpenAI endpoint.
 The caller's `Authorization` header is forwarded. `--backend <carpool spec>` uses any carpool backend
 instead (for example `claude-lean:claude-sonnet-5-5`).
+
+## Deploy an optimization policy
+
+`--policies FILE` lets the same proxy apply a conversation plan or a checked extraction plan to a named
+workflow. It works with OpenAI Chat Completions and Responses, native Anthropic Messages, and the text
+backend adapter. Choose a plan evaluated for the model, client request shape, and workload you intend to run.
+Start at a small `rollout_pct` and use the original requests in the control arm when comparing savings and quality.
+
+```bash
+carpool serve --api anthropic --upstream https://api.anthropic.com/v1 --policies proxy-policies.json
+```
+
+Set `x-carpool-workflow` in your client's default headers, or set `default_workflow` in the proxy file for
+clients configured solely through a base URL. Each policy matches the caller's `model`. The optional
+`x-carpool-item-id` header makes the rollout split stable for a workload item. By default the split is based
+on the request body. `enabled: false` disables one policy, and `CARPOOL_KILL_SWITCH=1` disables all policies.
+The server reads the policy file at startup.
+
+```json
+{
+  "default_workflow": "dev-review",
+  "policies": {
+    "dev-review": {
+      "kind": "conversation",
+      "model": "claude-sonnet-5-5",
+      "plan": "effort:low+cache",
+      "rollout_pct": 10
+    },
+    "invoice-extract": {
+      "kind": "records",
+      "model": "claude-sonnet-5-5",
+      "workload": "invoices/workload.json",
+      "plan": "grouped:k=8,retries=1+dedup+cache+compiled",
+      "compiled": "invoices/solve.py",
+      "rollout_pct": 10
+    }
+  }
+}
+```
+
+| Request | Applicable plans |
+|---|---|
+| Native chat, tool calls and streams | `model:<alias>` and `effort:<level>` use the provider's own fields. `cache` adds an Anthropic system cache marker when the caller has no cache policy. On OpenAI-compatible endpoints set `cache_key` in the policy to use the provider's `prompt_cache_key`. |
+| Conversation history | `history:<k>` keeps the current exchange and the previous k exchanges. For supported tool protocols, an exchange includes tool calls and their results. Server-held conversation state passes through. |
+| System text and RAG | `trim-system:<n>` or `trim-system:file=<path>` applies to readable system text. `compress-context:<ratio>` applies to the passage between the configured `context_tags` in the final user turn. |
+| Independent records | `grouped`, `dedup`, `cache`, `compiled`, `compress`, `routed`, `routed:threshold`, `routed:agree`, `shots` and named `backend` levers run through the same checked extraction planner as replay. This entry point accepts non-streaming requests matching the workload's instructions and JSON schema. The one-field `answer` contract also supports plain text. Responses must specify `store: false` for local or grouped answers. |
+| Asynchronous provider Batch API | `carpool extract --plan ...+batch` or `carpool rollout run` with a `+batch` policy uses `--batch-backend`. Batch jobs can outlive a synchronous HTTP request. |
+
+Map aliases in `models`, such as `{"cheap": "claude-haiku-5-5"}`. With `--backend`, mapping values are
+Carpool backend specs and effort changes depend on that backend's support. Paths for workloads and compiled
+code are relative to the policy file. Use trusted compiled code and use a tuning-only records file for
+`shots`. Set `compressor` to `extractive` or `llmlingua` and `compress_ratio` as measured. For calibrated record
+plans supply `threshold` for `routed:threshold` or `calibrated_k` for `grouped:k=auto`. `queue_size` controls
+how many matching requests can share the same record run, including deduplication for `direct+dedup`.
+
+A failed record check falls back to the original request. Successful synthesized record answers carry
+`x-carpool-route`; their usage is allocated across the model-backed answers. `GET /carpool/stats` and the usage
+log count the actual model calls. An unmatched request, a request in the control arm, or a request whose shape
+cannot support its plan follows the regular passthrough. Conversation edits can affect quality and need a
+comparison on the intended workflow, including actual tool results for agent traffic.
+
+Policies define their own grouping and caching. The standalone flags below are for use without a policy file.
 
 ## Cache repeated Anthropic system prompts
 
@@ -90,7 +152,7 @@ everything through.
   records reported input, output and cache tokens and reported cost. Use `upstream_usage_calls` and
   `upstream_costed_calls` to see which share of calls the totals cover. For streaming, set
   `stream_options.include_usage` in the client if supported by your upstream. Usage metering reads
-  uncompressed JSON responses and SSE events up to 1 MiB each. `--log` writes JSONL for `carpool audit`
+  identity or gzip JSON responses and SSE events up to 1 MiB each. `--log` writes JSONL for `carpool audit`
   without storing prompts, responses or credentials. Set `x-carpool-workflow` to label a workflow.
 
 ## Measured
@@ -109,8 +171,8 @@ request is answered in, so measure on your own traffic (`carpool replay`) before
 
 ## Limits
 
-- **API coverage.** OpenAI-compatible mode handles Chat Completions. Anthropic mode handles Messages and
-  Messages token counting. Both modes use a `Content-Length` request body.
+- **API coverage.** OpenAI-compatible mode handles Chat Completions and Responses generation. Anthropic mode
+  handles Messages and Messages token counting. Both modes use a `Content-Length` request body.
 - **Added latency.** Each request can wait up to `--max-wait-ms`. The wait only pays off under concurrency;
   a request that ends up alone gains nothing.
 - **Multi-turn conversations and tool calls are never grouped.**

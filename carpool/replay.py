@@ -693,7 +693,7 @@ def mock_backends(w: Workload, profile: Optional[dict] = None, sleep: bool = Fal
                               "hard_records": len(hard), "batch_queue_delay_s": batch_delay, "sleep": sleep})
 
 
-def load_compiled_fn(path: str, fn: str = "solve") -> Callable[[Record], Optional[dict]]:
+def load_compiled_fn(path: str, fn: str = "solve", *, memoize: bool = True) -> Callable[[Record], Optional[dict]]:
     """A compiled file's function, called on a record's text, run in carpool.compile's subprocess runner.
     Answers are cached per text, so the subprocess starts once per distinct batch."""
     from .compile import run_code
@@ -701,26 +701,27 @@ def load_compiled_fn(path: str, fn: str = "solve") -> Callable[[Record], Optiona
     code = Path(path).read_text()
     cache: dict[str, Any] = {}
 
+    def decode(out):
+        if isinstance(out, str):
+            try:
+                out = json.loads(out)
+            except json.JSONDecodeError:
+                return None
+        return out if isinstance(out, dict) else None
+
     def solve(rec: Record):
+        if not memoize:
+            return decode(run_code(code, fn, [rec.text])[0])
         if rec.text not in cache:
-            out = run_code(code, fn, [rec.text])[0]
-            if isinstance(out, str):
-                try:
-                    out = json.loads(out)
-                except json.JSONDecodeError:
-                    out = None
-            cache[rec.text] = out if isinstance(out, dict) else None
+            cache[rec.text] = decode(run_code(code, fn, [rec.text])[0])
         return cache[rec.text]
 
     def prime(records: list[Record]) -> None:
+        if not memoize:
+            return
         todo = [r.text for r in records if r.text not in cache]
         for t, o in zip(todo, run_code(code, fn, todo) if todo else []):
-            if isinstance(o, str):
-                try:
-                    o = json.loads(o)
-                except json.JSONDecodeError:
-                    o = None
-            cache[t] = o if isinstance(o, dict) else None
+            cache[t] = decode(o)
 
     solve.prime = prime  # type: ignore[attr-defined]
     return solve

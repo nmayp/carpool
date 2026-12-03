@@ -12,16 +12,18 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Optional
 
 from .extract import Record, extract
+from .proxy_policy import (ANSWER_SCHEMA, CHAT, MESSAGES, RESPONSES, native_record_response, record_input,
+                           record_request, record_text, transform_conversation)
+from .replay import Backends, run_plan
 from .types import CachedPrompt, Completion
 
-ANSWER_SCHEMA = {"type": "object", "properties": {"answer": {"type": "string", "minLength": 1}},
-                 "required": ["answer"], "additionalProperties": False}
 DEFAULT_INSTRUCTIONS = "Answer each request below on its own, exactly as you would if it were the only one."
 SAMPLING = ("temperature", "top_p", "presence_penalty", "frequency_penalty", "seed", "stop", "reasoning_effort")
 NOT_GROUPABLE = ("tools", "functions", "tool_choice", "function_call", "logprobs", "top_logprobs", "audio",
@@ -51,6 +53,13 @@ def _optimizations_enabled() -> bool:
     return os.environ.get("CARPOOL_KILL_SWITCH", "") in ("", "0")
 
 
+def _can_rewrite(headers) -> bool:
+    return (headers.get("content-encoding", "identity").lower() == "identity"
+            and headers.get("content-type", "").partition(";")[0].strip().lower() == "application/json"
+            and not any(name in headers for name in ("content-digest", "content-md5", "digest", "signature",
+                                                     "signature-input", "idempotency-key", "x-idempotency-key")))
+
+
 def _text(content: Any) -> Optional[str]:
     """Plain text of a message, or None if it has non-text parts (images, audio, files)."""
     if isinstance(content, str):
@@ -74,7 +83,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class HTTPUpstream:
     """An OpenAI-compatible endpoint (a provider, a LiteLLM proxy, a local server)."""
 
-    paths = ("/chat/completions",)
+    paths = (CHAT, RESPONSES)
     key_header = "authorization"
     key_prefix = "Bearer "
 
@@ -151,9 +160,7 @@ class AnthropicUpstream(HTTPUpstream):
     def open_request(self, path: str, data: bytes, headers, query: str = ""):
         h = {name.lower(): value for name, value in headers.items()}
         if (path == "/messages" and self.cache_system and _optimizations_enabled()
-                and h.get("content-encoding", "identity").lower() == "identity"
-                and h.get("content-type", "").partition(";")[0].strip().lower() == "application/json"
-                and not any(name in h for name in ("content-digest", "content-md5", "digest", "signature"))):
+                and _can_rewrite(h)):
             data = _cache_system_prefix(data)
         return super().open_request(path, data, headers, query)
 
@@ -161,8 +168,9 @@ class AnthropicUpstream(HTTPUpstream):
 class BackendUpstream:
     """Any carpool backend (a callable prompt -> Completion) behind the same interface, e.g. Claude Code."""
 
-    def __init__(self, backend: Callable):
+    def __init__(self, backend: Callable, spec: Optional[str] = None):
         self.backend = backend
+        self.spec = spec
 
     def chat(self, body: dict, headers: Optional[dict] = None) -> tuple[int, dict, dict]:
         msgs = body.get("messages") or []
@@ -221,22 +229,34 @@ def _reported_cost(value) -> Optional[float]:
 class _ResponseUsage:
     """Read usage from uncompressed JSON or SSE without buffering the relayed body."""
 
-    def __init__(self, response, *, anthropic=False):
+    def __init__(self, response, *, path=CHAT):
         content_type = response.headers.get_content_type()
         self.stream = content_type == "text/event-stream"
-        self.enabled = response.headers.get("content-encoding", "identity").lower() == "identity" and (
+        encoding = response.headers.get("content-encoding", "identity").lower()
+        self.enabled = encoding in ("identity", "gzip") and (
             self.stream or content_type == "application/json" or content_type.endswith("+json"))
+        self._gzip = zlib.decompressobj(16 + zlib.MAX_WBITS) if self.enabled and encoding == "gzip" else None
         self.cost = _reported_cost(response.headers.get("x-litellm-response-cost"))
         self.completion = None
         self.model = ""
         self.error = False
         self._buffer = bytearray()
         self._discard = False
-        self._anthropic_usage = {} if anthropic else None
+        self.path = path
+        self._anthropic_usage = {} if path == MESSAGES else None
 
     def feed(self, chunk: bytes) -> None:
         if not self.enabled:
             return
+        if self._gzip is not None:
+            try:
+                chunk = self._gzip.decompress(chunk, USAGE_LIMIT + 1)
+            except zlib.error:
+                self.enabled = False
+                return
+            if len(chunk) > USAGE_LIMIT or self._gzip.unconsumed_tail:
+                self.enabled = False
+                return
         if not self.stream:
             if len(self._buffer) + len(chunk) > USAGE_LIMIT:
                 self._buffer.clear()
@@ -274,6 +294,9 @@ class _ResponseUsage:
             return
         if payload.get("error") is not None:
             self.error = True
+        if self.path == RESPONSES and isinstance(payload.get("response"), dict):
+            self.error |= payload.get("type") == "response.failed"
+            payload = payload["response"]
         if self._anthropic_usage is not None and payload.get("type") == "message_start":
             message = payload.get("message")
             if not isinstance(message, dict):
@@ -290,10 +313,14 @@ class _ResponseUsage:
         if self._anthropic_usage is not None:
             self._record_anthropic_usage(usage)
             return
-        inp, out = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        if self.path == RESPONSES:
+            inp, out = usage.get("input_tokens"), usage.get("output_tokens")
+            details = usage.get("input_tokens_details")
+        else:
+            inp, out = usage.get("prompt_tokens"), usage.get("completion_tokens")
+            details = usage.get("prompt_tokens_details")
         if type(inp) is not int or type(out) is not int or min(inp, out) < 0:
             return
-        details = usage.get("prompt_tokens_details")
         cached = details.get("cached_tokens") if isinstance(details, dict) else None
         written = usage.get("cache_creation_input_tokens")
         self.completion = Completion(text="", input_tokens=inp, output_tokens=out, model=self.model,
@@ -324,6 +351,7 @@ class Pending:
     status: int = 0
     response: dict = field(default_factory=dict)
     resp_headers: dict = field(default_factory=dict)
+    plain_text: bool = False
 
 
 @dataclass
@@ -335,6 +363,9 @@ class Bucket:
     sampling: dict
     items: list = field(default_factory=list)
     first: float = field(default_factory=time.monotonic)
+    policy: Any = None
+    path: str = CHAT
+    query: str = ""
 
 
 def group_key(body: dict, headers: dict) -> Optional[tuple]:
@@ -380,14 +411,18 @@ def group_key(body: dict, headers: dict) -> Optional[tuple]:
 
 class Carpooler:
     def __init__(self, upstream, *, max_batch: int = 1, max_wait_ms: float = 200, log_path: Optional[str] = None,
-                 workers: int = 16):
+                 workers: int = 16, policies=None):
+        if policies is not None and (max_batch > 1 or getattr(upstream, "cache_system", False)):
+            raise ValueError("a policy-managed proxy sets grouping and caching in its policies")
         self.up, self.max_batch, self.max_wait = upstream, max(1, max_batch), max_wait_ms / 1000
         self.log_path = log_path
+        self.policies = policies
         self._lock = threading.Lock()
         self._buckets: dict[str, Bucket] = {}
         self._pool = ThreadPoolExecutor(workers)
         self._stop = threading.Event()
         self.stats = {"requests": 0, "grouped_items": 0, "groups": 0, "fallbacks": 0, "passthrough": 0,
+                      "policy_requests": 0,
                       "upstream_calls": 0, "upstream_input_tokens": 0, "upstream_output_tokens": 0,
                       "upstream_cached_input_tokens": 0, "upstream_cache_write_tokens": 0,
                       "upstream_usage_calls": 0, "upstream_costed_calls": 0, "upstream_cost_usd": 0.0}
@@ -410,16 +445,30 @@ class Carpooler:
             return self._passthrough(body, headers, "passthrough")
         key, model, system, schema, sampling, text = g
         p = Pending(body, headers, text)
+        return self._queue(p, Bucket(key, model, system, schema, sampling), self.max_batch)
+
+    def handle_record(self, path, query, body, headers, policy, item):
+        # Partition by the complete provider context and generation settings. In particular, never combine
+        # callers from different projects even when they send requests with the same model and prompt.
+        scope_headers = {k: v for k, v in _end_to_end_headers(headers)
+                         if k.lower() not in {"content-length", "x-carpool-item-id"}}
+        options = {k: v for k, v in body.items() if k not in {"messages", "input", "system", "instructions"}}
+        scope = json.dumps([path, query, policy.name, scope_headers, options], sort_keys=True)
+        key = hashlib.sha256(scope.encode()).hexdigest()
+        text, plain = item
+        pending = Pending(body, headers, text, plain_text=plain)
+        new = Bucket(key, policy.model, "", None, {}, policy=policy, path=path, query=query)
+        return self._queue(pending, new, policy.queue_size)
+
+    def _queue(self, p, new, size):
         flush = None
         with self._lock:
-            b = self._buckets.get(key)
-            if b is None:
-                b = self._buckets[key] = Bucket(key, model, system, schema, sampling)
+            b = self._buckets.setdefault(new.key, new)
             b.items.append(p)
-            if len(b.items) >= self.max_batch:
-                flush = self._buckets.pop(key)
+            if len(b.items) >= size:
+                flush = self._buckets.pop(new.key)
         if flush:
-            self._pool.submit(self._run, flush)
+            self._pool.submit(self._finish, flush)
         if not p.done.wait(timeout=900):
             return 504, {"error": {"message": "carpool: timed out waiting for the grouped call"}}, {}
         return p.status, p.response, p.resp_headers
@@ -433,8 +482,21 @@ class Carpooler:
                     if now - b.first >= self.max_wait:
                         due.append(self._buckets.pop(k))
             for b in due:
-                self._pool.submit(self._run, b)
+                self._pool.submit(self._finish, b)
             time.sleep(0.005)
+
+    def _finish(self, batch):
+        if batch.policy is None:
+            self._run(batch)
+            return
+        try:
+            if _optimizations_enabled():
+                self._run_policy(batch)
+        except Exception:  # Fail open to the original request when a plan or plugin fails.
+            logging.getLogger(__name__).warning("proxy record plan failed")
+        finally:
+            for item in batch.items:
+                item.done.set()
 
     def close(self) -> None:
         self._stop.set()
@@ -476,11 +538,12 @@ class Carpooler:
         except OSError:
             logging.getLogger(__name__).warning("could not write carpool usage log")
 
-    def _passthrough(self, body: dict, headers: dict, kind: str) -> tuple[int, dict, dict]:
+    def _passthrough(self, body: dict, headers: dict, kind: str, *, upstream=None) -> tuple[int, dict, dict]:
         t0 = time.perf_counter()
-        status, resp, rh = self.up.chat(body, headers)
+        status, resp, rh = (upstream or self.up).chat(body, headers)
         with self._lock:
-            self.stats["passthrough" if kind == "passthrough" else "fallbacks"] += 1
+            counter = {"policy": "policy_requests", "fallback": "fallbacks"}.get(kind, "passthrough")
+            self.stats[counter] += 1
         c = None
         if status == 200:
             try:
@@ -542,6 +605,81 @@ class Carpooler:
             p.resp_headers = {}
             p.done.set()
 
+    def _run_policy(self, batch):
+        policy, path = batch.policy, batch.path
+        sample = batch.items[0]
+        headers = {k: v for k, v in sample.headers.items() if k.lower() != "accept-encoding"}
+        records = [Record(f"request-{i}", p.text) for i, p in enumerate(batch.items)]
+
+        def backend(model):
+            adapter = None
+            if isinstance(self.up, BackendUpstream):
+                from .backends import make_backend
+
+                adapter = self.up if model == policy.model else BackendUpstream(make_backend(model))
+
+            def complete(prompt):
+                started = time.perf_counter()
+                if adapter is not None:
+                    status = "error"
+                    completion = None
+                    try:
+                        completion = adapter.backend(prompt)
+                        status = "ok"
+                        return completion
+                    finally:
+                        self._log("policy", len(records), completion, {"x-carpool-workflow": policy.name}, model,
+                                  status=status, seconds=time.perf_counter() - started)
+                wire = record_request(path, sample.body, prompt, model)
+                if path != MESSAGES and isinstance(prompt, CachedPrompt) and policy.cache_key:
+                    wire["prompt_cache_key"] = policy.cache_key
+                data = json.dumps(wire).encode()
+                if path == MESSAGES and isinstance(prompt, CachedPrompt):
+                    data = _cache_system_prefix(data)
+                observed = None
+                status = "error"
+                try:
+                    with self.up.open_request(path, data, headers, batch.query) as response:
+                        if response.status != 200:
+                            raise ValueError("provider rejected the record plan request")
+                        raw = response.read()
+                        observed = _ResponseUsage(response, path=path)
+                        observed.feed(raw)
+                        observed.finish()
+                        value = _json_object(raw)
+                        text = record_text(path, value) if value is not None else None
+                        if text is None:
+                            raise ValueError("record plan needs a complete text answer")
+                        status = "ok"
+                        completion = observed.completion or Completion(text="", model=model, estimated=True)
+                        completion.text = text
+                        completion.cost_usd = observed.cost or 0
+                        completion.seconds = time.perf_counter() - started
+                        return completion
+                finally:
+                    self._log("policy", len(records), observed.completion if observed else None,
+                              {**headers, "x-carpool-workflow": policy.name}, model,
+                              cost=observed.cost if observed else None, status=status,
+                              seconds=time.perf_counter() - started)
+            return complete
+
+        backends = Backends(primary=lambda: backend(policy.model),
+                            cheap=(lambda: backend(policy.models["cheap"])) if "cheap" in policy.models else None,
+                            extra={alias: (lambda m=model: backend(m)) for alias, model in policy.models.items()})
+        processed, _ = run_plan(policy.records, policy.workload, records, backends, compiled=policy.compiled,
+                                compressor=policy.compressor, threshold=policy.threshold, workers=1)
+        model_answers = sum(r.ok and r.route not in ("compiled", "dedup") for r in processed)
+        inp = round(sum(c.input_tokens for c in processed.ledger.calls) / max(model_answers, 1))
+        out = round(sum(c.output_tokens for c in processed.ledger.calls) / max(model_answers, 1))
+        for rec, item in zip(records, batch.items):
+            entry = processed[rec.id]
+            if entry.ok:
+                text = entry.data["answer"] if item.plain_text else json.dumps(entry.data, ensure_ascii=False)
+                tokens = (0, 0) if entry.route in ("compiled", "dedup") else (inp, out)
+                item.response = native_record_response(path, policy.model, text, *tokens)
+                item.status = 200
+                item.resp_headers = {"x-carpool-route": entry.route}
+
 
 # ------------------------------------------------------------------- HTTP server
 def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020) -> ThreadingHTTPServer:
@@ -573,7 +711,7 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
             if path.startswith("/v1/"):
                 path = path[3:]
             upstream = carpooler.up
-            paths = upstream.paths if isinstance(upstream, HTTPUpstream) else HTTPUpstream.paths
+            paths = upstream.paths if isinstance(upstream, HTTPUpstream) else (CHAT,)
             if path not in paths:
                 self.close_connection = True
                 endpoints = ", ".join("/v1" + endpoint for endpoint in paths)
@@ -593,31 +731,92 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
                 self.close_connection = True
                 return self._send(400, {"error": {"message": "incomplete request body"}})
             headers = dict(self.headers)
+            if carpooler.policies is not None and _optimizations_enabled():
+                normalized = {k.lower(): v for k, v in headers.items()}
+                body = _json_object(data) if _can_rewrite(normalized) else None
+                policy = carpooler.policies.select(path, data, body, normalized) if body is not None else None
+                if policy is not None:
+                    return self._apply_policy(path, data, separator + query, body, headers, policy)
             if isinstance(upstream, HTTPUpstream):
-                if path == "/chat/completions" and carpooler._grouping_enabled() and not separator:
+                if path == CHAT and carpooler._grouping_enabled() and not separator:
                     body = _json_object(data)
                     if body is not None and group_key(body, headers) is not None:
                         code, resp, h = carpooler.handle(body, headers)
                         return self._send(code, resp, h)
                 return self._relay(path, data, separator + query)
 
+            return self._serve_backend(data)
+
+        def _serve_backend(self, data, kind="passthrough", upstream=None, workflow=None):
             body = _json_object(data)
             if body is None:
                 return self._send(400, {"error": {"message": "invalid JSON"}})
-            if body.get("stream"):  # Prompt-only backends return a complete answer.
-                b = {k: v for k, v in body.items() if k not in ("stream", "stream_options")}
-                code, resp, h = carpooler.handle(b, headers, allow_grouping=False)
-                return self._send_sse(code, resp) if code == 200 else self._send(code, resp, h)
-            code, resp, h = carpooler.handle(body, headers)
-            self._send(code, resp, h)
+            stream = body.get("stream")
+            if stream:  # Prompt-only backends return a complete answer.
+                body = {k: v for k, v in body.items() if k not in ("stream", "stream_options")}
+            headers = dict(self.headers)
+            if workflow is not None:
+                headers["x-carpool-workflow"] = workflow
+            if kind == "passthrough":
+                code, resp, h = carpooler.handle(body, headers, allow_grouping=not stream)
+            else:
+                with carpooler._lock:
+                    carpooler.stats["requests"] += 1
+                code, resp, h = carpooler._passthrough(body, headers, kind, upstream=upstream)
+            return self._send_sse(code, resp) if stream and code == 200 else self._send(code, resp, h)
 
-        def _relay(self, path: str, data: bytes, query: str):
+        def _forward(self, path, data, query, kind="passthrough", workflow=None, upstream=None):
+            if isinstance(carpooler.up, HTTPUpstream):
+                return self._relay(path, data, query, kind=kind, workflow=workflow)
+            return self._serve_backend(data, kind, upstream, workflow)
+
+        def _apply_policy(self, path, data, query, body, headers, policy):
+            if policy.records is not None:
+                if query and not (path == MESSAGES and query in ("?beta=true", "?beta=false")):
+                    return self._forward(path, data, query)
+                record = record_input(path, body, policy)
+                if record is None:
+                    return self._forward(path, data, query)
+                code, resp, h = carpooler.handle_record(path, query, body, headers, policy, record)
+                if not code:
+                    return self._forward(path, data, query, kind="fallback", workflow=policy.name)
+                with carpooler._lock:
+                    carpooler.stats["requests"] += 1
+                    carpooler.stats["policy_requests"] += 1
+                return self._send(code, resp, h)
+
+            try:
+                transformed, cache = transform_conversation(path, body, policy)
+                adapter = None
+                if isinstance(carpooler.up, BackendUpstream):
+                    from .convo import backend_with_effort
+
+                    routed = transformed.get("model") != body.get("model")
+                    effort = transformed.get("reasoning_effort") if transformed.get("reasoning_effort") != body.get("reasoning_effort") else None
+                    if routed or effort is not None:
+                        spec = transformed["model"] if routed else carpooler.up.spec
+                        if not spec:
+                            return self._forward(path, data, query)
+                        adapter = BackendUpstream(backend_with_effort(spec, effort), spec=spec)
+                    if "prompt_cache_key" not in body:
+                        transformed.pop("prompt_cache_key", None)
+                updated = json.dumps(transformed, allow_nan=False).encode() if transformed != body else data
+                if cache:
+                    updated = _cache_system_prefix(updated)
+            except (ImportError, OSError, ValueError, RecursionError):
+                return self._forward(path, data, query)
+            if updated != data:
+                return self._forward(path, updated, query, kind="policy", workflow=policy.name, upstream=adapter)
+            return self._forward(path, data, query)
+
+        def _relay(self, path: str, data: bytes, query: str, *, kind="passthrough", workflow=None):
             started = time.perf_counter()
             usage = None
             status = "error"
             with carpooler._lock:
                 carpooler.stats["requests"] += 1
-                carpooler.stats["passthrough"] += 1
+                counter = {"policy": "policy_requests", "fallback": "fallbacks"}.get(kind, "passthrough")
+                carpooler.stats[counter] += 1
             try:
                 try:
                     response = carpooler.up.open_request(path, data, self.headers, query)
@@ -627,7 +826,7 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
                         return self._send(504, {"error": {"message": "carpool: upstream timed out"}})
                     return self._send(502, {"error": {"message": "carpool: could not reach upstream"}})
                 with response:
-                    usage = _ResponseUsage(response, anthropic=path == "/messages")
+                    usage = _ResponseUsage(response, path=path)
                     self._copy_response(response, usage)
                     status = "ok" if 200 <= response.status < 300 and not usage.error else "error"
             except (OSError, http.client.HTTPException):
@@ -639,7 +838,10 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
                 if carpooler.log_path and not model and len(data) <= USAGE_LIMIT:
                     requested = (_json_object(data) or {}).get("model")
                     model = requested if isinstance(requested, str) else ""
-                carpooler._log("passthrough", 1, usage.completion if usage else None, dict(self.headers), model,
+                headers = dict(self.headers)
+                if workflow is not None:
+                    headers["x-carpool-workflow"] = workflow
+                carpooler._log(kind, 1, usage.completion if usage else None, headers, model,
                                cost=usage.cost if usage else None, status=status, seconds=time.perf_counter() - started)
 
         def _copy_response(self, response, usage: _ResponseUsage):

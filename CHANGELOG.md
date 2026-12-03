@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool serve --policies` deploys conversation and checked record plans across Chat Completions, Responses
+  and Messages. The proxy preserves native streams and tool payloads and falls back to the original request
+  when a record plan cannot validate an answer (`docs/SERVE.md`).
 - `carpool serve --api anthropic --cache-system` adds native Anthropic prompt caching for repeated system
   prompts while preserving model, content and generation settings. The proxy reports cache writes and reads
   for regular and streaming Messages responses (`docs/SERVE.md`).

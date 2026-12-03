@@ -1,6 +1,6 @@
 # LiteLLM proxy whose model sends traffic through `carpool serve`, so per-item calls are grouped without any
 # change to the code that calls the proxy.
-#   carpool serve --upstream <provider or mock base URL> --port 4020 &
+#   carpool serve --upstream <provider or mock base URL> --port 4020 --max-batch 16 &
 #   LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.serve.yaml --port 4000
 model_list:
   - model_name: extract-model

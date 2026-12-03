@@ -139,15 +139,16 @@ results = invoice.map(docs)       # grouped, validated, retried; None where unre
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
 
-### Group calls without changing your code
+### Send Chat Completions through carpool
 
 ```bash
 carpool serve --upstream https://api.openai.com/v1 --port 4020
 export OPENAI_BASE_URL=http://localhost:4020/v1
 ```
 
-An OpenAI-compatible endpoint that groups concurrent per-item requests, checks each answer, and falls back
-to the original request when a grouped answer fails. Works behind LiteLLM. Details: [docs/SERVE.md](docs/SERVE.md).
+The OpenAI-compatible proxy forwards regular and streaming Chat Completions and records usage when the
+upstream reports it. Enable grouping with `--max-batch` greater than 1 to share concurrent, compatible per-item
+calls with checked answers and fallback. Works behind LiteLLM. [Proxy documentation](docs/SERVE.md)
 
 ### Test cheaper configurations for chat, RAG and agents
 

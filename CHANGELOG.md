@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool serve --upstream` defaults to Chat Completions passthrough, including native SSE, tool-call
+  deltas and upstream errors. Stats show how many calls reported usage and cost. Set `--max-batch` above 1
+  to enable grouping (`docs/SERVE.md`).
 - `shots:k` plan modifier: the k nearest labelled tuning-split records (TF-IDF) go into each request as examples; Haiku 5.5 with `shots:4` was within
   2 records of Sonnet direct on 3 of 4 real-data sets at 81-93% lower cost (`results/real-api/routing-modifier/`). A backend spec can name its effort:
   `anthropic:claude-haiku-5-5,effort=low`.

@@ -1,12 +1,12 @@
-# Grouping without code changes (`carpool serve`)
+# Chat Completions proxy (`carpool serve`)
 
-`carpool serve` is an OpenAI-compatible endpoint that sits between your application and the model. Your
-code keeps sending one chat request per item. carpool holds compatible requests briefly, sends them as one
-grouped request with stable IDs, checks every answer, and returns an ordinary `chat.completion` to each
-caller. An item whose grouped answer fails is sent upstream again exactly as your code wrote it.
+Point your OpenAI-compatible Chat Completions client at `carpool serve` to measure usage on your existing
+calls. By default it forwards each request body as sent, including the model, messages, tools and settings.
+It relays upstream responses and errors, and forwards server-sent events as they arrive, including tool call
+deltas and usage events.
 
 ```bash
-carpool serve --upstream https://api.openai.com/v1 --port 4020 --max-batch 16 --max-wait-ms 200 --log serve.jsonl
+carpool serve --upstream https://api.openai.com/v1 --port 4020 --log serve.jsonl
 export OPENAI_BASE_URL=http://localhost:4020/v1      # your OpenAI client now goes through carpool
 ```
 
@@ -14,9 +14,19 @@ export OPENAI_BASE_URL=http://localhost:4020/v1      # your OpenAI client now go
 The caller's `Authorization` header is forwarded. `--backend <carpool spec>` uses any carpool backend
 instead (for example `claude-lean:claude-sonnet-5-5`).
 
-## Behind LiteLLM
+## Opt in to grouping
 
-Point a LiteLLM model at carpool serve, and every client of that LiteLLM model is grouped:
+Set `--max-batch` above 1 to group compatible per-item requests. carpool holds them briefly, sends one
+request with stable IDs, checks each answer, and returns an ordinary `chat.completion` to each caller. An
+item whose grouped answer fails is retried using the caller's original request payload.
+
+```bash
+carpool serve --upstream https://api.openai.com/v1 --port 4020 --max-batch 16 --max-wait-ms 200
+```
+
+### Behind LiteLLM
+
+Point a LiteLLM model at the same endpoint to send its clients' traffic through carpool:
 
 ```yaml
 model_list:
@@ -37,8 +47,9 @@ A request joins a group only if all of these are true:
 - it shares with the rest of the group the model, the system prompt, the `response_format`, the sampling
   parameters (temperature, top_p, seed, stop and the like) and the caller's credentials.
 
-Requests from different callers are never placed in the same prompt. Everything else passes straight
-through. Streaming requests are answered in full upstream and returned as a single SSE chunk.
+Requests from different callers are never placed in the same prompt. With `--upstream`, streaming, tools
+and multi-turn requests pass straight through even when grouping is enabled. Prompt-only `--backend`
+adapters return a complete answer before emitting SSE.
 
 A group goes out when it reaches `--max-batch` requests or its first request has waited `--max-wait-ms`. A
 request that is still alone after the wait is passed through unchanged. Set `CARPOOL_KILL_SWITCH=1` to pass
@@ -52,9 +63,12 @@ everything through.
 - **Per-item usage.** Each caller gets a usage share of the grouped call: input by its text length, output by
   its answer length, cost in proportion. The response's `carpool` field marks it `grouped` and gives
   `group_size`.
-- **Monitoring.** `GET /carpool/stats` counts requests, groups, grouped items, fallbacks, passthroughs,
-  upstream calls, tokens and cost. `--log` writes one usage line per upstream call, with `carpool_kind` and
-  `carpool_items` (set the `x-carpool-workflow` header to name the workflow), and `carpool audit` reads it.
+- **Monitoring.** `GET /carpool/stats` counts requests, groups, fallbacks and upstream calls. The proxy
+  records reported input, output and cache tokens and reported cost. Use `upstream_usage_calls` and
+  `upstream_costed_calls` to see which share of calls the totals cover. For streaming, set
+  `stream_options.include_usage` in the client if supported by your upstream. Usage metering reads
+  uncompressed JSON responses and SSE events up to 1 MiB each. `--log` writes JSONL for `carpool audit`
+  without storing prompts, responses or credentials. Set `x-carpool-workflow` to label a workflow.
 
 ## Measured
 
@@ -72,6 +86,8 @@ request is answered in, so measure on your own traffic (`carpool replay`) before
 
 ## Limits
 
+- **API coverage.** The proxy handles Chat Completions with a `Content-Length` request body. Other API
+  endpoints, including Responses, are outside this interface.
 - **Added latency.** Each request can wait up to `--max-wait-ms`. The wait only pays off under concurrency;
   a request that ends up alone gains nothing.
 - **Multi-turn conversations and tool calls are never grouped.**

@@ -1,7 +1,11 @@
+import http.client
 import json
 import re
 import threading
+import time
 import urllib.request
+from contextlib import closing, contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
@@ -133,7 +137,7 @@ def test_lone_request_is_passed_through_after_the_wait():
     cp.close()
 
 
-def test_http_end_to_end_against_mock_gateway_and_streaming(tmp_path):
+def test_http_grouping_end_to_end_against_mock_gateway(tmp_path):
     texts = {f"t{i}": f"Invoice from Vendor{i}. Amount due: {100 + i} EUR." for i in range(6)}
     exp = {k: {"answer": f"Vendor{k[1:]}"} for k in texts}
     gw = MockGateway({"mock-large": MockLLM(exp, texts, error_rate=0.0, crowding=0.0)}).start()
@@ -158,13 +162,183 @@ def test_http_end_to_end_against_mock_gateway_and_streaming(tmp_path):
             assert answers == [f"Vendor{i}" for i in range(6)]
             stats = json.loads(urllib.request.urlopen(srv.url.replace("/v1", "") + "/carpool/stats").read())
             assert stats["groups"] == 1 and stats["upstream_calls"] == 1
-            s = [None]
-            post({**bodies[0], "stream": True}, s, 0)
-            assert s[0][0] == "text/event-stream" and "data: [DONE]" in s[0][1]
         lines = [json.loads(l) for l in log.read_text().splitlines()]
         assert lines[0]["carpool_kind"] == "grouped" and lines[0]["carpool_items"] == 6 and lines[0]["workflow"] == "inv"
     finally:
         gw.stop()
+
+
+@contextmanager
+def http_upstream(respond):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            data = self.rfile.read(int(self.headers["content-length"]))
+            respond(self, data)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield HTTPUpstream(f"http://127.0.0.1:{server.server_port}/v1", timeout=4)
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+def send_chunk(handler, data):
+    handler.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+    handler.wfile.flush()
+
+
+def wait_for_calls(carpooler, calls=1):
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        stats = carpooler.snapshot()
+        if stats["upstream_calls"] == calls:
+            return stats
+        time.sleep(0.01)
+    pytest.fail(f"expected {calls} finished upstream calls, got {carpooler.snapshot()}")
+
+
+@pytest.mark.parametrize("grouping", [False, True])
+def test_native_http_stream_delivers_tool_calls_before_upstream_finishes(tmp_path, grouping):
+    first = (b': ready\r\ndata: {"model":"test-model","choices":[{"index":1,"delta":'
+             b'{"tool_calls":[{"index":0,"id":"call_1","function":{"name":"lookup"}}]}}]}\r\n\r\n')
+    last = (b'data: {"choices":[{"index":1,"delta":{"tool_calls":[{"index":0,'
+            b'"function":{"arguments":"{}"}}]},"finish_reason":"tool_calls"}]}\r\n\r\n'
+            b'data: {"choices":[],\r\ndata: "usage":{"prompt_tokens":12,"completion_tokens":4,'
+            b'"prompt_tokens_details":{"cached_tokens":5},"cache_creation_input_tokens":2,"cost":0}}\r\n\r\n'
+            b'data: [DONE]\r\n\r\n')
+    release = threading.Event()
+    received = []
+
+    def respond(handler, data):
+        received.append((handler.path, handler.headers, data))
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        handler.send_header("Transfer-Encoding", "chunked")
+        handler.send_header("X-Request-Id", "stream-1")
+        handler.end_headers()
+        send_chunk(handler, first)
+        if release.wait(timeout=5):
+            # Fragment SSE data and its separator across HTTP chunks.
+            marker = last.index(b"\r\n\r\ndata: [DONE]") + 3
+            send_chunk(handler, last[:marker])
+            send_chunk(handler, last[marker:])
+            send_chunk(handler, b"")
+
+    raw = json.dumps(req("test prompt", model="test-model", tools=[{"type": "function"}], stream=True,
+                         stream_options={"include_usage": True}), indent=2).encode()
+    log = tmp_path / "usage.jsonl"
+    with http_upstream(respond) as upstream, CarpoolServer(
+        upstream, log_path=str(log), **({"max_batch": 6} if grouping else {}),
+    ) as proxy:
+        request = urllib.request.Request(proxy.url + "/chat/completions", data=raw, headers={
+            "Content-Type": "application/json", "Authorization": "Bearer test-credential", "X-Carpool-Workflow": "tool-run",
+        })
+        try:
+            with urllib.request.urlopen(request, timeout=3) as response:
+                assert response.headers.get_content_type() == "text/event-stream"
+                assert response.headers["x-request-id"] == "stream-1"
+                assert response.read(len(first)) == first
+                release.set()
+                assert response.read() == last
+        finally:
+            release.set()
+        stats = wait_for_calls(proxy.carpooler)
+        assert stats["requests"] == stats["passthrough"] == stats["upstream_usage_calls"] == 1
+        assert stats["groups"] == 0
+        assert stats["upstream_costed_calls"] == 1 and stats["upstream_cost_usd"] == 0
+        assert stats["upstream_input_tokens"] == 12 and stats["upstream_output_tokens"] == 4
+        assert stats["upstream_cached_input_tokens"] == 5 and stats["upstream_cache_write_tokens"] == 2
+    [(path, headers, data)] = received
+    assert path == "/v1/chat/completions" and data == raw
+    assert headers["authorization"] == "Bearer test-credential"
+    line = json.loads(log.read_text())
+    assert line["workflow"] == "tool-run" and line["model"] == "test-model" and line["cost_usd"] == 0
+    assert line["status"] == "ok" and line["cache_write_tokens"] == 2
+    assert "test prompt" not in log.read_text() and "test-credential" not in log.read_text()
+
+
+def test_default_http_passthrough_preserves_json_bytes_status_and_headers(tmp_path):
+    reply = b'{"model":"test-model", "choices":[], "usage":{"prompt_tokens":7,"completion_tokens":3}}\n'
+    error = b"upstream rate limit\n"
+    calls = []
+
+    def respond(handler, data):
+        calls.append((handler.path, handler.headers, data))
+        limited = "?" in handler.path
+        body = error if limited else reply
+        handler.send_response(429 if limited else 200)
+        handler.send_header("Content-Type", "text/plain" if limited else "application/json")
+        handler.send_header("Content-Length", str(len(body)))
+        handler.send_header("X-Request-Id", "error-1" if limited else "ok-1")
+        if limited:
+            handler.send_header("Retry-After", "7")
+            handler.send_header("Connection", "X-Hop")
+            handler.send_header("X-Hop", "connection-only")
+        handler.end_headers()
+        handler.wfile.write(body)
+
+    raw = json.dumps(req("could be grouped"), indent=2).encode()
+    log = tmp_path / "usage.jsonl"
+    with http_upstream(respond) as upstream, CarpoolServer(upstream, log_path=str(log)) as proxy:
+        headers = {"Content-Type": "application/json", "Connection": "X-Hop", "X-Hop": "connection-only",
+                   "OpenAI-Project": "test-project"}
+        with closing(http.client.HTTPConnection("127.0.0.1", proxy.server.server_port, timeout=3)) as client:
+            client.request("POST", "/v1/chat/completions", body=raw, headers=headers)
+            with client.getresponse() as response:
+                assert response.headers["x-request-id"] == "ok-1" and response.read() == reply
+            client.request("POST", "/v1/chat/completions?version=test%2Fvalue", body=raw, headers=headers)
+            with client.getresponse() as response:
+                assert response.status == 429 and response.headers["retry-after"] == "7"
+                assert response.headers["x-request-id"] == "error-1" and response.headers["x-hop"] is None
+                assert response.headers.get_content_type() == "text/plain" and response.read() == error
+        stats = wait_for_calls(proxy.carpooler, 2)
+        assert stats["requests"] == stats["passthrough"] == 2 and stats["groups"] == 0
+        assert stats["upstream_usage_calls"] == 1 and stats["upstream_costed_calls"] == 0
+        assert stats["upstream_input_tokens"] == 7 and stats["upstream_output_tokens"] == 3
+    assert [path for path, _, _ in calls] == ["/v1/chat/completions", "/v1/chat/completions?version=test%2Fvalue"]
+    assert all(data == raw and h["openai-project"] == "test-project" and h["x-hop"] is None for _, h, data in calls)
+    success, failure = [json.loads(line) for line in log.read_text().splitlines()]
+    assert success["cost_usd"] is None and success["status"] == "ok"
+    assert failure["input_tokens"] is None and failure["status"] == "error"
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_stream_errors_are_relayed_without_retries(tmp_path, interrupted):
+    event = b'data: {"choices":[]}\n\n' if interrupted else b'data: {"error":{"message":"unavailable"}}\n\n'
+    calls = []
+
+    def respond(handler, data):
+        calls.append(data)
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream")
+        handler.send_header("Transfer-Encoding", "chunked")
+        handler.end_headers()
+        send_chunk(handler, event)
+        if not interrupted:
+            send_chunk(handler, b"")
+        handler.close_connection = True
+
+    log = tmp_path / "usage.jsonl"
+    with http_upstream(respond) as upstream, CarpoolServer(upstream, log_path=str(log)) as proxy:
+        request = urllib.request.Request(proxy.url + "/chat/completions", data=b'{"stream":true}')
+        with urllib.request.urlopen(request, timeout=3) as response:
+            if interrupted:
+                with pytest.raises(http.client.IncompleteRead) as truncated:
+                    response.read()
+                assert truncated.value.partial == event
+            else:
+                assert response.read() == event
+        assert wait_for_calls(proxy.carpooler)["upstream_usage_calls"] == 0
+    assert len(calls) == 1
+    assert json.loads(log.read_text())["status"] == ("interrupted" if interrupted else "error")
 
 
 def test_backend_upstream_wraps_any_carpool_backend():

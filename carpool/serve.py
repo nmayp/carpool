@@ -1,27 +1,13 @@
-"""carpool serve: group per-item chat requests on the way to the model, with no change to the calling code.
-
-    carpool serve --upstream https://api.openai.com/v1 --port 4020 --max-batch 16 --max-wait-ms 200
-    # then point an OpenAI client (or a LiteLLM proxy model's api_base) at http://localhost:4020/v1
-
-Each incoming /v1/chat/completions request is one item. Requests that can share a call are held for up to
-`max_wait_ms` (or until `max_batch` arrive), sent as one grouped request with stable IDs, and every answer
-is checked (the ID came back exactly once; with a JSON-schema `response_format`, the answer matches the
-schema). Each caller gets an ordinary chat.completion back. Any item whose grouped answer fails is sent
-upstream again exactly as the caller wrote it, so the worst case is the direct call plus a wait.
-
-Requests share a call only when all of these match: model, system prompt, response_format, sampling
-parameters, and the caller's credentials (an Authorization or api-key header). Requests from different
-callers are never put in the same prompt. Requests that cannot be grouped (streaming, tools, several
-turns, n > 1, logprobs, images) pass straight through. CARPOOL_KILL_SWITCH=1 passes everything through.
-
-Grouping changes the context each request is answered in. Measure it on your traffic with `carpool replay`
-before you rely on it; `GET /carpool/stats` reports what the server did.
-"""
+"""OpenAI-compatible Chat Completions passthrough with optional per-item grouping."""
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
+import logging
+import math
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -40,6 +26,25 @@ DEFAULT_INSTRUCTIONS = "Answer each request below on its own, exactly as you wou
 SAMPLING = ("temperature", "top_p", "presence_penalty", "frequency_penalty", "seed", "stop", "reasoning_effort")
 NOT_GROUPABLE = ("tools", "functions", "tool_choice", "function_call", "logprobs", "top_logprobs", "audio",
                  "modalities", "prediction")
+HOP_HEADERS = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "proxy-connection",
+               "te", "trailer", "transfer-encoding", "upgrade"}
+USAGE_LIMIT = 1024 * 1024
+SSE_SEPARATOR = re.compile(rb"\r?\n\r?\n")
+
+
+def _end_to_end_headers(headers):
+    connection = {name.strip().lower() for k, v in headers.items() if k.lower() == "connection"
+                  for name in v.split(",")}
+    excluded = HOP_HEADERS | connection
+    return [(k, v) for k, v in headers.items() if k.lower() not in excluded]
+
+
+def _json_object(data: bytes) -> Optional[dict]:
+    try:
+        value = json.loads(data)
+    except (ValueError, RecursionError):
+        return None
+    return value if isinstance(value, dict) else None
 
 
 def _text(content: Any) -> Optional[str]:
@@ -57,30 +62,42 @@ def _text(content: Any) -> Optional[str]:
 
 
 # ------------------------------------------------------------------- upstreams
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class HTTPUpstream:
     """An OpenAI-compatible endpoint (a provider, a LiteLLM proxy, a local server)."""
 
     def __init__(self, base_url: str, api_key: Optional[str] = None, timeout: float = 600):
         self.base, self.key, self.timeout = base_url.rstrip("/"), api_key, timeout
+        self._opener = urllib.request.build_opener(_NoRedirect())
+
+    def open_chat(self, data: bytes, headers, query: str = ""):
+        # urllib sets the host and frames the body for the upstream connection.
+        h = {k.lower(): v for k, v in _end_to_end_headers(headers)
+             if k.lower() not in ("content-length", "expect", "host")}
+        if self.key and "authorization" not in h:
+            h["authorization"] = f"Bearer {self.key}"
+        req = urllib.request.Request(f"{self.base}/chat/completions{query}", data=data, headers=h, method="POST")
+        try:
+            return self._opener.open(req, timeout=self.timeout)
+        except urllib.error.HTTPError as e:
+            return e  # An upstream HTTP error still has a response to relay.
 
     def chat(self, body: dict, headers: Optional[dict] = None) -> tuple[int, dict, dict]:
         h = {"content-type": "application/json"}
         for k, v in (headers or {}).items():
             if k.lower() in ("authorization", "api-key", "x-api-key") or k.lower().startswith(("x-carpool", "openai-")):
                 h[k] = v
-        if self.key and not any(k.lower() == "authorization" for k in h):
-            h["authorization"] = f"Bearer {self.key}"
-        req = urllib.request.Request(f"{self.base}/chat/completions", data=json.dumps(body).encode(), headers=h,
-                                     method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                return r.status, json.loads(r.read()), dict(r.headers)
-        except urllib.error.HTTPError as e:
+        with self.open_chat(json.dumps(body).encode(), h) as r:
             try:
-                payload = json.loads(e.read())
-            except (ValueError, json.JSONDecodeError):
-                payload = {"error": {"message": str(e)}}
-            return e.code, payload, dict(e.headers or {})
+                return r.status, json.loads(r.read()), dict(r.headers)
+            except ValueError:
+                if 200 <= r.status < 300:
+                    raise
+                return r.status, {"error": {"message": r.reason}}, dict(r.headers)
 
 
 class BackendUpstream:
@@ -129,7 +146,92 @@ def _usage_completion(status: int, body: dict, headers: dict, model: str) -> Com
     return Completion(text=_text((ch[0].get("message") or {}).get("content")) or "",
                       input_tokens=int(u.get("prompt_tokens") or 0), output_tokens=int(u.get("completion_tokens") or 0),
                       cached_input_tokens=int((u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0),
-                      cost_usd=float(cost or 0), model=body.get("model") or model)
+                      cost_usd=float(cost or 0), model=body.get("model") or model,
+                      estimated=u.get("prompt_tokens") is None or u.get("completion_tokens") is None)
+
+
+def _reported_cost(value) -> Optional[float]:
+    if isinstance(value, bool):
+        return None
+    try:
+        cost = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return cost if math.isfinite(cost) and cost >= 0 else None
+
+
+class _ResponseUsage:
+    """Read usage from uncompressed JSON or SSE without buffering the relayed body."""
+
+    def __init__(self, response):
+        content_type = response.headers.get_content_type()
+        self.stream = content_type == "text/event-stream"
+        self.enabled = response.headers.get("content-encoding", "identity").lower() == "identity" and (
+            self.stream or content_type == "application/json" or content_type.endswith("+json"))
+        self.cost = _reported_cost(response.headers.get("x-litellm-response-cost"))
+        self.completion = None
+        self.model = ""
+        self.error = False
+        self._buffer = bytearray()
+        self._discard = False
+
+    def feed(self, chunk: bytes) -> None:
+        if not self.enabled:
+            return
+        if not self.stream:
+            if len(self._buffer) + len(chunk) > USAGE_LIMIT:
+                self._buffer.clear()
+                self.enabled = False
+            else:
+                self._buffer.extend(chunk)
+            return
+        # A separator can straddle read boundaries. Resume searching just before the new bytes.
+        start = max(0, len(self._buffer) - 3)
+        self._buffer.extend(chunk)
+        end = 0
+        for separator in SSE_SEPARATOR.finditer(self._buffer, start):
+            if not self._discard and separator.start() - end <= USAGE_LIMIT:
+                lines = self._buffer[end:separator.start()].splitlines()
+                self.error |= any(line.removeprefix(b"event:").lstrip(b" ") == b"error"
+                                  for line in lines if line.startswith(b"event:"))
+                data = b"\n".join(line[5:].removeprefix(b" ") for line in lines if line.startswith(b"data:"))
+                self._record(data)
+            end = separator.end()
+            self._discard = False
+        del self._buffer[:end]
+        if len(self._buffer) > USAGE_LIMIT:
+            self._discard = True
+            del self._buffer[:-3]
+
+    def finish(self) -> None:
+        if self.enabled and not self.stream:
+            self._record(self._buffer)
+
+    def _record(self, data: bytes) -> None:
+        if not data or data == b"[DONE]":
+            return
+        payload = _json_object(data)
+        if payload is None:
+            return
+        if payload.get("error") is not None:
+            self.error = True
+        if isinstance(payload.get("model"), str):
+            self.model = payload["model"]
+        usage = payload.get("usage")
+        if not isinstance(usage, dict):
+            return
+        cost = _reported_cost(usage.get("cost"))
+        if cost is not None:
+            self.cost = cost
+        inp, out = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        if type(inp) is not int or type(out) is not int or min(inp, out) < 0:
+            return
+        details = usage.get("prompt_tokens_details")
+        cached = details.get("cached_tokens") if isinstance(details, dict) else None
+        written = usage.get("cache_creation_input_tokens")
+        self.completion = Completion(text="", input_tokens=inp, output_tokens=out, model=self.model,
+                                     cached_input_tokens=cached if type(cached) is int and cached >= 0 else 0,
+                                     cache_write_tokens=written if type(written) is int and written >= 0 else 0)
 
 
 # ------------------------------------------------------------------- grouping
@@ -164,6 +266,8 @@ def group_key(body: dict, headers: dict) -> Optional[tuple]:
         return None
     system_parts, users = [], []
     for m in msgs:
+        if not isinstance(m, dict):
+            return None
         role, t = m.get("role"), _text(m.get("content"))
         if t is None:
             return None
@@ -176,9 +280,12 @@ def group_key(body: dict, headers: dict) -> Optional[tuple]:
     if len(users) != 1 or not users[0].strip():
         return None
     rf = body.get("response_format") or {}
+    if not isinstance(rf, dict):
+        return None
     schema = None
     if rf.get("type") == "json_schema":
-        schema = (rf.get("json_schema") or {}).get("schema")
+        spec = rf.get("json_schema")
+        schema = spec.get("schema") if isinstance(spec, dict) else None
         if not isinstance(schema, dict) or schema.get("type") != "object":
             return None
     elif rf.get("type") not in (None, "text"):
@@ -192,7 +299,7 @@ def group_key(body: dict, headers: dict) -> Optional[tuple]:
 
 
 class Carpooler:
-    def __init__(self, upstream, *, max_batch: int = 16, max_wait_ms: float = 200, log_path: Optional[str] = None,
+    def __init__(self, upstream, *, max_batch: int = 1, max_wait_ms: float = 200, log_path: Optional[str] = None,
                  workers: int = 16):
         self.up, self.max_batch, self.max_wait = upstream, max(1, max_batch), max_wait_ms / 1000
         self.log_path = log_path
@@ -202,16 +309,24 @@ class Carpooler:
         self._stop = threading.Event()
         self.stats = {"requests": 0, "grouped_items": 0, "groups": 0, "fallbacks": 0, "passthrough": 0,
                       "upstream_calls": 0, "upstream_input_tokens": 0, "upstream_output_tokens": 0,
-                      "upstream_cost_usd": 0.0}
+                      "upstream_cached_input_tokens": 0, "upstream_cache_write_tokens": 0,
+                      "upstream_usage_calls": 0, "upstream_costed_calls": 0, "upstream_cost_usd": 0.0}
         self._flusher = threading.Thread(target=self._loop, daemon=True)
         self._flusher.start()
 
     # ---- entry point
-    def handle(self, body: dict, headers: dict) -> tuple[int, dict, dict]:
+    def snapshot(self) -> dict:
+        with self._lock:
+            return dict(self.stats)
+
+    def _grouping_enabled(self) -> bool:
+        return self.max_batch > 1 and os.environ.get("CARPOOL_KILL_SWITCH", "") in ("", "0")
+
+    def handle(self, body: dict, headers: dict, *, allow_grouping: bool = True) -> tuple[int, dict, dict]:
         with self._lock:
             self.stats["requests"] += 1
-        g = None if os.environ.get("CARPOOL_KILL_SWITCH", "") not in ("", "0") else group_key(body, headers)
-        if g is None or self.max_batch == 1:
+        g = group_key(body, headers) if allow_grouping and self._grouping_enabled() else None
+        if g is None:
             return self._passthrough(body, headers, "passthrough")
         key, model, system, schema, sampling, text = g
         p = Pending(body, headers, text)
@@ -246,22 +361,40 @@ class Carpooler:
         self._pool.shutdown(wait=False)
 
     # ---- upstream calls
-    def _log(self, kind: str, items: int, c: Optional[Completion], headers: dict, model: str) -> None:
+    def _log(self, kind: str, items: int, c: Optional[Completion], headers: dict, model: str, *,
+             cost: Optional[float] = None, status: str = "ok", seconds: Optional[float] = None) -> None:
+        if c is not None:
+            if cost is None:
+                cost = c.cost_usd or None
+            if seconds is None:
+                seconds = c.seconds
+        reported = c if c is not None and not c.estimated else None
         with self._lock:
             self.stats["upstream_calls"] += 1
-            if c is not None:
-                self.stats["upstream_input_tokens"] += c.input_tokens
-                self.stats["upstream_output_tokens"] += c.output_tokens
-                self.stats["upstream_cost_usd"] += c.cost_usd
-        if not self.log_path or c is None:
+            if reported is not None:
+                self.stats["upstream_usage_calls"] += 1
+                self.stats["upstream_input_tokens"] += reported.input_tokens
+                self.stats["upstream_output_tokens"] += reported.output_tokens
+                self.stats["upstream_cached_input_tokens"] += reported.cached_input_tokens
+                self.stats["upstream_cache_write_tokens"] += reported.cache_write_tokens
+            if cost is not None:
+                self.stats["upstream_costed_calls"] += 1
+                self.stats["upstream_cost_usd"] += cost
+        if not self.log_path:
             return
         wf = next((v for k, v in headers.items() if k.lower() == "x-carpool-workflow"), None) or "(unlabelled)"
-        line = {"ts": time.time(), "workflow": wf, "model": c.model or model, "input_tokens": c.input_tokens,
-                "cached_input_tokens": c.cached_input_tokens, "output_tokens": c.output_tokens,
-                "cost_usd": c.cost_usd or None, "latency_ms": int(c.seconds * 1000), "status": "ok",
+        line = {"ts": time.time(), "workflow": wf, "model": (c.model if c else "") or model,
+                "input_tokens": reported.input_tokens if reported else None,
+                "output_tokens": reported.output_tokens if reported else None,
+                "cached_input_tokens": reported.cached_input_tokens if reported else 0,
+                "cache_write_tokens": reported.cache_write_tokens if reported else 0,
+                "cost_usd": cost, "latency_ms": int((seconds or 0) * 1000), "status": status,
                 "carpool_kind": kind, "carpool_items": items}
-        with self._lock, open(self.log_path, "a") as f:
-            f.write(json.dumps(line) + "\n")
+        try:
+            with self._lock, open(self.log_path, "a") as f:
+                f.write(json.dumps(line) + "\n")
+        except OSError:
+            logging.getLogger(__name__).warning("could not write carpool usage log")
 
     def _passthrough(self, body: dict, headers: dict, kind: str) -> tuple[int, dict, dict]:
         t0 = time.perf_counter()
@@ -275,7 +408,8 @@ class Carpooler:
                 c.seconds = time.perf_counter() - t0
             except (RuntimeError, ValueError):
                 c = None
-        self._log(kind, 1, c, headers, body.get("model", ""))
+        self._log(kind, 1, c, headers, body.get("model", ""), status="ok" if status == 200 else "error",
+                  seconds=time.perf_counter() - t0)
         keep = {k: v for k, v in rh.items() if k.lower().startswith("x-litellm") or k.lower() == "content-type"}
         return status, resp, keep
 
@@ -350,22 +484,109 @@ def make_server(carpooler: Carpooler, host: str = "127.0.0.1", port: int = 4020)
 
         def do_GET(self):
             if self.path.rstrip("/") in ("/carpool/stats", "/health"):
-                return self._send(200, dict(carpooler.stats))
+                return self._send(200, carpooler.snapshot())
             self._send(404, {"error": {"message": "not found"}})
 
         def do_POST(self):
-            if self.path.rstrip("/") not in ("/v1/chat/completions", "/chat/completions"):
+            path, separator, query = self.path.partition("?")
+            if path.rstrip("/") not in ("/v1/chat/completions", "/chat/completions"):
+                self.close_connection = True
                 return self._send(404, {"error": {"message": "carpool serve handles /v1/chat/completions"}})
+            if self.headers.get("transfer-encoding"):
+                self.close_connection = True
+                return self._send(411, {"error": {"message": "carpool serve requires a Content-Length request"}})
             try:
-                body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))))
-            except (ValueError, json.JSONDecodeError):
+                length = int(self.headers.get("content-length", 0))
+                if length < 0 or len(self.headers.get_all("content-length", [])) > 1:
+                    raise ValueError
+            except ValueError:
+                self.close_connection = True
+                return self._send(400, {"error": {"message": "invalid Content-Length"}})
+            data = self.rfile.read(length)
+            if len(data) != length:
+                self.close_connection = True
+                return self._send(400, {"error": {"message": "incomplete request body"}})
+            headers = dict(self.headers)
+            if isinstance(carpooler.up, HTTPUpstream):
+                if carpooler._grouping_enabled() and not separator:
+                    body = _json_object(data)
+                    if body is not None and group_key(body, headers) is not None:
+                        code, resp, h = carpooler.handle(body, headers)
+                        return self._send(code, resp, h)
+                return self._relay(data, separator + query)
+
+            body = _json_object(data)
+            if body is None:
                 return self._send(400, {"error": {"message": "invalid JSON"}})
-            if body.get("stream"):  # answered in full upstream, then sent as one SSE chunk
+            if body.get("stream"):  # Prompt-only backends return a complete answer.
                 b = {k: v for k, v in body.items() if k not in ("stream", "stream_options")}
-                code, resp, h = carpooler._passthrough(b, dict(self.headers), "passthrough")
+                code, resp, h = carpooler.handle(b, headers, allow_grouping=False)
                 return self._send_sse(code, resp) if code == 200 else self._send(code, resp, h)
-            code, resp, h = carpooler.handle(body, dict(self.headers))
+            code, resp, h = carpooler.handle(body, headers)
             self._send(code, resp, h)
+
+        def _relay(self, data: bytes, query: str):
+            started = time.perf_counter()
+            usage = None
+            status = "error"
+            with carpooler._lock:
+                carpooler.stats["requests"] += 1
+                carpooler.stats["passthrough"] += 1
+            try:
+                try:
+                    response = carpooler.up.open_chat(data, self.headers, query)
+                except (OSError, http.client.HTTPException) as exc:
+                    reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+                    if isinstance(reason, TimeoutError):
+                        return self._send(504, {"error": {"message": "carpool: upstream timed out"}})
+                    return self._send(502, {"error": {"message": "carpool: could not reach upstream"}})
+                with response:
+                    usage = _ResponseUsage(response)
+                    self._copy_response(response, usage)
+                    status = "ok" if 200 <= response.status < 300 and not usage.error else "error"
+            except (OSError, http.client.HTTPException):
+                # The response may already have started. Close both connections without retrying.
+                status = "interrupted"
+                self.close_connection = True
+            finally:
+                model = usage.model if usage else ""
+                if carpooler.log_path and not model and len(data) <= USAGE_LIMIT:
+                    requested = (_json_object(data) or {}).get("model")
+                    model = requested if isinstance(requested, str) else ""
+                carpooler._log("passthrough", 1, usage.completion if usage else None, dict(self.headers), model,
+                               cost=usage.cost if usage else None, status=status, seconds=time.perf_counter() - started)
+
+        def _copy_response(self, response, usage: _ResponseUsage):
+            self.send_response_only(response.status, response.reason)
+            source = response.file if isinstance(response, urllib.error.HTTPError) else response
+            has_body = response.status >= 200 and response.status not in (204, 304)
+            chunked = has_body and source.length is None and self.request_version == "HTTP/1.1"
+            for name, value in _end_to_end_headers(response.headers):
+                if name.lower() != "content-length":
+                    self.send_header(name, value)
+            if has_body:
+                if source.length is not None:
+                    self.send_header("content-length", str(source.length))
+                elif chunked:
+                    self.send_header("transfer-encoding", "chunked")
+                else:
+                    self.send_header("connection", "close")
+                    self.close_connection = True
+            self.end_headers()
+            while chunk := response.read1(65536):
+                if chunked:
+                    chunk_prefix = f"{len(chunk):x}\r\n".encode("ascii")
+                    self.wfile.write(chunk_prefix)
+                self.wfile.write(chunk)
+                if chunked:
+                    self.wfile.write(b"\r\n")
+                self.wfile.flush()
+                usage.feed(chunk)
+            if source.length:
+                raise http.client.IncompleteRead(b"", source.length)
+            if chunked:
+                self.wfile.write(b"0\r\n\r\n")
+            usage.finish()
 
         def _send_sse(self, code: int, resp: dict):
             ch = (resp.get("choices") or [{}])[0]

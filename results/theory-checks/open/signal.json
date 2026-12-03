@@ -1,0 +1,159 @@
+{
+ "sets": {
+  "massive-slots": {
+   "n": 645,
+   "wrong_share": 0.4388,
+   "combined": {
+    "auroc": 0.7503,
+    "ci": [
+     0.714,
+     0.784
+    ],
+    "capture_at_20pct": 0.3675
+   },
+   "f1_agreement": {
+    "auroc": 0.6394,
+    "capture_at_20pct": 0.3322
+   },
+   "f2_answer_prior": {
+    "auroc": 0.6235,
+    "capture_at_20pct": 0.2686
+   },
+   "f3_length": {
+    "auroc": 0.5888,
+    "capture_at_20pct": 0.2615
+   },
+   "f4_text": {
+    "auroc": 0.6548,
+    "capture_at_20pct": 0.3004
+   },
+   "F_set_passes": true
+  },
+  "apigen-calls": {
+   "n": 627,
+   "wrong_share": 0.1547,
+   "combined": {
+    "auroc": 0.7327,
+    "ci": [
+     0.6751,
+     0.7911
+    ],
+    "capture_at_20pct": 0.5052
+   },
+   "f1_agreement": {
+    "auroc": 0.6286,
+    "capture_at_20pct": 0.3918
+   },
+   "f2_answer_prior": {
+    "auroc": 0.428,
+    "capture_at_20pct": 0.2062
+   },
+   "f3_length": {
+    "auroc": 0.5051,
+    "capture_at_20pct": 0.2165
+   },
+   "f4_text": {
+    "auroc": 0.6698,
+    "capture_at_20pct": 0.3402
+   },
+   "F_set_passes": true
+  },
+  "banking77-900": {
+   "n": 619,
+   "wrong_share": 0.1922,
+   "combined": {
+    "auroc": 0.7965,
+    "ci": [
+     0.7478,
+     0.8402
+    ],
+    "capture_at_20pct": 0.521
+   },
+   "f1_agreement": {
+    "auroc": 0.5798,
+    "capture_at_20pct": 0.3361
+   },
+   "f2_answer_prior": {
+    "auroc": 0.7292,
+    "capture_at_20pct": 0.4202
+   },
+   "f3_length": {
+    "auroc": 0.5851,
+    "capture_at_20pct": 0.3277
+   },
+   "f4_text": {
+    "auroc": 0.6342,
+    "capture_at_20pct": 0.3109
+   },
+   "F_set_passes": true
+  },
+  "clinc150-900": {
+   "n": 627,
+   "wrong_share": 0.0718,
+   "combined": {
+    "auroc": 0.7325,
+    "ci": [
+     0.6288,
+     0.8295
+    ],
+    "capture_at_20pct": 0.6222
+   },
+   "f1_agreement": {
+    "auroc": 0.6345,
+    "capture_at_20pct": 0.4
+   },
+   "f2_answer_prior": {
+    "auroc": 0.664,
+    "capture_at_20pct": 0.4889
+   },
+   "f3_length": {
+    "auroc": 0.4256,
+    "capture_at_20pct": 0.0889
+   },
+   "f4_text": {
+    "auroc": 0.5702,
+    "capture_at_20pct": 0.2889
+   },
+   "F_set_passes": true
+  },
+  "squad-qa-900": {
+   "n": 659,
+   "wrong_share": 0.3111,
+   "combined": {
+    "auroc": 0.6343,
+    "ci": [
+     0.5872,
+     0.6823
+    ],
+    "capture_at_20pct": 0.3805
+   },
+   "f1_agreement": {
+    "auroc": 0.6386,
+    "capture_at_20pct": 0.3707
+   },
+   "f2_answer_prior": {
+    "auroc": 0.4362,
+    "capture_at_20pct": 0.1317
+   },
+   "f3_length": {
+    "auroc": 0.542,
+    "capture_at_20pct": 0.2049
+   },
+   "f4_text": {
+    "auroc": 0.5067,
+    "capture_at_20pct": 0.2195
+   },
+   "F_set_passes": false
+  }
+ },
+ "verdict": {
+  "sets_scored": 5,
+  "sets_passing": [
+   "massive-slots",
+   "apigen-calls",
+   "banking77-900",
+   "clinc150-900"
+  ],
+  "F_works": true
+ }
+}

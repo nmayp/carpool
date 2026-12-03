@@ -105,6 +105,19 @@ A plan qualifies when all of these hold (flags in brackets):
 The recommendation is the qualifying plan with the lowest cost per correct record. Otherwise: direct, with
 the reason, and every rejected plan with its reasons.
 
+### Opt-in paired accuracy checks
+
+Use `--noninferiority-margin 0.02` to replace the minimum sample-size and observed-quality-drop rules with a paired test of a 2-percentage-point accuracy margin. Set the margin before the replay. Every held-out record needs an expected answer. The planner requires both Newcombe's and Tango's one-sided bounds to clear the margin and divides `--noninferiority-alpha` (default 0.05) across the candidate plans it can recommend. The other thresholds still apply. The existing recommendation rules apply when the flag is omitted.
+
+```bash
+carpool replay workload.json --backend mock --plans direct,grouped --noninferiority-margin 0.02 --json replay.json
+carpool certify replay.json --margins 0.02,0.03,0.05
+```
+
+`carpool certify` reads a saved report and compares each plan with the uncached direct run. It requires a report with complete label coverage (`labeled_n`) and explicit regression and improvement IDs that reconcile with both correctness totals. Earlier reports without label coverage need a fresh replay. Cost-related estimates are omitted when the available costs cannot support them.
+
+The saved-report command gives per-plan bounds. Choose a margin in advance and use an independent holdout before deploying a plan picked from multiple exploratory runs. A certificate describes accuracy on a labeled population within the chosen margin. Repeated replays help measure variability between model runs. [Saved study summaries](../results/theory-checks/README.md).
+
 ## Uncertainty
 
 Every row carries:

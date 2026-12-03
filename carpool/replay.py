@@ -146,6 +146,8 @@ class Thresholds:
     allow_warm: bool = False                  # let warm-cache rows win (only if your traffic keeps caches warm)
     use_bounds: bool = False                  # judge on the 95% bounds: saving's lower bound, regressions' upper bound
     max_regression_rate: Optional[float] = None  # with use_bounds: the regression rate's upper bound must be below this
+    noninferiority_margin: Optional[float] = None  # opt-in: certify "at most this far below direct" (0.02 = 2 points) with a paired test
+    noninferiority_alpha: float = 0.05        # one-sided error rate of that test; replaces min_records and max_quality_drop when set
 
 
 @dataclass
@@ -180,6 +182,7 @@ class Row:
     improvements: list = field(default_factory=list)
     calibration: dict = field(default_factory=dict)
     note: str = ""
+    labeled_n: Optional[int] = None  # held-out records with nonempty expected answers
 
 
 def split(records: list[Record], holdout: float, seed: int) -> tuple[list[Record], list[Record]]:
@@ -359,7 +362,7 @@ def _row(plan: Plan, state: str, res: ExtractionResult, w: Workload, prices, loc
         local_seconds=round(res.ledger.local_seconds, 4), local_cost_usd=round(local_usd, 6),
         cost_per_correct=(round(usd / correct, 6) if usd is not None and correct else None),
         wall_seconds=round(res.wall_seconds, 3), elapsed_seconds=round(res.elapsed_seconds, 3), tokens_estimated=s["tokens_estimated"], models=_models(res),
-        calibration=calibration, note=note)
+        calibration=calibration, note=note, labeled_n=sum(bool(answer) for answer in exp.values()))
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -433,6 +436,10 @@ def replay(w: Workload, plans: list[Plan], backends: Backends, *, holdout: float
     tune, held = split(w.records, holdout, seed)
     if not held:
         raise ValueError("no held-out records: lower --holdout or add records")
+    if thresholds.noninferiority_margin is not None:
+        expected = w.expected
+        if any(not expected.get(record.id) for record in held):
+            raise ValueError("certification requires expected answers for every held-out record")
     rows: list[Row] = []
     results: dict[tuple, ExtractionResult] = {}
     for plan in plans:
@@ -519,10 +526,31 @@ def recommend(rows: list[Row], t: Thresholds) -> dict:
     direct = next(r for r in rows if r.plan == "direct" and r.cache_state == "none")
     verdicts = []
     fallback = {"plan": "direct", "cache_state": "none"}
+    margin = t.noninferiority_margin
+    certify_on = margin is not None
+    candidates = sum(r is not direct and (t.allow_warm or r.cache_state != "warm") for r in rows)
+    test_alpha = t.noninferiority_alpha / max(candidates, 1)
+
+    def certification_reason(r: Row) -> Optional[str]:
+        from .certify import checked_paired_counts, noninferiority
+
+        if (r.n != direct.n or any(x.labeled_n != x.n or x.quality_basis != "expected answers"
+                                    for x in (r, direct))):
+            return "certification requires expected answers for every held-out record"
+        try:
+            counts = checked_paired_counts(r.n, direct.correct, r.correct, r.regressions, r.improvements)
+            v = noninferiority(*counts, margin, test_alpha, "conservative")
+        except ValueError as exc:
+            return str(exc)
+        if v.non_inferior:
+            return None
+        return (f"not certified as good as direct within {margin:.1%}: it lost {v.b} "
+                f"and gained {v.c} of {v.n} records, so its accuracy is at least {v.lower:+.1%} against "
+                f"direct (one-sided {1 - test_alpha:.1%}; needs more than -{margin:.1%}); {v.call}")
 
     def reasons_for(r: Row) -> list[str]:
         why = []
-        if r.n < t.min_records:
+        if r.n < t.min_records and not certify_on:
             why.append(f"only {r.n} held-out records (need {t.min_records})")
         if r.cost_per_correct is None:
             why.append("cost unknown or no correct records")
@@ -531,8 +559,13 @@ def recommend(rows: list[Row], t: Thresholds) -> dict:
         else:
             if t.min_quality is not None and r.quality < t.min_quality:
                 why.append(f"quality {r.quality:.1%} below {t.min_quality:.1%}")
-            if direct.quality is not None and r.quality < direct.quality - t.max_quality_drop - 1e-12:
+            if (direct.quality is not None and not certify_on
+                    and r.quality < direct.quality - t.max_quality_drop - 1e-12):
                 why.append(f"quality {r.quality:.1%} vs direct {direct.quality:.1%} (allowed drop {t.max_quality_drop:.1%})")
+            if certify_on and (t.allow_warm or r.cache_state != "warm"):
+                reason = certification_reason(r)
+                if reason:
+                    why.append(reason)
         if t.max_regressions is not None and len(r.regressions) > t.max_regressions:
             why.append(f"{len(r.regressions)} regressions (allowed {t.max_regressions})")
         if r.n and r.unresolved / r.n > t.max_unresolved_rate:
@@ -563,7 +596,7 @@ def recommend(rows: list[Row], t: Thresholds) -> dict:
                          "reasons": why})
     ok = [r for r, v in zip(rows, verdicts) if v["qualifies"]]
     unlabelled = direct.quality_basis != "expected answers"
-    if direct.n < t.min_records:
+    if direct.n < t.min_records and t.noninferiority_margin is None:
         return {"plan": "direct", "cache_state": "none", "fallback": True,
                 "reason": f"insufficient evidence: {direct.n} held-out records (need {t.min_records})",
                 "verdicts": verdicts}

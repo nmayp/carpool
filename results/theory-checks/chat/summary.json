@@ -1,0 +1,64 @@
+{
+ "prompts": 100,
+ "judged_haiku_pairs": 93,
+ "judged_rerun_pairs": 95,
+ "common": 93,
+ "haiku_as_good": 71,
+ "haiku_as_good_share": 0.7634,
+ "haiku_as_good_ci": [
+  0.668,
+  0.838
+ ],
+ "haiku_losses": 22,
+ "haiku_wins": 3,
+ "rerun_as_good_share_on_common": 0.957,
+ "rerun_as_good_ci": [
+  0.895,
+  0.983
+ ],
+ "haiku_as_good_share_on_common": 0.7634,
+ "noise_floor_rule_threshold": 0.907,
+ "meets_floor_minus_5": false,
+ "paired_haiku_loss_only": 20,
+ "paired_rerun_loss_only": 2,
+ "tests": {
+  "5pp": {
+   "n": 93,
+   "a": 69,
+   "b": 20,
+   "c": 2,
+   "d": 2,
+   "difference": -0.1935,
+   "lower": -0.2752,
+   "upper": -0.1151,
+   "margin": 0.05,
+   "alpha": 0.05,
+   "method": "conservative",
+   "call": "inferior"
+  },
+  "10pp": {
+   "n": 93,
+   "a": 69,
+   "b": 20,
+   "c": 2,
+   "d": 2,
+   "difference": -0.1935,
+   "lower": -0.2752,
+   "upper": -0.1151,
+   "margin": 0.1,
+   "alpha": 0.05,
+   "method": "conservative",
+   "call": "inferior"
+  }
+ },
+ "cost_per_prompt_usd": {
+  "sonnet_answers": 0.01072,
+  "haiku_answers": 0.00049,
+  "sonnet_rerun_answers": 0.01074,
+  "judge_haiku_pairs": 0.00959,
+  "judge_rerun_pairs": 0.01035,
+  "first_probe_cap_500_not_kept": 0.00104,
+  "total": 0.04294
+ },
+ "haiku_saving_per_answer": 0.9543
+}

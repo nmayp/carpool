@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
+  held-out labels and consistent paired outcomes. See [the replay guide](docs/REPLAY.md) and
+  [saved study summaries](results/theory-checks/README.md).
 - `shots:k` plan modifier: the k nearest labelled tuning-split records (TF-IDF) go into each request as examples; Haiku 5.5 with `shots:4` was within
   2 records of Sonnet direct on 3 of 4 real-data sets at 81-93% lower cost (`results/real-api/routing-modifier/`). A backend spec can name its effort:
   `anthropic:claude-haiku-5-5,effort=low`.

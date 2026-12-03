@@ -524,3 +524,131 @@ def test_anthropic_sdk_can_stream_a_tool_call_then_submit_the_result(monkeypatch
     assert calls[1][1]["system"] == calls[2][1]["system"] == expected_prefix
     assert calls[1][1]["tools"] == calls[2][1]["tools"] == tools
     assert calls[2][1]["messages"] == messages
+
+
+def test_dev_traffic_capture_keeps_body_and_timing_without_auth_headers(tmp_path):
+    from bench.suite import dev_traffic as bench
+
+    received = []
+
+    def respond(handler, data):
+        received.append((handler.path, json.loads(data)))
+        handler.send_response(200)
+        handler.send_header("Content-Length", "0")
+        handler.end_headers()
+
+    path = tmp_path / "requests.jsonl"
+    body = {"model": "claude-sonnet-5-5", "messages": [{"role": "user", "content": "Explain a failing test."}],
+            "max_tokens": 30, "system": "Follow the project's review checklist."}
+    with http_upstream(respond) as upstream, bench.private_file(path) as trace:
+        with CarpoolServer(bench.CaptureUpstream(upstream.base, trace)) as proxy:
+            for endpoint in ("/messages/count_tokens", "/messages?beta=true", "/messages"):
+                request = urllib.request.Request(proxy.url + endpoint, data=json.dumps(body).encode(), headers={
+                    "content-type": "application/json", "x-api-key": "fixture-key", "anthropic-version": "2023-06-01",
+                })
+                with urllib.request.urlopen(request, timeout=3) as response:
+                    assert response.status == 200
+    rows = bench.load_trace(path)
+    assert len(rows) == 2 and rows[0]["offset_ms"] == 0 <= rows[1]["offset_ms"]
+    assert all(row["body"] == body and row["headers"] == {"anthropic-version": "2023-06-01"} for row in rows)
+    assert rows[0]["query"] == {"beta": "true"}
+    assert received == [("/v1" + path, body) for path in ("/messages/count_tokens", "/messages?beta=true", "/messages")]
+    assert "fixture-key" not in path.read_text() and path.stat().st_mode & 0o777 == 0o600
+
+
+def test_dev_traffic_replay_includes_misses_and_surfaces_quality_regressions(tmp_path, monkeypatch, capsys):
+    pytest.importorskip("anthropic")
+    from bench.suite import dev_traffic as bench
+
+    model = "claude-sonnet-5-5"
+    prefixes, arrivals, cooldowns = set(), [], []
+
+    def respond(handler, data):
+        sent = json.loads(data)
+        mime = "application/json"
+        if handler.path == "/v1/messages/count_tokens":
+            payload = json.dumps({"input_tokens": 1200 if sent.get("system") else 20}).encode()
+        else:
+            arrivals.append(sent)
+            marker = bench.cache_ttl(sent)
+            prefix = bench.prefix_key(sent)
+            usage = {"input_tokens": 1200 if sent.get("system") else 20, "output_tokens": 10}
+            if marker:
+                field = "cache_read_input_tokens" if prefix in prefixes else "cache_creation_input_tokens"
+                usage[field] = 1000
+                usage["input_tokens"] -= 1000
+                prefixes.add(prefix)
+            wrong = marker and sent["messages"][0]["content"] == "Identify the one-off error."
+            message = {
+                "type": "message", "role": "assistant", "id": "msg_fixture", "model": model,
+                "content": [],
+                "stop_reason": "end_turn", "stop_sequence": None, "usage": usage,
+            }
+            content = {"type": "text", "text": "wrong" if wrong else "ok"}
+            if sent.get("stream"):
+                events = [
+                    ("message_start", {"message": {**message, "stop_reason": None}}),
+                    ("content_block_start", {"index": 0, "content_block": content}),
+                    ("content_block_stop", {"index": 0}),
+                    ("message_delta", {"delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 10}}),
+                    ("message_stop", {}),
+                ]
+                mime = "text/event-stream"
+                payload = "".join(f"event: {event}\ndata: {json.dumps(dict(fields, type=event))}\n\n"
+                                  for event, fields in events).encode()
+            else:
+                payload = json.dumps(dict(message, content=[content])).encode()
+        handler.send_response(200)
+        handler.send_header("Content-Type", mime)
+        handler.send_header("Content-Length", str(len(payload)))
+        handler.end_headers()
+        handler.wfile.write(payload)
+
+    def reset_cache(seconds, arm):
+        prefixes.clear()
+        cooldowns.append((seconds, arm))
+
+    monkeypatch.setattr(bench, "cool_cache", reset_cache)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture-key")
+    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+    monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
+    common = {"model": model, "messages": [{"role": "user", "content": "Check the patch."}], "max_tokens": 30}
+    repeated = {**common, "system": "Repository conventions. " * 500}
+    followup = {**repeated, "stream": True, "messages": repeated["messages"] + [
+        {"role": "assistant", "content": "I reviewed the patch."}, {"role": "user", "content": "Check the tests too."},
+    ]}
+    one_off = {**common, "system": "Service-specific troubleshooting. " * 500,
+               "messages": [{"role": "user", "content": "Identify the one-off error."}]}
+    precached = {**common, "system": [{"type": "text", "text": "Existing application policy. " * 500,
+                                      "cache_control": {"type": "ephemeral"}}]}
+    rows = [{"offset_ms": 10 * i, "body": body, "expect": {"text": "ok"} if i else {}}
+            for i, body in enumerate([common, repeated, followup, one_off, precached, precached])]
+    trace = tmp_path / "requests.jsonl"
+    trace.write_text("\n".join(json.dumps(row) for row in rows))
+    prices = tmp_path / "prices.json"
+    prices.write_text(json.dumps({"models": {model: {"input": 2.0, "output": 10.0}}, "source": "fixture"}))
+    review = tmp_path / "review.jsonl"
+    cmd = ["replay", str(trace), "--prices", str(prices), "--workers", "1"]
+    with http_upstream(respond) as upstream:
+        monkeypatch.setattr(bench, "UPSTREAM", upstream.base)
+        assert bench.main(cmd) == 0
+        plan = json.loads(capsys.readouterr().out)
+        assert plan["mode"] == "plan" and plan["generation_calls_planned"] == 12 and plan["streams"] == 1
+        assert plan["cache_cohorts"] == {"no_system_marker": 1, "repeated_prefix": 2,
+                                        "one_off_prefix": 1, "existing_cache_policy": 2}
+        assert bench.main(cmd + ["--yes", "--max-usd", "0.001"]) == 2
+        assert "estimated cost exceeds" in capsys.readouterr().err and not arrivals
+        assert bench.main(cmd + ["--yes", "--max-usd", "0.1", "--review", str(review)]) == 0
+        summary = json.loads(capsys.readouterr().out)["comparison"]
+    assert cooldowns == [(305, "direct"), (305, "Carpool")]
+    assert len(arrivals) == 12 and len(review.read_text().splitlines()) == 12
+    assert summary["regressed_rows"] == [4] and summary["overall"]["paired_quality_regressions"] == 1
+    assert summary["overall"]["carpool"]["cache_read_calls"] == 2
+    assert summary["overall"]["carpool"]["cache_miss_calls"] == 4
+    assert summary["overall"]["direct"]["cache_read_calls"] == 1
+    assert summary["slices"]["cache/existing_cache_policy"]["savings_fraction"] == 0
+    assert summary["slices"]["cache/one_off_prefix"]["savings_fraction"] < 0
+    assert summary["slices"]["input/below_cache_minimum"]["paired_quality_regressions"] is None
+    assert arrivals[:6] == [row["body"] for row in rows]
+    assert arrivals[6] == common and arrivals[10:] == [precached, precached]
+    assert review.stat().st_mode & 0o777 == 0o600

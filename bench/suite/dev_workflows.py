@@ -186,7 +186,9 @@ def initial_body(task, tag, model, thinking, plan):
     body = {"model": model, "max_tokens": MAX_AGENT_OUTPUT if thinking == "adaptive" else MAX_OUTPUT,
             "stream": True, "output_config": output, "thinking": {"type": thinking},
             "system": context, "messages": [{"role": "user", "content": [user]}]}
-    if task.get("client_cache"):
+    if task.get("client_cache_mode") == "breakpoints":
+        body["system"] = [{"type": "text", "text": context, "cache_control": {"type": "ephemeral"}}]
+    elif task.get("client_cache"):
         body["cache_control"] = {"type": "ephemeral"}
     if tools:
         body["tools"] = tools
@@ -253,6 +255,10 @@ def session(client, direct, task, prefix, args, budget, work, policy=None, upstr
     error = None
     outcome = "turn limit"
     for _ in range(MAX_AGENT_TURNS if args.thinking == "adaptive" else MAX_TURNS):
+        # A client-controlled moving breakpoint can retain the history across tool calls.
+        marker = body["messages"][-1]["content"][-1] if task.get("client_cache_mode") == "breakpoints" else None
+        if marker is not None:
+            marker["cache_control"] = {"type": "ephemeral"}
         # Require the evidence the task calls for before allowing a final answer. A model can
         # ask for several files together or choose the order in which it inspects them.
         if read != set(task["source"]):
@@ -286,6 +292,8 @@ def session(client, direct, task, prefix, args, budget, work, policy=None, upstr
         used = answer_usage(response, budget.price)
         usage.append(used)
         budget.settle(reserved, used["cost_usd"])
+        if marker is not None:
+            marker.pop("cache_control")
         signed_replays += any(isinstance(block, dict) and block.get("type") == "thinking" and block.get("signature")
                               for turn in body["messages"] if turn["role"] == "assistant" for block in turn["content"])
         blocks = tool_results(response, task["source"], read, edit_session, args.plan != CACHE_CONVERSATION)
@@ -312,6 +320,8 @@ def session(client, direct, task, prefix, args, budget, work, policy=None, upstr
             "cost_usd": round(sum(u["cost_usd"] for u in usage), 8),
             "signed_replays": signed_replays,
             "input_tokens": sum(u["input_tokens"] for u in usage),
+            "output_tokens": sum(u["output_tokens"] for u in usage),
+            "cache_hit_calls": sum(u["cache_reads"] > 0 for u in usage),
             "cache_reads": sum(u["cache_reads"] for u in usage), "cache_writes": sum(u["cache_writes"] for u in usage)}
 
 
@@ -338,7 +348,7 @@ def live(tasks, suite_hash, args):
     trial = ProxyPolicy(args.workflow, args.model, args.plan)
     report = {"kind": REPORT_KIND, "mode": "live", "complete": False, "suite_sha256": suite_hash,
               "path": MESSAGES, "upstream": UPSTREAM, "model": args.model, "plan": args.plan, "workflow": args.workflow,
-              "thinking": args.thinking, "price_source": prices.source,
+              "thinking": args.thinking, "price_source": prices.source, "client_cache_mode": args.client_cache,
               "fingerprint": fingerprint(args.workflow, args.model, args.plan, MESSAGES, UPSTREAM),
               "tasks": []}
     # Reserve the destination before any spend, including resumed attempts after an interrupted run.
@@ -382,6 +392,8 @@ def live(tasks, suite_hash, args):
                         break
     report["calls"] = budget.calls
     report["budget_used_usd"] = round(budget.used, 8)
+    report["proxy_forwarded"] = upstream.forwarded
+    report["proxy_policy_requests"] = proxy.carpooler.snapshot()["policy_requests"]
     report["complete"] = len(report["tasks"]) == len(tasks) and "stop_reason" not in report
     passed, reasons, summary = assessment(report)
     report.update(qualified=passed, reasons=reasons, summary=summary or summarize([row for row in report["tasks"]
@@ -397,6 +409,8 @@ def main(argv=None):
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--plan", choices=(PLAN, CACHE_CONVERSATION), default=PLAN)
     parser.add_argument("--workflow")
+    parser.add_argument("--client-cache", choices=("automatic", "breakpoints"),
+                        help="give every arm the same existing Anthropic cache policy")
     parser.add_argument("--prices", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--review", type=Path, help="optional private JSONL of final answers")
@@ -406,13 +420,19 @@ def main(argv=None):
     args.thinking = "adaptive" if args.plan == CACHE_CONVERSATION else "disabled"
     args.workflow = args.workflow or ("dev-agent" if args.plan == CACHE_CONVERSATION else WORKFLOW)
     try:
+        if args.client_cache and args.plan != CACHE_CONVERSATION:
+            raise ValueError("--client-cache requires --plan cache-conversation")
         roots = dict(value.split("=", 1) for value in args.repo)
         tasks = [task for suite in args.suite for task in load_suite(suite, roots)]
         if len({task["id"] for task in tasks}) != len(tasks):
             raise ValueError("task identifiers must be unique across suites")
+        if args.client_cache:
+            for task in tasks:
+                task.update(client_cache=True, client_cache_mode=args.client_cache)
         digest = hashlib.sha256(b"\0".join(suite.read_bytes() for suite in args.suite)).hexdigest()
         if not args.yes:
-            print(json.dumps({"mode": "plan", "model": args.model, "tasks": len(tasks), "categories": sorted({t["category"] for t in tasks}),
+            print(json.dumps({"mode": "plan", "model": args.model, "tasks": len(tasks), "client_cache_mode": args.client_cache,
+                              "categories": sorted({t["category"] for t in tasks}),
                               "max_calls": 2 * len(tasks) * (MAX_AGENT_TURNS if args.thinking == "adaptive" else MAX_TURNS),
                               "suite_sha256": digest}, indent=2))
             return 0

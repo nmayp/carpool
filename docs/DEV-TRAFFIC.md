@@ -163,3 +163,29 @@ and 30 times on Haiku. All four cases with a client cache policy passed through 
 qualify the standalone cache policy for their tested workflow and model. The same-model comparisons
 include cache writes, unchanged requests, and failed attempts at the supplied list prices.
 [Sonnet results](../results/dev-workflows/sonnet-conversation-cache.json) · [Haiku results](../results/dev-workflows/haiku-conversation-cache.json)
+
+### Check clients that already cache
+
+Add `--client-cache automatic` to start both arms with Anthropic's top-level cache marker. Use
+`--client-cache breakpoints` to set a system breakpoint and move the most recent user breakpoint after each
+tool round. The latter mirrors the moving breakpoint pattern observed in a Claude Code capture. The runner
+records actual proxy rewrites and forwarded calls, plus cache hits, writes, output tokens and completion.
+
+Across 78 paired SDK tasks, the proxy rewrote zero of the 220 forwarded requests. Haiku completed 30/32
+direct and 31/32 through Carpool with automatic caching. Both arms completed all 32 with explicit
+breakpoints. Sonnet completed all 14 in both breakpoint arms. Raw cost varied in both directions as
+independent model runs took different tool paths and produced different amounts of output. There was no
+request change to explain a saving.
+
+Two live Claude Code reviews on pinned public source also passed their answer checks. Each session read
+three files and issued four cache-marked requests. Carpool preserved all eight requests. Anthropic reported
+51,569 cache-read input tokens across the two sessions. A local replay of an earlier capture verified exact
+request bytes, beta headers and query strings for both proxy policies.
+
+A separate probe kept native caching on for two long, read-heavy Haiku conversations. The three settings
+each answered 9 of 10 questions. Anthropic confirmed that it cleared older content in both experimental
+arms. Keeping only the latest thinking turn increased total cost by 53.9%. Clearing older repeated read
+results increased it by 7.0%. Both changes reduced cache reuse and increased cache writes in the probe.
+The probe used a three-tool-use trigger and kept the two latest uses for clearing reads. These results
+support preserving existing client cache and context-management settings.
+[Already-cached checks](../results/dev-workflows/existing-cache.json)

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable, Optional
 from uuid import uuid4
 
+from .anthropic_cache import CACHE_CONVERSATION, cache_conversation
 from .compress import extractive, llmlingua
 from .convo import Conversation, apply_levers
 from .qualification import assessment, fingerprint
@@ -77,11 +78,13 @@ class ProxyPolicies:
                 try:
                     result = json.loads((path.parent / filename).read_text(encoding="utf-8"))
                     expected = fingerprint(name, policy.model, policy.plan, result["path"], result["upstream"])
-                    same_file_plan = (result.get("path") == MESSAGES and policy.kind == "conversation"
-                                      and policy.plan.partition(":")[0] == "tool-context"
-                                      and "+" not in policy.plan)
-                    if not same_file_plan or result.get("fingerprint") != expected:
-                        reasons = ["evidence does not match the deployed file-context policy"]
+                    standalone_file = policy.plan.partition(":")[0] == "tool-context" and "+" not in policy.plan
+                    same_plan = (result.get("path") == MESSAGES and policy.kind == "conversation"
+                                 and (standalone_file or policy.plan == CACHE_CONVERSATION))
+                    expected_thinking = "adaptive" if policy.plan == CACHE_CONVERSATION else "disabled"
+                    if (not same_plan or result.get("fingerprint") != expected
+                            or result.get("thinking", "disabled") != expected_thinking):
+                        reasons = ["evidence does not match the deployed policy"]
                     else:
                         passed, reasons, _ = assessment(result)
                         if passed:
@@ -100,8 +103,10 @@ class ProxyPolicies:
             return None
         if not self.trial:
             output = body.get("output_config")
+            thinking_type = "adaptive" if policy.plan == CACHE_CONVERSATION else "disabled"
+            thinking = body.get("thinking")
             if (not isinstance(output, dict) or output.get("effort") != "medium"
-                    or body.get("thinking") != {"type": "disabled"}):
+                    or not isinstance(thinking, dict) or thinking.get("type") != thinking_type):
                 return None
         key = headers.get("x-carpool-item-id") or hashlib.sha256(data).hexdigest()
         return policy if bucket(policy.name, key) < policy.rollout_pct else None
@@ -116,6 +121,8 @@ def _load_policy(name, values, directory, *, trial=True) -> ProxyPolicy:
     if not isinstance(p.models, dict) or not all(isinstance(m, str) and m for m in p.models.values()):
         raise ValueError(f"{name}: models must map aliases to upstream model names")
     if p.kind == "conversation":
+        if p.plan == CACHE_CONVERSATION:
+            return p
         parts = []
         for component in p.plan.split("+"):
             lever, _, arg = component.partition(":")
@@ -290,6 +297,8 @@ def transform_conversation(path, body, policy):
     """Apply an enabled conversation plan while retaining native wire format."""
     if policy.plan == "baseline" or _has_state(body):
         return body, False
+    if policy.plan == CACHE_CONVERSATION:
+        return (cache_conversation(body) if path == MESSAGES else body), False
     plan, tool_ratio = _split_tool_policy(policy.plan)
     names = {part.partition(":")[0] for part in plan.split("+")}
     system, messages, context = "", [{"role": "user", "content": ""}], []

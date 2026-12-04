@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Optional
 
+from .anthropic_cache import has_cache_control
 from .extract import Record, extract
 from .proxy_policy import (ANSWER_SCHEMA, CHAT, MESSAGES, RESPONSES, native_record_response, record_input,
                            record_request, record_text, transform_conversation)
@@ -117,14 +118,6 @@ class HTTPUpstream:
                 return r.status, {"error": {"message": r.reason}}, dict(r.headers)
 
 
-def _has_cache_control(value) -> bool:
-    if isinstance(value, dict):
-        return "cache_control" in value or any(_has_cache_control(item) for item in value.values())
-    if isinstance(value, list):
-        return any(_has_cache_control(item) for item in value)
-    return False
-
-
 def _cache_system_prefix(data: bytes) -> bytes:
     body = _json_object(data)
     if body is None or not isinstance(body.get("messages"), list) or not body["messages"]:
@@ -137,7 +130,7 @@ def _cache_system_prefix(data: bytes) -> bytes:
               and system[-1]["text"].strip()):
         return data
     try:
-        if _has_cache_control(body):
+        if has_cache_control(body):
             return data  # The application already chose its cache policy.
         system[-1]["cache_control"] = {"type": "ephemeral"}
         body["system"] = system

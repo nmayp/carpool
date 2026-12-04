@@ -22,6 +22,36 @@ def upstream_type(path):
     return AnthropicUpstream if path == MESSAGES else HTTPUpstream
 
 
+def test_native_conversation_cache_preserves_signed_tool_transcript_and_client_cache(tmp_path):
+    model = "claude-haiku-5-5"
+    policies = configured(tmp_path, model=model, plan="cache-conversation")
+    calls = []
+
+    def respond(handler, data):
+        calls.append(json.loads(data))
+        handler.send_response(200)
+        handler.send_header("Content-Type", "application/json")
+        handler.send_header("Content-Length", "2")
+        handler.end_headers()
+        handler.wfile.write(b"{}")
+
+    user = {"role": "user", "content": "Inspect the code and run the checks."}
+    signed = {"role": "assistant", "content": [
+        {"type": "thinking", "thinking": "fixture", "signature": "test-signature"},
+        {"type": "tool_use", "name": "Read", "input": {"file_path": "fixture.py"}, "id": "read1"}]}
+    result = {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "read1", "content": "a source line\n" * 500}]}
+    first = {"model": model, "messages": [user], "thinking": {"type": "adaptive"}, "max_tokens": 30}
+    followup = {**first, "messages": [user, signed, result]}
+    marked = {**followup, "cache_control": {"type": "ephemeral", "ttl": "1h"}}
+    final = {**followup, "tool_choice": {"type": "none"}}
+    with http_upstream(respond, AnthropicUpstream) as upstream, CarpoolServer(upstream, policies=policies) as proxy:
+        for body in (first, followup, marked, final):
+            with post(proxy, MESSAGES, body) as response:
+                assert response.read() == b"{}"
+    assert calls == [first, {**followup, "cache_control": {"type": "ephemeral"}}, marked, final]
+
+
 def post(server, path, body):
     request = urllib.request.Request(server.url + path, data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json", "Authorization": "Bearer fixture-key"})

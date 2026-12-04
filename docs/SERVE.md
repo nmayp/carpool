@@ -61,6 +61,7 @@ The server reads the policy file at startup.
 | Conversation history | `history:<k>` keeps the current exchange and the previous k exchanges. For supported tool protocols, an exchange includes tool calls and their results. Server-held conversation state passes through. |
 | System text and RAG | `trim-system:<n>` or `trim-system:file=<path>` applies to readable system text. `compress-context:<ratio>` applies to the passage between the configured `context_tags` in the final user turn. |
 | Native file-read results | `tool-context:<ratio>` applies to numbered, complete Python reads in the current tool-return request. It keeps matching source lines, their line numbers, nearby context and declarations. The original tool-call IDs, cache markers and streaming settings are preserved. |
+| Growing Anthropic tool conversations | `cache-conversation` lets Anthropic move its ephemeral cache breakpoint as the tool history grows. The client keeps its messages, tools, signed thinking, and generation settings. |
 | Independent records | `grouped`, `dedup`, `cache`, `compiled`, `compress`, `routed`, `routed:threshold`, `routed:agree`, `shots` and named `backend` levers run through the same checked extraction planner as replay. This entry point accepts non-streaming requests matching the workload's instructions and JSON schema. The one-field `answer` contract also supports plain text. Responses must specify `store: false` for local or grouped answers. |
 | Asynchronous provider Batch API | `carpool extract --plan ...+batch` or `carpool rollout run` with a `+batch` policy uses `--batch-backend`. Batch jobs can outlive a synchronous HTTP request. |
 
@@ -86,7 +87,8 @@ maximum fraction of each file result's original characters after excerpting. The
 tool-result ID with a preceding `Read(file_path=...)` or `read_file(path=...)` call. Excerpts keep exact
 numbered source lines and mark omitted ranges. Short files, partial reads, ambiguous queries, unsupported
 formats, edits, and requests asking for the entire file retain their original content. A repeat read of the
-same file in one exchange returns the complete tool result.
+same file in one exchange returns the complete tool result. If the Anthropic tool declares `offset` and
+`limit`, an excerpt prompts the model to request only the missing range. A partial read passes through.
 
 For native Anthropic Messages, the client must send `"thinking": {"type": "disabled"}` to use this policy.
 Thinking blocks can be signed against the exact conversation sent to Anthropic. The policy forwards sessions
@@ -103,6 +105,50 @@ client's request must also explicitly disable thinking. The workflow name, model
 file excerpt implementation must match. Use a report from
 a trusted benchmark on the workflow you plan to serve. Startup logs show the qualification outcome.
 [Developer workflow benchmark](DEV-TRAFFIC.md#compare-completed-developer-workflows)
+
+### Cache growing tool conversations
+
+For native Anthropic SDK applications without their own cache policy, set the standalone plan to
+`"cache-conversation"`. After substantial tool output accumulates, the proxy can add a top-level ephemeral
+cache marker. Anthropic moves the breakpoint forward as the client adds tool calls and results. The proxy
+keeps the original message and tool blocks, including signed thinking from earlier turns. A request with
+existing cache marks, provider-managed tool results or a context-management policy passes through. The policy also
+skips the cache write after a single tool round if the caller requests a structured answer or disables tools.
+
+Use the `evidence` field in the workflow to point to a matching paired report. The verified policy requires
+native Messages, `thinking.type` of `adaptive`, `output_config.effort` of `medium`, and the tested provider
+URL and model. Keep `trial` for experiments on other workflows. The initial cache write can increase a
+request's cost. Savings depend on later requests reusing the prefix before its five-minute cache expires.
+
+For a repository checkout, save this configuration as `dev-agent.json` in the root. The evidence path is
+relative to the configuration file.
+
+```json
+{
+  "default_workflow": "dev-agent",
+  "policies": {
+    "dev-agent": {
+      "model": "claude-haiku-5-5",
+      "plan": "cache-conversation",
+      "evidence": "results/dev-workflows/haiku-conversation-cache.json"
+    }
+  }
+}
+```
+
+```bash
+carpool serve --api anthropic --upstream https://api.anthropic.com/v1 --port 4020 --policies dev-agent.json
+```
+
+In the shell that launches the SDK client, point its base URL at the proxy.
+
+```bash
+export ANTHROPIC_BASE_URL=http://127.0.0.1:4020
+```
+
+For `claude-sonnet-5-5`, change `model` to that value and use
+`results/dev-workflows/sonnet-conversation-cache.json` for `evidence`.
+[Paired repairs and verification](DEV-TRAFFIC.md#run-repairs-and-local-verification)
 
 ## Cache repeated Anthropic system prompts
 

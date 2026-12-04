@@ -107,9 +107,59 @@ bootstrap interval must show savings of at least 5%. The report also shows uncer
 regression rate. A qualifying report supports a rollout for the tested workflow and model. Measure different
 clients, task mixes and tool use separately.
 
-In a 30-task comparison on Carpool, Click, Flask and Requests, Haiku 5.5 completed 29 tasks in each arm
+In the first 30-task comparison on Carpool, Click, Flask and Requests, Haiku 5.5 completed 29 tasks in each arm
 with no observed paired regressions. Cost per completed task was 14.3% lower at the supplied list prices.
 A Flask task incurred an extra model call and raised the uncertainty in aggregate savings. The lower bound
 was −15.1%, so the report leaves the policy inactive. The run interleaved the two manifests and omitted two
 whole-file controls (`range-change-review` and `flask-hook-review`) to fit the budget.
 [Paired results](../results/dev-workflows/haiku-thinking-disabled.json)
+
+A rerun with range reads on the same tasks completed 29 baseline tasks and all 30 candidate tasks. There
+were no observed paired regressions. Haiku 5.5 cost 29.4% less per completed task, with a 95% lower savings
+bound of 15.2%. The result qualifies `tool-context:0.65` for the tested read-only workflow and request
+settings. [Range-read results](../results/dev-workflows/haiku-file-ranges.json)
+
+### Run repairs and local verification
+
+Set `--plan cache-conversation` to compare a growing native tool conversation using adaptive thinking.
+The repair suites start with one planted literal regression in a temporary copy of a pinned public package.
+The model reads numbered source, changes a literal, and runs an offline behavioral check. Those checks
+cover the requested behavior and adjacent cases. The benchmark restricts edits to literal substitutions and
+runs the listed checks with a credential-free environment. The verification suite runs behavioral checks on
+the original public source. Both arms use the same tools and completion criteria.
+
+Alongside repairs and verification, the suites include standalone inspection, diagnosis and quick-help
+requests and cases where the client supplies its own cache policy. The proxy uses that policy as sent.
+Use local checkouts of Click, Requests and HTTPX with the pinned commits available. The following command
+previews the full 32-task comparison. Add the live flags described above only for an approved budget.
+Install the SDK and the dependencies of the local test packages in the benchmark environment. Installing
+Requests supplies dependencies such as urllib3, while the tests load Requests itself from its pinned checkout.
+
+```bash
+python -m pip install -e '.[dev,anthropic]' requests
+```
+
+```bash
+python -I bench/suite/dev_workflows.py \
+  bench/suite/data/dev-repairs.json bench/suite/data/dev-repairs-holdout.json \
+  bench/suite/data/dev-verification.json \
+  --repo carpool=. --repo click=../click --repo requests=../requests --repo httpx=../httpx \
+  --model claude-sonnet-5-5 --plan cache-conversation
+```
+
+Read, Edit and Test are local benchmark tools. Each provider response may call them in sequence or in
+parallel. The benchmark counts all model calls, failed checks and tool follow-ups in the total cost. The
+report also counts requests that replay signed thinking. These tasks measure targeted maintenance with
+local checks and a cold cache at the start of each session.
+
+| Model | Baseline completed | Carpool completed | Saving per completed task | 95% lower savings bound |
+| --- | ---: | ---: | ---: | ---: |
+| Sonnet 5.5 | 32/32 | 32/32 | 36.1% | 17.6% |
+| Haiku 5.5 | 31/32 | 31/32 | 23.3% | 9.2% |
+
+Both arms repaired all 15 planted regressions on each model. Both Haiku arms reached the output limit on
+the same verification task. Candidate requests successfully replayed signed thinking 16 times on Sonnet
+and 30 times on Haiku. All four cases with a client cache policy passed through unchanged. Both reports
+qualify the standalone cache policy for their tested workflow and model. The same-model comparisons
+include cache writes, unchanged requests, and failed attempts at the supplied list prices.
+[Sonnet results](../results/dev-workflows/sonnet-conversation-cache.json) · [Haiku results](../results/dev-workflows/haiku-conversation-cache.json)

@@ -7,7 +7,7 @@ import math
 import random
 from pathlib import Path
 
-from . import read_context
+from . import anthropic_cache, read_context
 from .replay import wilson
 
 REPORT_KIND = "paired-developer-workflows-v1"
@@ -17,7 +17,8 @@ MIN_SAVING = 0.05
 
 
 def fingerprint(workflow: str, model: str, plan: str, path: str, upstream: str) -> str:
-    code = hashlib.sha256(Path(read_context.__file__).read_bytes()).hexdigest()
+    module = anthropic_cache if plan == anthropic_cache.CACHE_CONVERSATION else read_context
+    code = hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
     payload = (REPORT_KIND, workflow, model, plan, path, upstream.rstrip("/"), code)
     return hashlib.sha256(json.dumps(payload).encode()).hexdigest()
 

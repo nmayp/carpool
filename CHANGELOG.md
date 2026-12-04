@@ -4,6 +4,11 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `cache-conversation` uses Anthropic's moving cache breakpoint for growing tool conversations. It preserves
+  signed thinking, model settings and existing client cache policy. The paired developer benchmark can now
+  apply small repairs and run local behavioral checks (`docs/DEV-TRAFFIC.md`).
+- The file-read policy can direct follow-up reads to omitted line ranges when the native `Read` tool supports
+  offsets and limits (`docs/SERVE.md`).
 - `carpool serve --policies` keeps the original request for plans without qualifying live evidence. Trial mode lets
   developers compare a plan before enabling it. The paired developer workflow runner counts every model
   call and checks task completion across both arms (`docs/DEV-TRAFFIC.md`).

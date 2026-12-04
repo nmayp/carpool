@@ -72,6 +72,22 @@ def test_explicit_trial_remains_available(tmp_path):
     assert policy.select(MESSAGES, b"{}", BODY, {}, ORIGIN).plan == PLAN
 
 
+def test_conversation_cache_evidence_preserves_adaptive_thinking_scope(tmp_path):
+    plan = "cache-conversation"
+    report = evidence()
+    report["fingerprint"] = fingerprint("dev", BODY["model"], plan, MESSAGES, ORIGIN)
+    dest = tmp_path / "evidence.json"
+    dest.write_text(json.dumps(report))
+    adaptive = {**BODY, "thinking": {"type": "adaptive"}}
+    path = config(tmp_path, plan=plan)
+    assert ProxyPolicies(path).select(MESSAGES, b"{}", adaptive, {}, ORIGIN) is None
+    report["thinking"] = "adaptive"
+    dest.write_text(json.dumps(report))
+    p = ProxyPolicies(path)
+    assert p.select(MESSAGES, b"{}", adaptive, {}, ORIGIN).plan == plan
+    assert p.select(MESSAGES, b"{}", BODY, {}, ORIGIN) is None
+
+
 def test_qualification_requires_positive_lower_bound_and_enough_changed_baselines():
     good = evidence()
     assert assessment(good)[0]

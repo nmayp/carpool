@@ -28,7 +28,7 @@ def _terms(text):
     return {term for term in stems(_IDENTIFIER_BOUNDARY.sub(" ", text)) if len(term) >= 3}
 
 
-def excerpt_python_read(value: str, query: str, ratio: float) -> str:
+def excerpt_python_read(value: str, query: str, ratio: float, *, range_read: bool = False) -> str:
     """Keep all matches for discriminating query terms, nearby lines and original declarations."""
     if (not 1000 <= len(value) <= 200_000 or len(query) > 8192 or _WHOLE_FILE.search(query)
             or _EDIT.search(_NO_EDIT.sub("", query))):
@@ -75,8 +75,9 @@ def excerpt_python_read(value: str, query: str, ratio: float) -> str:
     for start, stop in relevant:
         include.update(range(start, stop))
 
-    chunks = ["[Carpool file excerpt. Original line numbers are retained. Omitted lines are marked below. "
-              "Read this file again if the omitted lines are needed.]"]
+    recovery = ("If you need omitted lines, use offset and limit to read just those lines." if range_read
+                else "Read this file again if the omitted lines are needed.")
+    chunks = [f"[Carpool file excerpt. Original line numbers are retained. Omitted lines are marked below. {recovery}]"]
     for kept, group in groupby(range(len(lines)), include.__contains__):
         indices = list(group)
         if kept:
@@ -150,6 +151,22 @@ def _calls_in_exchange(path, turns):
             yield turn.get("call_id"), turn
 
 
+def _native_range_tools(body):
+    tools = body.get("tools")
+    if not isinstance(tools, list):
+        return set()
+    supported = set()
+    for tool in tools:
+        name = tool.get("name") if isinstance(tool, dict) else None
+        if not isinstance(name, str) or name not in _READ_NAMES:
+            continue
+        schema = tool.get("input_schema")
+        properties = schema.get("properties") if isinstance(schema, dict) else None
+        if isinstance(properties, dict) and {"offset", "limit"} <= properties.keys():
+            supported.add(name)
+    return supported
+
+
 def compact_tool_reads(path: str, body: dict, ratio: float) -> dict:
     """Rewrite supported recent read results only, preserving call IDs and provider metadata."""
     # Anthropic can sign thinking blocks against the compacted request. The client can later
@@ -168,21 +185,24 @@ def compact_tool_reads(path: str, body: dict, ratio: float) -> dict:
             break
     else:
         return body
-    calls = [(identifier, _read_path(call, path)) for identifier, call in _calls_in_exchange(path, turns[index + 1:])]
-    reads = Counter(filename for _, filename in calls if filename is not None)
+    range_tools = _native_range_tools(body) if path == "/messages" else set()
+    calls = [(identifier, _read_path(call, path), call.get("name"))
+             for identifier, call in _calls_in_exchange(path, turns[index + 1:])]
+    reads = Counter(filename for _, filename, _ in calls if filename is not None)
     out = None
     for pos, result in enumerate(tail):
         ref = result.get(id_key)
         if not isinstance(ref, str) or not ref or result.get("is_error"):
             continue
-        matches = [filename for identifier, filename in calls if identifier == ref]
-        if len(matches) != 1 or matches[0] is None or reads[matches[0]] != 1:
+        matches = [(filename, name) for identifier, filename, name in calls if identifier == ref]
+        if len(matches) != 1 or matches[0][0] is None or reads[matches[0][0]] != 1:
             continue
         value = result.get(value_key)
         text = _text(value)
         if text is None or isinstance(value, list) and len(value) != 1:
             continue
-        excerpt = excerpt_python_read(text, query, ratio)
+        tool_name = matches[0][1]
+        excerpt = excerpt_python_read(text, query, ratio, range_read=isinstance(tool_name, str) and tool_name in range_tools)
         if excerpt == text:
             continue
         if out is None:

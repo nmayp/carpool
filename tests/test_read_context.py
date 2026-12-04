@@ -111,6 +111,17 @@ def test_repeated_read_returns_complete_source():
     assert transform_conversation(MESSAGES, request, ProxyPolicy("dev", "large", "tool-context")) == (request, False)
 
 
+def test_native_excerpt_suggests_only_supported_range_reads():
+    request = {"model": "large", "thinking": {"type": "disabled"},
+               "tools": [{"name": "Read", "input_schema": {"properties": {"offset": {}, "limit": {}}}}],
+               "messages": [{"role": "user", "content": QUERY}, {"role": "assistant", "content": [
+                   {"type": "tool_use", "name": "Read", "id": "read1", "input": {"file_path": "fixture.py"}}]},
+                   {"role": "user", "content": [
+                       {"type": "tool_result", "tool_use_id": "read1", "content": NUMBERED}]}]}
+    output, _ = transform_conversation(MESSAGES, request, ProxyPolicy("dev", "large", "tool-context"))
+    assert "use offset and limit" in output["messages"][-1]["content"][0]["content"]
+
+
 def test_policy_file_loads_tool_context_and_rejects_bad_ratio(tmp_path):
     p = tmp_path / "policies.json"
     config = {"default_workflow": "dev", "policies": {"dev": {"model": "large", "plan": "tool-context:0.65"}}}

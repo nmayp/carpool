@@ -1,0 +1,122 @@
+{
+  "repositories": {
+    "carpool": {"name": "nmayp/carpool", "commit": "b1979367c85b68e4bb87c9634f484a7571fb7ca1"},
+    "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
+    "httpx": {"name": "encode/httpx", "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"},
+    "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
+  },
+  "tasks": [
+    {
+      "id": "click-choice-default",
+      "repo": "click",
+      "category": "repair",
+      "prompt": "Click is accepting a lowercase spelling for a mixed-case choice without the option that enables it. Restore case sensitivity by default and keep the case-insensitive choice returning its original spelling.",
+      "files": ["src/click/types.py"],
+      "repair": "click-choice-default"
+    },
+    {
+      "id": "requests-default-retries",
+      "repo": "requests",
+      "category": "repair",
+      "prompt": "Requests is automatically retrying failures with the default adapter configuration. Restore zero automatic retries by default while still honoring an explicit retry count.",
+      "files": ["src/requests/adapters.py"],
+      "repair": "requests-default-retries"
+    },
+    {
+      "id": "httpx-default-limit",
+      "repo": "httpx",
+      "category": "repair",
+      "prompt": "An HTTPX client using follow_redirects encounters TooManyRedirects very early. Restore the documented default limit of twenty redirects and preserve the error when the limit is exceeded.",
+      "files": ["httpx/_config.py", "httpx/_client.py"],
+      "repair": "httpx-default-limit"
+    },
+    {
+      "id": "carpool-plan-default-size",
+      "repo": "carpool",
+      "category": "repair",
+      "prompt": "A plain grouped replay plan uses batches of one when no options are provided. Restore the normal default group size of ten and keep explicit group sizes and caller defaults working.",
+      "files": ["carpool/replay.py"],
+      "repair": "carpool-plan-default-size"
+    },
+    {
+      "id": "httpx-default-timeout",
+      "repo": "httpx",
+      "category": "repair",
+      "prompt": "HTTPX requests time out after half a second on the default settings. Restore the five-second default for connect, read, write and pool, and keep explicit timeout settings working.",
+      "files": ["httpx/_config.py"],
+      "repair": "httpx-default-timeout"
+    },
+    {
+      "id": "requests-default-redirect-limit",
+      "repo": "requests",
+      "category": "repair",
+      "prompt": "Requests sessions now hit the default redirect limit after only a few redirects. Restore the default of 30 at its source constant and preserve the Session default relationship.",
+      "files": ["src/requests/models.py"],
+      "repair": "requests-default-redirect-limit",
+      "client_cache": true
+    },
+    {
+      "id": "httpx-success-range",
+      "repo": "httpx",
+      "category": "repair",
+      "prompt": "An HTTPX integration treats status 218 as unsuccessful. Correct the success category to accept the entire 2xx range and reject adjacent categories.",
+      "files": ["httpx/_status_codes.py", "httpx/_models.py"],
+      "repair": "httpx-success-range"
+    },
+    {
+      "id": "httpx-inspect-timeout",
+      "repo": "httpx",
+      "category": "inspection",
+      "prompt": "Which Timeout method returns the four timeout settings as a dictionary, and what is the configuration constant for the default timeout?",
+      "files": ["httpx/_config.py"],
+      "expect": {"method": ["as_dict"], "constant": ["DEFAULT_TIMEOUT_CONFIG"]}
+    },
+    {
+      "id": "click-inspect-positional-options",
+      "repo": "click",
+      "category": "inspection",
+      "prompt": "In Click Command, what flag allows options after positional arguments, and what is the default value of that flag? Give the attribute and a boolean.",
+      "files": ["src/click/core.py"],
+      "expect": {"attribute": ["allow_interspersed_args"], "default": [true]}
+    },
+    {
+      "id": "requests-diagnose-body-rewind",
+      "repo": "requests",
+      "category": "diagnosis",
+      "prompt": "After an upload redirect, which exception from rewind_body indicates that the body could not be rewound? Give the exception class and the prepared-request attribute storing the old stream position.",
+      "files": ["src/requests/utils.py"],
+      "expect": {"exception": ["UnrewindableBodyError"], "position_attribute": ["_body_position"]},
+      "client_cache": true
+    },
+    {
+      "id": "httpx-diagnose-status",
+      "repo": "httpx",
+      "category": "diagnosis",
+      "prompt": "When a response has a request and receives a redirect, does HTTPX raise_for_status return normally? Which exception does it raise for an HTTP status that it considers unsuccessful? Give a boolean and a class name.",
+      "files": ["httpx/_models.py"],
+      "expect": {"returns_normally": [false], "exception": ["HTTPStatusError"]}
+    },
+    {
+      "id": "carpool-inspect-cache-reads",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "What Price field overrides the default cache-read rate, and what fraction of the input rate is the default? Give the field name and a numeric fraction.",
+      "files": ["carpool/pricing.py"],
+      "expect": {"field": ["cache_read"], "default_fraction": [0.1]}
+    },
+    {
+      "id": "click-quick-select",
+      "repo": "click",
+      "category": "quick-help",
+      "prompt": "Which single pytest flag selects tests by a keyword expression? Give only the flag.",
+      "expect": {"flag": ["-k"]}
+    },
+    {
+      "id": "httpx-quick-json",
+      "repo": "httpx",
+      "category": "quick-help",
+      "prompt": "Which standard library module name validates and pretty-prints JSON when passed to python -m? Give the dotted module name.",
+      "expect": {"module": ["json.tool"]}
+    }
+  ]
+}

@@ -43,6 +43,10 @@ print(res.summary())                           # requests, retries, tokens, cach
 
 Runnable version, offline: `python examples/bulk_extraction.py`. From the command line, with a workload
 file (format in `carpool/workload.py`): `carpool extract workload.json --backend mock --out results.jsonl`.
+Use `--plan` to run a measured replay plan, for example `--plan grouped:k=8+cache+dedup`. Supply the plan's
+compiled function, compressor, or additional backends using the corresponding `carpool extract --help`
+options. When using `shots`, put the tuning examples in the workload file and pass the new records with
+`--records`. The same checked record plans can be deployed through the HTTP proxy. [Proxy policies](SERVE.md#deploy-an-optimization-policy)
 
 ## One line: `carpool.map` and `@carpool.task`
 

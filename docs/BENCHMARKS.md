@@ -2,6 +2,9 @@
 
 See [dataset sources, licenses, and adaptation notes](DATASETS.md).
 
+For paired replay of native Anthropic requests captured during ordinary development, see the
+[developer traffic benchmark](DEV-TRAFFIC.md).
+
 Five workloads, every execution plan, one report per workload. Fixture runs (simulated model) and live runs
 (real providers) are kept in separate directories and must not be mixed.
 

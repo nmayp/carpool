@@ -7,6 +7,25 @@ Changelog started 27 November 2026.
 - Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
   held-out labels and consistent paired outcomes. See [the replay guide](docs/REPLAY.md) and
   [saved study summaries](results/theory-checks/README.md).
+- `cache-conversation` uses Anthropic's moving cache breakpoint for growing tool conversations. It preserves
+  signed thinking, model settings and existing client cache policy. The paired developer benchmark can now
+  apply small repairs and run local behavioral checks (`docs/DEV-TRAFFIC.md`).
+- The file-read policy can direct follow-up reads to omitted line ranges when the native `Read` tool supports
+  offsets and limits (`docs/SERVE.md`).
+- `carpool serve --policies` keeps the original request for plans without qualifying live evidence. Trial mode lets
+  developers compare a plan before enabling it. The paired developer workflow runner counts every model
+  call and checks task completion across both arms (`docs/DEV-TRAFFIC.md`).
+- The `tool-context` proxy policy can send exact, line-numbered excerpts from native Python file-read results
+  for focused code inspection. It preserves tool IDs, the caller's cache markers and streaming settings.
+- `carpool serve --policies` deploys conversation and checked record plans across Chat Completions, Responses
+  and Messages. The proxy preserves native streams and tool payloads and falls back to the original request
+  when a record plan cannot validate an answer (`docs/SERVE.md`).
+- `carpool serve --api anthropic --cache-system` adds native Anthropic prompt caching for repeated system
+  prompts while preserving model, content and generation settings. The proxy reports cache writes and reads
+  for regular and streaming Messages responses (`docs/SERVE.md`).
+- `carpool serve --upstream` defaults to Chat Completions passthrough, including native SSE, tool-call
+  deltas and upstream errors. Stats show how many calls reported usage and cost. Set `--max-batch` above 1
+  to enable grouping (`docs/SERVE.md`).
 - `shots:k` plan modifier: the k nearest labelled tuning-split records (TF-IDF) go into each request as examples; Haiku 5.5 with `shots:4` was within
   2 records of Sonnet direct on 3 of 4 real-data sets at 81-93% lower cost (`results/real-api/routing-modifier/`). A backend spec can name its effort:
   `anthropic:claude-haiku-5-5,effort=low`.

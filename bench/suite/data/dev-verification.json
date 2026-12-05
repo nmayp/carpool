@@ -1,0 +1,42 @@
+{
+  "repositories": {
+    "carpool": {"name": "nmayp/carpool", "commit": "b1979367c85b68e4bb87c9634f484a7571fb7ca1"},
+    "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
+    "httpx": {"name": "encode/httpx", "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"},
+    "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
+  },
+  "tasks": [
+    {
+      "id": "click-isolation-directory",
+      "repo": "click",
+      "category": "verification",
+      "prompt": "Before we use CliRunner in an integration test, verify that files made in isolated_filesystem with a custom parent remain after the context exits. The check should exercise the public runner.",
+      "files": ["src/click/testing.py"],
+      "verify": "click-isolation-directory"
+    },
+    {
+      "id": "requests-streamed-lines",
+      "repo": "requests",
+      "category": "verification",
+      "prompt": "Verify that Response.iter_lines preserves a line split across chunks and yields the final line even if there is no newline. Use the local behavioral check before reporting back.",
+      "files": ["src/requests/models.py"],
+      "verify": "requests-streamed-lines"
+    },
+    {
+      "id": "httpx-json-roundtrip",
+      "repo": "httpx",
+      "category": "verification",
+      "prompt": "Check that an HTTPX response constructed with JSON sets the content type and round-trips Unicode text. Read the implementation and verify the behavior with the local check.",
+      "files": ["httpx/_models.py"],
+      "verify": "httpx-json-roundtrip"
+    },
+    {
+      "id": "carpool-split-order",
+      "repo": "carpool",
+      "category": "verification",
+      "prompt": "Confirm that reversing the input order leaves deterministic holdout membership unchanged for a fractional split. Read the implementation and run the local check.",
+      "files": ["carpool/replay.py"],
+      "verify": "carpool-split-order"
+    }
+  ]
+}

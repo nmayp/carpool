@@ -145,13 +145,16 @@ def _arm_line(workflow: str, arm: str, plan: str, res: ExtractionResult, run_id:
 
 def run_workflow(workflow: str, w: Workload, backends: Backends, store: PolicyStore, log_path: str, *,
                  records=None, workers: int = 8, compiled: Optional[Callable] = None,
-                 compressor: Optional[Callable] = None, prices=None) -> RolloutResult:
+                 compressor: Optional[Callable] = None, prices=None, threshold: Optional[int] = None) -> RolloutResult:
     """Process `records` (default: all of the workload's) for `workflow` under its policy."""
     recs = as_records(records) if records is not None else w.records
     pol = store.get(workflow)
     killed = os.environ.get(KILL_SWITCH, "") not in ("", "0")
     active = pol is not None and pol.enabled and not killed and pol.rollout_pct > 0
     treat = [r for r in recs if active and bucket(workflow, r.id) < pol.rollout_pct]
+    plan = pol.plan_obj() if treat else None
+    if plan is not None and plan.routed == "threshold" and (threshold is None or threshold <= 0):
+        raise ValueError("routed:threshold needs the measured length threshold")
     treat_ids = {r.id for r in treat}
     control = [r for r in recs if r.id not in treat_ids]
     run_id = hashlib.sha256(f"{workflow}{time.time_ns()}".encode()).hexdigest()[:12]
@@ -166,8 +169,8 @@ def run_workflow(workflow: str, w: Workload, backends: Backends, store: PolicySt
         arm = "control" if active else f"direct ({reason or 'rollout 0%'})"
         lines.append(_arm_line(workflow, arm, "direct", res, run_id, pol.version if active else "", prices))
     if treat:
-        res, _ = run_plan(pol.plan_obj(), w, treat, backends, compiled=compiled, compressor=compressor,
-                          workers=workers)
+        res, _ = run_plan(plan, w, treat, backends, compiled=compiled, compressor=compressor,
+                          threshold=threshold, workers=workers)
         out.results.update(res.records)
         lines.append(_arm_line(workflow, "policy", pol.plan, res, run_id, pol.version, prices))
     with open(log_path, "a") as f:

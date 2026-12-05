@@ -80,6 +80,8 @@ unresolved rate, check pass rate, requests and retries, tokens, cost per resolve
 record, and accuracy if you send feedback (`carpool rollout feedback verdicts.jsonl --log realized.jsonl`,
 lines of `{"workflow", "id", "correct"}`).
 
+The example [policy file](../../examples/gateway/rollout-policy.example.json) and [rollout log](../../examples/gateway/rollout-log.example.jsonl) show what these files look like.
+
 **7. Widen, or stop.** Raise `--rollout` when the report holds up. A guard disables the policy by itself
 when the policy arm's unresolved rate rises above `--max-unresolved`, or its check pass rate (or feedback
 accuracy) falls more than `--max-check-pass-drop` below the control arm's, once `--min-records-for-guard`
@@ -106,5 +108,5 @@ With the policy off, every record goes to direct calls and the log says why.
 Checked live: carpool → LiteLLM proxy → a real Claude model, using `integrations/litellm/claude_code_provider.py`
 (a LiteLLM custom provider that answers through the Claude Code CLI) with `config.claude-code.yaml`; run it
 with `bash integrations/litellm/proxy_live_claude_code.sh <workload.json> 30 --yes`. Results:
-[BENCHMARKS.md](BENCHMARKS.md#live-measurements-28-nov-2026). Not checked: the proxy in front of a provider
-API (Anthropic, OpenAI, Bedrock); commands in [BENCHMARKS.md](BENCHMARKS.md#still-to-run).
+[BENCHMARKS.md](../reference/BENCHMARKS.md#live-measurements-28-nov-2026). Not checked: the proxy in front of a provider
+API (Anthropic, OpenAI, Bedrock); commands in [BENCHMARKS.md](../reference/BENCHMARKS.md#still-to-run).

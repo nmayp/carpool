@@ -2,7 +2,7 @@
 
 Sonnet 5.5 (main) and Haiku 5.5 (cheap) through the raw Anthropic API, prices from
 `bench/suite/prices.anthropic.json`, 28 Nov 2026, one run per configuration. Interpretation and the cross-dataset
-table: [docs/BENCHMARKS.md](../../docs/BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026).
+table: [docs/reference/BENCHMARKS.md](../../docs/reference/BENCHMARKS.md#real-data-on-the-anthropic-api-28-nov-2026).
 
 | directory | data (licence) | what ran | spend |
 |---|---|---|---|

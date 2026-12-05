@@ -112,12 +112,12 @@ with no observed paired regressions. Cost per completed task was 14.3% lower at 
 A Flask task incurred an extra model call and raised the uncertainty in aggregate savings. The lower bound
 was −15.1%, so the report leaves the policy inactive. The run interleaved the two manifests and omitted two
 whole-file controls (`range-change-review` and `flask-hook-review`) to fit the budget.
-[Paired results](../results/dev-workflows/haiku-thinking-disabled.json)
+[Paired results](../../results/dev-workflows/haiku-thinking-disabled.json)
 
 A rerun with range reads on the same tasks completed 29 baseline tasks and all 30 candidate tasks. There
 were no observed paired regressions. Haiku 5.5 cost 29.4% less per completed task, with a 95% lower savings
 bound of 15.2%. The result qualifies `tool-context:0.65` for the tested read-only workflow and request
-settings. [Range-read results](../results/dev-workflows/haiku-file-ranges.json)
+settings. [Range-read results](../../results/dev-workflows/haiku-file-ranges.json)
 
 ### Run repairs and local verification
 
@@ -162,7 +162,7 @@ the same verification task. Candidate requests successfully replayed signed thin
 and 30 times on Haiku. All four cases with a client cache policy passed through unchanged. Both reports
 qualify the standalone cache policy for their tested workflow and model. The same-model comparisons
 include cache writes, unchanged requests, and failed attempts at the supplied list prices.
-[Sonnet results](../results/dev-workflows/sonnet-conversation-cache.json) · [Haiku results](../results/dev-workflows/haiku-conversation-cache.json)
+[Sonnet results](../../results/dev-workflows/sonnet-conversation-cache.json) · [Haiku results](../../results/dev-workflows/haiku-conversation-cache.json)
 
 ### Check clients that already cache
 
@@ -188,4 +188,4 @@ arms. Keeping only the latest thinking turn increased total cost by 53.9%. Clear
 results increased it by 7.0%. Both changes reduced cache reuse and increased cache writes in the probe.
 The probe used a three-tool-use trigger and kept the two latest uses for clearing reads. These results
 support preserving existing client cache and context-management settings.
-[Already-cached checks](../results/dev-workflows/existing-cache.json)
+[Already-cached checks](../../results/dev-workflows/existing-cache.json)

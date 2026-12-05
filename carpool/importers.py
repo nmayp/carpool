@@ -1,6 +1,6 @@
 """Read the traces teams already have, so `carpool audit` works on day one.
 
-Each importer turns one exported record into a carpool usage line (the flat format in docs/AUDIT.md).
+Each importer turns one exported record into a carpool usage line (the flat format in docs/guides/AUDIT.md).
 `carpool audit` detects these formats by itself; `carpool import` writes them out as carpool usage JSONL.
 
 Formats and the fields used (checked against each project's published schema, November 2026):

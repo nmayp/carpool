@@ -29,7 +29,7 @@ workflow's spend (`evidence.share_of_workflow_spend`), so a small prefix reads a
 chars/4 estimate of the prefix, 1.417) was fitted on the **five synthetic** workloads only, whose
 prefix lengths were measured with `count_tokens` (`results/suite-api/cache-prefix-tokens.json`), and then applied unchanged to the
 **real** workloads, which are therefore scored blind. Output tokens per record come from the direct run and are assumed equal in both arms. Source:
-[`results/model/savings-model.json`](../results/model/savings-model.json).
+[`results/model/savings-model.json`](../../results/model/savings-model.json).
 
 | workload | kind | records per request | shared prefix F (tokens) | rest of request r | predicted saving | measured saving | error | output tokens grouped / direct |
 |---|---|---|---|---|---|---|---|---|
@@ -55,8 +55,8 @@ the errors fall to 3.4 and 2.1 points.
 Predictions for six plans of a workload that did not exist when the model was built (CLINC150 with a 30-example few-shot
 prefix, 1,905 tokens) were committed before the live run (`results/model/fewshot-predictions.json`, commit 8d8f070; the
 formula for cache and batch is `plan_cost` in `bench/suite/savings_model.py`: prefix written once at 1.25x then read at 0.1x, batch 0.5x). Measured against them in
-[`results/model/fewshot-out-of-sample.json`](../results/model/fewshot-out-of-sample.json); the run is in
-[`results/real-api/clinc150-fewshot/`](../results/real-api/clinc150-fewshot/README.md).
+[`results/model/fewshot-out-of-sample.json`](../../results/model/fewshot-out-of-sample.json); the run is in
+[`results/real-api/clinc150-fewshot/`](../../results/real-api/clinc150-fewshot/README.md).
 
 | plan | predicted saving vs direct | measured | error |
 |---|---|---|---|

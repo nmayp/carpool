@@ -8,7 +8,7 @@ what each estimate rests on. Costs the logs do not report and no price file cove
 never guessed. Reports hold no prompts, responses or secrets unless you ask for snippets, and snippets are
 redacted.
 
-Input formats (detected per line; see docs/AUDIT.md for every field):
+Input formats (detected per line; see docs/guides/AUDIT.md for every field):
 
 * carpool usage log: {"workflow", "model", "input_tokens", "output_tokens", "cached_input_tokens",
   "cache_write_tokens", "cost_usd", "latency_ms" | "seconds", "status", "attempt", "retry_of", "trace_id",

@@ -80,4 +80,4 @@ carpool submit replay.json --task "support-ticket triage" --kind classification 
 This writes `results/community/<date>-<task>.json`. It keeps plans, quality, cost per correct record and
 its interval, regression counts and bounds, models and settings. It drops record IDs and file paths.
 Read it before you share it. Open a pull request with the file, or paste it into the "Replay result"
-issue form. `carpool board` turns all submissions into [BOARD.md](BOARD.md).
+issue form. `carpool board` turns all submissions into [BOARD.md](../BOARD.md).

@@ -5,34 +5,34 @@ Changelog started 27 November 2026.
 ## Unreleased
 
 - Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
-  held-out labels and consistent paired outcomes. See [the replay guide](docs/REPLAY.md) and
+  held-out labels and consistent paired outcomes. See [the replay guide](docs/guides/REPLAY.md) and
   [saved study summaries](results/theory-checks/README.md).
 - `cache-conversation` uses Anthropic's moving cache breakpoint for growing tool conversations. It preserves
   signed thinking, model settings and existing client cache policy. The paired developer benchmark can now
-  apply small repairs and run local behavioral checks (`docs/DEV-TRAFFIC.md`).
+  apply small repairs and run local behavioral checks (`docs/guides/DEV-TRAFFIC.md`).
 - The file-read policy can direct follow-up reads to omitted line ranges when the native `Read` tool supports
-  offsets and limits (`docs/SERVE.md`).
+  offsets and limits (`docs/guides/SERVE.md`).
 - `carpool serve --policies` keeps the original request for plans without qualifying live evidence. Trial mode lets
   developers compare a plan before enabling it. The paired developer workflow runner counts every model
-  call and checks task completion across both arms (`docs/DEV-TRAFFIC.md`).
+  call and checks task completion across both arms (`docs/guides/DEV-TRAFFIC.md`).
 - The `tool-context` proxy policy can send exact, line-numbered excerpts from native Python file-read results
   for focused code inspection. It preserves tool IDs, the caller's cache markers and streaming settings.
 - `carpool serve --policies` deploys conversation and checked record plans across Chat Completions, Responses
   and Messages. The proxy preserves native streams and tool payloads and falls back to the original request
-  when a record plan cannot validate an answer (`docs/SERVE.md`).
+  when a record plan cannot validate an answer (`docs/guides/SERVE.md`).
 - `carpool serve --api anthropic --cache-system` adds native Anthropic prompt caching for repeated system
   prompts while preserving model, content and generation settings. The proxy reports cache writes and reads
-  for regular and streaming Messages responses (`docs/SERVE.md`).
+  for regular and streaming Messages responses (`docs/guides/SERVE.md`).
 - `carpool serve --upstream` defaults to Chat Completions passthrough, including native SSE, tool-call
   deltas and upstream errors. Stats show how many calls reported usage and cost. Set `--max-batch` above 1
-  to enable grouping (`docs/SERVE.md`).
+  to enable grouping (`docs/guides/SERVE.md`).
 - `shots:k` plan modifier: the k nearest labelled tuning-split records (TF-IDF) go into each request as examples; Haiku 5.5 with `shots:4` was within
   2 records of Sonnet direct on 3 of 4 real-data sets at 81-93% lower cost (`results/real-api/routing-modifier/`). A backend spec can name its effort:
   `anthropic:claude-haiku-5-5,effort=low`.
 - `routed:agree` plan modifier: a cheap model answers twice in different contexts and only disagreements go to the
-  strong model, because a cheap model's wrong answers almost never fail a schema or check (`docs/REPLAY.md`).
+  strong model, because a cheap model's wrong answers almost never fail a schema or check (`docs/guides/REPLAY.md`).
   `carpool audit` shows its per-item fan-out estimate as a share of the workflow's spend, using the model in
-  `docs/SAVINGS-MODEL.md` (tested against the recorded live replays: mean absolute error 7.4 points blind on real
+  `docs/reference/SAVINGS-MODEL.md` (tested against the recorded live replays: mean absolute error 7.4 points blind on real
   workloads).
 - `carpool rollout run --prices`: arms on a raw API (no reported price) are costed from a price table, so the
   realized log and `drift check` see cost. JSONL files are split on `\n` only (`carpool/jsonl.py`):
@@ -41,11 +41,11 @@ Changelog started 27 November 2026.
   `cache`, `trim-system:`, `compress-context:`, `history:`), judged pairwise against the baseline on the same
   held-out conversations, against a noise floor (the baseline rerun), with a recommendation or the baseline.
   `carpool convo-decide` re-decides a saved report. Real workloads: MT-Bench multi-turn chat (CC BY 4.0) and
-  SQuAD RAG (`docs/CONVERSATIONS.md`).
+  SQuAD RAG (`docs/guides/CONVERSATIONS.md`).
 - `carpool.judge` and `carpool judge-calibrate`: a pairwise model judge run in both orders, calibrated against
   human labels (MT-Bench human judgments by default) with agreement intervals and kappa.
 - `carpool drift check` (realized numbers, free) and `carpool drift replay` (re-measure on fresh traffic),
-  exit 3 on drift, `--disable-on-drift`; weekly GitHub Actions example (`docs/DRIFT.md`).
+  exit 3 on drift, `--disable-on-drift`; weekly GitHub Actions example (`docs/guides/DRIFT.md`).
 - Levers are plugins (`carpool/levers.py`): dedup, cache, batch, routing, compression, compiled code and a
   new `backend:<name>` lever are registered levers; teams add their own with `@lever` and load them with
   `--levers`, `CARPOOL_LEVERS` or the `carpool.levers` entry-point group. `carpool levers` lists them.
@@ -60,7 +60,7 @@ Changelog started 27 November 2026.
   Helicone requests and LangSmith runs directly; `carpool import` converts them to usage logs.
 - `carpool serve`: an OpenAI-compatible endpoint that groups concurrent per-item chat requests on the way
   upstream, never mixing callers, checks each answer and falls back to the original request; a LiteLLM
-  config and offline smoke test put it behind a LiteLLM proxy (`docs/SERVE.md`). Measured live: −81% cost
+  config and offline smoke test put it behind a LiteLLM proxy (`docs/guides/SERVE.md`). Measured live: −81% cost
   on 30 concurrent invoice requests, 30/30 correct either way.
 - `carpool.map`, `carpool.amap` and the `@carpool.task` decorator: one-line adoption for code that loops over
   items, on top of `carpool.extract`.
@@ -69,20 +69,20 @@ Changelog started 27 November 2026.
   result is validated, only failures are retried (with the rejection reason), and unresolved records are
   reported. `max_batch=1` is the per-record baseline with the same rules; `plain=True` is positional batch
   prompting. Options for dedup, prompt caching, compression, compiled code and model escalation
-  (`docs/EXTRACT.md`).
+  (`docs/guides/EXTRACT.md`).
 - `carpool audit`: read-only spend audit of usage logs or traces (carpool, OpenAI-style, Anthropic-style and
   LiteLLM payloads). Spend by workflow with calls, tokens, cache use, latency, retries and errors; flags exact
   duplicates, uncached repeated prefixes, costly retries, per-item fan-out and routing candidates; ranks
   estimated savings with their basis, assumptions and evidence; keeps unknown costs unknown; writes no prompts,
   responses or secrets by default. `--export-workload` turns a workflow's logs into a replay workload
-  (`docs/AUDIT.md`).
+  (`docs/guides/AUDIT.md`).
 - `carpool replay`: compares execution plans on the same held-out records: direct calls, unchecked direct
   calls, plain positional batching, verified grouping (fixed or learned group size), exact dedup, provider
   prompt caching (cold and warm rows), async batch APIs, cascade and threshold model routing, extractive or
   LLMLingua compression and compiled code. Direct and grouped plans share one validation and retry policy.
   Costs include retries, cache operations, every routed model and optional local time. Recommends the cheapest
   plan per correct record that meets quality, regression, unresolved and latency thresholds, else direct calls.
-  Prints a cost estimate and waits for `--yes` before real calls (`docs/REPLAY.md`).
+  Prints a cost estimate and waits for `--yes` before real calls (`docs/guides/REPLAY.md`).
 - LiteLLM integration (`carpool.gateway`, optional `litellm` extra): `LiteLLMBackend` / `--backend litellm:<model>`
   for the SDK and the proxy, with workflow metadata, explicit `cache_control` and LiteLLM-reported cost;
   `CarpoolUsageLogger`, a LiteLLM callback that writes hash-only usage lines for `carpool audit`; a proxy
@@ -93,16 +93,16 @@ Changelog started 27 November 2026.
   and `CARPOOL_KILL_SWITCH` to return to direct calls.
 - `carpool mock-gateway`: a local OpenAI-compatible endpoint backed by the simulated model, and
   `examples/gateway/end_to_end.py`, which runs audit, replay, rollout and switch-off through it
-  (`docs/GATEWAY.md`). OpenAI-compatible responses that report `usage.cost` now carry that cost.
+  (`docs/guides/GATEWAY.md`). OpenAI-compatible responses that report `usage.cost` now carry that cost.
 - Prompt caching in the Anthropic backends (`cache_control` on the shared prefix, cache writes reported) and
   a separate system message for the shared prefix in OpenAI-compatible calls.
 - Benchmark suite (`bench/suite/`): five synthetic workloads with known answers (bulk extraction,
   classification with duplicates, long-context extraction, agent fan-out, and a little-to-share control),
   a runner for fixture and budget-capped live runs, fixture results in `results/suite-fixture/` (simulated,
-  labelled as such), the paid comparisons still to run with their estimates (`docs/BENCHMARKS.md`), and a
-  guide for evaluating carpool on your own application (`docs/EVALUATE.md`).
+  labelled as such), the paid comparisons still to run with their estimates (`docs/reference/BENCHMARKS.md`), and a
+  guide for evaluating carpool on your own application (`docs/guides/EVALUATE.md`).
 - First live measurements of the suite, compression, compiled code and the LiteLLM proxy through Claude Code
-  (`results/suite-live/`, `docs/BENCHMARKS.md`). `carpool replay` isolates each plan's prompts from a
+  (`results/suite-live/`, `docs/reference/BENCHMARKS.md`). `carpool replay` isolates each plan's prompts from a
   provider's own prompt cache, after the first live run showed plans reading each other's cache.
 - `--compressor llmlingua` for `carpool replay`; a LiteLLM custom provider for the Claude Code CLI
   (`integrations/litellm/claude_code_provider.py`).

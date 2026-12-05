@@ -4,7 +4,8 @@ Start with what you're trying to do. The [guides](guides/) walk through each wor
 
 ## start here
 
-- [Try the demo or connect your coding agent](guides/get-started.md).
+- [Try the offline demo](guides/get-started.md).
+- [Use a plugin or connect a coding agent, app, or model](guides/connections.md).
 - [Batch similar calls](guides/EXTRACT.md), such as pulling the same fields from lots of documents.
 - [Put carpool in front of an existing LLM app](guides/SERVE.md) and try a policy on one workflow.
 

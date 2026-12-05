@@ -1,0 +1,11 @@
+# results
+
+Each guide explains the baseline, the quality checks, and how to reproduce the runs.
+
+| what you're looking for | write-up | saved runs |
+| --- | --- | --- |
+| Batching and compiling calls into code | [Measured results](../docs/RESULTS.md) | [Batching example](squad48-holdout-claude-lean.json) · [Compilation](compile-pilot/) |
+| Extraction and other workload plans | [Benchmark suite](../docs/reference/BENCHMARKS.md) | [Public data](real-api/) · [Simulated fixtures](suite-fixture/) |
+| Proxy savings on developer tasks | [Developer workflow results](../docs/guides/DEV-TRAFFIC.md#run-repairs-and-local-verification) | [Developer workflows](dev-workflows/) |
+| Paired accuracy checks | [Replay guide](../docs/guides/REPLAY.md) | [Certification studies](theory-checks/README.md) |
+| Runs contributed by other users | [Results board](../docs/BOARD.md) | [Submitted reports](community/) |

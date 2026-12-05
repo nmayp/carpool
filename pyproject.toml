@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "carpool-agents"
 version = "0.3.0"
-description = "Many agent tasks, one ride. Batch independent LLM tasks into one verified request — same answers, a fraction of the tokens."
+description = "Trying to make LLM calls cheaper while preserving quality :)"
 readme = "docs/PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]

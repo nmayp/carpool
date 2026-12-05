@@ -86,5 +86,5 @@ Answers cost money and so does judging: every report gives the judge's spend sep
 
 ## Measured
 
-See [BENCHMARKS.md](BENCHMARKS.md#conversations-live) for the live results on MT-Bench multi-turn chat and
+See [BENCHMARKS.md](../reference/BENCHMARKS.md#conversations-live) for the live results on MT-Bench multi-turn chat and
 SQuAD RAG, and for the judge's calibration.

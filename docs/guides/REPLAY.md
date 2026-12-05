@@ -116,7 +116,7 @@ carpool certify replay.json --margins 0.02,0.03,0.05
 
 `carpool certify` reads a saved report and compares each plan with the uncached direct run. It requires a report with complete label coverage (`labeled_n`) and explicit regression and improvement IDs that reconcile with both correctness totals. Earlier reports without label coverage need a fresh replay. Cost-related estimates are omitted when the available costs cannot support them.
 
-The saved-report command gives per-plan bounds. Choose a margin in advance and use an independent holdout before deploying a plan picked from multiple exploratory runs. A certificate describes accuracy on a labeled population within the chosen margin. Repeated replays help measure variability between model runs. [Saved study summaries](../results/theory-checks/README.md).
+The saved-report command gives per-plan bounds. Choose a margin in advance and use an independent holdout before deploying a plan picked from multiple exploratory runs. A certificate describes accuracy on a labeled population within the chosen margin. Repeated replays help measure variability between model runs. [Saved study summaries](../../results/theory-checks/README.md).
 
 ## Uncertainty
 
@@ -143,10 +143,10 @@ without sending it, assumes 5% retries, prices it with `--prices`) and stops unl
 | technique | here | reference |
 |---|---|---|
 | routing | cascade (cheap first, escalate what fails validation) and a length threshold learned on the tuning split | [RouteLLM](https://github.com/lm-sys/RouteLLM) learns routers from preference data; any `strong_first(record)` function plugs in |
-| compression | `carpool.compress.extractive` (no model) and LLMLingua-2 via `--compressor llmlingua` (optional install; measured live once, see BENCHMARKS.md) | [LLMLingua](https://github.com/microsoft/LLMLingua) |
+| compression | `carpool.compress.extractive` (no model) and LLMLingua-2 via `--compressor llmlingua` (optional install; measured live once, see [benchmark results](../reference/BENCHMARKS.md)) | [LLMLingua](https://github.com/microsoft/LLMLingua) |
 | caching | exact deduplication of identical records, and provider prompt caching of the shared prefix | [GPTCache](https://github.com/zilliztech/GPTCache) also does semantic caching; carpool does not, because a near-match from a different record is a wrong answer for an extraction job |
 | async batching | `+batch` through `anthropic-batch:<model>` or any backend with a `map` method | provider batch APIs (about 50% off, results within hours) |
-| compiled code | `carpool compile` output, run in its subprocess runner | [RESULTS.md §12–13](RESULTS.md#12-compiling-logged-calls-into-code-carpool-compile) |
+| compiled code | `carpool compile` output, run in its subprocess runner | [RESULTS.md §12–13](../RESULTS.md#12-compiling-logged-calls-into-code-carpool-compile) |
 
 To compile code for a workload: write `{"input": text, "output": {...}}` lines from your logged records
 (the expected answers, or production outputs) and run `carpool compile calls.jsonl --task "..." --out

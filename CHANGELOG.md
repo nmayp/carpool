@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
+  held-out labels and consistent paired outcomes. See [the replay guide](docs/REPLAY.md) and
+  [saved study summaries](results/theory-checks/README.md).
 - `cache-conversation` uses Anthropic's moving cache breakpoint for growing tool conversations. It preserves
   signed thinking, model settings and existing client cache policy. The paired developer benchmark can now
   apply small repairs and run local behavioral checks (`docs/DEV-TRAFFIC.md`).

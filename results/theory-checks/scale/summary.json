@@ -1,0 +1,1134 @@
+{
+ "margins": [
+  0.02,
+  0.03,
+  0.05
+ ],
+ "headline": 0.03,
+ "sets": {
+  "massive-slots": {
+   "n_eval": 645,
+   "sonnet_correct": 369,
+   "sonnet_cost_usd": 1.99254,
+   "plans": {
+    "plain": {
+     "plan": "direct",
+     "runs": {
+      "haiku-run1": {
+       "correct": 362,
+       "lost": 53,
+       "gained": 46,
+       "cost_usd": 0.15478,
+       "saving": 0.9223,
+       "pairing": {
+        "n": 645,
+        "A": 53,
+        "B": 46,
+        "C": 230,
+        "D": 316,
+        "phi": 0.6877,
+        "phi_max": 0.9781,
+        "odds_ratio": 29.325,
+        "odds_ratio_ci": [
+         19.113,
+         44.992
+        ],
+        "cheap_errors": 283,
+        "share_of_cheap_errors_sonnet_shares": 0.8127,
+        "C_identical_answers": 141
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0365,
+         "upper": 0.0147,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0365,
+         "upper": 0.0147,
+         "works": false
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0365,
+         "upper": 0.0147,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 2369,
+         "cost_in_direct_runs_of_this_set": 4.0
+        },
+        "3pp": {
+         "n": 1051,
+         "cost_in_direct_runs_of_this_set": 1.8
+        },
+        "5pp": {
+         "n": 376,
+         "cost_in_direct_runs_of_this_set": 0.6
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 374,
+       "lost": 49,
+       "gained": 54,
+       "cost_usd": 0.15373,
+       "saving": 0.9228,
+       "pairing": {
+        "n": 645,
+        "A": 49,
+        "B": 54,
+        "C": 222,
+        "D": 320,
+        "phi": 0.6732,
+        "phi_max": 0.9843,
+        "odds_ratio": 26.434,
+        "odds_ratio_ci": [
+         17.349,
+         40.276
+        ],
+        "cheap_errors": 271,
+        "share_of_cheap_errors_sonnet_shares": 0.8192,
+        "C_identical_answers": 138
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "non-inferior",
+         "lower": -0.0183,
+         "upper": 0.0339,
+         "works": true
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0183,
+         "upper": 0.0339,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0183,
+         "upper": 0.0339,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 2465,
+         "cost_in_direct_runs_of_this_set": 4.1
+        },
+        "3pp": {
+         "n": 1093,
+         "cost_in_direct_runs_of_this_set": 1.8
+        },
+        "5pp": {
+         "n": 391,
+         "cost_in_direct_runs_of_this_set": 0.7
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": true
+     }
+    },
+    "shots4": {
+     "plan": "direct+shots:4",
+     "runs": {
+      "haiku-run1": {
+       "correct": 406,
+       "lost": 50,
+       "gained": 87,
+       "cost_usd": 0.16141,
+       "saving": 0.919,
+       "pairing": {
+        "n": 645,
+        "A": 50,
+        "B": 87,
+        "C": 189,
+        "D": 319,
+        "phi": 0.5627,
+        "phi_max": 0.8871,
+        "odds_ratio": 13.702,
+        "odds_ratio_ci": [
+         9.275,
+         20.242
+        ],
+        "cheap_errors": 239,
+        "share_of_cheap_errors_sonnet_shares": 0.7908,
+        "C_identical_answers": 112
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "non-inferior",
+         "lower": 0.0276,
+         "upper": 0.0873,
+         "works": true
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": 0.0276,
+         "upper": 0.0873,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": 0.0276,
+         "upper": 0.0873,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 3279,
+         "cost_in_direct_runs_of_this_set": 5.5
+        },
+        "3pp": {
+         "n": 1456,
+         "cost_in_direct_runs_of_this_set": 2.4
+        },
+        "5pp": {
+         "n": 522,
+         "cost_in_direct_runs_of_this_set": 0.9
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 413,
+       "lost": 45,
+       "gained": 89,
+       "cost_usd": 0.15971,
+       "saving": 0.9198,
+       "pairing": {
+        "n": 645,
+        "A": 45,
+        "B": 89,
+        "C": 187,
+        "D": 324,
+        "phi": 0.5728,
+        "phi_max": 0.8666,
+        "odds_ratio": 14.941,
+        "odds_ratio_ci": [
+         10.019,
+         22.281
+        ],
+        "cheap_errors": 232,
+        "share_of_cheap_errors_sonnet_shares": 0.806,
+        "C_identical_answers": 108
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "non-inferior",
+         "lower": 0.0389,
+         "upper": 0.0978,
+         "works": true
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": 0.0389,
+         "upper": 0.0978,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": 0.0389,
+         "upper": 0.0978,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 3208,
+         "cost_in_direct_runs_of_this_set": 5.4
+        },
+        "3pp": {
+         "n": 1424,
+         "cost_in_direct_runs_of_this_set": 2.4
+        },
+        "5pp": {
+         "n": 510,
+         "cost_in_direct_runs_of_this_set": 0.9
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": true,
+      "3pp": true,
+      "5pp": true
+     }
+    }
+   },
+   "null_sonnet_repeat": {
+    "correct": 368,
+    "lost": 24,
+    "gained": 23,
+    "calls": {
+     "2pp": "non-inferior",
+     "3pp": "non-inferior",
+     "5pp": "non-inferior"
+    }
+   }
+  },
+  "apigen-calls": {
+   "n_eval": 627,
+   "sonnet_correct": 537,
+   "sonnet_cost_usd": 1.767568,
+   "plans": {
+    "plain": {
+     "plan": "direct",
+     "runs": {
+      "haiku-run1": {
+       "correct": 530,
+       "lost": 15,
+       "gained": 8,
+       "cost_usd": 0.12861,
+       "saving": 0.9272,
+       "pairing": {
+        "n": 627,
+        "A": 15,
+        "B": 8,
+        "C": 82,
+        "D": 522,
+        "phi": 0.8563,
+        "phi_max": 0.9569,
+        "odds_ratio": 327.182,
+        "odds_ratio_ci": [
+         137.325,
+         779.525
+        ],
+        "cheap_errors": 97,
+        "share_of_cheap_errors_sonnet_shares": 0.8454,
+        "C_identical_answers": 60
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0249,
+         "upper": 0.0018,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0249,
+         "upper": 0.0018,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0249,
+         "upper": 0.0018,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 563,
+         "cost_in_direct_runs_of_this_set": 1.0
+        },
+        "3pp": {
+         "n": 248,
+         "cost_in_direct_runs_of_this_set": 0.4
+        },
+        "5pp": {
+         "n": 87,
+         "cost_in_direct_runs_of_this_set": 0.1
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 525,
+       "lost": 18,
+       "gained": 6,
+       "cost_usd": 0.12901,
+       "saving": 0.927,
+       "pairing": {
+        "n": 627,
+        "A": 18,
+        "B": 6,
+        "C": 84,
+        "D": 519,
+        "phi": 0.8548,
+        "phi_max": 0.9288,
+        "odds_ratio": 365.054,
+        "odds_ratio_ci": [
+         145.077,
+         918.579
+        ],
+        "cheap_errors": 102,
+        "share_of_cheap_errors_sonnet_shares": 0.8235,
+        "C_identical_answers": 62
+       },
+       "needed_auroc_loss_1pct": 0.58,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0334,
+         "upper": -0.006,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0334,
+         "upper": -0.006,
+         "works": false
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0334,
+         "upper": -0.006,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 588,
+         "cost_in_direct_runs_of_this_set": 1.0
+        },
+        "3pp": {
+         "n": 259,
+         "cost_in_direct_runs_of_this_set": 0.4
+        },
+        "5pp": {
+         "n": 91,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": true
+     }
+    },
+    "shots4": {
+     "plan": "direct+shots:4",
+     "runs": {
+      "haiku-run1": {
+       "correct": 534,
+       "lost": 15,
+       "gained": 12,
+       "cost_usd": 0.29384,
+       "saving": 0.8338,
+       "pairing": {
+        "n": 627,
+        "A": 15,
+        "B": 12,
+        "C": 78,
+        "D": 522,
+        "phi": 0.8274,
+        "phi_max": 0.981,
+        "odds_ratio": 211.697,
+        "odds_ratio_ci": [
+         96.853,
+         462.717
+        ],
+        "cheap_errors": 93,
+        "share_of_cheap_errors_sonnet_shares": 0.8387,
+        "C_identical_answers": 61
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "non-inferior",
+         "lower": -0.0192,
+         "upper": 0.0093,
+         "works": true
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0192,
+         "upper": 0.0093,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0192,
+         "upper": 0.0093,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 662,
+         "cost_in_direct_runs_of_this_set": 1.2
+        },
+        "3pp": {
+         "n": 292,
+         "cost_in_direct_runs_of_this_set": 0.5
+        },
+        "5pp": {
+         "n": 103,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 527,
+       "lost": 20,
+       "gained": 10,
+       "cost_usd": 0.29466,
+       "saving": 0.8333,
+       "pairing": {
+        "n": 627,
+        "A": 20,
+        "B": 10,
+        "C": 80,
+        "D": 517,
+        "phi": 0.8156,
+        "phi_max": 0.9398,
+        "odds_ratio": 193.537,
+        "odds_ratio_ci": [
+         88.718,
+         422.197
+        ],
+        "cheap_errors": 100,
+        "share_of_cheap_errors_sonnet_shares": 0.8,
+        "C_identical_answers": 62
+       },
+       "needed_auroc_loss_1pct": 0.565,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0314,
+         "upper": -0.0013,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0314,
+         "upper": -0.0013,
+         "works": false
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0314,
+         "upper": -0.0013,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 736,
+         "cost_in_direct_runs_of_this_set": 1.4
+        },
+        "3pp": {
+         "n": 325,
+         "cost_in_direct_runs_of_this_set": 0.6
+        },
+        "5pp": {
+         "n": 115,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": true
+     }
+    }
+   },
+   "null_sonnet_repeat": {
+    "correct": 542,
+    "lost": 3,
+    "gained": 8,
+    "calls": {
+     "2pp": "non-inferior",
+     "3pp": "non-inferior",
+     "5pp": "non-inferior"
+    }
+   }
+  },
+  "banking77-900": {
+   "n_eval": 619,
+   "sonnet_correct": 528,
+   "sonnet_cost_usd": 2.0025,
+   "plans": {
+    "plain": {
+     "plan": "direct",
+     "runs": {
+      "haiku-run1": {
+       "correct": 500,
+       "lost": 34,
+       "gained": 6,
+       "cost_usd": 0.11773,
+       "saving": 0.9412,
+       "pairing": {
+        "n": 619,
+        "A": 34,
+        "B": 6,
+        "C": 85,
+        "D": 494,
+        "phi": 0.7815,
+        "phi_max": 0.851,
+        "odds_ratio": 188.538,
+        "odds_ratio_ci": [
+         79.072,
+         449.55
+        ],
+        "cheap_errors": 119,
+        "share_of_cheap_errors_sonnet_shares": 0.7143,
+        "C_identical_answers": 71
+       },
+       "needed_auroc_loss_1pct": 0.76,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inferior",
+         "lower": -0.0633,
+         "upper": -0.0286,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0633,
+         "upper": -0.0286,
+         "works": false
+        },
+        "5pp": {
+         "call": "inconclusive",
+         "lower": -0.0633,
+         "upper": -0.0286,
+         "works": false
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 995,
+         "cost_in_direct_runs_of_this_set": 1.7
+        },
+        "3pp": {
+         "n": 440,
+         "cost_in_direct_runs_of_this_set": 0.8
+        },
+        "5pp": {
+         "n": 156,
+         "cost_in_direct_runs_of_this_set": 0.3
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 505,
+       "lost": 32,
+       "gained": 9,
+       "cost_usd": 0.11761,
+       "saving": 0.9413,
+       "pairing": {
+        "n": 619,
+        "A": 32,
+        "B": 9,
+        "C": 82,
+        "D": 496,
+        "phi": 0.7678,
+        "phi_max": 0.8738,
+        "odds_ratio": 132.668,
+        "odds_ratio_ci": [
+         62.074,
+         283.547
+        ],
+        "cheap_errors": 114,
+        "share_of_cheap_errors_sonnet_shares": 0.7193,
+        "C_identical_answers": 70
+       },
+       "needed_auroc_loss_1pct": 0.705,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inferior",
+         "lower": -0.0553,
+         "upper": -0.0202,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0553,
+         "upper": -0.0202,
+         "works": false
+        },
+        "5pp": {
+         "call": "inconclusive",
+         "lower": -0.0553,
+         "upper": -0.0202,
+         "works": false
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1020,
+         "cost_in_direct_runs_of_this_set": 1.7
+        },
+        "3pp": {
+         "n": 451,
+         "cost_in_direct_runs_of_this_set": 0.8
+        },
+        "5pp": {
+         "n": 160,
+         "cost_in_direct_runs_of_this_set": 0.3
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": false
+     }
+    },
+    "shots4": {
+     "plan": "direct+shots:4",
+     "runs": {
+      "haiku-run1": {
+       "correct": 525,
+       "lost": 23,
+       "gained": 20,
+       "cost_usd": 0.13461,
+       "saving": 0.9328,
+       "pairing": {
+        "n": 619,
+        "A": 23,
+        "B": 20,
+        "C": 71,
+        "D": 505,
+        "phi": 0.7269,
+        "phi_max": 0.9811,
+        "odds_ratio": 75.025,
+        "odds_ratio_ci": [
+         39.48,
+         142.572
+        ],
+        "cheap_errors": 94,
+        "share_of_cheap_errors_sonnet_shares": 0.7553,
+        "C_identical_answers": 61
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0228,
+         "upper": 0.013,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0228,
+         "upper": 0.013,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0228,
+         "upper": 0.013,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1070,
+         "cost_in_direct_runs_of_this_set": 1.8
+        },
+        "3pp": {
+         "n": 474,
+         "cost_in_direct_runs_of_this_set": 0.8
+        },
+        "5pp": {
+         "n": 168,
+         "cost_in_direct_runs_of_this_set": 0.3
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 522,
+       "lost": 29,
+       "gained": 23,
+       "cost_usd": 0.13568,
+       "saving": 0.9322,
+       "pairing": {
+        "n": 619,
+        "A": 29,
+        "B": 23,
+        "C": 68,
+        "D": 499,
+        "phi": 0.6744,
+        "phi_max": 0.9631,
+        "odds_ratio": 49.356,
+        "odds_ratio_ci": [
+         27.144,
+         89.742
+        ],
+        "cheap_errors": 97,
+        "share_of_cheap_errors_sonnet_shares": 0.701,
+        "C_identical_answers": 59
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0294,
+         "upper": 0.0098,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0294,
+         "upper": 0.0098,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0294,
+         "upper": 0.0098,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1295,
+         "cost_in_direct_runs_of_this_set": 2.2
+        },
+        "3pp": {
+         "n": 573,
+         "cost_in_direct_runs_of_this_set": 1.0
+        },
+        "5pp": {
+         "n": 204,
+         "cost_in_direct_runs_of_this_set": 0.4
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": true,
+      "5pp": true
+     }
+    }
+   }
+  },
+  "clinc150-900": {
+   "n_eval": 627,
+   "sonnet_correct": 588,
+   "sonnet_cost_usd": 2.096346,
+   "plans": {
+    "plain": {
+     "plan": "direct",
+     "runs": {
+      "haiku-run1": {
+       "correct": 582,
+       "lost": 18,
+       "gained": 12,
+       "cost_usd": 0.11784,
+       "saving": 0.9438,
+       "pairing": {
+        "n": 627,
+        "A": 18,
+        "B": 12,
+        "C": 27,
+        "D": 570,
+        "phi": 0.6192,
+        "phi_max": 0.9262,
+        "odds_ratio": 67.843,
+        "odds_ratio_ci": [
+         30.082,
+         153.005
+        ],
+        "cheap_errors": 45,
+        "share_of_cheap_errors_sonnet_shares": 0.6,
+        "C_identical_answers": 25
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0248,
+         "upper": 0.0053,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0248,
+         "upper": 0.0053,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0248,
+         "upper": 0.0053,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 736,
+         "cost_in_direct_runs_of_this_set": 1.2
+        },
+        "3pp": {
+         "n": 325,
+         "cost_in_direct_runs_of_this_set": 0.5
+        },
+        "5pp": {
+         "n": 115,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 583,
+       "lost": 16,
+       "gained": 11,
+       "cost_usd": 0.11963,
+       "saving": 0.9429,
+       "pairing": {
+        "n": 627,
+        "A": 16,
+        "B": 11,
+        "C": 28,
+        "D": 572,
+        "phi": 0.6531,
+        "phi_max": 0.9375,
+        "odds_ratio": 85.988,
+        "odds_ratio_ci": [
+         37.061,
+         199.51
+        ],
+        "cheap_errors": 44,
+        "share_of_cheap_errors_sonnet_shares": 0.6364,
+        "C_identical_answers": 25
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0225,
+         "upper": 0.0062,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0225,
+         "upper": 0.0062,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0225,
+         "upper": 0.0062,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 662,
+         "cost_in_direct_runs_of_this_set": 1.1
+        },
+        "3pp": {
+         "n": 292,
+         "cost_in_direct_runs_of_this_set": 0.5
+        },
+        "5pp": {
+         "n": 103,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": true,
+      "5pp": true
+     }
+    },
+    "shots4": {
+     "plan": "direct+shots:4",
+     "runs": {
+      "haiku-run1": {
+       "correct": 585,
+       "lost": 17,
+       "gained": 14,
+       "cost_usd": 0.12957,
+       "saving": 0.9382,
+       "pairing": {
+        "n": 627,
+        "A": 17,
+        "B": 14,
+        "C": 25,
+        "D": 571,
+        "phi": 0.5914,
+        "phi_max": 0.9612,
+        "odds_ratio": 57.432,
+        "odds_ratio_ci": [
+         25.776,
+         127.962
+        ],
+        "cheap_errors": 42,
+        "share_of_cheap_errors_sonnet_shares": 0.5952,
+        "C_identical_answers": 23
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0202,
+         "upper": 0.0104,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0202,
+         "upper": 0.0104,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0202,
+         "upper": 0.0104,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 761,
+         "cost_in_direct_runs_of_this_set": 1.3
+        },
+        "3pp": {
+         "n": 336,
+         "cost_in_direct_runs_of_this_set": 0.6
+        },
+        "5pp": {
+         "n": 119,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 583,
+       "lost": 20,
+       "gained": 15,
+       "cost_usd": 0.13009,
+       "saving": 0.9379,
+       "pairing": {
+        "n": 627,
+        "A": 20,
+        "B": 15,
+        "C": 24,
+        "D": 568,
+        "phi": 0.5497,
+        "phi_max": 0.9375,
+        "odds_ratio": 43.834,
+        "odds_ratio_ci": [
+         20.218,
+         95.034
+        ],
+        "cheap_errors": 44,
+        "share_of_cheap_errors_sonnet_shares": 0.5455,
+        "C_identical_answers": 23
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0243,
+         "upper": 0.008,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0243,
+         "upper": 0.008,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0243,
+         "upper": 0.008,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 859,
+         "cost_in_direct_runs_of_this_set": 1.5
+        },
+        "3pp": {
+         "n": 380,
+         "cost_in_direct_runs_of_this_set": 0.6
+        },
+        "5pp": {
+         "n": 134,
+         "cost_in_direct_runs_of_this_set": 0.2
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": true,
+      "5pp": true
+     }
+    }
+   }
+  }
+ },
+ "verdict": {
+  "R1_certified_routing_exists": true,
+  "R1_per_set": {
+   "massive-slots": true,
+   "apigen-calls": false,
+   "banking77-900": true,
+   "clinc150-900": true
+  },
+  "R2_research_case_exists": false,
+  "R2_per_set": {
+   "massive-slots": {
+    "A_at_least_5pct": true,
+    "shared_share_at_most_50pct": false,
+    "shots4_not_certified_in_a_run": false,
+    "all": false
+   },
+   "apigen-calls": {
+    "A_at_least_5pct": false,
+    "shared_share_at_most_50pct": false,
+    "shots4_not_certified_in_a_run": true,
+    "all": false
+   },
+   "banking77-900": {
+    "A_at_least_5pct": true,
+    "shared_share_at_most_50pct": false,
+    "shots4_not_certified_in_a_run": false,
+    "all": false
+   },
+   "clinc150-900": {
+    "A_at_least_5pct": false,
+    "shared_share_at_most_50pct": false,
+    "shots4_not_certified_in_a_run": false,
+    "all": false
+   }
+  }
+ }
+}

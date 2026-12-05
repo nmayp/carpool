@@ -1,0 +1,292 @@
+{
+ "margins": [
+  0.02,
+  0.03,
+  0.05
+ ],
+ "headline": 0.03,
+ "sets": {
+  "squad-qa-900": {
+   "n_eval": 659,
+   "sonnet_correct": 479,
+   "sonnet_cost_usd": 1.181484,
+   "plans": {
+    "plain": {
+     "plan": "direct",
+     "runs": {
+      "haiku-run1": {
+       "correct": 454,
+       "lost": 48,
+       "gained": 23,
+       "cost_usd": 0.09362,
+       "saving": 0.9208,
+       "pairing": {
+        "n": 659,
+        "A": 48,
+        "B": 23,
+        "C": 157,
+        "D": 431,
+        "phi": 0.7431,
+        "phi_max": 0.9123,
+        "odds_ratio": 59.628,
+        "odds_ratio_ci": [
+         35.262,
+         100.833
+        ],
+        "cheap_errors": 205,
+        "share_of_cheap_errors_sonnet_shares": 0.7659,
+        "C_identical_answers": 115
+       },
+       "needed_auroc_loss_1pct": 0.665,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0596,
+         "upper": -0.0169,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0596,
+         "upper": -0.0169,
+         "works": false
+        },
+        "5pp": {
+         "call": "inconclusive",
+         "lower": -0.0596,
+         "upper": -0.0169,
+         "works": false
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1662,
+         "cost_in_direct_runs_of_this_set": 2.7
+        },
+        "3pp": {
+         "n": 737,
+         "cost_in_direct_runs_of_this_set": 1.2
+        },
+        "5pp": {
+         "n": 263,
+         "cost_in_direct_runs_of_this_set": 0.4
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 465,
+       "lost": 41,
+       "gained": 27,
+       "cost_usd": 0.09505,
+       "saving": 0.9195,
+       "pairing": {
+        "n": 659,
+        "A": 41,
+        "B": 27,
+        "C": 153,
+        "D": 438,
+        "phi": 0.7473,
+        "phi_max": 0.9491,
+        "odds_ratio": 58.979,
+        "odds_ratio_ci": [
+         35.212,
+         98.789
+        ],
+        "cheap_errors": 194,
+        "share_of_cheap_errors_sonnet_shares": 0.7887,
+        "C_identical_answers": 118
+       },
+       "needed_auroc_loss_1pct": 0.56,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0424,
+         "upper": -0.0005,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0424,
+         "upper": -0.0005,
+         "works": false
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0424,
+         "upper": -0.0005,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1591,
+         "cost_in_direct_runs_of_this_set": 2.6
+        },
+        "3pp": {
+         "n": 705,
+         "cost_in_direct_runs_of_this_set": 1.2
+        },
+        "5pp": {
+         "n": 252,
+         "cost_in_direct_runs_of_this_set": 0.4
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": false
+     }
+    },
+    "shots4": {
+     "plan": "direct+shots:4",
+     "runs": {
+      "haiku-run1": {
+       "correct": 474,
+       "lost": 34,
+       "gained": 29,
+       "cost_usd": 0.17646,
+       "saving": 0.8506,
+       "pairing": {
+        "n": 659,
+        "A": 34,
+        "B": 29,
+        "C": 151,
+        "D": 445,
+        "phi": 0.7614,
+        "phi_max": 0.9812,
+        "odds_ratio": 66.316,
+        "odds_ratio_ci": [
+         39.232,
+         112.097
+        ],
+        "cheap_errors": 185,
+        "share_of_cheap_errors_sonnet_shares": 0.8162,
+        "C_identical_answers": 112
+       },
+       "needed_auroc_loss_1pct": 0.5,
+       "needed_auroc_label": "none needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0278,
+         "upper": 0.0124,
+         "works": false
+        },
+        "3pp": {
+         "call": "non-inferior",
+         "lower": -0.0278,
+         "upper": 0.0124,
+         "works": true
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0278,
+         "upper": 0.0124,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1474,
+         "cost_in_direct_runs_of_this_set": 2.6
+        },
+        "3pp": {
+         "n": 653,
+         "cost_in_direct_runs_of_this_set": 1.1
+        },
+        "5pp": {
+         "n": 233,
+         "cost_in_direct_runs_of_this_set": 0.4
+        }
+       }
+      },
+      "haiku-run2": {
+       "correct": 470,
+       "lost": 41,
+       "gained": 32,
+       "cost_usd": 0.17483,
+       "saving": 0.852,
+       "pairing": {
+        "n": 659,
+        "A": 41,
+        "B": 32,
+        "C": 148,
+        "D": 438,
+        "phi": 0.7257,
+        "phi_max": 0.9667,
+        "odds_ratio": 48.28,
+        "odds_ratio_ci": [
+         29.419,
+         79.233
+        ],
+        "cheap_errors": 189,
+        "share_of_cheap_errors_sonnet_shares": 0.7831,
+        "C_identical_answers": 111
+       },
+       "needed_auroc_loss_1pct": 0.505,
+       "needed_auroc_label": "needed",
+       "calls": {
+        "2pp": {
+         "call": "inconclusive",
+         "lower": -0.0354,
+         "upper": 0.0078,
+         "works": false
+        },
+        "3pp": {
+         "call": "inconclusive",
+         "lower": -0.0354,
+         "upper": 0.0078,
+         "works": false
+        },
+        "5pp": {
+         "call": "non-inferior",
+         "lower": -0.0354,
+         "upper": 0.0078,
+         "works": true
+        }
+       },
+       "required": {
+        "2pp": {
+         "n": 1709,
+         "cost_in_direct_runs_of_this_set": 3.0
+        },
+        "3pp": {
+         "n": 757,
+         "cost_in_direct_runs_of_this_set": 1.3
+        },
+        "5pp": {
+         "n": 270,
+         "cost_in_direct_runs_of_this_set": 0.5
+        }
+       }
+      }
+     },
+     "works_both_runs": {
+      "2pp": false,
+      "3pp": false,
+      "5pp": true
+     }
+    }
+   }
+  }
+ },
+ "verdict": {
+  "R1_certified_routing_exists": false,
+  "R1_per_set": {
+   "squad-qa-900": false
+  },
+  "R2_research_case_exists": false,
+  "R2_per_set": {
+   "squad-qa-900": {
+    "A_at_least_5pct": true,
+    "shared_share_at_most_50pct": false,
+    "shots4_not_certified_in_a_run": true,
+    "all": false
+   }
+  }
+ }
+}

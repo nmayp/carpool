@@ -402,7 +402,10 @@ def cmd_replay(a):
                    max_regressions=a.max_regressions, max_unresolved_rate=a.max_unresolved,
                    max_elapsed_s=a.max_elapsed, max_elapsed_ratio=a.max_elapsed_ratio, min_records=a.min_records,
                    min_saving=a.min_saving, allow_warm=a.allow_warm, use_bounds=a.use_bounds,
-                   max_regression_rate=a.max_regression_rate)
+                   max_regression_rate=a.max_regression_rate, noninferiority_margin=a.noninferiority_margin,
+                   noninferiority_alpha=a.noninferiority_alpha)
+    if t.noninferiority_margin is not None and not (0 < t.noninferiority_margin < 1 and 0 < t.noninferiority_alpha < 0.5):
+        sys.exit("carpool replay: --noninferiority-margin must be between 0 and 1 (0.02 = 2 points) and --noninferiority-alpha between 0 and 0.5")
     try:
         rep = replay(w, plans, backends, holdout=a.holdout, seed=a.seed, prices=prices, thresholds=t,
                      compiled=compiled, compressor=compressor, local_usd_per_hour=a.local_usd_per_hour,
@@ -753,6 +756,34 @@ def cmd_convo_replay(a):
         Path(a.json).write_text(json.dumps(rep, indent=2) + "\n")
 
 
+def cmd_certify(a):
+    from .certify import certify_report
+
+    try:
+        rep = json.loads(Path(a.report).read_text())
+        margins = [float(x) for x in a.margins.split(",")]
+        rows = certify_report(rep, margins, a.alpha, a.min_saving)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        sys.exit(f"carpool certify: {e}")
+    if a.json:
+        print(json.dumps(rows, indent=1))
+        return
+    print(f"one-sided {1 - a.alpha:.0%} paired non-inferiority against direct, {rows[0]['n'] if rows else 0} records (conservative: Newcombe and Tango must both clear the margin)")
+    for r in rows:
+        print(f"\n{r['plan']}: lost {r['lost']}, gained {r['gained']}, difference {r['difference']:+.1%}, bounds [{r.get('lower', 0):+.1%}, {r.get('upper', 0):+.1%}], saving "
+              + ("unknown" if r["saving"] is None else f"{r['saving']:.0%}"))
+        for k, call in r["calls"].items():
+            need = r["required_records"].get(k)
+            extra = ""
+            if need:
+                extra = f"; if exactly as good it needs ~{need['n']} records ({need['x_this_report']}x this report)"
+                if need["cost_in_direct_runs_of_this_report"] is not None:
+                    extra += f", costs ~{need['cost_in_direct_runs_of_this_report']}x a direct run of this report"
+                if need["break_even_production_records"] is not None:
+                    extra += f", paid back after ~{need['break_even_production_records']} production records"
+            print(f"  margin {k:>5s}: {call}{' and cheap enough: works' if r['works'][k] else ''}{extra}")
+
+
 def cmd_convo_decide(a):
     from .convo import ConvoThresholds, redecide, render_report
 
@@ -950,6 +981,11 @@ def main(argv=None):
                    help="judge on 95%% bounds: the saving's lower bound must clear --min-saving")
     s.add_argument("--max-regression-rate", type=float,
                    help="with --use-bounds: the regression rate's 95%% upper bound must be below this")
+    s.add_argument("--noninferiority-margin", type=float, metavar="M",
+                   help="opt in to a statistical rule: a plan qualifies only if a paired one-sided test shows its accuracy is not more than M below "
+                        "direct's (0.02 = 2 points); replaces --min-records and --max-quality-drop (docs/REPLAY.md)")
+    s.add_argument("--noninferiority-alpha", type=float, default=0.05,
+                   help="one-sided error budget across the comparisons used for recommendation")
     s.add_argument("--levers", help="plugin modules that register levers (comma-separated); see carpool levers")
     s.add_argument("--extra-backend", action="append", metavar="NAME=SPEC",
                    help="a named backend for the backend:<name> lever and plugins (repeatable)")
@@ -1088,6 +1124,14 @@ def main(argv=None):
     s.add_argument("--json")
     s.add_argument("--yes", action="store_true")
     s.set_defaults(fn=cmd_convo_replay)
+
+    s = sub.add_parser("certify", help="certify plans in a saved replay report as no worse than direct, with a paired test (no model calls)")
+    s.add_argument("report", help="a file written by carpool replay --json")
+    s.add_argument("--margins", default="0.02,0.03,0.05", help="allowed accuracy drop below direct, comma-separated (0.02 = 2 points)")
+    s.add_argument("--alpha", type=float, default=0.05, help="one-sided error rate")
+    s.add_argument("--min-saving", type=float, default=0.60, help="saving needed to call a certified plan 'works'")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_certify)
 
     s = sub.add_parser("convo-decide", help="decide again from a saved convo-replay report (no model calls)")
     s.add_argument("report")

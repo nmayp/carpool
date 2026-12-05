@@ -1,4 +1,4 @@
-"""Capture and compare native Anthropic SDK traffic. See docs/DEV-TRAFFIC.md."""
+"""Capture and compare native Anthropic SDK traffic. See docs/guides/DEV-TRAFFIC.md."""
 from __future__ import annotations
 
 import argparse

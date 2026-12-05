@@ -145,5 +145,5 @@ measured on your data.
 ## What is measured so far
 
 Only on the simulated model (`carpool/mockllm.py`), whose error rates are assumptions; see
-[BENCHMARKS.md](BENCHMARKS.md) for fixture results and the paid comparisons still needed. The earlier
-measured savings in [RESULTS.md](RESULTS.md) are for carpool's question-answering path, not this API.
+[BENCHMARKS.md](../reference/BENCHMARKS.md) for fixture results and the paid comparisons still needed. The earlier
+measured savings in [RESULTS.md](../RESULTS.md) are for carpool's question-answering path, not this API.

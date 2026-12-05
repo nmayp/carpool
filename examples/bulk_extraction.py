@@ -5,7 +5,7 @@
 
 The records are synthetic invoices written by `make_invoices` below. The simulated model gets ~8% of
 records wrong on purpose (more in big groups), so you can see validation and retries at work. Its numbers are
-not evidence of real savings: run a real backend on your own records for that (docs/EVALUATE.md).
+not evidence of real savings: run a real backend on your own records for that (docs/guides/EVALUATE.md).
 """
 from __future__ import annotations
 

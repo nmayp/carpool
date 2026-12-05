@@ -18,7 +18,7 @@ model. Results from other clients and models are the most valuable thing you can
    Other backends: `gemini-cli`, `ollama:<model>`, `openai:<model>` (any OpenAI-compatible endpoint, set
    `OPENAI_BASE_URL`), `anthropic`.
    For the extraction suite: `python bench/suite/run.py --mode live --backend <spec> --prices <file>` (it
-   prints its cost estimate first and needs `--yes`; see `docs/BENCHMARKS.md`).
+   prints its cost estimate first and needs `--yes`; see `docs/reference/BENCHMARKS.md`).
 3. Open a pull request that adds the JSON file under `results/`, and fill in the "Benchmark result" issue form or
    the PR template. Bad results are as welcome as good ones; `docs/RESULTS.md` reports failures too.
 

@@ -1,6 +1,6 @@
 # Results board
 
-Replays submitted with `carpool submit` (see docs/EVALUATE.md). Each row is one workload: what the planner recommended against direct calls on held-out records. Synthetic and real data are marked. Failures are as useful as wins.
+Replays submitted with `carpool submit` (see docs/guides/EVALUATE.md). Each row is one workload: what the planner recommended against direct calls on held-out records. Synthetic and real data are marked. Failures are as useful as wins.
 
 | task | kind | data | model / backend | held out | recommendation | cost per correct vs direct [95%] | quality direct → rec. | regressions (≤95%) | by | file |
 |---|---|---|---|---|---|---|---|---|---|---|

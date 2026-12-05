@@ -233,7 +233,7 @@ everything through.
 
 Live through Claude Code, Claude Sonnet 5.5: 30 concurrent invoice requests, each a plain chat request with
 a JSON-schema `response_format`, scored against known answers
-([`results/suite-live/serve-invoices/report.json`](../results/suite-live/serve-invoices/report.json)):
+([`results/suite-live/serve-invoices/report.json`](../../results/suite-live/serve-invoices/report.json)):
 
 | | upstream calls | correct | cost | wall time |
 |---|---|---|---|---|

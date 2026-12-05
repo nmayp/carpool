@@ -1,0 +1,121 @@
+{
+  "repositories": {
+    "carpool": {"name": "nmayp/carpool", "commit": "b1979367c85b68e4bb87c9634f484a7571fb7ca1"},
+    "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
+    "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
+  },
+  "tasks": [
+    {
+      "id": "click-option-terminator",
+      "repo": "click",
+      "category": "repair",
+      "prompt": "A CLI is treating an argument that follows the standard option terminator as a new option. Restore conventional double-dash termination while keeping normal unknown-option errors.",
+      "files": ["src/click/parser.py"],
+      "repair": "click-option-terminator"
+    },
+    {
+      "id": "requests-client-status",
+      "repo": "requests",
+      "category": "repair",
+      "prompt": "A response with status 401 is getting through raise_for_status. Restore detection for the full 4xx range while preserving existing handling of 3xx and 5xx.",
+      "files": ["src/requests/models.py"],
+      "repair": "requests-client-status"
+    },
+    {
+      "id": "carpool-holdout-boundary",
+      "repo": "carpool",
+      "category": "repair",
+      "prompt": "The evaluation split suddenly puts everything in holdout for fractional settings. Restore the boundary so a full holdout still keeps all records and fractional values use hash assignment.",
+      "files": ["carpool/replay.py"],
+      "repair": "carpool-holdout-boundary"
+    },
+    {
+      "id": "click-runner-default",
+      "repo": "click",
+      "category": "repair",
+      "prompt": "Our CLI test runner unexpectedly propagates a normal exception even without an override. Restore captured exceptions by default while retaining the per-invocation option to propagate them.",
+      "files": ["src/click/testing.py"],
+      "repair": "click-runner-default"
+    },
+    {
+      "id": "requests-ca-bundle",
+      "repo": "requests",
+      "category": "repair",
+      "prompt": "A normal request ignores the documented Requests CA bundle environment variable and uses the cURL fallback instead. Restore the primary environment setting without overriding an explicit certificate bundle path.",
+      "files": ["src/requests/sessions.py"],
+      "repair": "requests-ca-bundle"
+    },
+    {
+      "id": "carpool-cache-write-rate",
+      "repo": "carpool",
+      "category": "repair",
+      "prompt": "The cache write costs are being priced like regular input when the caller provides no write rate. Restore the default 25 percent write premium and keep explicit rates working.",
+      "files": ["carpool/pricing.py"],
+      "repair": "carpool-cache-write-rate"
+    },
+    {
+      "id": "requests-session-stream",
+      "repo": "requests",
+      "category": "repair",
+      "prompt": "New Requests sessions are streaming responses by default. Restore the normal eager default and keep per-request stream=True working.",
+      "files": ["src/requests/sessions.py"],
+      "repair": "requests-session-stream",
+      "client_cache": true
+    },
+    {
+      "id": "carpool-empty-wilson",
+      "repo": "carpool",
+      "category": "repair",
+      "prompt": "The reported Wilson interval asserts a nonzero lower bound even when there are no observations. Restore the full probability interval for an empty sample and preserve intervals for measured samples.",
+      "files": ["carpool/replay.py"],
+      "repair": "carpool-empty-wilson"
+    },
+    {
+      "id": "click-read-runner",
+      "repo": "click",
+      "category": "inspection",
+      "prompt": "Which os function changes the working directory in CliRunner.isolated_filesystem? If a custom temp_dir is supplied, does the helper delete its generated directory on exit? Give a function name and a boolean.",
+      "files": ["src/click/testing.py"],
+      "expect": {"function": ["chdir", "os.chdir"], "removed": [false]}
+    },
+    {
+      "id": "requests-read-lines",
+      "repo": "requests",
+      "category": "inspection",
+      "prompt": "Which iterator supplies the chunks to Response.iter_lines, and which local variable carries an unfinished line to the next chunk?",
+      "files": ["src/requests/models.py"],
+      "expect": {"iterator": ["iter_content"], "variable": ["pending"]}
+    },
+    {
+      "id": "carpool-read-split",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "In deterministic holdout assignment in replay, name the hash algorithm and say whether changing record order alone changes which records are held out.",
+      "files": ["carpool/replay.py"],
+      "expect": {"algorithm": ["sha256", "sha-256"], "order_changes_membership": [false]},
+      "client_cache": true
+    },
+    {
+      "id": "click-help-quick",
+      "repo": "click",
+      "category": "quick-help",
+      "prompt": "Which flag displays help for a default Click command? Give the one flag.",
+      "expect": {"flag": ["--help"]}
+    },
+    {
+      "id": "requests-read-method",
+      "repo": "requests",
+      "category": "diagnosis",
+      "prompt": "I found a 302 response after POST in a failing API integration. Which method rewrites the prepared request's HTTP verb, and what verb does POST become?",
+      "files": ["src/requests/sessions.py"],
+      "expect": {"method": ["rebuild_method"], "verb": ["GET"]}
+    },
+    {
+      "id": "carpool-syntax-quick",
+      "repo": "carpool",
+      "category": "quick-help",
+      "prompt": "Which Python standard-library module can I invoke with python -m to check that a file compiles without running its top-level code? Give the module name.",
+      "expect": {"module": ["py_compile"]}
+    }
+  ]
+}

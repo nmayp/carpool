@@ -1,0 +1,997 @@
+{
+  "kind": "paired-developer-workflows-v1",
+  "mode": "live",
+  "complete": true,
+  "suite_sha256": "bac4512a91b7d83b5b3f7cdbfd90d9905d2158823e168a055ed731b388102e12",
+  "path": "/messages",
+  "upstream": "https://api.anthropic.com/v1",
+  "model": "claude-haiku-5-5",
+  "plan": "cache-conversation",
+  "workflow": "dev-agent",
+  "thinking": "adaptive",
+  "price_source": "Anthropic first-party list prices (USD per million tokens) as given in the Claude API reference cached 2026-11-03; cache writes assumed 1.25x input (5-minute TTL). Check the current price page before relying on an estimate.",
+  "fingerprint": "f4457ade0df8e3bf6cf15465bc099fd98ad1b8a5970c1cd21a3bbceee3999bf6",
+  "tasks": [
+    {
+      "task": "click-option-terminator",
+      "category": "repair",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0021043,
+        "signed_replays": 1,
+        "input_tokens": 18563,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00152464,
+        "signed_replays": 1,
+        "input_tokens": 18492,
+        "cache_reads": 8701,
+        "cache_writes": 9001
+      }
+    },
+    {
+      "task": "requests-client-status",
+      "category": "repair",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00285225,
+        "signed_replays": 1,
+        "input_tokens": 37062,
+        "cache_reads": 17898,
+        "cache_writes": 18375
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0058031,
+        "signed_replays": 2,
+        "input_tokens": 55231,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "carpool-holdout-boundary",
+      "category": "repair",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0058325,
+        "signed_replays": 2,
+        "input_tokens": 54830,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00284033,
+        "signed_replays": 1,
+        "input_tokens": 36651,
+        "cache_reads": 17671,
+        "cache_writes": 18185
+      }
+    },
+    {
+      "task": "click-runner-default",
+      "category": "repair",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00229194,
+        "signed_replays": 1,
+        "input_tokens": 28325,
+        "cache_reads": 13516,
+        "cache_writes": 14015
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.003032,
+        "signed_replays": 1,
+        "input_tokens": 28145,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "requests-ca-bundle",
+      "category": "repair",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0052899,
+        "signed_replays": 2,
+        "input_tokens": 46759,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00257874,
+        "signed_replays": 2,
+        "input_tokens": 31156,
+        "cache_reads": 14867,
+        "cache_writes": 15487
+      }
+    },
+    {
+      "task": "carpool-cache-write-rate",
+      "category": "repair",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0010997,
+        "signed_replays": 1,
+        "input_tokens": 7592,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 5,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0013018,
+        "signed_replays": 2,
+        "input_tokens": 9768,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "requests-session-stream",
+      "category": "repair",
+      "repository": "psf/requests",
+      "client_cache": true,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00223098,
+        "signed_replays": 0,
+        "input_tokens": 30664,
+        "cache_reads": 15581,
+        "cache_writes": 15075
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00220374,
+        "signed_replays": 0,
+        "input_tokens": 30626,
+        "cache_reads": 15581,
+        "cache_writes": 15037
+      }
+    },
+    {
+      "task": "carpool-empty-wilson",
+      "category": "repair",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00305776,
+        "signed_replays": 2,
+        "input_tokens": 54758,
+        "cache_reads": 35796,
+        "cache_writes": 18164
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0041049,
+        "signed_replays": 1,
+        "input_tokens": 36864,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "click-read-runner",
+      "category": "inspection",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.001504,
+        "signed_replays": 0,
+        "input_tokens": 14130,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.001501,
+        "signed_replays": 0,
+        "input_tokens": 14130,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "requests-read-lines",
+      "category": "inspection",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0019281,
+        "signed_replays": 1,
+        "input_tokens": 18501,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0019345,
+        "signed_replays": 0,
+        "input_tokens": 18475,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "carpool-read-split",
+      "category": "inspection",
+      "repository": "nmayp/carpool",
+      "client_cache": true,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0024006,
+        "signed_replays": 1,
+        "input_tokens": 18314,
+        "cache_reads": 0,
+        "cache_writes": 18308
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.00238085,
+        "signed_replays": 1,
+        "input_tokens": 18304,
+        "cache_reads": 0,
+        "cache_writes": 18298
+      }
+    },
+    {
+      "task": "click-help-quick",
+      "category": "quick-help",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 9.28e-05,
+        "signed_replays": 0,
+        "input_tokens": 293,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 7.53e-05,
+        "signed_replays": 0,
+        "input_tokens": 293,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "requests-read-method",
+      "category": "diagnosis",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0016213,
+        "signed_replays": 1,
+        "input_tokens": 15473,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0016182,
+        "signed_replays": 1,
+        "input_tokens": 15442,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "carpool-syntax-quick",
+      "category": "quick-help",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.74e-05,
+        "signed_replays": 0,
+        "input_tokens": 309,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.74e-05,
+        "signed_replays": 0,
+        "input_tokens": 309,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "click-choice-default",
+      "category": "repair",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0045884,
+        "signed_replays": 1,
+        "input_tokens": 43454,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00649098,
+        "signed_replays": 2,
+        "input_tokens": 126287,
+        "cache_reads": 83503,
+        "cache_writes": 41982
+      }
+    },
+    {
+      "task": "requests-default-retries",
+      "category": "repair",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00435031,
+        "signed_replays": 2,
+        "input_tokens": 75129,
+        "cache_reads": 49044,
+        "cache_writes": 25295
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0053937,
+        "signed_replays": 1,
+        "input_tokens": 49847,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "httpx-default-limit",
+      "category": "repair",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.010169,
+        "signed_replays": 0,
+        "input_tokens": 99600,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0048088,
+        "signed_replays": 1,
+        "input_tokens": 66736,
+        "cache_reads": 32800,
+        "cache_writes": 33128
+      }
+    },
+    {
+      "task": "carpool-plan-default-size",
+      "category": "repair",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00311198,
+        "signed_replays": 2,
+        "input_tokens": 54982,
+        "cache_reads": 35908,
+        "cache_writes": 18280
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0041593,
+        "signed_replays": 1,
+        "input_tokens": 36953,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "httpx-default-timeout",
+      "category": "repair",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 6,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0032582,
+        "signed_replays": 3,
+        "input_tokens": 26837,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 5,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00130611,
+        "signed_replays": 2,
+        "input_tokens": 20826,
+        "cache_reads": 14733,
+        "cache_writes": 5299
+      }
+    },
+    {
+      "task": "requests-default-redirect-limit",
+      "category": "repair",
+      "repository": "psf/requests",
+      "client_cache": true,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0027511,
+        "signed_replays": 0,
+        "input_tokens": 37083,
+        "cache_reads": 18792,
+        "cache_writes": 18283
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00288054,
+        "signed_replays": 2,
+        "input_tokens": 37457,
+        "cache_reads": 18886,
+        "cache_writes": 18563
+      }
+    },
+    {
+      "task": "httpx-success-range",
+      "category": "repair",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 4,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0072882,
+        "signed_replays": 3,
+        "input_tokens": 68302,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00346908,
+        "signed_replays": 1,
+        "input_tokens": 45559,
+        "cache_reads": 22146,
+        "cache_writes": 22613
+      }
+    },
+    {
+      "task": "httpx-inspect-timeout",
+      "category": "inspection",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0005625,
+        "signed_replays": 0,
+        "input_tokens": 5155,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0005625,
+        "signed_replays": 0,
+        "input_tokens": 5155,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "click-inspect-positional-options",
+      "category": "inspection",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0065686,
+        "signed_replays": 1,
+        "input_tokens": 64986,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0065746,
+        "signed_replays": 1,
+        "input_tokens": 64996,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "requests-diagnose-body-rewind",
+      "category": "diagnosis",
+      "repository": "psf/requests",
+      "client_cache": true,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.00232397,
+        "signed_replays": 1,
+        "input_tokens": 17793,
+        "cache_reads": 0,
+        "cache_writes": 17787
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.00233597,
+        "signed_replays": 1,
+        "input_tokens": 17793,
+        "cache_reads": 0,
+        "cache_writes": 17787
+      }
+    },
+    {
+      "task": "httpx-diagnose-status",
+      "category": "diagnosis",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0020884,
+        "signed_replays": 1,
+        "input_tokens": 19569,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0020758,
+        "signed_replays": 1,
+        "input_tokens": 19558,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "carpool-inspect-cache-reads",
+      "category": "inspection",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0002939,
+        "signed_replays": 0,
+        "input_tokens": 2539,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 0.0003143,
+        "signed_replays": 1,
+        "input_tokens": 2573,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "click-quick-select",
+      "category": "quick-help",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.59e-05,
+        "signed_replays": 0,
+        "input_tokens": 299,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.59e-05,
+        "signed_replays": 0,
+        "input_tokens": 299,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "httpx-quick-json",
+      "category": "quick-help",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.7e-05,
+        "signed_replays": 0,
+        "input_tokens": 305,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 1,
+        "error": null,
+        "outcome": "checked answer",
+        "cost_usd": 3.7e-05,
+        "signed_replays": 0,
+        "input_tokens": 305,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "click-isolation-directory",
+      "category": "verification",
+      "repository": "pallets/click",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0018101,
+        "signed_replays": 1,
+        "input_tokens": 14136,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 2,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00218292,
+        "signed_replays": 1,
+        "input_tokens": 14148,
+        "cache_reads": 0,
+        "cache_writes": 13505
+      }
+    },
+    {
+      "task": "requests-streamed-lines",
+      "category": "verification",
+      "repository": "psf/requests",
+      "client_cache": false,
+      "candidate": {
+        "passed": false,
+        "changed": true,
+        "calls": 2,
+        "error": null,
+        "outcome": "incomplete response",
+        "cost_usd": 0.00312825,
+        "signed_replays": 1,
+        "input_tokens": 18518,
+        "cache_reads": 0,
+        "cache_writes": 17878
+      },
+      "baseline": {
+        "passed": false,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "incomplete response",
+        "cost_usd": 0.0026891,
+        "signed_replays": 1,
+        "input_tokens": 18531,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    },
+    {
+      "task": "httpx-json-roundtrip",
+      "category": "verification",
+      "repository": "encode/httpx",
+      "client_cache": false,
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 2,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0023984,
+        "signed_replays": 1,
+        "input_tokens": 19539,
+        "cache_reads": 0,
+        "cache_writes": 0
+      },
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00290764,
+        "signed_replays": 2,
+        "input_tokens": 38467,
+        "cache_reads": 18819,
+        "cache_writes": 19006
+      }
+    },
+    {
+      "task": "carpool-split-order",
+      "category": "verification",
+      "repository": "nmayp/carpool",
+      "client_cache": false,
+      "candidate": {
+        "passed": true,
+        "changed": true,
+        "calls": 2,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.00253137,
+        "signed_replays": 1,
+        "input_tokens": 18266,
+        "cache_reads": 0,
+        "cache_writes": 17631
+      },
+      "baseline": {
+        "passed": true,
+        "changed": false,
+        "calls": 3,
+        "error": null,
+        "outcome": "behavioral checks passed",
+        "cost_usd": 0.0038679,
+        "signed_replays": 2,
+        "input_tokens": 36039,
+        "cache_reads": 0,
+        "cache_writes": 0
+      }
+    }
+  ],
+  "calls": 169,
+  "budget_used_usd": 0.17266777,
+  "qualified": true,
+  "reasons": [],
+  "summary": {
+    "tasks": 32,
+    "changed_tasks": 16,
+    "baseline_passed": 31,
+    "candidate_passed": 31,
+    "repositories": 4,
+    "categories": 5,
+    "changed_checked": 15,
+    "changed_repositories": 4,
+    "changed_categories": 2,
+    "baseline_usd_per_success": 0.0031521964516129037,
+    "candidate_usd_per_success": 0.0024177309677419355,
+    "savings_fraction": 0.23300117716177227,
+    "savings_lower_95": 0.09208643691904961,
+    "regressed_tasks": [],
+    "changed_regression_rate_upper_95": 0.20388926630434784
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "repositories": {
+    "carpool": {"name": "nmayp/carpool", "commit": "b1979367c85b68e4bb87c9634f484a7571fb7ca1"},
+    "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"}
+  },
+  "tasks": [
+    {
+      "id": "audit-unpriced",
+      "repo": "carpool",
+      "category": "diagnosis",
+      "prompt": "Trace the audit's unknown-cost accounting. Which report field counts the calls with unknown cost? Give the name of the test that checks those costs stay unknown until a price table is supplied.",
+      "files": ["carpool/audit.py", "tests/test_audit.py"],
+      "expect": {"field": ["cost_unknown_calls"], "test": ["test_unknown_costs_stay_unknown_until_priced"]}
+    },
+    {
+      "id": "choice-result",
+      "repo": "click",
+      "category": "inspection",
+      "prompt": "Trace Choice conversion after normalization. Which method normalizes the incoming choice, and does conversion return the original choice or the normalized value? For the latter answer use original or normalized.",
+      "files": ["src/click/types.py"],
+      "expect": {"normalizer": ["normalize_choice"], "returned_value": ["original"]}
+    },
+    {
+      "id": "git-staged",
+      "repo": "carpool",
+      "category": "quick-help",
+      "prompt": "I want to inspect the diff that will go into my next Git commit. Give the Git command for viewing the staged diff, without extra flags.",
+      "expect": {"command": ["git diff --cached", "git diff --staged"]}
+    },
+    {
+      "id": "rollout-stale-guard",
+      "repo": "carpool",
+      "category": "diagnosis",
+      "prompt": "Trace the rollout quality guard. Which PolicyStore method turns off a failing policy? Identify the regression test about ignoring earlier policy versions.",
+      "files": ["carpool/rollout.py", "tests/test_gateway_rollout.py"],
+      "expect": {"store_method": ["disable", "PolicyStore.disable"], "test": ["test_guard_ignores_runs_from_an_earlier_policy_version"]}
+    },
+    {
+      "id": "parser-long-flag",
+      "repo": "click",
+      "category": "diagnosis",
+      "prompt": "Trace long option parsing. Which exception does the long option matcher raise for an unknown option, and which does it raise when a flag that takes no value receives an explicit value? Use exception class names.",
+      "files": ["src/click/parser.py"],
+      "expect": {"unknown_exception": ["NoSuchOption"], "unexpected_value_exception": ["BadOptionUsage"]}
+    },
+    {
+      "id": "jsonl-whole-file",
+      "repo": "carpool",
+      "category": "change-review",
+      "prompt": "Review the entire JSONL helper before a proposed change to splitlines(). What single character does the implementation split on, and does it preserve a Unicode line separator inside a JSON string? Use a boolean for preservation.",
+      "files": ["carpool/jsonl.py"],
+      "expect": {"separator": ["\n", "\\n", "newline", "LF"], "preserves_unicode_separator": [true]}
+    },
+    {
+      "id": "runner-exceptions",
+      "repo": "click",
+      "category": "diagnosis",
+      "prompt": "My Click command raised a custom exception during a runner test. What invoke keyword set to false makes it propagate? Name the test that exercises the per-invocation option with a CustomError.",
+      "files": ["src/click/testing.py", "tests/test_testing.py"],
+      "expect": {"keyword": ["catch_exceptions"], "test": ["test_catch_exceptions"]}
+    },
+    {
+      "id": "compiled-acceptance",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "Review the holdout Gate used for compiled functions. What are the default minimum precision and minimum coverage? Give numeric fractions.",
+      "files": ["carpool/compile.py"],
+      "expect": {"min_precision": [0.95], "min_coverage": [0.1]}
+    },
+    {
+      "id": "syntax-check",
+      "repo": "click",
+      "category": "quick-help",
+      "prompt": "I want to check one Python file for syntax errors without running its top-level code. Which standard-library module should I invoke with python -m? Return its module name.",
+      "expect": {"module": ["py_compile"]}
+    },
+    {
+      "id": "dedup-identity",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "Trace exact deduplication in extraction. Besides a record's text, which grouping value is included in the deduplication key? Give the short name for that grouping value. Does this deduplication happen before compression? Give a boolean.",
+      "files": ["carpool/extract.py"],
+      "expect": {"other_key": ["group key", "grouping key", "group_key", "key(r)"], "before_compression": [true]}
+    },
+    {
+      "id": "runner-isolation",
+      "repo": "click",
+      "category": "inspection",
+      "prompt": "Review CliRunner's isolated_filesystem behavior. Which os function changes the working directory? If a custom temp_dir is supplied, does the helper delete its generated directory on exit? Use a boolean.",
+      "files": ["src/click/testing.py"],
+      "expect": {"os_function": ["os.chdir", "chdir"], "deletes_with_custom_temp_dir": [false]}
+    },
+    {
+      "id": "replay-held-out",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "Trace deterministic holdout assignment in replay. What hash algorithm is used for the seed and record ID? Does changing the input order by itself change which IDs are held out? For the second answer use a boolean.",
+      "files": ["carpool/replay.py"],
+      "expect": {"algorithm": ["sha256", "sha-256"], "order_changes_membership": [false]}
+    },
+    {
+      "id": "range-change-review",
+      "repo": "click",
+      "category": "change-review",
+      "prompt": "Review the entire types file before we change range validation. Which boolean argument forces out-of-range numbers to the nearest boundary? Give the default value as a boolean.",
+      "files": ["src/click/types.py"],
+      "expect": {"argument": ["clamp"], "default": [false]}
+    },
+    {
+      "id": "streaming-cli",
+      "repo": "click",
+      "category": "quick-help",
+      "prompt": "A Python CLI writes progress to stderr while stdout is piped to a file. Which standard shell descriptor number is stderr? Use an integer.",
+      "expect": {"descriptor": [2]}
+    },
+    {
+      "id": "pricing-cached",
+      "repo": "carpool",
+      "category": "inspection",
+      "prompt": "Trace the read and write price defaults for cached input. If explicit cache rates are omitted, give the default cache read and cache write multipliers of the input rate. Use numbers.",
+      "files": ["carpool/pricing.py"],
+      "expect": {"read_multiplier": [0.1], "write_multiplier": [1.25]}
+    },
+    {
+      "id": "parser-end-options",
+      "repo": "click",
+      "category": "inspection",
+      "prompt": "Trace option parsing near the option terminator. Which exact command-line token ends option parsing so later tokens can be positional? Which parser method processes the stream of arguments at that stage? Give its identifier.",
+      "files": ["src/click/parser.py"],
+      "expect": {"terminator": ["--"], "method": ["_process_args_for_options"]}
+    }
+  ]
+}

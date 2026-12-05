@@ -139,15 +139,20 @@ results = invoice.map(docs)       # grouped, validated, retried; None where unre
 
 Offline demo: `python examples/bulk_extraction.py`. Details: [docs/EXTRACT.md](docs/EXTRACT.md).
 
-### Group calls without changing your code
+### Send LLM requests through carpool
 
 ```bash
 carpool serve --upstream https://api.openai.com/v1 --port 4020
 export OPENAI_BASE_URL=http://localhost:4020/v1
 ```
 
-An OpenAI-compatible endpoint that groups concurrent per-item requests, checks each answer, and falls back
-to the original request when a grouped answer fails. Works behind LiteLLM. Details: [docs/SERVE.md](docs/SERVE.md).
+The proxy serves Chat Completions, Responses and Anthropic Messages, including streaming. It forwards the
+original request by default. Use `--policies` to trial workload plans and enable qualified Anthropic file-read
+or conversation-cache policies. OpenAI-compatible mode works behind LiteLLM.
+[Proxy policies](docs/SERVE.md#deploy-an-optimization-policy)
+
+For Anthropic Messages, use `--api anthropic --cache-system` to reuse a repeated system prompt through
+the provider's prompt cache. [Setup and cache costs](docs/SERVE.md#cache-repeated-anthropic-system-prompts)
 
 ### Test cheaper configurations for chat, RAG and agents
 

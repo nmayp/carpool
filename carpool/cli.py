@@ -257,11 +257,23 @@ def cmd_extract(a):
 
     try:
         w = load_workload(a.workload, a.records)
-    except (OSError, ValueError, KeyError) as e:
+        if a.plan:
+            from .levers import load_plugins
+            from .replay import parse_plan, run_plan
+
+            _check_plan_spend(a)
+            load_plugins(a.levers)
+            plan = parse_plan(a.plan, a.max_batch)
+            compiled, compressor = _record_assets(a, plan)
+            tuning = load_workload(a.workload) if a.records and any(name == "shots" for name, _ in plan.levers) else w
+            res, _ = run_plan(plan, tuning, w.records, _rollout_backends(a, w), compiled=compiled, compressor=compressor,
+                              threshold=a.threshold, workers=a.workers)
+        else:
+            backend = make_extract_backend(a.backend, w)
+            res = extract(w.records, w.instructions, w.schema, backend, checks=w.checks, group_key=w.group_key,
+                          max_batch=a.max_batch, retries=a.retries, workers=a.workers, dedup=a.dedup, cache=a.cache)
+    except (ImportError, OSError, ValueError, KeyError) as e:
         sys.exit(f"carpool extract: {e}")
-    backend = make_extract_backend(a.backend, w)
-    res = extract(w.records, w.instructions, w.schema, backend, checks=w.checks, group_key=w.group_key,
-                  max_batch=a.max_batch, retries=a.retries, workers=a.workers, dedup=a.dedup, cache=a.cache)
     lines = [json.dumps({"id": r.id, "status": r.status, "data": r.data, "route": r.route, "attempts": r.attempts,
                          "errors": r.errors}, ensure_ascii=False) for r in res]
     if a.out:
@@ -408,17 +420,61 @@ def cmd_replay(a):
 
 
 def _rollout_backends(a, w):
-    if a.backend == "mock":
-        from .replay import mock_backends
-
-        return mock_backends(w)
     from .replay import Backends
     from .workload import make_extract_backend
 
-    return Backends(primary=lambda: make_extract_backend(a.backend, w),
-                    cheap=(lambda: make_extract_backend(a.cheap_backend, w)) if a.cheap_backend else None,
-                    batch=(lambda: make_extract_backend(a.batch_backend, w)) if a.batch_backend else None,
-                    describe={"primary": a.backend})
+    if a.backend == "mock":
+        from .replay import mock_backends
+
+        backends = mock_backends(w)
+    else:
+        backends = Backends(primary=lambda: make_extract_backend(a.backend, w), describe={"primary": a.backend})
+    if a.cheap_backend:
+        backends.cheap = lambda: make_extract_backend(a.cheap_backend, w)
+    if a.batch_backend:
+        backends.batch = lambda: make_extract_backend(a.batch_backend, w)
+    for spec in a.extra_backend or []:
+        name, _, backend = spec.partition("=")
+        if not name or not backend:
+            raise ValueError("--extra-backend expects name=spec")
+        backends.extra[name] = lambda b=backend: make_extract_backend(b, w)
+    return backends
+
+
+def _check_plan_spend(a):
+    specs = [a.backend, a.cheap_backend, a.batch_backend, *(s.partition("=")[2] for s in a.extra_backend or [])]
+    if not a.yes and any(s and s != "mock" and not s.startswith("mock:") for s in specs):
+        raise ValueError("real backends spend money; re-run with --yes")
+
+
+def _record_assets(a, plan):
+    from .compress import extractive, llmlingua
+    from .replay import load_compiled_fn
+
+    if plan and plan.routed == "threshold" and (a.threshold is None or a.threshold <= 0):
+        raise ValueError("routed:threshold needs the measured length threshold")
+    if plan and plan.k == "auto":
+        raise ValueError("deploy grouped:k=<size> using the group size measured by replay")
+    if plan and plan.compiled and not a.compiled:
+        raise ValueError("+compiled requires --compiled")
+    compiled = load_compiled_fn(a.compiled, a.compiled_fn) if plan and plan.compiled and a.compiled else None
+    compressor = None
+    if plan and plan.compress:
+        compressor = (extractive if a.compressor == "extractive" else llmlingua)(a.compress_ratio)
+    return compiled, compressor
+
+
+def _record_plan_options(parser):
+    parser.add_argument("--cheap-backend")
+    parser.add_argument("--batch-backend")
+    parser.add_argument("--extra-backend", action="append", metavar="NAME=SPEC")
+    parser.add_argument("--levers", help="plugin modules for record plans")
+    parser.add_argument("--compiled", help="trusted compiled function for +compiled plans")
+    parser.add_argument("--compiled-fn", default="solve")
+    parser.add_argument("--compressor", choices=("extractive", "llmlingua"), default="extractive")
+    parser.add_argument("--compress-ratio", type=float, default=0.5)
+    parser.add_argument("--threshold", type=int, help="replay's length threshold for routed:threshold")
+    parser.add_argument("--yes", action="store_true", help="confirm spending on a real backend")
 
 
 def cmd_policy(a):
@@ -446,7 +502,7 @@ def cmd_policy(a):
 
 
 def cmd_rollout(a):
-    from .rollout import PolicyStore, record_feedback, render_report, report, run_workflow
+    from .rollout import KILL_SWITCH, PolicyStore, record_feedback, render_report, report, run_workflow
     from .workload import load_workload
 
     if a.action == "report":
@@ -463,13 +519,24 @@ def cmd_rollout(a):
         return 0
     if not a.workflow:
         sys.exit("carpool rollout run: --workflow is required")
-    if a.backend != "mock" and not a.yes:
-        sys.exit("carpool rollout run: real backends spend money; re-run with --yes")
     w = load_workload(a.target, a.records)
+    from .levers import load_plugins
     from .pricing import PriceTable
 
-    res = run_workflow(a.workflow, w, _rollout_backends(a, w), PolicyStore(a.store), a.log, workers=a.workers,
-                       prices=PriceTable.load(a.prices) if a.prices else None)
+    try:
+        _check_plan_spend(a)
+        load_plugins(a.levers)
+        store = PolicyStore(a.store)
+        policy = store.get(a.workflow)
+        active = policy is not None and policy.enabled and policy.rollout_pct > 0 and os.environ.get(KILL_SWITCH, "") in ("", "0")
+        plan = policy.plan_obj() if active else None
+        compiled, compressor = _record_assets(a, plan)
+        tuning = load_workload(a.target) if a.records and plan and any(name == "shots" for name, _ in plan.levers) else w
+        res = run_workflow(a.workflow, tuning, _rollout_backends(a, w), store, a.log, records=w.records, workers=a.workers,
+                           prices=PriceTable.load(a.prices) if a.prices else None, compressor=compressor,
+                           compiled=compiled, threshold=a.threshold)
+    except (ImportError, OSError, ValueError, KeyError) as e:
+        sys.exit(f"carpool rollout: {e}")
     for arm, s in res.arms.items():
         print(f"{arm:28s} {s['records']:5d} records  ok {s['ok']}  unresolved {s['unresolved']}  "
               f"requests {s['requests']}  ${s['cost_usd']:.4f}")
@@ -497,18 +564,36 @@ def cmd_mock_gateway(a):
 
 
 def cmd_serve(a):
-    from .serve import BackendUpstream, Carpooler, HTTPUpstream, make_server
+    from .proxy_policy import ProxyPolicies
+    from .serve import AnthropicUpstream, BackendUpstream, Carpooler, HTTPUpstream, make_server
 
     if bool(a.upstream) == bool(a.backend):
         sys.exit("carpool serve: give exactly one of --upstream URL or --backend SPEC")
+    if a.api == "anthropic" and (not a.upstream or a.max_batch > 1):
+        sys.exit("carpool serve: --api anthropic requires --upstream and uses one request per call")
+    if a.cache_system and a.api != "anthropic":
+        sys.exit("carpool serve: --cache-system requires --api anthropic")
+    if a.policies and (a.max_batch > 1 or a.cache_system):
+        sys.exit("carpool serve: --policies defines its own grouping and caching")
+    try:
+        policies = ProxyPolicies(a.policies) if a.policies else None
+    except (ImportError, OSError, TypeError, ValueError, KeyError) as e:
+        sys.exit(f"carpool serve: {e}")
     if a.upstream:
-        up = HTTPUpstream(a.upstream, os.environ.get(a.upstream_key_env) if a.upstream_key_env else None)
+        key = os.environ.get(a.upstream_key_env) if a.upstream_key_env else None
+        if a.api == "anthropic":
+            up = AnthropicUpstream(a.upstream, key, cache_system=a.cache_system)
+        else:
+            up = HTTPUpstream(a.upstream, key)
     else:
-        up = BackendUpstream(make_backend(a.backend))
-    cp = Carpooler(up, max_batch=a.max_batch, max_wait_ms=a.max_wait_ms, log_path=a.log)
+        up = BackendUpstream(make_backend(a.backend), spec=a.backend)
+    cp = Carpooler(up, max_batch=a.max_batch, max_wait_ms=a.max_wait_ms, log_path=a.log, policies=policies)
     srv = make_server(cp, a.host, a.port)
     print(f"carpool serve on http://{a.host}:{srv.server_address[1]}/v1 -> {a.upstream or a.backend} "
           f"(max batch {a.max_batch}, max wait {a.max_wait_ms:g} ms). Ctrl-C stops it.", file=sys.stderr)
+    if policies is not None:
+        for workflow, status in policies.status.items():
+            print(f"{workflow}: {', '.join(status)}", file=sys.stderr)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
@@ -598,11 +683,13 @@ def cmd_board(a):
 
 
 def cmd_levers(a):
+    from . import convo  # noqa: F401 - register the conversation levers
     from .levers import available, load_plugins
 
     load_plugins(a.levers)
     for lv in available():
         print(f"{lv.kind:12s} {lv.name:14s} {'built-in' if lv.builtin else 'plugin  '}  {lv.help}")
+    print("proxy        tool-context   built-in  keep query-relevant excerpts from native Python file reads")
 
 
 def cmd_judge_calibrate(a):
@@ -818,6 +905,8 @@ def main(argv=None):
     s.add_argument("--workers", type=int, default=8)
     s.add_argument("--dedup", action="store_true", help="extract identical records once")
     s.add_argument("--cache", action="store_true", help="mark the shared prefix for provider prompt caching")
+    s.add_argument("--plan", help="run a record plan selected by replay")
+    _record_plan_options(s)
     s.add_argument("--out", help="write results JSONL here (default: stdout)")
     s.set_defaults(fn=cmd_extract)
 
@@ -897,11 +986,9 @@ def main(argv=None):
     s.add_argument("--store", default="carpool-policies.json")
     s.add_argument("--log", default="carpool-realized.jsonl")
     s.add_argument("--backend", default="mock")
-    s.add_argument("--cheap-backend")
-    s.add_argument("--batch-backend")
+    _record_plan_options(s)
     s.add_argument("--workers", type=int, default=8)
     s.add_argument("--prices", help="run: price table JSON, to cost calls whose backend reports no price (raw APIs)")
-    s.add_argument("--yes", action="store_true")
     s.add_argument("--out", help="run: write results JSONL here")
     s.add_argument("--json", help="report: also write JSON here")
     s.set_defaults(fn=cmd_rollout)
@@ -913,13 +1000,16 @@ def main(argv=None):
     s.add_argument("--log", help="append a usage line per request here (for carpool audit)")
     s.set_defaults(fn=cmd_mock_gateway)
 
-    s = sub.add_parser("serve", help="OpenAI-compatible endpoint that groups per-item requests on the way upstream")
-    s.add_argument("--upstream", help="OpenAI-compatible base URL, e.g. https://api.openai.com/v1 or a LiteLLM proxy")
-    s.add_argument("--upstream-key-env", help="env var with the upstream key (used when callers send no Authorization)")
+    s = sub.add_parser("serve", help="proxy Chat Completions, Responses or Messages with optional workload policies")
+    s.add_argument("--upstream", help="upstream API base URL, e.g. https://api.openai.com/v1")
+    s.add_argument("--upstream-key-env", help="env var with the upstream key for clients without provider credentials")
+    s.add_argument("--api", choices=("openai", "anthropic"), default="openai", help="upstream API (default openai)")
+    s.add_argument("--cache-system", action="store_true", help="enable native system-prefix caching for Anthropic")
+    s.add_argument("--policies", help="workload policy JSON for native API requests")
     s.add_argument("--backend", help="instead of --upstream: any carpool backend spec (e.g. claude-lean:<model>)")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=4020)
-    s.add_argument("--max-batch", type=int, default=16)
+    s.add_argument("--max-batch", type=int, default=1, help="maximum group size (default 1 passes calls through)")
     s.add_argument("--max-wait-ms", type=float, default=200, help="longest a request waits for others to join")
     s.add_argument("--log", help="append one usage line per upstream call (for carpool audit)")
     s.set_defaults(fn=cmd_serve)

@@ -1,0 +1,175 @@
+# plugins and connections
+
+## coding agents
+
+### Claude Code plugin
+
+Install the plugin from a terminal with Claude Code available.
+
+```bash
+claude plugin marketplace add nmayp/carpool
+claude plugin install carpool@carpool
+```
+
+In Claude Code, run `/carpool:carpool` with a task that has several independent items. For example,
+`/carpool:carpool find which heading mentions the deadline in each of these three docs`. The plugin
+also loads the carpool skill and suggests it when a request looks like a fit for grouping.
+
+### MCP setup
+
+For the latest setup commands, install from this checkout with `python -m pip install -e .`. Run the
+command for your client, restart the client, then [try a lookup](#try-an-mcp-tool). The setup command
+registers the MCP server and installs the carpool skill. To remove both, rerun it with `--remove`.
+
+### Claude Code MCP
+
+Run `carpool setup --agent claude`, then [try a lookup](#try-an-mcp-tool) inside Claude Code. The MCP
+tools can be used alongside the plugin.
+
+### Codex
+
+Run `carpool setup --agent codex` for Codex CLI. Start a new session and [try the MCP tools](#try-an-mcp-tool).
+
+### Cursor
+
+Run `carpool setup --agent cursor`. Restart Cursor and [try a lookup](#try-an-mcp-tool) on a workspace file.
+
+### Gemini CLI
+
+Run `carpool setup --agent gemini`. Open a new Gemini CLI session and [try the MCP tools](#try-an-mcp-tool).
+
+### OpenCode
+
+Run `carpool setup --agent opencode`. If your OpenCode config uses JSONC, add this entry under its `mcp`
+key in the existing file.
+
+```json
+{
+  "carpool": { "type": "local", "command": ["carpool-mcp"], "enabled": true }
+}
+```
+
+Use the full path to `carpool-mcp` if your client cannot find the command. Restart OpenCode and
+[try the MCP tools](#try-an-mcp-tool).
+
+### Other MCP clients
+
+For Windsurf, Cline, or Claude Desktop, add the `carpool-mcp` command to the client's MCP configuration
+using the [manual setup example](../../integrations/MCP.md#cursor--windsurf--cline--claude-desktop).
+Restart the client and try the same tools below.
+
+### Try an MCP tool
+
+In a workspace your agent can read, make a small file to try an exact count.
+
+```bash
+printf 'id,status\nT1,open\nT2,closed\nT3,open\n' > tickets.csv
+```
+
+Ask your agent, “Use `carpool_lookup` on `tickets.csv` to count the open tickets with `id` as the key.”
+The tool returns a count of **2** with zero model calls of its own.
+
+For questions that need judgment, ask the agent to group several independent questions using
+`carpool_prompt`, then run `carpool_verify` on its reply. To have carpool call a model itself, set
+`CARPOOL_BACKEND` in the server configuration and use `carpool_run`. See the
+[tool reference](../../integrations/MCP.md) for what each tool takes.
+
+### Other chats and agents
+
+Add the [carpool instructions](../../integrations/AGENTS.md) to your project's agent rules if you want
+your agent to use that workflow. You can also [generate a grouped prompt and paste it into a chat](get-started.md#use-it-from-the-command-line).
+
+## model backends
+
+Use these commands from a checkout with carpool installed. They use the bundled
+[example tasks](../../carpool/data/ops24.jsonl). To try your own inputs, use the
+[tasks file format](get-started.md#use-it-from-the-command-line). Signed-in CLIs use the account logged
+into that CLI. API backends use your provider credentials and normal billing.
+
+### Signed-in CLIs
+
+Install and sign in to the CLI you want to use, then run its matching command.
+
+```bash
+carpool run carpool/data/ops24.jsonl --backend claude-code
+carpool run carpool/data/ops24.jsonl --backend codex
+carpool run carpool/data/ops24.jsonl --backend gemini-cli
+```
+
+`claude-lean` also uses Claude Code, with a shorter system prompt and tools disabled. Use it for tasks
+whose sources are already in the input.
+
+### Anthropic API
+
+Install `carpool-agents[anthropic]` and set `ANTHROPIC_API_KEY` in your environment.
+
+```bash
+carpool run carpool/data/ops24.jsonl --backend anthropic:claude-sonnet-5-5
+```
+
+### Anthropic Batches
+
+Use the same Anthropic setup with `anthropic-batch` for work that can wait for an asynchronous result.
+
+```bash
+carpool run carpool/data/ops24.jsonl --backend anthropic-batch:claude-sonnet-5-5
+```
+
+### OpenAI-compatible API
+
+Set `OPENAI_API_KEY` if your endpoint requires it. For another compatible endpoint, such as a hosted
+gateway or a local vLLM server, set `OPENAI_BASE_URL` to its API base. Set `MODEL` to the model ID your
+endpoint serves.
+
+```bash
+carpool run carpool/data/ops24.jsonl --backend "openai:$MODEL"
+```
+
+### Gemini API
+
+Set `GEMINI_API_KEY` and set `MODEL` to your Gemini model ID.
+
+```bash
+carpool run carpool/data/ops24.jsonl --backend "gemini:$MODEL"
+```
+
+### Ollama
+
+Start Ollama locally and pull the model you want to run.
+
+```bash
+ollama pull qwen3
+carpool run carpool/data/ops24.jsonl --backend ollama:qwen3
+```
+
+Set `OLLAMA_HOST` if Ollama is running at a different address.
+
+### Custom commands
+
+Pass your own command as `--backend 'cmd:your-command'`. It receives a plain-text prompt on standard
+input and writes its answer to standard output. Use `carpool run carpool/data/ops24.jsonl` with that
+backend to test your wrapper. Token counts are estimated for this connection.
+
+## import usage logs
+
+Export your logs from Langfuse, Helicone, LangSmith, or an OpenTelemetry collector using the
+[supported formats](AUDIT.md#input-formats). Convert them to carpool usage records, then audit them.
+
+```bash
+carpool import export.json --out usage.jsonl
+carpool audit usage.jsonl
+```
+
+## LLMLingua
+
+Install `llmlingua` to try its local compressor in a replay. Run this from a checkout with carpool
+installed. The compressor downloads its model on first use.
+
+```bash
+python -m pip install llmlingua
+carpool replay bench/suite/data/invoices/workload.json --backend mock \
+  --plans direct,grouped+compress --compressor llmlingua
+```
+
+`mock` lets you try the workflow without sending a request to a hosted model. Use
+[replay](REPLAY.md#what-makes-the-comparison-controlled) to compare quality and cost on your own workload.

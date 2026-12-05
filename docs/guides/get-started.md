@@ -13,20 +13,8 @@ Carpool accepts the same 24 answers in one grouped call, with zero paired regres
 
 ## use it with a coding agent
 
-For the proxy and the latest agent setup, install from a checkout with `pip install -e .`.
-Run `carpool setup` and restart the agent so it loads the new tools. Use `--agent` to select a client or
-`--remove` to undo the setup. The first run backs up existing config files unless you pass `--no-backup`.
-
-Install the plugin from Claude Code.
-
-```bash
-claude plugin marketplace add nmayp/carpool
-claude plugin install carpool@carpool
-```
-
-For manual config, see the [MCP guide](../../integrations/MCP.md). `carpool_prompt` and `carpool_verify`
-reuse the assistant you're already talking to. `carpool_lookup` handles exact lookups without a model call.
-`carpool_run` uses the backend configured for the server.
+See [plugins and connections](connections.md#coding-agents) for the Claude Code plugin, MCP setup for each
+client, and a first task to try in your agent.
 
 ## use it from the command line
 
@@ -42,7 +30,7 @@ reply. Run `carpool parse tasks.jsonl reply.txt` to check the answers and see wh
 To run through a signed-in CLI, use `carpool run tasks.jsonl --backend claude-code` or `--backend codex`.
 Calls use the CLI's credentials and quota. For those same tasks as a real benchmark, use
 `carpool bench tasks.jsonl --backend claude-lean`. For a raw API or local model, see the
-[backends and replay plans](REPLAY.md).
+[model backends](connections.md#model-backends).
 
 ## use it from Python
 

@@ -23,6 +23,51 @@
 
 </details>
 
+<details>
+<summary>use carpool and check your savings</summary>
+
+<details>
+<summary>work like you normally do</summary>
+
+- turn on the [skill, plugin, or mcp tools](docs/guides/connections.md#coding-agents) once and keep using your usual chat. carpool is useful when there are independent items to batch.
+- to see if it kicked in, look for a grouped prompt and a verification call. if the agent only follows the skill, you might see it group the work without a named tool call.
+
+</details>
+
+<details>
+<summary>check usage during a session</summary>
+
+- **terminal client** — use `/statusline` to show the built-in counters. carpool can read the local log afterward.
+- **transcript-based client** — carpool can read the local transcript. the opt-in live status line is on the local ui branch.
+
+</details>
+
+<details>
+<summary>check whether you saved</summary>
+
+1. pick one task to benchmark. do it once with your usual setup and once with carpool, starting at the same commit with the same model, effort, and similar cache conditions.
+2. run the same checks on both results. use `carpool session check` for tests or record a manual check.
+3. use `carpool session measure` on each log, then `carpool session compare` on the two reports. look at the change in usage and any checks that regressed.
+
+you only need to repeat the tasks you want to benchmark. the [quick walkthrough](docs/guides/session-measurement.md#measure-usage-and-quality) has the commands.
+
+![mock carpool terminal output showing 18% less usage, all 6 checks passed, and zero regressions](docs/images/session-savings-example.png)
+
+*illustration from the local ui branch with mock data.*
+
+</details>
+
+<details>
+<summary>see the results where you work</summary>
+
+- **on main** — use the terminal comparison for supported local logs.
+- **on the local ui branch** — use the compact terminal summary, live status line and plugin command, session-end hook, local mcp tool, or editor status bar. custom app server clients can hand carpool their usage stream.
+- **in hosted chats** — you can use the carpool workflow and see it group work. measuring that thread still needs a supported usage export. mcp can show reports from runs you already measured.
+
+</details>
+
+</details>
+
 ## try it
 
 ```bash

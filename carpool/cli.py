@@ -113,6 +113,45 @@ def cmd_setup(a):
         sys.exit(f"carpool setup: {exc}")
 
 
+def cmd_session(a):
+    from . import session
+
+    try:
+        if a.action == "check":
+            import subprocess
+
+            name = session.label(a.name)
+            command = a.command[1:] if a.command[:1] == ["--"] else a.command
+            if not command:
+                raise ValueError("supply a check command after --")
+            completed = subprocess.run(command, stdout=sys.stderr, check=False)
+            passed = completed.returncode == 0
+            print(json.dumps({name: passed}))
+            return 0 if passed else 1
+        if a.action == "measure":
+            checks = {}
+            for path in a.check_result:
+                supplied = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(supplied, dict) or checks.keys() & supplied.keys():
+                    raise ValueError("check result files must provide distinct check IDs in JSON objects")
+                checks.update(supplied)
+            for value in a.check:
+                name, _, result = value.partition("=")
+                if result not in ("pass", "fail") or name in checks:
+                    raise ValueError("give each --check a distinct NAME=pass or NAME=fail")
+                checks[name] = result == "pass"
+            report = session.measure(a.log, a.client, a.task, checks, model=a.model)
+        else:
+            baseline = [json.loads(path.read_text(encoding="utf-8")) for path in a.baseline]
+            candidate = [json.loads(path.read_text(encoding="utf-8")) for path in a.candidate]
+            report = session.compare(baseline, candidate)
+    except (OSError, UnicodeError):
+        sys.exit("carpool session: could not read an input file or start the check command")
+    except ValueError as exc:
+        sys.exit(f"carpool session: {exc}")
+    print(json.dumps(report, indent=2))
+
+
 def _compiled(a):
     if not getattr(a, "compiled", None):
         return None
@@ -901,6 +940,23 @@ def main(argv=None):
     s.add_argument("--remove", action="store_true", help="remove carpool configuration")
     s.add_argument("--no-backup", action="store_true", help="skip .carpool.bak files")
     s.set_defaults(fn=cmd_setup)
+
+    s = sub.add_parser("session", help="measure and compare recorded subscription coding sessions")
+    actions = s.add_subparsers(dest="action", required=True)
+    measure = actions.add_parser("measure", help="read a Codex CLI or Claude Code log and output aggregate usage")
+    measure.add_argument("log", type=Path, help="local session JSON or JSONL")
+    measure.add_argument("--client", choices=("codex", "claude-code"), required=True)
+    measure.add_argument("--task", required=True, help="anonymous task ID shared by both runs")
+    measure.add_argument("--model", help="model ID, for logs that omit it")
+    measure.add_argument("--check", action="append", default=[], help="manual quality check as NAME=pass or NAME=fail")
+    measure.add_argument("--check-result", type=Path, action="append", default=[], help="JSON from session check (repeatable)")
+    check = actions.add_parser("check", help="run a local check and write only its named pass or fail result to stdout")
+    check.add_argument("name", help="check ID shared by both runs")
+    check.add_argument("command", nargs=argparse.REMAINDER, help="local command and arguments after --")
+    comparison = actions.add_parser("compare", help="compare tokens and quality on matching tasks")
+    comparison.add_argument("--baseline", type=Path, required=True, action="append", help="baseline measurement JSON (repeatable)")
+    comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
+    s.set_defaults(fn=cmd_session)
 
     s = sub.add_parser("compile", help="turn logged model calls into a plain function, behind a gate")
     s.add_argument("log", help='JSONL of logged calls: {"input": ..., "output": ...} per line')

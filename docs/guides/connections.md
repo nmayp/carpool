@@ -1,5 +1,7 @@
 # plugins and connections
 
+[Measure token usage and quality](session-measurement.md) in a signed-in Codex CLI or Claude Code session.
+
 ## coding agents
 
 ### Claude Code plugin

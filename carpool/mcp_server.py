@@ -22,6 +22,7 @@ from . import __version__
 from .batch import build_batch_prompt, parse_batch
 from .compact import preflight, verify
 from .exact import ContractError, Index
+from .session_status import configured_report_dir, configured_summary
 from .types import Task
 
 PROTOCOL = "2025-06-18"
@@ -96,6 +97,14 @@ TOOLS = [
                                        "required": {"type": "array", "items": {"type": "string"}}}},
     },
 ]
+
+
+SESSION_STATUS_TOOL = {
+    "name": "carpool_session_status",
+    "description": "Show token savings and quality from the operator-configured pair of local Carpool reports.",
+    "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    "annotations": {"readOnlyHint": True, "openWorldHint": False},
+}
 
 
 def _tasks(args) -> list[Task]:
@@ -194,10 +203,22 @@ def handle(msg: dict):
     elif method == "ping":
         result = {}
     elif method == "tools/list":
-        result = {"tools": TOOLS}
+        result = {"tools": [*TOOLS, SESSION_STATUS_TOOL] if configured_report_dir() else TOOLS}
     elif method == "tools/call":
         p = msg.get("params", {})
-        fn = HANDLERS.get(p.get("name"))
+        name = p.get("name")
+        fn = HANDLERS.get(name)
+        if name == SESSION_STATUS_TOOL["name"]:
+            report_dir = configured_report_dir()
+            if report_dir is not None:
+                if p.get("arguments") not in (None, {}):
+                    return {"jsonrpc": "2.0", "id": mid,
+                            "error": {"code": -32602, "message": "session status takes no arguments"}}
+                summary = configured_summary(report_dir)
+                return {"jsonrpc": "2.0", "id": mid, "result": {
+                    "content": [{"type": "text", "text": summary}],
+                    "structuredContent": {"summary": summary},
+                }}
         if fn is None:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"unknown tool {p.get('name')}"}}
         try:

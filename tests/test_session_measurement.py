@@ -133,3 +133,107 @@ def test_session_cli_captures_failing_check_with_no_command_output_in_report(tmp
     assert measured.returncode == 0, measured.stderr
     assert json.loads(measured.stdout)["checks"] == {"behavior": False}
     assert "private" not in measured.stdout
+
+
+@pytest.mark.parametrize("client", ["claude-code", "codex"])
+def test_status_cli_from_log_through_finished_comparison(tmp_path, client, monkeypatch):
+    def cli(*args, stdin=None, expected=0):
+        result = subprocess.run([sys.executable, "-m", "carpool.cli", "session", *map(str, args)],
+                                text=True, input=stdin, capture_output=True, timeout=30)
+        assert result.returncode == expected, result.stderr
+        assert "private" not in result.stdout
+        return result.stdout.strip()
+
+    if client == "claude-code":
+        baseline = jsonl(tmp_path / "baseline.jsonl", claude_message("private-baseline-id", 80))
+        candidate = jsonl(tmp_path / "private-candidate.jsonl", claude_message("private-candidate-id", 62))
+        with candidate.open("a") as stream:
+            stream.write('\n{"type":')
+        assert cli("status", "--claude-statusline", stdin=json.dumps({
+            "transcript_path": str(candidate), "session_id": "private-session",
+        })) == "carpool · 82 tokens used · checks pending"
+        assert "no transcript" in cli("status", "--claude-statusline", stdin="{}")
+        jsonl(candidate, claude_message("private-candidate-id", 62))
+        model = "claude-test"
+    else:
+        baseline = codex_exec(tmp_path / "baseline.jsonl", 96)
+        candidate = codex_exec(tmp_path / "private-candidate.jsonl", 78)
+        assert cli("status", "--log", candidate) == "carpool · 82 tokens used · checks pending"
+        assert cli("status", "--codex-session-end", stdin=json.dumps({
+            "hook_event_name": "SessionEnd", "transcript_path": str(candidate),
+            "session_id": "private-session",
+        })) == "carpool · 82 tokens used · checks pending"
+        model = "gpt-test"
+
+    def finish(log, arm, check_exit, cache="fresh-session"):
+        check = tmp_path / f"{arm}-check.json"
+        check.write_text(cli("check", "behavior", "--", sys.executable, "-c",
+                             f"raise SystemExit({check_exit})", expected=check_exit))
+        path = tmp_path / f"{arm}.json"
+        path.write_text(cli("measure", log, "--client", client, "--task", "fix-01",
+                            "--model", model, "--revision", "ae5ed30", "--effort", "default",
+                            "--cache", cache, "--check-result", check))
+        return path
+
+    before = finish(baseline, "baseline", 0)
+    after = finish(candidate, "candidate", 0)
+    assert cli("status", "--candidate", after, "--baseline", before) == (
+        "carpool · 18% fewer tokens · 1/1 checks passed · 0 regressions"
+    )
+    after = finish(candidate, "candidate", 1)
+    assert cli("status", "--candidate", after, "--baseline", before) == (
+        "carpool · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
+    )
+    monkeypatch.setenv("CARPOOL_SESSION_REPORT_DIR", str(tmp_path))
+    expected = "carpool · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
+    assert cli("status", "--configured-reports") == expected
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+         "params": {"name": "carpool_session_status", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+         "params": {"name": "carpool_session_status", "arguments": {"path": "private-path"}}},
+    ]
+    server = subprocess.run(
+        [sys.executable, "-m", "carpool.mcp_server"],
+        input="".join(json.dumps(request) + "\n" for request in requests),
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+    listed, called, rejected = map(json.loads, server.stdout.splitlines())
+    assert any(tool["name"] == "carpool_session_status" for tool in listed["result"]["tools"])
+    assert called["result"]["content"] == [{"type": "text", "text": expected}]
+    assert rejected["error"]["code"] == -32602
+    assert "private" not in server.stdout
+    after = finish(candidate, "candidate", 1, cache="warm")
+    assert cli("status", "--candidate", after, "--baseline", before) == (
+        "carpool · 82 tokens used · 0/1 checks passed · failed: behavior · "
+        "comparison unavailable (cache condition label differs between runs)"
+    )
+
+
+def test_app_server_cumulative_usage_from_one_thread(tmp_path):
+    def notification(inputs, thread="private-thread"):
+        totals = {"inputTokens": inputs, "cachedInputTokens": 12, "outputTokens": 4,
+                  "cacheWriteInputTokens": 2, "reasoningOutputTokens": 3, "totalTokens": inputs + 4}
+        return {"jsonrpc": "2.0", "method": "thread/tokenUsage/updated", "params": {
+            "threadId": thread, "turnId": "private-turn",
+            "tokenUsage": {"total": totals, "last": totals},
+        }}
+
+    log = jsonl(tmp_path / "events.jsonl", notification(18), notification(20))
+    report = measure(log, "codex", "fix-01", {}, model="gpt-test")
+    assert report["source"] == "codex-app-server"
+    assert report["usage"]["total_tokens"] == 24
+    assert report["usage"]["uncached_plus_output_tokens"] == 12
+    assert report["usage"]["cache_write_tokens"] == 2
+    assert "private" not in json.dumps(report)
+    captured = subprocess.run(
+        [sys.executable, "-m", "carpool.cli", "session", "measure", "-",
+         "--client", "codex", "--task", "fix-01", "--model", "gpt-test"],
+        input=log.read_text(), text=True, capture_output=True, check=True, timeout=30,
+    )
+    assert json.loads(captured.stdout) == report
+    assert "private" not in captured.stdout and not captured.stderr
+    jsonl(log, notification(18), notification(20, thread="another"))
+    with pytest.raises(ValueError, match="one Codex thread"):
+        measure(log, "codex", "fix-01", {})

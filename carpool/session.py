@@ -5,6 +5,7 @@ import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import TextIO
 
 from .ledger import Ledger
 from .types import Completion
@@ -54,17 +55,28 @@ def _totals(ledger: Ledger) -> dict:
             "uncached_plus_output_tokens": ledger.uncached_tokens}
 
 
-def _events(path: Path) -> Iterator[dict]:
+def _events(path: Path, *, live: bool = False) -> Iterator[dict]:
     try:
         with path.open(encoding="utf-8-sig") as stream:
             if path.suffix.lower() == ".json":
                 yield _object(json.load(stream))
             else:
-                for line in stream:
-                    if line.strip():
-                        yield _object(json.loads(line))
+                yield from _jsonl_events(stream, live=live)
     except json.JSONDecodeError:
         raise ValueError("invalid session log; use .json for a single result and .jsonl for event streams") from None
+
+
+def _jsonl_events(stream: TextIO, *, live: bool = False) -> Iterator[dict]:
+    for line in stream:
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            if live and not line.endswith("\n"):
+                break  # The writer may still be appending the last event.
+            raise ValueError("invalid session event JSONL") from None
+        yield _object(event)
 
 
 def _models(values) -> set[str]:
@@ -80,11 +92,29 @@ def _object(value) -> dict:
 def _codex(events: Iterator[dict]) -> tuple[str, set[str], Ledger]:
     completed = []
     total = None
+    app_server = False
     models = set()
     thread_ids = set()
     for event in events:
         kind = event.get("type")
         payload = _object(event.get("payload")) if kind in ("session_meta", "turn_context", "event_msg") else {}
+        usage = None
+        if event.get("method") == "thread/tokenUsage/updated":
+            params = _object(event.get("params"))
+            thread_id = params.get("threadId")
+            if not isinstance(thread_id, str) or not thread_id:
+                raise ValueError("app-server usage is missing a thread ID")
+            thread_ids.add(thread_id)
+            counts = _object(_object(params.get("tokenUsage")).get("total"))
+            usage = {
+                "input_tokens": counts.get("inputTokens"),
+                "output_tokens": counts.get("outputTokens"),
+                "cached_input_tokens": counts.get("cachedInputTokens"),
+                "cache_write_tokens": counts.get("cacheWriteInputTokens", 0),
+            }
+            if total is not None and not app_server:
+                raise ValueError("provide one Codex usage source per measurement")
+            app_server = True
         if kind == "session_meta" and payload.get("id"):
             thread_ids.add(str(payload["id"]))
         elif kind == "thread.started" and event.get("thread_id"):
@@ -93,17 +123,21 @@ def _codex(events: Iterator[dict]) -> tuple[str, set[str], Ledger]:
             models.update(_models([payload.get("model")]))
         elif kind == "event_msg" and payload.get("type") == "token_count":
             usage = _object(payload.get("info") or {}).get("total_token_usage")
-            if usage is not None:
-                current = _completion(usage)
-                if total and any(getattr(current, key) < getattr(total, key) for key in TOKEN_FIELDS):
-                    raise ValueError("cumulative usage went backwards; use one complete thread log")
-                total = current
+            if app_server and usage is not None:
+                raise ValueError("provide one Codex usage source per measurement")
         elif kind == "turn.completed":
             completed.append(_completion(event.get("usage")))
+        if usage is not None:
+            current = _completion(usage)
+            if total and any(getattr(current, key) < getattr(total, key) for key in TOKEN_FIELDS):
+                raise ValueError("cumulative usage went backwards; use one complete thread log")
+            total = current
+    if app_server and completed:
+        raise ValueError("provide one Codex usage source per measurement")
     if len(thread_ids) > 1:
         raise ValueError("provide one Codex thread per measurement")
     if total is not None:
-        return "codex-thread", models, Ledger([total])
+        return ("codex-app-server" if app_server else "codex-thread"), models, Ledger([total])
     # Exec can emit the thread total on completion, including earlier activity after resume.
     if len(completed) > 1:
         raise ValueError("provide one Codex exec capture, or use the native thread log for multiple turns")
@@ -131,11 +165,11 @@ def _claude_message(event: dict, messages: dict[str, Completion], models: set[st
     messages[message_id] = usage
 
 
-def _claude(path: Path) -> tuple[str, set[str], Ledger]:
+def _claude(path: Path, *, live: bool = False) -> tuple[str, set[str], Ledger]:
     messages = {}
     models = set()
     results = []
-    for event in _events(path):
+    for event in _events(path, live=live):
         if event.get("type") == "result":
             results.append(_completion(event.get("usage"), anthropic=True))
             models.update(_models(_object(event.get("modelUsage") or {})))
@@ -150,18 +184,28 @@ def _claude(path: Path) -> tuple[str, set[str], Ledger]:
     nested = path.with_suffix("") / "subagents"
     if not nested.is_symlink() and not nested.parent.is_symlink():
         for log in sorted(nested.glob("agent-*.jsonl")):
-            if log.is_symlink():
+            if log.is_symlink() or not log.is_file():
                 continue
-            for event in _events(log):
+            for event in _events(log, live=live):
                 if event.get("type") == "assistant":
                     _claude_message(event, messages, models)
     return "claude-code-transcript", models, Ledger(list(messages.values()))
 
 
-def measure(path: Path, client: str, task: str, checks: dict[str, bool], model: str | None = None) -> dict:
+def measure(path: Path | TextIO, client: str, task: str, checks: dict[str, bool], model: str | None = None,
+            *, revision: str | None = None, effort: str | None = None, cache: str | None = None,
+            live: bool = False) -> dict:
     if client not in CLIENTS:
         raise ValueError("choose codex or claude-code")
-    source, models, ledger = _codex(_events(path)) if client == "codex" else _claude(path)
+    if isinstance(path, Path):
+        if not path.is_file():
+            raise OSError("session log is unavailable")
+        source, models, ledger = (_codex(_events(path, live=live)) if client == "codex"
+                                  else _claude(path, live=live))
+    else:
+        if client != "codex":
+            raise ValueError("stdin supports Codex JSONL; use a local path for Claude Code")
+        source, models, ledger = _codex(_jsonl_events(path))
     if not ledger.total_tokens:
         raise ValueError("this log has no nonzero token usage; check that it captures a completed model request")
     if model is not None:
@@ -169,8 +213,24 @@ def measure(path: Path, client: str, task: str, checks: dict[str, bool], model: 
         if models and model not in models:
             raise ValueError("the supplied model disagrees with the session log")
         models.add(model)
-    return {"format": FORMAT, "task": label(task), "client": client, "source": source,
-            "models": sorted(models), "usage": _totals(ledger), "checks": _checks(checks)}
+    report = {"format": FORMAT, "task": label(task), "client": client, "source": source,
+              "models": sorted(models), "usage": _totals(ledger), "checks": _checks(checks)}
+    conditions = _conditions(revision, effort, cache)
+    if conditions:
+        report["conditions"] = conditions
+    return report
+
+
+def _conditions(revision: str | None, effort: str | None, cache: str | None) -> dict:
+    if revision is not None and (not isinstance(revision, str)
+                                 or not re.fullmatch(r"[a-fA-F0-9]{7,64}", revision)):
+        raise ValueError("use a Git commit hash for the starting revision")
+    return {key: label(value) for key, value in {
+        "revision": revision.lower() if revision is not None else None,
+        "effort": effort,
+        "cache": cache,
+    }.items() if value is not None}
+
 
 
 def _checks(checks: dict) -> dict[str, bool]:
@@ -192,7 +252,11 @@ def _reports(reports: list[dict]) -> dict[str, dict]:
         models = report.get("models")
         if not isinstance(models, list):
             raise ValueError("report models must be a list")
+        conditions = report.get("conditions", {})
+        if not isinstance(conditions, dict):
+            raise ValueError("expected a comparison conditions object")
         by_task[task] = {"client": report["client"], "source": report.get("source"),
+                         "conditions": _conditions(*(conditions.get(key) for key in ("revision", "effort", "cache"))),
                          "models": {label(model) for model in models},
                          "usage": _completion(report.get("usage")), "checks": _checks(report.get("checks"))}
     return by_task
@@ -202,7 +266,20 @@ def _saving(before: float, after: float) -> float | None:
     return round((before - after) / before * 100, 2) if before else None
 
 
-def compare(baseline: list[dict], candidate: list[dict]) -> dict:
+def _require_comparable(left: dict, right: dict) -> None:
+    if not left["models"] or not right["models"] or left["models"] != right["models"]:
+        raise ValueError("models differ or are unknown")
+    fields = {"revision": "starting revision", "effort": "effort", "cache": "cache condition label"}
+    for key, description in fields.items():
+        before = left["conditions"].get(key)
+        after = right["conditions"].get(key)
+        if before is None or after is None:
+            raise ValueError(f"{description} missing from a report")
+        if before != after:
+            raise ValueError(f"{description} differs between runs")
+
+
+def compare(baseline: list[dict], candidate: list[dict], *, require_conditions: bool = False) -> dict:
     before, after = _reports(baseline), _reports(candidate)
     if not before or before.keys() != after.keys():
         raise ValueError("baseline and candidate must provide the same task IDs")
@@ -218,6 +295,8 @@ def compare(baseline: list[dict], candidate: list[dict]) -> dict:
         elif left["models"] != right["models"]:
             different_models += 1
         baseline_checks, candidate_checks = left["checks"], right["checks"]
+        if require_conditions:
+            _require_comparable(left, right)
         if baseline_checks.keys() != candidate_checks.keys():
             raise ValueError("each pair must use the same check IDs")
         if not baseline_checks:

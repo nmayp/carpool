@@ -92,3 +92,39 @@ def test_setup_no_backup_and_conflicts(temporary_agent_home):
     config.write_text(custom)
     assert main(["setup", "--agent", "claude", "--remove"]) == 1
     assert config.read_text() == custom
+
+
+@pytest.mark.skipif(os.name == "nt", reason="automatic Claude status setup uses a POSIX shell")
+def test_setup_claude_status_line_is_opt_in_and_preserves_settings(temporary_agent_home, monkeypatch, tmp_path):
+    import shlex
+
+    clients, _ = temporary_agent_home
+    settings = tmp_path / "custom claude" / "settings.json"
+    settings.parent.mkdir()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(settings.parent))
+    before = b'{"theme": "dark"}\n'
+    settings.write_bytes(before)
+
+    args = ["setup", "--agent", "claude"]
+    assert main(args) == 0
+    assert settings.read_bytes() == before
+    assert main(args + ["--status-line"]) == 0
+    configured = settings.read_bytes()
+    entry = json.loads(configured)
+    assert entry["theme"] == "dark"
+    assert shlex.split(entry["statusLine"]["command"]) == [
+        sys.executable, "-m", "carpool.cli", "session", "status", "--claude-statusline",
+    ]
+    assert main(args + ["--status-line"]) == 0
+    assert settings.read_bytes() == configured
+    assert settings.with_name("settings.json.carpool.bak").read_bytes() == before
+    assert main(args + ["--status-line", "--remove"]) == 0
+    assert json.loads(settings.read_bytes()) == {"theme": "dark"}
+    assert not clients["claude"].skill.joinpath("carpool", "SKILL.md").exists()
+
+    custom = b'{"statusLine": {"type": "command", "command": "custom-status"}}\n'
+    settings.write_bytes(custom)
+    config_before = clients["claude"].config.read_bytes()
+    assert main(args + ["--status-line"]) == 1
+    assert clients["claude"].config.read_bytes() == config_before
+    assert settings.read_bytes() == custom

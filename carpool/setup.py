@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import stat
 import sys
@@ -114,6 +115,25 @@ def codex_config(before, command, remove):
     return result.encode()
 
 
+def claude_status_settings(before, remove):
+    settings = json.loads(before) if before is not None else {}
+    if not isinstance(settings, dict):
+        raise ValueError("expected a JSON object in Claude Code settings")
+    command = shlex.join([sys.executable, "-m", "carpool.cli", "session", "status", "--claude-statusline"])
+    entry = {"type": "command", "command": command}
+    if remove:
+        if settings.get("statusLine") != entry:
+            return before
+        del settings["statusLine"]
+    elif "statusLine" in settings:
+        if settings["statusLine"] == entry:
+            return before
+        raise ValueError("Claude Code already has a status line; add Carpool to your existing script")
+    else:
+        settings["statusLine"] = entry
+    return (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode()
+
+
 def configure_agent(name, agent, command, skill, remove, backup):
     path = agent.config
     if name == "opencode" and path.with_suffix(".jsonc").exists():
@@ -135,7 +155,11 @@ def configure_agent(name, agent, command, skill, remove, backup):
     change_file(skill_path, installed, None if remove else skill, backup)
 
 
-def setup_agents(selected, remove=False, backup=True):
+def setup_agents(selected, remove=False, backup=True, *, status_line=False):
+    if status_line and selected != ["claude"]:
+        raise ValueError("--status-line requires --agent claude")
+    if status_line and os.name == "nt":
+        raise ValueError("configure the Claude Code status line manually on Windows")
     known = agents(Path.home())
     names = selected or [
         name for name, agent in known.items()
@@ -161,7 +185,14 @@ def setup_agents(selected, remove=False, backup=True):
     failed = False
     for name in dict.fromkeys(names):
         try:
+            if status_line:
+                settings_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or known[name].skill.parent)
+                status_path = settings_dir / "settings.json"
+                before = read_config(status_path)
+                after = claude_status_settings(before, remove)
             configure_agent(name, known[name], str(executable.absolute()), skill, remove, backup)
+            if status_line:
+                change_file(status_path, before, after, backup)
         except (OSError, ValueError) as exc:
             print(f"{name}: {exc}", file=sys.stderr)
             failed = True

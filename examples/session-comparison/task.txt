@@ -1,0 +1,1 @@
+Fix the four small Python utilities in this repository so they behave as their docstrings describe. Keep their public function names and signatures. Run python -m unittest -q checks before finishing. Leave the tests unchanged.

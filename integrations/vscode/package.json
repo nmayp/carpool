@@ -1,0 +1,28 @@
+{
+  "name": "carpool-session-status",
+  "displayName": "Carpool Session Status",
+  "description": "Review local Carpool token and quality comparisons in the editor.",
+  "version": "0.1.0",
+  "publisher": "carpool-local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "extensionKind": ["workspace"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "carpool.selectReports", "title": "Carpool: Choose Session Reports" },
+      { "command": "carpool.refreshStatus", "title": "Carpool: Refresh Session Status" }
+    ],
+    "configuration": {
+      "title": "Carpool",
+      "properties": {
+        "carpool.executable": {
+          "type": "string",
+          "default": "carpool",
+          "scope": "application",
+          "description": "Carpool executable on the extension host. Use an absolute path for a virtual environment."
+        }
+      }
+    }
+  }
+}

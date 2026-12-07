@@ -1,8 +1,34 @@
 # plugins and connections
 
 [Measure token usage and quality](session-measurement.md) in a signed-in Codex CLI or Claude Code session.
+View completed comparisons in the terminal, through MCP, or in the
+[local VS Code extension](../../integrations/vscode/README.md).
 
 ## coding agents
+
+### Claude Code quick start
+
+From a checkout, install the package, enable Carpool, then start Claude Code as usual.
+
+```bash
+python -m pip install .
+carpool setup --agent claude --status-line
+```
+
+This installs the skill, registers the MCP tools, and enables the live usage line on macOS and Linux.
+The agent can use the skill and pick tools in a normal conversation. For example, it can count exact
+matches with a lookup, or group independent questions and verify the answers. The plugin below can
+also nudge the agent when a request looks suitable for grouping. Either way, the agent decides
+whether to apply the workflow on a given turn.
+
+The separate Python, proxy, and backend settings are for developers choosing how to run their own
+pipeline. Within a grouped run, Carpool picks compact evidence when it is safe, checks the answers,
+and retries failures. Start with one client setup unless you need those other integrations.
+
+If you already have a custom status line or use Windows, run `carpool setup --agent claude` and
+[configure the status line manually](session-measurement.md#claude-code-status-line).
+To undo the setup above, run `carpool setup --agent claude --status-line --remove`.
+
 
 ### Claude Code plugin
 

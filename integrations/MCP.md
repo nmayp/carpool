@@ -52,3 +52,24 @@ To let `carpool_run` call a model itself, add an env entry, e.g. `"env": {"CARPO
 Without one, use `carpool_prompt`, answer the prompt, then `carpool_verify`. That needs no keys, because the agent you're already talking to answers the prompt.
 
 Tested live with Claude Code: `carpool_lookup` answered a status lookup and a count from a CSV without reading the file into context. The other client configs follow each client's documented MCP format but have not been run here.
+
+## Show a session comparison
+
+To expose `carpool_session_status`, set `CARPOOL_SESSION_REPORT_DIR` in the
+local server's environment to an absolute directory containing finished
+`baseline.json` and `candidate.json` reports. Restart the client after editing its configuration.
+The tool takes no arguments and returns a compact token and quality summary from the two
+configured reports. See the [measurement guide](../docs/guides/session-measurement.md).
+
+For JSON-based MCP configuration, add this entry inside the `carpool` server object:
+
+```json
+"env": { "CARPOOL_SESSION_REPORT_DIR": "/absolute/path/to/reports" }
+```
+
+For Codex TOML configuration:
+
+```toml
+[mcp_servers.carpool.env]
+CARPOOL_SESSION_REPORT_DIR = "/absolute/path/to/reports"
+```

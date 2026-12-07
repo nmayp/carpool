@@ -2,6 +2,12 @@
 
 **trying to make LLM calls cheaper while preserving quality :)**
 
+### start here
+
+enable carpool once, keep working in your usual coding session, and check how the run went.
+[start with the live status line](docs/guides/connections.md#claude-code-quick-start)
+or [try the offline demo](#try-it).
+
 <details>
 <summary>tools at a glance</summary>
 
@@ -38,7 +44,7 @@
 <summary>check usage during a session</summary>
 
 - **terminal client** — use `/statusline` to show the built-in counters. carpool can read the local log afterward.
-- **transcript-based client** — carpool can read the local transcript. the opt-in live status line is on the local ui branch.
+- **transcript-based client** — carpool can read the local transcript. the opt-in live status line shows usage while you work.
 
 </details>
 
@@ -53,15 +59,15 @@ you only need to repeat the tasks you want to benchmark. the [quick walkthrough]
 
 ![mock carpool terminal output showing 18% less usage, all 6 checks passed, and zero regressions](docs/images/session-savings-example.png)
 
-*illustration from the local ui branch with mock data.*
+*illustration with mock data. [rerun the paired example on a signed-in client](examples/session-comparison/README.md).*
 
 </details>
 
 <details>
 <summary>see the results where you work</summary>
 
-- **on main** — use the terminal comparison for supported local logs.
-- **on the local ui branch** — use the compact terminal summary, live status line and plugin command, session-end hook, local mcp tool, or editor status bar. custom app server clients can hand carpool their usage stream.
+- **terminal** — use the comparison for supported local logs.
+- **in your client** — use the compact summary, live status line and plugin command, session-end hook, local mcp tool, or editor status bar. custom app server clients can hand carpool their usage stream.
 - **in hosted chats** — you can use the carpool workflow and see it group work. measuring that thread still needs a supported usage export. mcp can show reports from runs you already measured.
 
 </details>

@@ -108,7 +108,7 @@ def cmd_setup(a):
     from .setup import setup_agents
 
     try:
-        return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup)
+        return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup, status_line=a.status_line)
     except (OSError, ValueError) as exc:
         sys.exit(f"carpool setup: {exc}")
 
@@ -140,7 +140,9 @@ def cmd_session(a):
                 if result not in ("pass", "fail") or name in checks:
                     raise ValueError("give each --check a distinct NAME=pass or NAME=fail")
                 checks[name] = result == "pass"
-            report = session.measure(a.log, a.client, a.task, checks, model=a.model)
+            source = sys.stdin if a.log == Path("-") else a.log
+            report = session.measure(source, a.client, a.task, checks, model=a.model,
+                                     revision=a.revision, effort=a.effort, cache=a.cache)
         else:
             baseline = [json.loads(path.read_text(encoding="utf-8")) for path in a.baseline]
             candidate = [json.loads(path.read_text(encoding="utf-8")) for path in a.candidate]
@@ -150,6 +152,16 @@ def cmd_session(a):
     except ValueError as exc:
         sys.exit(f"carpool session: {exc}")
     print(json.dumps(report, indent=2))
+
+
+def cmd_session_status(a):
+    from .session_status import run
+
+    if a.baseline is not None and a.candidate is None:
+        sys.exit("carpool session status: --baseline requires --candidate")
+    if a.client is not None and a.log is None:
+        sys.exit("carpool session status: --client requires --log")
+    run(a)
 
 
 def _compiled(a):
@@ -939,24 +951,38 @@ def main(argv=None):
                    help="configure this agent (repeatable; defaults to detected agents)")
     s.add_argument("--remove", action="store_true", help="remove carpool configuration")
     s.add_argument("--no-backup", action="store_true", help="skip .carpool.bak files")
+    s.add_argument("--status-line", action="store_true", help="configure the opt-in display with --agent claude")
     s.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser("session", help="measure and compare recorded subscription coding sessions")
     actions = s.add_subparsers(dest="action", required=True)
     measure = actions.add_parser("measure", help="read a Codex CLI or Claude Code log and output aggregate usage")
-    measure.add_argument("log", type=Path, help="local session JSON or JSONL")
+    measure.add_argument("log", type=Path, help="local session JSON or JSONL, or - for Codex JSONL on stdin")
     measure.add_argument("--client", choices=("codex", "claude-code"), required=True)
     measure.add_argument("--task", required=True, help="anonymous task ID shared by both runs")
     measure.add_argument("--model", help="model ID, for logs that omit it")
     measure.add_argument("--check", action="append", default=[], help="manual quality check as NAME=pass or NAME=fail")
     measure.add_argument("--check-result", type=Path, action="append", default=[], help="JSON from session check (repeatable)")
+    measure.add_argument("--revision", help="starting Git commit hash")
+    measure.add_argument("--effort", help="effort setting used by the session")
+    measure.add_argument("--cache", help="label for starting cache conditions")
     check = actions.add_parser("check", help="run a local check and write only its named pass or fail result to stdout")
     check.add_argument("name", help="check ID shared by both runs")
     check.add_argument("command", nargs=argparse.REMAINDER, help="local command and arguments after --")
     comparison = actions.add_parser("compare", help="compare tokens and quality on matching tasks")
     comparison.add_argument("--baseline", type=Path, required=True, action="append", help="baseline measurement JSON (repeatable)")
     comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
+    status = actions.add_parser("status", help="show local token usage or a completed comparison")
+    source = status.add_mutually_exclusive_group(required=True)
+    source.add_argument("--claude-statusline", action="store_true", help="read Claude Code status-line JSON on stdin")
+    source.add_argument("--codex-session-end", action="store_true", help="read Codex SessionEnd JSON on stdin")
+    source.add_argument("--configured-reports", action="store_true", help="compare reports in CARPOOL_SESSION_REPORT_DIR")
+    source.add_argument("--log", type=Path, help="local session log")
+    source.add_argument("--candidate", type=Path, help="finished candidate measurement JSON")
+    status.add_argument("--baseline", type=Path, help="finished baseline measurement JSON, with --candidate")
+    status.add_argument("--client", choices=("codex", "claude-code"), help="client for --log (default: codex)")
     s.set_defaults(fn=cmd_session)
+    status.set_defaults(fn=cmd_session_status)
 
     s = sub.add_parser("compile", help="turn logged model calls into a plain function, behind a gate")
     s.add_argument("log", help='JSONL of logged calls: {"input": ..., "output": ...} per line')

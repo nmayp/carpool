@@ -27,10 +27,13 @@ class Agent:
 
 
 def agents(home):
+    claude_profile = os.environ.get("CLAUDE_CONFIG_DIR")
+    claude_dir = Path(claude_profile).expanduser() if claude_profile else home / ".claude"
+    claude_config = (claude_dir if claude_profile else home) / ".claude.json"
     codex = Path(os.environ.get("CODEX_HOME", home / ".codex"))
     opencode = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config")) / "opencode"
     return {
-        "claude": Agent("claude", home / ".claude.json", home / ".claude/skills"),
+        "claude": Agent("claude", claude_config, claude_dir / "skills"),
         "codex": Agent("codex", codex / "config.toml", home / ".agents/skills"),
         "cursor": Agent("cursor", home / ".cursor/mcp.json", home / ".cursor/skills"),
         "gemini": Agent("gemini", home / ".gemini/settings.json", home / ".gemini/skills"),
@@ -123,15 +126,13 @@ def claude_status_settings(before, remove):
     entry = {"type": "command", "command": command}
     if remove:
         if settings.get("statusLine") != entry:
-            return before
+            return before, False
         del settings["statusLine"]
     elif "statusLine" in settings:
-        if settings["statusLine"] == entry:
-            return before
-        raise ValueError("Claude Code already has a status line; add Carpool to your existing script")
+        return before, settings["statusLine"] == entry
     else:
         settings["statusLine"] = entry
-    return (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode()
+    return (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode(), True
 
 
 def configure_agent(name, agent, command, skill, remove, backup):
@@ -186,10 +187,9 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False):
     for name in dict.fromkeys(names):
         try:
             if status_line:
-                settings_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or known[name].skill.parent)
-                status_path = settings_dir / "settings.json"
+                status_path = known[name].skill.parent / "settings.json"
                 before = read_config(status_path)
-                after = claude_status_settings(before, remove)
+                after, status_owned = claude_status_settings(before, remove)
             configure_agent(name, known[name], str(executable.absolute()), skill, remove, backup)
             if status_line:
                 change_file(status_path, before, after, backup)
@@ -198,4 +198,10 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False):
             failed = True
         else:
             print(f"{name}: {'removed carpool' if remove else 'configured carpool'}")
+            if status_line and not remove:
+                if status_owned:
+                    print("claude: start a new session to use the Carpool tools and see live tokens")
+                else:
+                    print("claude: existing status line kept. To show tokens, add "
+                          "'carpool session status --claude-statusline' to your script.")
     return int(failed)

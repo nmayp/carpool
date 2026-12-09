@@ -75,5 +75,6 @@ carpool session status --baseline "$report_dir/baseline.json" --candidate "$repo
 
 set `cache_conditions` to a short label for the shared starting conditions before running the
 last block. use `carpool session compare` with the same files for the detailed report.
-share aggregate reports and settings. keep the raw captures private. one pair is a sanity check.
+add `--share` to write [aggregate-only Markdown](../../docs/guides/session-measurement.md#share-a-comparison).
+keep raw captures private. one pair is a sanity check.
 repeat on other tasks and switch the order of the arms before making a broader claim.

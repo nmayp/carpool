@@ -33,6 +33,7 @@ def test_card_renders_logged_totals(tmp_path):
 def temporary_agent_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.delenv("CODEX_HOME", raising=False)
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     bin_dir = tmp_path / "bin"
@@ -98,7 +99,7 @@ def test_setup_no_backup_and_conflicts(temporary_agent_home):
 def test_setup_claude_status_line_is_opt_in_and_preserves_settings(temporary_agent_home, monkeypatch, tmp_path):
     import shlex
 
-    clients, _ = temporary_agent_home
+    default_clients, command = temporary_agent_home
     settings = tmp_path / "custom claude" / "settings.json"
     settings.parent.mkdir()
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(settings.parent))
@@ -107,6 +108,12 @@ def test_setup_claude_status_line_is_opt_in_and_preserves_settings(temporary_age
 
     args = ["setup", "--agent", "claude"]
     assert main(args) == 0
+    profile_agent = agents(tmp_path)["claude"]
+    assert profile_agent.config.parent == settings.parent
+    assert json.loads(profile_agent.config.read_text())["mcpServers"]["carpool"]["command"] == command
+    assert profile_agent.skill.joinpath("carpool", "SKILL.md").is_file()
+    assert not default_clients["claude"].config.exists()
+    assert not default_clients["claude"].skill.exists()
     assert settings.read_bytes() == before
     assert main(args + ["--status-line"]) == 0
     configured = settings.read_bytes()
@@ -120,11 +127,13 @@ def test_setup_claude_status_line_is_opt_in_and_preserves_settings(temporary_age
     assert settings.with_name("settings.json.carpool.bak").read_bytes() == before
     assert main(args + ["--status-line", "--remove"]) == 0
     assert json.loads(settings.read_bytes()) == {"theme": "dark"}
-    assert not clients["claude"].skill.joinpath("carpool", "SKILL.md").exists()
+    assert not profile_agent.skill.joinpath("carpool", "SKILL.md").exists()
 
     custom = b'{"statusLine": {"type": "command", "command": "custom-status"}}\n'
     settings.write_bytes(custom)
-    config_before = clients["claude"].config.read_bytes()
-    assert main(args + ["--status-line"]) == 1
-    assert clients["claude"].config.read_bytes() == config_before
+    assert main(args + ["--status-line"]) == 0
+    assert "carpool" in json.loads(profile_agent.config.read_bytes())["mcpServers"]
+    assert profile_agent.skill.joinpath("carpool", "SKILL.md").is_file()
+    assert settings.read_bytes() == custom
+    assert main(args + ["--status-line", "--remove"]) == 0
     assert settings.read_bytes() == custom

@@ -1,0 +1,285 @@
+"""Utility helpers for the wordcount feature and its neighbours (generated fixture module).
+
+Each function is self-contained and documented; the tests in test_solution.py cover all of them."""
+
+
+def clamp(x, lo, hi):
+    """Limit x to the closed interval [lo, hi].
+
+    Parameters
+    ----------
+    x
+        Input value `x` for clamp; see the examples below for the accepted shapes.
+    lo
+        Input value `lo` for clamp; see the examples below for the accepted shapes.
+    hi
+        Input value `hi` for clamp; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of clamp for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_clamp_* exercise clamp on typical and edge-case inputs.
+
+    Notes
+    -----
+    clamp is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    return max(lo, min(x, hi))
+
+
+def days_in_month(year, month):
+    """Return the number of days in the given month of the given year.
+
+    Parameters
+    ----------
+    year
+        Input value `year` for days_in_month; see the examples below for the accepted shapes.
+    month
+        Input value `month` for days_in_month; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of days_in_month for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_leapyear_* exercise days_in_month on typical and edge-case inputs.
+
+    Notes
+    -----
+    days_in_month is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    if month == 2:
+        leap = (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
+        return 29 if leap else 28
+    if month in (4, 6, 9, 11):
+        return 30
+    return 31
+
+
+def binary_search(items, target):
+    """Return the index of target in the sorted list items, or -1.
+
+    Parameters
+    ----------
+    items
+        Input value `items` for binary_search; see the examples below for the accepted shapes.
+    target
+        Input value `target` for binary_search; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of binary_search for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_bsearch_* exercise binary_search on typical and edge-case inputs.
+
+    Notes
+    -----
+    binary_search is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    lo, hi = 0, len(items) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+def running_sum(values):
+    """Return the running totals of values.
+
+    Parameters
+    ----------
+    values
+        Input value `values` for running_sum; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of running_sum for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_runsum_* exercise running_sum on typical and edge-case inputs.
+
+    Notes
+    -----
+    running_sum is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    out, total = [], 0
+    for v in values:
+        total += v
+        out.append(total)
+    return out
+
+
+def word_count(text):
+    """Count the words in text, separated by any run of whitespace.
+
+    Parameters
+    ----------
+    text
+        Input value `text` for word_count; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of word_count for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_wordcount_* exercise word_count on typical and edge-case inputs.
+
+    Notes
+    -----
+    word_count is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    return len([w for w in text.split(" ")])
+
+
+def second_largest(values):
+    """Return the second largest distinct value.
+
+    Parameters
+    ----------
+    values
+        Input value `values` for second_largest; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of second_largest for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_second_* exercise second_largest on typical and edge-case inputs.
+
+    Notes
+    -----
+    second_largest is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    distinct = sorted(set(values), reverse=True)
+    return distinct[1]
+
+
+def factorial(n):
+    """Return n factorial for a non-negative integer n.
+
+    Parameters
+    ----------
+    n
+        Input value `n` for factorial; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of factorial for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_factorial_* exercise factorial on typical and edge-case inputs.
+
+    Notes
+    -----
+    factorial is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    result = 1
+    for k in range(2, n + 1):
+        result *= k
+    return result
+
+
+def gcd(a, b):
+    """Return the greatest common divisor of two integers.
+
+    Parameters
+    ----------
+    a
+        Input value `a` for gcd; see the examples below for the accepted shapes.
+    b
+        Input value `b` for gcd; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of gcd for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_gcd_* exercise gcd on typical and edge-case inputs.
+
+    Notes
+    -----
+    gcd is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    while b:
+        a, b = b, a % b
+    return abs(a)
+
+
+def safe_div(a, b):
+    """Divide a by b, returning None when b is zero.
+
+    Parameters
+    ----------
+    a
+        Input value `a` for safe_div; see the examples below for the accepted shapes.
+    b
+        Input value `b` for safe_div; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of safe_div for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_safediv_* exercise safe_div on typical and edge-case inputs.
+
+    Notes
+    -----
+    safe_div is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    if b == 0:
+        return None
+    return a / b
+
+
+def median(values):
+    """Return the median of a non-empty list of numbers.
+
+    Parameters
+    ----------
+    values
+        Input value `values` for median; see the examples below for the accepted shapes.
+
+    Returns
+    -------
+    The result of median for the given input.
+
+    Examples
+    --------
+    See test_solution.py: the tests named test_median_* exercise median on typical and edge-case inputs.
+
+    Notes
+    -----
+    median is a small, dependency-free helper kept in this module for the utilities that call it.
+    It must not mutate its inputs. Keep the behaviour stable: other helpers in this module rely on it.
+    """
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2

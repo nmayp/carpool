@@ -1,0 +1,2 @@
+{"block": "aligned-1", "layout": "aligned", "arm": "individual", "input": 3375, "cached": 0, "output": 91, "calls": 4, "seconds": 39.52361494100023, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "warm-prefix", "input": 3375, "cached": 2470, "output": 91, "calls": 4, "seconds": 13.397331733000101, "accepted": ["1", "2", "3"]}

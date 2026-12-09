@@ -44,7 +44,7 @@ plans are not reliable either.
 CUAD `direct`: 1, 2 and 2 retry requests, with 0, 1 and 0 unresolved records, so a record can still be lost
 after retries. `direct-unchecked`: 1, 1 and 0 unresolved. `routed`: 1 retry request each run. BFCL: `routed` 2, 1
 and 2 retry requests; `direct` 0, 0 and 1; 0 unresolved in every run. Retries fire at a similar low rate each
-time. As before, I did not itemise the rejection reasons in the repeats.
+time. As before, we did not itemise the rejection reasons in the repeats.
 
 ## Why was `direct-unchecked` below `direct` on CUAD? Settled: noise
 
@@ -72,7 +72,7 @@ has no sign. No mechanism is needed, and none was found:
    unresolved; `direct-unchecked` left 0–2 unresolved. The paired measurement on identical first attempts
    (`paired-retry-1.json`, `paired-retry-2.json`, $0.42 each) found retries rescue 0–1 records and no check or
    schema failure.
-3. **The sampling noise is much larger than I had written.** Over these five replays a single plan's score ran
+3. **The sampling noise is much larger than we had written.** Over these five replays a single plan's score ran
    from 56 to 65 of 102 (sd 3.0; direct 62, 61, 63, 56, 59; direct-unchecked 56, 60, 57, 65, 60), so the gap between
    two runs of the *same* prompts has sd of about 4–6 records. Which records flip is spread out: of the 23 records
    that differed between the plans in at least one run, `cuad-124` (5 runs), `cuad-112` (4) and a handful more

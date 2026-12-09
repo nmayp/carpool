@@ -1,0 +1,757 @@
+{
+ "sessions": 18,
+ "uncached": 12003415,
+ "hits": 814,
+ "hits_reading_exactly_previous_prompt_share": 0.9373,
+ "misses": 165,
+ "misses_with_exact_divergence_point_share": 0.3758,
+ "by_class": {
+  "O": {
+   "misses": 107,
+   "tokens": 5676052,
+   "read_zero": 5,
+   "version_change": 0,
+   "cwd_change": 107,
+   "branch_change": 0,
+   "share_of_u": 0.4729,
+   "calls_back": {
+    "2": 12,
+    "-1": 62,
+    "3+": 17,
+    "0": 11,
+    "1": 5
+   },
+   "misses_with_marker": {
+    "attachment:hook_success": 104,
+    "tool_error": 8,
+    "mode": 31,
+    "permission-mode": 20,
+    "attachment:task_reminder": 3,
+    "local_command": 1,
+    "attachment:deferred_tools_delta": 1,
+    "attachment:queued_command": 2,
+    "synthetic_message": 1
+   }
+  },
+  "S": {
+   "misses": 1,
+   "tokens": 53560,
+   "read_zero": 1,
+   "version_change": 0,
+   "cwd_change": 1,
+   "branch_change": 0,
+   "share_of_u": 0.0045,
+   "calls_back": {
+    "-1": 1
+   },
+   "misses_with_marker": {
+    "mode": 1,
+    "permission-mode": 1,
+    "attachment:hook_success": 1,
+    "away_summary": 1,
+    "meta_message": 1,
+    "attachment:task_reminder": 1
+   }
+  },
+  "T": {
+   "misses": 3,
+   "tokens": 202988,
+   "read_zero": 3,
+   "version_change": 0,
+   "cwd_change": 3,
+   "branch_change": 0,
+   "share_of_u": 0.0169,
+   "calls_back": {
+    "-1": 3
+   },
+   "misses_with_marker": {
+    "attachment:hook_success": 3,
+    "synthetic_message": 2,
+    "mode": 2,
+    "permission-mode": 2,
+    "meta_message": 2,
+    "away_summary": 1,
+    "attachment:date_change": 1,
+    "local_command": 1
+   }
+  },
+  "U": {
+   "misses": 45,
+   "tokens": 2782379,
+   "read_zero": 7,
+   "version_change": 1,
+   "cwd_change": 45,
+   "branch_change": 1,
+   "share_of_u": 0.2318,
+   "calls_back": {
+    "0": 11,
+    "-1": 28,
+    "3+": 5,
+    "2": 1
+   },
+   "misses_with_marker": {
+    "attachment:hook_success": 45,
+    "meta_message": 26,
+    "attachment:command_permissions": 18,
+    "mode": 17,
+    "local_command": 5,
+    "permission-mode": 11,
+    "attachment:plan_mode": 1,
+    "scheduled_task_fire": 1,
+    "synthetic_message": 2,
+    "attachment:deferred_tools_delta": 1
+   }
+  },
+  "X": {
+   "misses": 9,
+   "tokens": 504290,
+   "read_zero": 4,
+   "version_change": 0,
+   "cwd_change": 9,
+   "branch_change": 0,
+   "share_of_u": 0.042,
+   "calls_back": {
+    "-1": 9
+   },
+   "misses_with_marker": {
+    "attachment:hook_success": 9,
+    "mode": 1,
+    "attachment:plan_mode_exit": 1
+   }
+  }
+ },
+ "by_cause": {
+  "expiry": {
+   "misses": 3,
+   "share_of_u": 0.0169
+  },
+  "mid_history_divergence": {
+   "misses": 122,
+   "share_of_u": 0.4294
+  },
+  "model_switch_or_refusal_fallback": {
+   "misses": 1,
+   "share_of_u": 0.0045
+  },
+  "nothing_read": {
+   "misses": 12,
+   "share_of_u": 0.0881
+  },
+  "only_system_and_tools_read": {
+   "misses": 18,
+   "share_of_u": 0.1872
+  },
+  "tool_or_permission_change": {
+   "misses": 9,
+   "share_of_u": 0.042
+  }
+ },
+ "switches": [
+  {
+   "from": "claude-fable-5",
+   "to": "claude-sonnet-4-6",
+   "to_used_earlier": false
+  }
+ ],
+ "per_miss": [
+  {
+   "class": "U",
+   "cause": "nothing_read",
+   "share_of_u": 0.0119,
+   "tokens": 143384,
+   "gap_seconds": 9.3,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2,
+    "meta_message": 1,
+    "attachment:command_permissions": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "nothing_read",
+   "share_of_u": 0.0119,
+   "tokens": 142967,
+   "gap_seconds": 876.2,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "mode": 1,
+    "attachment:hook_success": 3,
+    "local_command": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0115,
+   "tokens": 137816,
+   "gap_seconds": 12.0,
+   "read_share": 0.084,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0111,
+   "tokens": 133025,
+   "gap_seconds": 1628.9,
+   "read_share": 0.089,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3,
+    "meta_message": 1,
+    "attachment:command_permissions": 1,
+    "mode": 1,
+    "permission-mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0107,
+   "tokens": 128782,
+   "gap_seconds": 3448.7,
+   "read_share": 0.091,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "mode": 5,
+    "attachment:hook_success": 5,
+    "local_command": 2,
+    "meta_message": 3,
+    "permission-mode": 2,
+    "synthetic_message": 2
+   },
+   "version_change": true
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0107,
+   "tokens": 128514,
+   "gap_seconds": 35.0,
+   "read_share": 0.092,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0107,
+   "tokens": 128319,
+   "gap_seconds": 16.9,
+   "read_share": 0.09,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0107,
+   "tokens": 128143,
+   "gap_seconds": 896.9,
+   "read_share": 0.091,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3,
+    "scheduled_task_fire": 1,
+    "meta_message": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0106,
+   "tokens": 127314,
+   "gap_seconds": 19.8,
+   "read_share": 0.091,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3,
+    "mode": 1,
+    "permission-mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0105,
+   "tokens": 125976,
+   "gap_seconds": 137.9,
+   "read_share": 0.092,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0105,
+   "tokens": 125873,
+   "gap_seconds": 16.5,
+   "read_share": 0.092,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0104,
+   "tokens": 124518,
+   "gap_seconds": 24.0,
+   "read_share": 0.093,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 5,
+    "mode": 1,
+    "permission-mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0103,
+   "tokens": 123544,
+   "gap_seconds": 33.8,
+   "read_share": 0.095,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "mode": 1,
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0102,
+   "tokens": 122111,
+   "gap_seconds": 25.9,
+   "read_share": 0.095,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "mode": 1,
+    "permission-mode": 1,
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "nothing_read",
+   "share_of_u": 0.0101,
+   "tokens": 121582,
+   "gap_seconds": 810.5,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0101,
+   "tokens": 121502,
+   "gap_seconds": 13.1,
+   "read_share": 0.097,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2,
+    "meta_message": 1,
+    "attachment:command_permissions": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0101,
+   "tokens": 121276,
+   "gap_seconds": 39.0,
+   "read_share": 0.095,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.01,
+   "tokens": 119820,
+   "gap_seconds": 812.6,
+   "read_share": 0.103,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0099,
+   "tokens": 118449,
+   "gap_seconds": 13.2,
+   "read_share": 0.097,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2,
+    "mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0099,
+   "tokens": 118265,
+   "gap_seconds": 800.7,
+   "read_share": 0.098,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 5
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0098,
+   "tokens": 118213,
+   "gap_seconds": 27.5,
+   "read_share": 0.097,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 5
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "nothing_read",
+   "share_of_u": 0.0098,
+   "tokens": 117897,
+   "gap_seconds": 727.9,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 5
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0096,
+   "tokens": 115160,
+   "gap_seconds": 269.3,
+   "read_share": 0.105,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3,
+    "mode": 1,
+    "permission-mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "only_system_and_tools_read",
+   "share_of_u": 0.0096,
+   "tokens": 114807,
+   "gap_seconds": 21.7,
+   "read_share": 0.099,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0094,
+   "tokens": 112356,
+   "gap_seconds": 9.5,
+   "read_share": 0.101,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0093,
+   "tokens": 112011,
+   "gap_seconds": 21.0,
+   "read_share": 0.104,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0093,
+   "tokens": 111162,
+   "gap_seconds": 18.8,
+   "read_share": 0.108,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0091,
+   "tokens": 109807,
+   "gap_seconds": 26.2,
+   "read_share": 0.106,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.009,
+   "tokens": 108092,
+   "gap_seconds": 22.6,
+   "read_share": 0.107,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2,
+    "mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0089,
+   "tokens": 107159,
+   "gap_seconds": 26.6,
+   "read_share": 0.108,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0088,
+   "tokens": 106132,
+   "gap_seconds": 15.0,
+   "read_share": 0.109,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0088,
+   "tokens": 105658,
+   "gap_seconds": 16.0,
+   "read_share": 0.107,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "U",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0087,
+   "tokens": 104874,
+   "gap_seconds": 280.3,
+   "read_share": 0.108,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 5,
+    "mode": 1,
+    "permission-mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0087,
+   "tokens": 104283,
+   "gap_seconds": 32.7,
+   "read_share": 0.108,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0087,
+   "tokens": 104221,
+   "gap_seconds": 43.5,
+   "read_share": 0.111,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3
+   },
+   "version_change": false
+  },
+  {
+   "class": "T",
+   "cause": "expiry",
+   "share_of_u": 0.0086,
+   "tokens": 103567,
+   "gap_seconds": 35546.9,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 3,
+    "synthetic_message": 2,
+    "mode": 2,
+    "permission-mode": 2,
+    "meta_message": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "nothing_read",
+   "share_of_u": 0.0086,
+   "tokens": 103566,
+   "gap_seconds": 18.1,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2,
+    "mode": 1,
+    "permission-mode": 1,
+    "synthetic_message": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0085,
+   "tokens": 101922,
+   "gap_seconds": 14.4,
+   "read_share": 0.111,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 1,
+    "tool_error": 1,
+    "mode": 1
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "mid_history_divergence",
+   "share_of_u": 0.0085,
+   "tokens": 101465,
+   "gap_seconds": 25.4,
+   "read_share": 0.112,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 2
+   },
+   "version_change": false
+  },
+  {
+   "class": "O",
+   "cause": "nothing_read",
+   "share_of_u": 0.0082,
+   "tokens": 98029,
+   "gap_seconds": 23.0,
+   "read_share": 0.0,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "attachment:hook_success": 6
+   },
+   "version_change": false
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+{"cohort": "disjoint-1", "fixed": {"groups": 3, "prompt_bytes": 32455}, "greedy": {"groups": 3, "prompt_bytes": 29984}, "multistart": {"groups": 3, "prompt_bytes": 27120}, "exact": {"groups": 3, "prompt_bytes": 27120}}
+{"cohort": "disjoint-2", "fixed": {"groups": 3, "prompt_bytes": 35097}, "greedy": {"groups": 3, "prompt_bytes": 30413}, "multistart": {"groups": 3, "prompt_bytes": 28056}, "exact": {"groups": 3, "prompt_bytes": 28056}}
+{"cohort": "disjoint-3", "fixed": {"groups": 3, "prompt_bytes": 30354}, "greedy": {"groups": 3, "prompt_bytes": 27889}, "multistart": {"groups": 3, "prompt_bytes": 24544}, "exact": {"groups": 3, "prompt_bytes": 24544}}

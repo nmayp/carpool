@@ -1,0 +1,221 @@
+{
+ "calls": 200,
+ "resets": 2,
+ "calls_with_rewrite": 0,
+ "tokens": {
+  "fresh": 416,
+  "written": 491788,
+  "read": 40995074,
+  "out": 289520,
+  "rewrite": 0,
+  "new": 453563,
+  "reset_written": 38641
+ },
+ "noncached_input": 492204,
+ "noncached_input_plus_output": 781724,
+ "share_of_noncached_input": {
+  "new_content": 0.9215,
+  "rewrite_after_cache_miss": 0.0,
+  "reset_after_compaction_or_start": 0.0785
+ },
+ "bytes_to_tokens_ratio_user_side": 0.4175,
+ "residual_check": {
+  "intervals": 198,
+  "new_below_prev_output": 4,
+  "median_user_side_tokens": 390
+ },
+ "new_content_tokens_by_category": {
+  "assistant_output_reentering_as_input": 284981,
+  "tool_result:Bash": 88301,
+  "tool_result:Read": 19281,
+  "tool_result:WebSearch": 12919,
+  "tool_result:SearchPlugins": 12512,
+  "deferred_tool_schemas_loaded": 7128,
+  "attachment:task_reminder": 6241,
+  "attachment:skill_listing": 4678,
+  "tool_result:ListSkills": 4646,
+  "attachment:deferred_tools_delta": 3562,
+  "attachment:queued_command": 2676,
+  "tool_result:mcp__plugin_research-desk_reference-lookup__verify_reference": 1955,
+  "attachment:silent_turn_reminder": 1453,
+  "user_text": 1403,
+  "tool_result:mcp__claude-code-remote__get_environment": 666,
+  "tool_result:mcp__claude-code-remote__read_documentation": 625,
+  "tool_result:mcp__claude-code-remote__create_environment": 602,
+  "tool_result:SuggestPluginInstall": 601,
+  "tool_result:mcp__plugin_research-desk_reference-lookup__lookup_reference": 600,
+  "attachment:tool_hosts_notice": 463,
+  "tool_result:SearchSkills": 383,
+  "tool_result:Write": 377,
+  "attachment:mcp_instructions_delta": 251,
+  "tool_result:TaskCreate": 176,
+  "tool_result:Edit": 69,
+  "tool_result:TaskUpdate": 28,
+  "tool_result:ListPlugins": 12,
+  "tool_result:ToolSearch": 2
+ },
+ "category_tokens_sum_vs_new": [
+  456591,
+  453563
+ ],
+ "tool_result_tokens_by_tool": {
+  "Bash": 88301,
+  "Read": 19281,
+  "WebSearch": 12919,
+  "SearchPlugins": 12512,
+  "ListSkills": 4646,
+  "mcp__plugin_research-desk_reference-lookup__verify_reference": 1955,
+  "mcp__claude-code-remote__get_environment": 666,
+  "mcp__claude-code-remote__read_documentation": 625,
+  "mcp__claude-code-remote__create_environment": 602,
+  "SuggestPluginInstall": 601,
+  "mcp__plugin_research-desk_reference-lookup__lookup_reference": 600,
+  "SearchSkills": 383,
+  "Write": 377,
+  "TaskCreate": 176,
+  "Edit": 69,
+  "TaskUpdate": 28,
+  "ListPlugins": 12,
+  "ToolSearch": 2
+ },
+ "tool_result_tokens_in_results_over_2000_tokens": 59674,
+ "tool_result_tokens_total": 143760,
+ "output_tokens_by_block": {
+  "thinking (measured)": 146814,
+  "tool_call_input:Bash": 99123,
+  "tool_call_input:Write": 33902,
+  "text": 5729,
+  "tool_call_input:mcp__plugin_research-desk_reference-lookup__verify_reference": 868,
+  "tool_call_input:TaskCreate": 759,
+  "tool_call_input:WebSearch": 630,
+  "tool_call_input:SuggestPluginInstall": 563,
+  "tool_call_input:Edit": 468,
+  "tool_call_input:ToolSearch": 209,
+  "tool_call_input:mcp__claude-code-remote__create_environment": 151,
+  "tool_call_input:SearchSkills": 59,
+  "tool_call_input:Read": 58,
+  "tool_call_input:mcp__plugin_research-desk_reference-lookup__lookup_reference": 57,
+  "tool_call_input:TaskUpdate": 53,
+  "tool_call_input:SearchPlugins": 47,
+  "tool_call_input:mcp__claude-code-remote__read_documentation": 26,
+  "tool_call_input:ListPlugins": 2,
+  "tool_call_input:ListSkills": 1,
+  "tool_call_input:mcp__claude-code-remote__get_environment": 1
+ },
+ "duplicates_and_quotation": {
+  "tool_result_bytes": 344298,
+  "exact_repeat_bytes": 1573,
+  "long_line_bytes_quoted_later": 2734,
+  "long_line_bytes_never_quoted": 317480,
+  "by_tool": {
+   "Bash": {
+    "bytes": 211490,
+    "exact_repeat_bytes": 140,
+    "quoted": 2734,
+    "never_quoted": 187549
+   },
+   "Read": {
+    "bytes": 46177,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 44890
+   },
+   "WebSearch": {
+    "bytes": 30941,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 30753
+   },
+   "SearchPlugins": {
+    "bytes": 29965,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 29952
+   },
+   "ListSkills": {
+    "bytes": 11126,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 11114
+   },
+   "mcp__plugin_research-desk_reference-lookup__verify_reference": {
+    "bytes": 4682,
+    "exact_repeat_bytes": 1381,
+    "quoted": 0,
+    "never_quoted": 3934
+   },
+   "mcp__claude-code-remote__get_environment": {
+    "bytes": 1594,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 1590
+   },
+   "mcp__claude-code-remote__read_documentation": {
+    "bytes": 1496,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 1496
+   },
+   "mcp__claude-code-remote__create_environment": {
+    "bytes": 1441,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 1441
+   },
+   "SuggestPluginInstall": {
+    "bytes": 1439,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 1437
+   },
+   "mcp__plugin_research-desk_reference-lookup__lookup_reference": {
+    "bytes": 1438,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 882
+   },
+   "SearchSkills": {
+    "bytes": 918,
+    "exact_repeat_bytes": 14,
+    "quoted": 0,
+    "never_quoted": 898
+   },
+   "Write": {
+    "bytes": 904,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 892
+   },
+   "TaskCreate": {
+    "bytes": 422,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 422
+   },
+   "Edit": {
+    "bytes": 165,
+    "exact_repeat_bytes": 0,
+    "quoted": 0,
+    "never_quoted": 163
+   },
+   "TaskUpdate": {
+    "bytes": 67,
+    "exact_repeat_bytes": 22,
+    "quoted": 0,
+    "never_quoted": 67
+   },
+   "ListPlugins": {
+    "bytes": 28,
+    "exact_repeat_bytes": 14,
+    "quoted": 0,
+    "never_quoted": 0
+   },
+   "ToolSearch": {
+    "bytes": 5,
+    "exact_repeat_bytes": 2,
+    "quoted": 0,
+    "never_quoted": 0
+   }
+  }
+ }
+}

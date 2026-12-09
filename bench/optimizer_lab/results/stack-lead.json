@@ -1,0 +1,90 @@
+{
+ "sessions": 1,
+ "uncached": 2435834,
+ "by_read_multiplier": {
+  "generic_0.1": {
+   "keepalive": 0.0,
+   "tail": 0.0004,
+   "effort": 0.0,
+   "drop_previous_step": -0.0024,
+   "drop_end_of_turn": 0.0006,
+   "byte_identical": 0.0004,
+   "with_request_equivalent": 0.0004,
+   "with_input_changing": -0.0014,
+   "byte_identical_90pct_interval": [
+    0.0004,
+    0.0004
+   ],
+   "with_input_changing_90pct_interval": [
+    -0.0014,
+    -0.0014
+   ],
+   "events": {
+    "keepalive_events": 0,
+    "tail_events_over_2000": 0,
+    "effort_events": 0,
+    "drop_previous_step_events": 7,
+    "drop_end_of_turn_events": 5
+   },
+   "per_session_byte_identical": [
+    0.0004
+   ]
+  },
+  "opus_sonnet_5.5_0.05": {
+   "keepalive": 0.0,
+   "tail": 0.0004,
+   "effort": 0.0,
+   "drop_previous_step": -0.0024,
+   "drop_end_of_turn": 0.0006,
+   "byte_identical": 0.0004,
+   "with_request_equivalent": 0.0004,
+   "with_input_changing": -0.0014,
+   "byte_identical_90pct_interval": [
+    0.0004,
+    0.0004
+   ],
+   "with_input_changing_90pct_interval": [
+    -0.0014,
+    -0.0014
+   ],
+   "events": {
+    "keepalive_events": 0,
+    "tail_events_over_2000": 0,
+    "effort_events": 0,
+    "drop_previous_step_events": 7,
+    "drop_end_of_turn_events": 5
+   },
+   "per_session_byte_identical": [
+    0.0004
+   ]
+  },
+  "fable_5.2_0.025": {
+   "keepalive": 0.0,
+   "tail": 0.0004,
+   "effort": 0.0,
+   "drop_previous_step": -0.0024,
+   "drop_end_of_turn": 0.0006,
+   "byte_identical": 0.0004,
+   "with_request_equivalent": 0.0004,
+   "with_input_changing": -0.0014,
+   "byte_identical_90pct_interval": [
+    0.0004,
+    0.0004
+   ],
+   "with_input_changing_90pct_interval": [
+    -0.0014,
+    -0.0014
+   ],
+   "events": {
+    "keepalive_events": 0,
+    "tail_events_over_2000": 0,
+    "effort_events": 0,
+    "drop_previous_step_events": 7,
+    "drop_end_of_turn_events": 5
+   },
+   "per_session_byte_identical": [
+    0.0004
+   ]
+  }
+ }
+}

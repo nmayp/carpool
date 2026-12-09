@@ -1,0 +1,5 @@
+{"arm": "pooled", "auc": 0.5610948191593352, "best_correct": 39}
+{"arm": "late", "auc": 0.6373411534701857, "best_correct": 42}
+{"arm": "cross", "auc": 0.5962854349951124, "best_correct": 39}
+{"arm": "dual", "auc": 0.6080156402737048, "best_correct": 42}
+{"arm": "triple", "auc": 0.6148582600195504, "best_correct": 40}

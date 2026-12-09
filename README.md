@@ -15,6 +15,8 @@
 Use your usual coding agent or LLM app. Carpool groups independent work, trims context, and checks whether the answers hold up.
 In one cold-cache Sonnet benchmark, it cut cost per completed task by **36.1%** with **32/32 tasks completed in both runs**. [See the results](#results).
 
+**Built for Claude Code first.** The theory and the measurements behind Carpool come from Claude Code. The other plugins below still work, but apart from one earlier Codex study we have not measured their savings. [Read the theory paper](docs/paper/carpool-theory.pdf).
+
 ## start here
 
 ### i use Claude Code
@@ -64,6 +66,8 @@ Use the [plugin or MCP tools](docs/guides/connections.md#coding-agents) in your 
 
 ## how it works
 
+![Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path](docs/assets/architecture.svg)
+
 When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
 
 [Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
@@ -79,11 +83,20 @@ When tasks can share a request, Carpool groups them, checks each answer against 
 These runs used specific Anthropic models and workloads. Costs use provider list prices.
 [Read the methods and limits](docs/guides/DEV-TRAFFIC.md#compare-completed-developer-workflows) · [Browse all results](results/README.md)
 
+<details>
+<summary>what we measured in Claude Code</summary>
+
+- Giving one helper agent six related tasks in a row, at low effort, used 60.4% fewer uncached and output tokens per passing task than one task per helper. On a price-weighted bill that also counts cache reads, the saving was 28.6%. All 24 tasks passed.
+- Low effort on its own saved 36% of those tokens on large bug fixes but only 12.6% on the bill. On implementation tasks it raised the bill by 5.6%, because cache reads are most of the bill.
+- This was a small test: 6 tasks per family, written and measured by us. The numbers come from [`seq-sessions-implement.json`](bench/optimizer_lab/results/seq-sessions-implement.json), [`one-task-sessions.json`](bench/optimizer_lab/results/one-task-sessions.json) and [`price-weighted.json`](bench/optimizer_lab/results/price-weighted.json). The [research diary](bench/optimizer_lab/DIARY.md) has the details and the limits.
+
+</details>
+
 ## the theory behind carpool
 
 Why grouping saves tokens, where retries eat into the savings, and how to check for quality regressions.
 
-[Open the PDF](docs/reference/carpool-theory.pdf) · [Read the Markdown](docs/reference/PAPER.md)
+[Theory paper (PDF)](docs/paper/carpool-theory.pdf) · [Two-page technical note (PDF)](docs/reference/carpool-theory.pdf) · [Read the Markdown](docs/reference/PAPER.md)
 
 ## agent compatibility
 
@@ -92,7 +105,7 @@ Why grouping saves tokens, where retries eat into the savings, and how to check 
 <details>
 <summary>see all plugins and connections</summary>
 
-- **Coding agents.** [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
+- **Coding agents** (savings measured on Claude Code, plus one earlier Codex study). [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
 - **Apps and gateways.** [Python](docs/guides/get-started.md#use-it-from-python) · [OpenAI-compatible proxy](docs/guides/SERVE.md) · [Anthropic Messages proxy](docs/guides/SERVE.md#cache-repeated-anthropic-system-prompts) · [LiteLLM SDK and proxy](docs/guides/GATEWAY.md)
 - **Model backends.** [Signed-in Claude Code, Codex, and Gemini CLIs](docs/guides/connections.md#signed-in-clis) · [Anthropic API](docs/guides/connections.md#anthropic-api) · [Anthropic Batches](docs/guides/connections.md#anthropic-batches) · [OpenAI-compatible API](docs/guides/connections.md#openai-compatible-api) · [Gemini API](docs/guides/connections.md#gemini-api) · [Ollama](docs/guides/connections.md#ollama) · [Custom commands](docs/guides/connections.md#custom-commands)
 - **Logs and extensions.** [OTLP, Langfuse, Helicone, and LangSmith imports](docs/guides/connections.md#import-usage-logs) · [Replay plugins](docs/guides/REPLAY.md#levers-are-plugins) · [LLMLingua](docs/guides/connections.md#llmlingua)

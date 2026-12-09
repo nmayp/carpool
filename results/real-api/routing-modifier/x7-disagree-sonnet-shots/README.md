@@ -40,7 +40,7 @@ Per-record answers: `<set>.json` (`runs[].answers`). Summary: `summary.json`. Ze
 
 **Verdict: X7 passes three of four sets in both runs. It does not work on all four.** The failure is cost, not quality, on CUAD: the
 gate needs two Haiku passes (about 26% of direct's cost on CUAD's long records) and escalates 22% of records to Sonnet, each with four
-long examples. Quality is fine there (+3). I did not change the rule for CUAD after seeing this; the pre-registration stands.
+long examples. Quality is fine there (+3). We did not change the rule for CUAD after seeing this; the pre-registration stands.
 
 Why CUAD is structurally expensive for this gate: each record is about 3,000 characters, so the two Haiku passes plus Sonnet on the
 escalated share cost more than the saving allows. Cheaper variants (fewer examples, truncated records, dropping the second Haiku pass)

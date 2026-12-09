@@ -1,0 +1,31 @@
+{
+ "sessions": 9,
+ "t1_intervals": 1500,
+ "alpha_previous_output": 1.05,
+ "alpha_90pct_interval": [
+  1.038,
+  1.056
+ ],
+ "beta_tokens_per_user_side_byte": 0.437,
+ "median_new_over_previous_output": 1.316,
+ "t2_events": 133,
+ "rho_last_loop": -0.114,
+ "rho_all_earlier_thinking": -0.003,
+ "median_event_rho_last_loop": 0.003,
+ "events_with_deficit_over_half_of_last_loop_thinking": 0.03,
+ "event_rho_percentiles_10_25_50_75_90": [
+  -0.08,
+  -0.012,
+  0.003,
+  0.025,
+  0.104
+ ],
+ "secondary_user_message_calls_by_miss_and_deficit": {
+  "miss_strip_like": 3,
+  "miss_not_strip_like": 10,
+  "hit_strip_like": 1,
+  "hit_not_strip_like": 119
+ },
+ "secondary_rewrite_tokens_at_strip_like_user_message_calls_share_of_u": 0.0269,
+ "events_with_negative_deficit": 0.376
+}

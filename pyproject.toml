@@ -24,7 +24,7 @@ Changelog = "https://github.com/nmayp/carpool/blob/main/CHANGELOG.md"
 anthropic = ["anthropic"]
 litellm = ["litellm"]
 card = ["Pillow>=10.1"]
-dev = ["pytest", "Pillow>=10.1"]
+dev = ["pytest", "Pillow>=10.1", "numpy", "requests"]  # numpy and requests: the optimizer-lab tests
 
 [project.scripts]
 carpool = "carpool.cli:main"
@@ -37,3 +37,7 @@ package-dir = {"carpool._skill" = "skills/carpool"}
 [tool.setuptools.package-data]
 carpool = ["data/*.jsonl"]
 "carpool._skill" = ["SKILL.md"]
+
+[tool.pytest.ini_options]
+# bench/optimizer_lab/fixtures holds task workspaces; their test files run inside each workspace, not from the root
+testpaths = ["tests"]

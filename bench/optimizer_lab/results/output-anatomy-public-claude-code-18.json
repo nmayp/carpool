@@ -1,0 +1,40 @@
+{
+ "sessions": 18,
+ "uncached_input_plus_output": 12003415,
+ "argument_share_pct": {
+  "generated": 1.37,
+  "first_write": 1.43,
+  "rewrite": 6.5
+ },
+ "top_fields_share_of_argument_bytes_pct": {
+  "Write.content": 37.9,
+  "Bash.command": 31.2,
+  "Edit.new_string": 11.0,
+  "Bash.description": 5.3,
+  "Edit.old_string": 3.8,
+  "Read.file_path": 2.8,
+  "ExitPlanMode.plan": 2.3,
+  "Edit.file_path": 1.1,
+  "SendUserMessage.message": 1.0,
+  "Write.file_path": 1.0,
+  "ScheduleWakeup.prompt": 0.8,
+  "WebFetch.prompt": 0.4
+ },
+ "writes": {
+  "known_prior": 0.0,
+  "partial_or_unseen": 82.0,
+  "known_prior_bytes": 0.0,
+  "other_bytes": 210420.0,
+  "unchanged_bytes": 0.0
+ },
+ "write_unchanged_share_of_known_prior_pct": null,
+ "saving_pct_of_U": {
+  "stub": 3.75,
+  "stub_bash": 1.4,
+  "anchor": 0.15,
+  "diff": 0.0,
+  "combined_anchor_diff_stub": 3.91,
+  "combined_with_bash_stub": 5.3
+ },
+ "label": "replay estimate on saved traces; changes model inputs and outputs, so no quality claim"
+}

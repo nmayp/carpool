@@ -337,10 +337,10 @@ Claude Sonnet 5.5 through `claude-lean`.
    the logged ones exactly. The gate **rejected** it: 31 of 36 matched (86.1%, lower bound 71.3%). All five misses
    were the same thing, `"7"` against `"7 days"`. The log itself used both forms for the "how many days" question
    (16 answers with "days", 24 without), and both are correct.
-2. *What I changed, after seeing that.* Added `--match loose` (same numbers, and one side's words are a subset of
+2. *What we changed, after seeing that.* Added `--match loose` (same numbers, and one side's words are a subset of
    the other's, so "7" agrees with "7 days" but not with "7 weeks" or "17 days") and `--held-out` (judge on calls
-   supplied separately). This was a response to the rejection, not decided beforehand, so I did not re-use the
-   36 calls. I logged 48 new calls from two more disjoint fixtures (48 of 48 correct, $0.05) and judged on those.
+   supplied separately). This was a response to the rejection, not decided beforehand, so we did not re-use the
+   36 calls. We logged 48 new calls from two more disjoint fixtures (48 of 48 correct, $0.05) and judged on those.
 3. *Second attempt.* Learned from all 120, judged on the 48 new calls: **promoted**. It answered 32 of 48 (67%) and
    all 32 matched (lower bound 89.3%); $0.14 and 3 model calls. It abstained on every "how many days" question,
    and a comment in the file says why: the format in the examples was inconsistent.

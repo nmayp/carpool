@@ -1,0 +1,35 @@
+{
+ "sessions": 93,
+ "uncached_input_plus_output": 1155928,
+ "argument_share_pct": {
+  "generated": 1.85,
+  "first_write": 1.02,
+  "rewrite": 0.0
+ },
+ "top_fields_share_of_argument_bytes_pct": {
+  "StructuredOutput.reasoning": 48.3,
+  "Bash.command": 35.3,
+  "Bash.description": 11.0,
+  "Read.file_path": 4.9,
+  "StructuredOutput.confirmedSeverity": 0.3,
+  "StructuredOutput.isReal": 0.2,
+  "Read.offset": 0.0,
+  "Read.limit": 0.0,
+  "Bash.dangerouslyDisableSandbox": 0.0
+ },
+ "writes": {
+  "known_prior": 0.0,
+  "partial_or_unseen": 0.0,
+  "known_prior_bytes": 0.0,
+  "other_bytes": 0.0,
+  "unchanged_bytes": 0.0
+ },
+ "write_unchanged_share_of_known_prior_pct": null,
+ "saving_pct_of_U": {
+  "stub": 0.0,
+  "anchor": 0.0,
+  "diff": 0.0,
+  "combined_anchor_diff_stub": 0.0
+ },
+ "label": "replay estimate on saved traces; changes model inputs and outputs, so no quality claim"
+}

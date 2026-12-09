@@ -23,7 +23,7 @@ Fixed in advance:
   BFCL 100/105, CUAD 62/102, Banking77 68/96 (repeat runs: BFCL 99, Banking77 70). Haiku variants are run on the same held-out
   records and not compared with a fresh direct, to save money. Direct's own run-to-run spread is about 1-3 records
   (`results/real-api/NOISE.md`: CUAD sd 1.0-2.1 over three runs, range 56-65 over ten direct-like runs), so "within 2" is inside
-  direct's own noise on CUAD and is a real constraint only on CLINC150, BFCL and Banking77. This is the tolerance the user set, not
+  direct's own noise on CUAD and is a real constraint only on CLINC150, BFCL and Banking77. This is the tolerance nmayp set, not
   a claim that 2 records is no difference.
 - **Plain routing baseline** is the saved `routed` plan (Haiku, grouped by 10, default effort): CLINC150 129, BFCL 93 (repeat 92),
   CUAD 57, Banking77 65 (repeat 64).

@@ -1,0 +1,90 @@
+{
+ "sessions": 9,
+ "argument_bytes": 1322581,
+ "arguments_by_tool": {
+  "Bash": {
+   "share_of_argument_bytes": 0.5158,
+   "copied_share": 0.0881,
+   "near_copy_share_secondary": 0.4029,
+   "share_in_strings_of_120_bytes_or_more": 0.8998,
+   "copied_share_within_those": 0.097
+  },
+  "Write": {
+   "share_of_argument_bytes": 0.2751,
+   "copied_share": 0.0864,
+   "near_copy_share_secondary": 0.3214,
+   "share_in_strings_of_120_bytes_or_more": 0.9837,
+   "copied_share_within_those": 0.085
+  },
+  "Edit": {
+   "share_of_argument_bytes": 0.1657,
+   "copied_share": 0.4942,
+   "near_copy_share_secondary": 0.7032,
+   "share_in_strings_of_120_bytes_or_more": 0.9075,
+   "copied_share_within_those": 0.4587
+  },
+  "StructuredOutput": {
+   "share_of_argument_bytes": 0.021,
+   "copied_share": 0.0491,
+   "near_copy_share_secondary": 0.2726,
+   "share_in_strings_of_120_bytes_or_more": 0.8425,
+   "copied_share_within_those": 0.0
+  },
+  "WebFetch": {
+   "share_of_argument_bytes": 0.0077,
+   "copied_share": 0.0404,
+   "near_copy_share_secondary": 0.456,
+   "share_in_strings_of_120_bytes_or_more": 0.7114,
+   "copied_share_within_those": 0.0
+  },
+  "Workflow": {
+   "share_of_argument_bytes": 0.0051,
+   "copied_share": 0.0,
+   "near_copy_share_secondary": 0.0663,
+   "share_in_strings_of_120_bytes_or_more": 1.0,
+   "copied_share_within_those": 0.0
+  }
+ },
+ "copied_share_overall": 0.154,
+ "copied_share_edit_write_multiedit": 0.2397,
+ "near_copy_share_edit_write_multiedit_secondary": 0.4661,
+ "near_copy_share_overall_secondary": 0.4255,
+ "edit_write_multiedit_share_of_argument_bytes": 0.4408,
+ "edit_old_strings": {
+  "count": 257,
+  "shorter_than_40_bytes": 0.0233,
+  "found_verbatim_in_earlier_result_share_of_bytes": 0.3169,
+  "found_in_earlier_result_or_tool_input_share_of_bytes": 0.9164,
+  "share_of_all_argument_bytes": 0.0458,
+  "found_share_of_count": 0.3463
+ },
+ "result_bytes": 1069378,
+ "results_by_tool": {
+  "Bash": {
+   "share_of_result_bytes": 0.5525,
+   "repeated_line_share": 0.1381,
+   "lossless_removable_share": 0.042
+  },
+  "Read": {
+   "share_of_result_bytes": 0.317,
+   "repeated_line_share": 0.0705,
+   "lossless_removable_share": 0.003
+  },
+  "other": {
+   "share_of_result_bytes": 0.1305,
+   "repeated_line_share": 0.3186,
+   "lossless_removable_share": 0.0
+  }
+ },
+ "lossless_removable_share_overall": 0.0241,
+ "lossless_removable_by_stage_share": {
+  "ansi": 0.0201,
+  "identical_runs": 0.0023,
+  "trailing_spaces": 0.0016,
+  "progress_redraws": 0.0001,
+  "blank_runs": 0.0,
+  "crlf": 0.0
+ },
+ "repeated_line_share_overall": 0.1402,
+ "read_line_number_prefix_share_of_read_bytes": 0.0837
+}

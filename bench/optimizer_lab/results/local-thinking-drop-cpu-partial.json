@@ -1,0 +1,235 @@
+{
+ "label": "local-model measurement (Qwen3-1.7B ONNX q4, CPU), not replay",
+ "pairs": 15,
+ "seeds": [
+  0
+ ],
+ "A": {
+  "u_p0": 86391,
+  "output_tokens": 41501,
+  "thinking_tokens": 39234,
+  "steps": 72,
+  "retry_steps": 5,
+  "forced": 43,
+  "test_runs": 9,
+  "retrieval_tokens": 3751,
+  "verification_tokens": 174,
+  "unparsed_calls": 0,
+  "expected_u_set2_0.014": 87636.2,
+  "expected_u_set1_0.127": 97687.0,
+  "episodes": 15,
+  "accepted": 8,
+  "acceptance": 0.533,
+  "reached_step_3": 13,
+  "u_p0_per_accepted": 10798.9,
+  "expected_u_set2_0.014_per_accepted": 10954.5,
+  "expected_u_set1_0.127_per_accepted": 12210.9
+ },
+ "B": {
+  "u_p0": 69792,
+  "output_tokens": 30916,
+  "thinking_tokens": 28560,
+  "steps": 63,
+  "retry_steps": 0,
+  "forced": 31,
+  "test_runs": 3,
+  "retrieval_tokens": 2507,
+  "verification_tokens": 18,
+  "unparsed_calls": 0,
+  "expected_u_set2_0.014": 69893.7,
+  "expected_u_set1_0.127": 70714.9,
+  "episodes": 15,
+  "accepted": 9,
+  "acceptance": 0.6,
+  "reached_step_3": 13,
+  "u_p0_per_accepted": 7754.7,
+  "expected_u_set2_0.014_per_accepted": 7766.0,
+  "expected_u_set1_0.127_per_accepted": 7857.2
+ },
+ "paired_B_vs_A": {
+  "regressions": [
+   "fahrenheit-s0"
+  ],
+  "improvements": [
+   "dedupe-s0",
+   "gcd-s0"
+  ],
+  "sign_test_p_harm": 0.875,
+  "pairs_that_diverged": 13
+ },
+ "B_saving_vs_A": {
+  "u_p0_per_accepted": {
+   "pct": 28.19,
+   "interval_90": [
+    -10.26,
+    53.98
+   ]
+  },
+  "u_p0_accepted_in_both": {
+   "pct": -15.32,
+   "interval_90": [
+    -37.61,
+    3.98
+   ]
+  },
+  "expected_u:set2_0.014_per_accepted": {
+   "pct": 29.11,
+   "interval_90": [
+    -9.22,
+    54.65
+   ]
+  },
+  "expected_u:set2_0.014_accepted_in_both": {
+   "pct": -14.67,
+   "interval_90": [
+    -36.73,
+    4.43
+   ]
+  },
+  "expected_u:set1_0.127_per_accepted": {
+   "pct": 35.65,
+   "interval_90": [
+    -1.13,
+    59.24
+   ]
+  },
+  "expected_u:set1_0.127_accepted_in_both": {
+   "pct": -9.72,
+   "interval_90": [
+    -30.35,
+    8.39
+   ]
+  }
+ },
+ "per_task_acceptance": {
+  "bsearch": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "capwords": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "chunk": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "dedupe": {
+   "A": 0,
+   "B": 1,
+   "C": 0
+  },
+  "factorial": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "fahrenheit": {
+   "A": 1,
+   "B": 0,
+   "C": 0
+  },
+  "fizzbuzz": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "flatten": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "gcd": {
+   "A": 0,
+   "B": 1,
+   "C": 0
+  },
+  "median": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "palindrome": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "prime": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "runsum": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  },
+  "vowels": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "wordcount": {
+   "A": 1,
+   "B": 1,
+   "C": 0
+  }
+ },
+ "B_saving_pct": {
+  "u_p0": 19.21,
+  "u_p0_per_accepted": 28.19,
+  "expected_u_set2_0.014": 20.25,
+  "expected_u_set2_0.014_per_accepted": 29.11,
+  "expected_u_set1_0.127": 27.61,
+  "expected_u_set1_0.127_per_accepted": 35.65
+ },
+ "carpool_compare_B_vs_A": {
+  "format": "carpool-session-comparison/1",
+  "paired_tasks": 15,
+  "pairs_with_different_models": 0,
+  "pairs_with_unknown_models": 0,
+  "baseline": {
+   "usage": {
+    "input_tokens": 151106,
+    "cached_input_tokens": 106216,
+    "cache_write_tokens": 44890,
+    "output_tokens": 41501,
+    "total_tokens": 192607,
+    "uncached_plus_output_tokens": 86391
+   },
+   "passed_checks": 8,
+   "accepted_tasks": 8,
+   "tokens_per_accepted_task": 24075.875
+  },
+  "candidate": {
+   "usage": {
+    "input_tokens": 60687,
+    "cached_input_tokens": 21811,
+    "cache_write_tokens": 38876,
+    "output_tokens": 30916,
+    "total_tokens": 91603,
+    "uncached_plus_output_tokens": 69792
+   },
+   "passed_checks": 9,
+   "accepted_tasks": 9,
+   "tokens_per_accepted_task": 10178.111111111111
+  },
+  "total_token_savings_pct": 52.44,
+  "uncached_plus_output_savings_pct": 19.21,
+  "tokens_per_accepted_task_savings_pct": 57.72,
+  "quality": {
+   "checked_tasks": 15,
+   "checks": 15,
+   "regressions": [
+    "fahrenheit-s0"
+   ],
+   "improvements": [
+    "dedupe-s0",
+    "gcd-s0"
+   ]
+  }
+ }
+}

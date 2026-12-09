@@ -1,0 +1,98 @@
+{
+ "sessions": 18,
+ "calls": 998,
+ "uncached_input_plus_output": 12003415,
+ "rewrite_share_of_uncached": 0.7681,
+ "attribution_check_total_over_uncached": 1.0117,
+ "attribution": {
+  "thinking": {
+   "share_real": 0.4253,
+   "share_p0": 0.4928,
+   "rewrite_share_of_category_real": 0.721
+  },
+  "tool_results:Bash": {
+   "share_real": 0.1586,
+   "share_p0": 0.1015,
+   "rewrite_share_of_category_real": 0.8459
+  },
+  "base_prompt": {
+   "share_real": 0.147,
+   "share_p0": 0.1467,
+   "rewrite_share_of_category_real": 0.7596
+  },
+  "tool_call_arguments": {
+   "share_real": 0.0919,
+   "share_p0": 0.1149,
+   "rewrite_share_of_category_real": 0.699
+  },
+  "tool_results:Read": {
+   "share_real": 0.0734,
+   "share_p0": 0.0507,
+   "rewrite_share_of_category_real": 0.8338
+  },
+  "attachments_and_user_text": {
+   "share_real": 0.0647,
+   "share_p0": 0.0557,
+   "rewrite_share_of_category_real": 0.7925
+  },
+  "tool_results:other": {
+   "share_real": 0.0224,
+   "share_p0": 0.0136,
+   "rewrite_share_of_category_real": 0.8544
+  },
+  "assistant_prose": {
+   "share_real": 0.0119,
+   "share_p0": 0.0199,
+   "rewrite_share_of_category_real": 0.5994
+  },
+  "tool_results:web": {
+   "share_real": 0.0048,
+   "share_p0": 0.0042,
+   "rewrite_share_of_category_real": 0.7846
+  }
+ },
+ "output_by_phase": {
+  "successful_run": {
+   "calls": 411,
+   "share_of_calls": 0.4118,
+   "share_of_output": 0.4372,
+   "mean_output_per_call": 920.2,
+   "thinking_share_within": 0.788
+  },
+  "read_or_search": {
+   "calls": 262,
+   "share_of_calls": 0.2625,
+   "share_of_output": 0.312,
+   "mean_output_per_call": 1030.2,
+   "thinking_share_within": 0.798
+  },
+  "new_message": {
+   "calls": 141,
+   "share_of_calls": 0.1413,
+   "share_of_output": 0.1368,
+   "mean_output_per_call": 839.5,
+   "thinking_share_within": 0.783
+  },
+  "edit_confirmation": {
+   "calls": 126,
+   "share_of_calls": 0.1263,
+   "share_of_output": 0.0635,
+   "mean_output_per_call": 436.1,
+   "thinking_share_within": 0.565
+  },
+  "failing_run": {
+   "calls": 46,
+   "share_of_calls": 0.0461,
+   "share_of_output": 0.0453,
+   "mean_output_per_call": 851.0,
+   "thinking_share_within": 0.753
+  },
+  "other": {
+   "calls": 12,
+   "share_of_calls": 0.012,
+   "share_of_output": 0.0053,
+   "mean_output_per_call": 378.6,
+   "thinking_share_within": 0.764
+  }
+ }
+}

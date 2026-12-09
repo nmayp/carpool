@@ -1,0 +1,26 @@
+{
+ "prime_large": {
+  "issue": "is_prime is wrong for small numbers. (the function is in solution.py, which has 277 lines)",
+  "function": "is_prime"
+ },
+ "parsekv_large": {
+  "issue": "parse_kv should parse 'a=1;b=2' into a dict of strings. (the function is in solution.py, which has 293 lines)",
+  "function": "parse_kv"
+ },
+ "rotate_large": {
+  "issue": "rotate(items, k) should rotate right by k. (the function is in solution.py, which has 300 lines)",
+  "function": "rotate"
+ },
+ "safediv_large": {
+  "issue": "safe_div should return None when dividing by zero. (the function is in solution.py, which has 298 lines)",
+  "function": "safe_div"
+ },
+ "second_large": {
+  "issue": "second_largest is wrong when the largest value repeats. (the function is in solution.py, which has 279 lines)",
+  "function": "second_largest"
+ },
+ "leapyear_large": {
+  "issue": "days_in_month gets February wrong for some years. (the function is in solution.py, which has 273 lines)",
+  "function": "days_in_month"
+ }
+}

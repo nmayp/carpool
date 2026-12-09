@@ -1,0 +1,87 @@
+{
+ "label": "replay estimate from saved subagent transcripts (launch records before the first call)",
+ "launches": 6,
+ "warm_launches": 5,
+ "cold_writes": [
+  57751
+ ],
+ "warm_write_mean": 11995,
+ "warm_read_mean": 45779,
+ "records_per_launch": 12,
+ "invariant_records": 11,
+ "per_agent_positions": [
+  0
+ ],
+ "tokens_per_byte": 0.2953,
+ "invariant_share_of_warm_write": 0.9802,
+ "f_prime_mean": 237,
+ "f_prime_max": 252,
+ "by_kind": {
+  "user": {
+   "records": 2,
+   "bytes": 1175,
+   "invariant": false,
+   "est_tokens": 347
+  },
+  "attachment:deferred_tools_delta": {
+   "records": 1,
+   "bytes": 4341,
+   "invariant": true,
+   "est_tokens": 1282
+  },
+  "attachment:environment": {
+   "records": 1,
+   "bytes": 295,
+   "invariant": true,
+   "est_tokens": 87
+  },
+  "attachment:model": {
+   "records": 1,
+   "bytes": 258,
+   "invariant": true,
+   "est_tokens": 76
+  },
+  "attachment:skill_listing": {
+   "records": 1,
+   "bytes": 29149,
+   "invariant": true,
+   "est_tokens": 8607
+  },
+  "attachment:instructions": {
+   "records": 1,
+   "bytes": 1376,
+   "invariant": true,
+   "est_tokens": 406
+  },
+  "attachment:session_context": {
+   "records": 1,
+   "bytes": 42,
+   "invariant": true,
+   "est_tokens": 12
+  },
+  "attachment:date": {
+   "records": 1,
+   "bytes": 38,
+   "invariant": true,
+   "est_tokens": 11
+  },
+  "attachment:credential_org": {
+   "records": 1,
+   "bytes": 141,
+   "invariant": true,
+   "est_tokens": 42
+  },
+  "attachment:remote_session_change": {
+   "records": 1,
+   "bytes": 454,
+   "invariant": true,
+   "est_tokens": 134
+  },
+  "attachment:prompt_snapshot": {
+   "records": 1,
+   "bytes": 3292,
+   "invariant": true,
+   "est_tokens": 972
+  }
+ }
+}

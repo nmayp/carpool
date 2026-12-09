@@ -1,0 +1,98 @@
+{
+ "palindrome": {
+  "issue": "is_palindrome should ignore case and spaces.",
+  "function": "is_palindrome"
+ },
+ "fizzbuzz": {
+  "issue": "fizzbuzz(15) should return 'FizzBuzz'.",
+  "function": "fizzbuzz"
+ },
+ "median": {
+  "issue": "median of an even-length list should average the two middle values.",
+  "function": "median"
+ },
+ "vowels": {
+  "issue": "count_vowels misses some vowels.",
+  "function": "count_vowels"
+ },
+ "factorial": {
+  "issue": "factorial(0) should be 1.",
+  "function": "factorial"
+ },
+ "flatten": {
+  "issue": "flatten should flatten lists nested to any depth.",
+  "function": "flatten"
+ },
+ "bsearch": {
+  "issue": "binary_search cannot find the last element.",
+  "function": "binary_search"
+ },
+ "wordcount": {
+  "issue": "word_count should treat any run of whitespace as a separator.",
+  "function": "word_count"
+ },
+ "fahrenheit": {
+  "issue": "celsius_to_fahrenheit gives wrong values.",
+  "function": "celsius_to_fahrenheit"
+ },
+ "dedupe": {
+  "issue": "remove_duplicates should keep the first occurrence order.",
+  "function": "remove_duplicates"
+ },
+ "chunk": {
+  "issue": "chunk drops the last partial chunk.",
+  "function": "chunk"
+ },
+ "capwords": {
+  "issue": "capitalize_words should capitalize every word.",
+  "function": "capitalize_words"
+ },
+ "gcd": {
+  "issue": "gcd returns wrong results.",
+  "function": "gcd"
+ },
+ "prime": {
+  "issue": "is_prime is wrong for small numbers.",
+  "function": "is_prime"
+ },
+ "runsum": {
+  "issue": "running_sum should include the first element.",
+  "function": "running_sum"
+ },
+ "parsekv": {
+  "issue": "parse_kv should parse 'a=1;b=2' into a dict of strings.",
+  "function": "parse_kv"
+ },
+ "clamp": {
+  "issue": "clamp should keep x between lo and hi.",
+  "function": "clamp"
+ },
+ "rotate": {
+  "issue": "rotate(items, k) should rotate right by k.",
+  "function": "rotate"
+ },
+ "merge": {
+  "issue": "merge_sorted loses elements.",
+  "function": "merge_sorted"
+ },
+ "safediv": {
+  "issue": "safe_div should return None when dividing by zero.",
+  "function": "safe_div"
+ },
+ "roman": {
+  "issue": "roman_to_int ignores subtractive notation like IV.",
+  "function": "roman_to_int"
+ },
+ "second": {
+  "issue": "second_largest is wrong when the largest value repeats.",
+  "function": "second_largest"
+ },
+ "spaces": {
+  "issue": "normalize_whitespace should also strip both ends.",
+  "function": "normalize_whitespace"
+ },
+ "leapyear": {
+  "issue": "days_in_month gets February wrong for some years.",
+  "function": "days_in_month"
+ }
+}

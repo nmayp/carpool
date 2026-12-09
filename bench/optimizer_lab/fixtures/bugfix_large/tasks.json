@@ -1,0 +1,50 @@
+{
+ "palindrome_large": {
+  "issue": "is_palindrome should ignore case and spaces. (the function is in solution.py, which has 287 lines)",
+  "function": "is_palindrome"
+ },
+ "median_large": {
+  "issue": "median of an even-length list should average the two middle values. (the function is in solution.py, which has 298 lines)",
+  "function": "median"
+ },
+ "factorial_large": {
+  "issue": "factorial(0) should be 1. (the function is in solution.py, which has 283 lines)",
+  "function": "factorial"
+ },
+ "bsearch_large": {
+  "issue": "binary_search cannot find the last element. (the function is in solution.py, which has 285 lines)",
+  "function": "binary_search"
+ },
+ "fahrenheit_large": {
+  "issue": "celsius_to_fahrenheit gives wrong values. (the function is in solution.py, which has 267 lines)",
+  "function": "celsius_to_fahrenheit"
+ },
+ "chunk_large": {
+  "issue": "chunk drops the last partial chunk. (the function is in solution.py, which has 276 lines)",
+  "function": "chunk"
+ },
+ "gcd_large": {
+  "issue": "gcd returns wrong results. (the function is in solution.py, which has 291 lines)",
+  "function": "gcd"
+ },
+ "runsum_large": {
+  "issue": "running_sum should include the first element. (the function is in solution.py, which has 293 lines)",
+  "function": "running_sum"
+ },
+ "clamp_large": {
+  "issue": "clamp should keep x between lo and hi. (the function is in solution.py, which has 300 lines)",
+  "function": "clamp"
+ },
+ "merge_large": {
+  "issue": "merge_sorted loses elements. (the function is in solution.py, which has 291 lines)",
+  "function": "merge_sorted"
+ },
+ "roman_large": {
+  "issue": "roman_to_int ignores subtractive notation like IV. (the function is in solution.py, which has 275 lines)",
+  "function": "roman_to_int"
+ },
+ "spaces_large": {
+  "issue": "normalize_whitespace should also strip both ends. (the function is in solution.py, which has 270 lines)",
+  "function": "normalize_whitespace"
+ }
+}

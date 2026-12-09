@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,microtype,array}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{191919}\definecolor{grey}{HTML}{6B6B6B}\definecolor{faint}{HTML}{C8C8C8}\definecolor{cblue}{HTML}{1840FF}\definecolor{shade}{HTML}{F1F1F1}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\incarpool}[1]{\par\medskip\noindent\colorbox{shade}{\parbox{\dimexpr\linewidth-2\fboxsep}{\raggedright\setlength{\parskip}{4pt}%
+\textcolor{cblue}{\textbf{What happens in Carpool.}} #1}}\par\medskip}
+
+\begin{document}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\Huge\bfseries How Carpool Saves Tokens\par}
+\vspace{10pt}
+{\Large The theory, built up from school maths\par}
+\vspace{28pt}
+{\Large Done by nmayp\par}
+\end{center}
+\vspace*{\fill}
+\newpage
+\vspace*{\fill}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\setlength{\parskip}{6pt}%
+\textbf{Read this first.}
+This is the theory that Carpool follows. Every step is derived from basic ideas: adding up, vectors, limits and slopes, chance, and spread.
+
+None of it is new. The main idea comes from a 2023 paper, \emph{Batch Prompting} \cite{batch}: give a model several tasks together and it pays its fixed cost once instead of once per task. Asking the model to think less comes from work on reasoning budgets such as TALE \cite{tale}. Storing text so that it is cheap to read again is Anthropic's prompt caching \cite{caching}. Trying a cheap answer before an expensive one is the idea behind FrugalGPT \cite{frugal}. The warning that fewer tokens can still mean a bigger bill is made with measurements in \cite{notcost}.
+
+Most of the work in this project went into making the savings honest, so that people can see where their savings go, and into designing and tuning the method for one tool, Claude Code. This paper gives the theory and shows where each part of it lives in this repository. The measurements are in the project's research diary.}}
+\vspace*{\fill}
+\newpage
+
+\section*{How Carpool does the job}
+This is what happens when you use Carpool in Claude Code, from your request to the answers you keep. Blue arrows follow the work. Grey dashed arrows show what the accounting reads: the token counts of every call, and whether each task passed. Each box names the file in this repository that does the step, and the \S\ sign names the section that explains why the step saves.
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+  stage/.style={draw=ink,line width=.6pt,fill=white,inner sep=5pt,anchor=north west,align=left},
+  flow/.style={-{Stealth[length=6pt,width=5pt]},draw=cblue,line width=1pt},
+  reads/.style={-{Stealth[length=5pt,width=4pt]},draw=grey,line width=.7pt,dash pattern=on 3pt off 2pt},
+  lab/.style={font=\scriptsize,text=grey,fill=white,inner sep=1pt}]
+\node[stage,text width=15.9cm] (ask) at (0,0)
+  {\textbf{1\quad You ask Claude Code for a job with several parts}\\
+   for example ``review each changed file'' or ``fix these six bugs''};
+\node[stage,text width=10.25cm] (notice) at ($(ask.south west)+(0,-0.65)$)
+  {\textbf{2\quad Notice}\hfill\textcolor{grey}{plugin hooks: they suggest, they never block}\\[3pt]
+   \begin{tabular}{@{}p{4.85cm}|p{4.85cm}@{}}
+   \textbf{prompt hook} \file{hooks/prompt_hint.py}\newline your message lists several independent items, so Claude is told to answer them in one shared pass \textcolor{grey}{\S5} &
+   \textbf{helper hook} \file{hooks/fanout_hint.py}\newline three helpers start within three minutes, so Claude is told the same \textcolor{grey}{\S3, \S5}
+   \end{tabular}};
+\node[stage,text width=10.25cm] (plan) at ($(notice.south west)+(0,-0.65)$)
+  {\textbf{3\quad Plan}\hfill\textcolor{grey}{carpool skill and \texttt{/carpool}, \file{skills/carpool/SKILL.md}}\\[3pt]
+   \begin{tabular}{@{}p{3.1cm}|p{3.1cm}|p{3.1cm}@{}}
+   \textbf{exact work as code}\newline lookups, counts and sums run as a script, with no model call \textcolor{grey}{\S8}\newline \file{carpool/exact.py} &
+   \textbf{group the rest}\newline one request, an ID per task (T01, T02, \ldots), one answer each \textcolor{grey}{\S5}\newline \file{carpool/batch.py} &
+   \textbf{trim on the way in}\newline send one source only when it clearly wins \textcolor{grey}{\S7}\newline \file{carpool/compact.py}
+   \end{tabular}};
+\node[stage,text width=10.25cm] (call) at ($(plan.south west)+(0,-0.65)$)
+  {\textbf{4\quad One call to Claude}\hfill\textcolor{grey}{\S2, \S3, \S6}\\
+   The fixed start of the request is stored once and re-read at a tenth of the price (prompt caching). At lower effort Claude writes less. For apps that call the API directly, \file{carpool/anthropic_cache.py} adds the storing marks.};
+\node[stage,text width=4.7cm] (check) at ($(call.south west)+(0,-0.85)$)
+  {\textbf{5\quad Check every answer}\\
+   right ID, cites its own source, and the answer is really in that source \textcolor{grey}{\S8}\\
+   \file{carpool/batch.py}, \file{compact.py}};
+\node[stage,text width=4.4cm] (retry) at ($(call.south west)+(5.85,-0.85)$)
+  {\textbf{6\quad Retry what failed}\\
+   each failed task again, alone and with full evidence; the retry replaces the first answer \textcolor{grey}{\S4, \S8}\\
+   \file{carpool/router.py}};
+\node[stage,text width=4.7cm] (done) at ($(check.south west)+(0,-0.65)$)
+  {\textbf{7\quad Accepted answers}\\
+   their cost per accepted task is what gets compared \textcolor{grey}{\S4}};
+\path let \p1=(notice.north), \p2=(done.south) in
+  coordinate (acctnw) at (11.25,\y1) coordinate (acctse) at (16.3,\y2);
+\draw[ink,line width=.6pt] (acctnw) rectangle (acctse);
+\coordinate (acctw) at (11.25,0);
+\node[anchor=north west,inner sep=5pt,align=left,text width=4.7cm] at (acctnw)
+  {\textbf{Count it honestly}\hfill\textcolor{grey}{\S1, \S4, \S9}\\[5pt]
+   \texttt{carpool session measure}\\ reads Claude Code's own transcript and adds up the four kinds of token, call by call\\[5pt]
+   \texttt{carpool session check}\\ your tests decide pass or fail\\[5pt]
+   \texttt{carpool session compare}\\ the same tasks both ways, with every task that got worse listed\\[5pt]
+   status line\\ the counts, live, while you work\\[5pt]
+   every call is counted, checks and retries included, and a shared call counts once\\[5pt]
+   prices come from your own price file, \file{carpool/pricing.py}\\[5pt]
+   \file{carpool/session.py}, \file{ledger.py}, \file{certify.py}};
+\draw[flow] (notice.north |- ask.south) -- (notice.north);
+\draw[flow] (notice.south) -- (plan.north);
+\draw[flow] (plan.south) -- (call.north);
+\draw[flow] (check.north |- call.south) -- (check.north) node[lab,midway,right=2pt] {answers};
+\draw[flow] (check.east |- retry.west) -- (retry.west) node[lab,midway,above=2pt] {fails};
+\draw[flow] (retry.north) -- (retry.north |- call.south) node[lab,midway,right=2pt] {redo};
+\draw[flow] (check.south) -- (done.north) node[lab,midway,right=2pt] {passes};
+\draw[reads] (call.east) -- (call.east -| acctw);
+\draw[reads] (done.east) -- (done.east -| acctw) node[lab,midway,above=1pt] {pass or fail};
+\end{tikzpicture}
+\end{center}
+\newpage
+
+\section{The bill is a sum of products}
+A model reads and writes in \emph{tokens}, which are small pieces of words. Every call to the model uses four kinds of token. We write the four counts as one list of numbers, a \emph{vector}:
+\[ n = (n_{\text{in}},\; n_{\text{w}},\; n_{\text{r}},\; n_{\text{out}}) . \]
+\begin{itemize}\itemsep0pt
+\item \(n_{\text{in}}\), new input: text the model reads for the first time.
+\item \(n_{\text{w}}\), cache write: text it reads and also stores, so that it can read it again later.
+\item \(n_{\text{r}}\), cache read: stored text it reads again.
+\item \(n_{\text{out}}\), output: what the model writes, its hidden thinking included.
+\end{itemize}
+Each kind has a price. Measured in units of one new input token, the prices are\footnote{These ratios are an assumption, based on our reading of Anthropic's published prices for a store that keeps text for five minutes.}
+\[ w = (1,\; 1.25,\; 0.1,\; 5) . \]
+To get the bill, multiply each count by its price and add the results. Linear algebra calls this the \emph{dot product}:
+\[ B = w\cdot n = n_{\text{in}} + 1.25\,n_{\text{w}} + 0.1\,n_{\text{r}} + 5\,n_{\text{out}} . \]
+For example, a call that reads 2,000 new tokens, re-reads 50,000 stored ones and writes 300 costs \(2{,}000 + 5{,}000 + 1{,}500 = 8{,}500\).
+
+One rule makes everything after this easy. When you multiply and add, it does not matter how you group things:
+\[ w\cdot(n+n') = w\cdot n + w\cdot n' . \]
+This is the distributive law; linear algebra calls it \emph{linearity}. It gives three facts that we use again and again.
+\begin{enumerate}\itemsep0pt
+\item[(a)] The bill of a task is the sum of the bills of its calls, and the bill of many tasks is the sum of theirs. So we can study one piece at a time.
+\item[(b)] If a change moves the counts by \(\Delta n\), the bill moves by \(\Delta B = w\cdot\Delta n\). To know whether a change helps, we only need the counts that changed.
+\item[(c)] The same counts priced with a different list give a different total. The project's goal was first set on \(U = u\cdot n\) with \(u=(1,1,0,1)\), which leaves cache reads out. Take a change that writes 300 fewer tokens but re-reads 20,000 more, \(\Delta n = (0,0,20{,}000,-300)\). Then
+\[ \Delta U = -300 \quad\text{but}\quad \Delta B = 0.1\times20{,}000 - 5\times300 = +500 . \]
+\(U\) says the change saves, and the bill says it costs more. When the two disagree we go by \(B\), because \(B\) is what gets paid.
+\end{enumerate}
+\incarpool{Claude Code writes a transcript of every session, and each model call in it carries its four counts: \file{input_tokens}, \file{cache_creation_input_tokens}, \file{cache_read_input_tokens} and \file{output_tokens}. \texttt{carpool session measure} (\file{carpool/session.py}) reads the transcript and adds the counts up kind by kind, which is fact (a) at work. The opt-in status line shows the same counts while you work. Carpool ships no price list (\file{carpool/pricing.py}): prices change, and a wrong built-in price would turn into a wrong saving, so you give your own.}
+
+\section{Storing text to read it again}
+Take a piece of text with \(L\) tokens that the model reads \(t\) times. If nothing is stored, each reading is new input, so the text costs \(tL\). If it is stored the first time, the first reading costs \(1.25L\) and each of the other \(t-1\) readings costs \(0.1L\):
+\[ \text{cost when stored} = \bigl(1.25 + 0.1(t-1)\bigr)L = (1.15 + 0.1\,t)\,L . \]
+Storing is cheaper when \((1.15+0.1t)L < tL\). Divide both sides by \(L\) and take \(0.1t\) from both sides:
+\[ 1.15 < 0.9\,t \quad\Longrightarrow\quad t > \frac{1.15}{0.9} \approx 1.28 . \]
+Since \(t\) is a whole number, storing pays as soon as the text is read twice. Read ten times, stored text costs \(2.15L\) instead of \(10L\), which is 78.5\% less.
+
+Two facts about the store matter later.
+\begin{enumerate}\itemsep0pt
+\item[(i)] It keeps text for about five minutes after the last time it was read. After that, the next reading is a write again.
+\item[(ii)] It matches text from the start. A call can re-read stored text only up to the first token that differs from what was stored. Everything after a change has to be stored again.
+\end{enumerate}
+\incarpool{This store is Anthropic's \emph{prompt caching}. A request marks how far its start may be stored. The provider keeps that part for about five minutes, and every reuse restarts the clock. A start shorter than the model's minimum is simply not stored, with no error; \file{carpool/cache_minimums.py} keeps that table. Claude Code places these marks by itself. For apps that call the API directly, the proxy \texttt{carpool serve} and \file{carpool/anthropic_cache.py} can add a mark after a large tool result without changing any text, so fact (ii) is never broken.}
+
+\section{A conversation reads itself again}
+An agent works in calls. On every call the model reads the whole conversation from the beginning. First comes a fixed text of \(P\) tokens: the instructions and a description of every tool the agent may use. Then comes everything said so far. Say each call adds \(h\) tokens to the conversation (what the model wrote and what its tools sent back). Then
+\[ \text{call 1 reads } P,\qquad \text{call 2 reads } P+h,\qquad \dots,\qquad \text{call } j \text{ reads } P+(j-1)h . \]
+Over \(m\) calls, the total read is
+\[ R(m) = \sum_{j=1}^{m}\bigl(P+(j-1)h\bigr) = mP + h\,\bigl(0+1+\dots+(m-1)\bigr) . \]
+The sum in brackets has an old shortcut. Write it forwards and backwards, one under the other:
+\[ \begin{array}{ccccccc}
+0 & + & 1 & + \cdots + & (m-1)\\
+(m-1) & + & (m-2) & + \cdots + & 0
+\end{array} \]
+Each of the \(m\) columns adds up to \(m-1\), so twice the sum is \(m(m-1)\), and
+\[ 0+1+\dots+(m-1) = \frac{m(m-1)}{2}, \qquad\text{so}\qquad R(m) = mP + h\,\frac{m(m-1)}{2} . \]
+One more call adds \(R(m+1)-R(m) = P + mh\) tokens. Almost all of this is stored text, read at 0.1, and the formula teaches two things.
+\begin{itemize}\itemsep0pt
+\item Every call pays for the whole fixed text again, \(0.1P\) each time. If \(P=60{,}000\), that is 6,000 units per call, the same as writing 1,200 output tokens.
+\item The second part grows like \(m^2\). Twice as many calls means about four times as much.
+\end{itemize}
+So the bill is most sensitive to the number of calls \(m\) and to the length \(P\) of the fixed text.
+\incarpool{The model keeps no memory between calls, so an agent is a loop. The model asks for a tool (read a file, run the tests), Claude Code runs it, and then sends the whole conversation back with the result added. Every tool use is one more call. A helper agent, started with Claude Code's Agent tool, opens a new conversation with its own instructions and tool list, so each helper pays \(P\) again. That is why the helper hook (\file{hooks/fanout_hint.py}) counts helper launches: when three start within three minutes, it adds a note that suggests one shared pass instead. To keep \(h\) small, \file{carpool/read_context.py} keeps only the matching excerpts of a Python file read, and \texttt{carpool serve} can apply it to every request.}
+
+\section{Only answers that pass count}
+A cheap answer that fails its tests is not a saving. Say a method costs \(c\) per try and passes with chance \(p\). If it fails, we try again. How many tries does a task take on average? Call that number \(E\). The first try always happens. With chance \(1-p\) it fails, and then we are back where we started, still expecting \(E\) more tries:
+\[ E = 1 + (1-p)\,E . \]
+Take \((1-p)E\) from both sides to get \(pE = 1\), so \(E = 1/p\). The average cost of one passed task is therefore
+\[ \text{cost per accepted task} = \frac{c}{p} . \]
+For example, a method that costs 10 and passes half the time costs \(10/0.5 = 20\) per passed task. A method that costs 8 and passes 40\% of the time costs \(8/0.4 = 20\) as well. It looked 20\% cheaper and saved nothing.
+
+The saving of a new method over an old one is
+\[ s = 1 - \frac{c_{\text{new}}/p_{\text{new}}}{c_{\text{old}}/p_{\text{old}}} . \]
+A saving of \(s=0.25\) means paying 3 where we used to pay 4. Carpool's goal is \(s\ge0.25\), with at least 90\% of tasks passing in each family of tasks and no task passing less often than before. In a test we do not know \(c\) and \(p\) exactly, so we use the measured version: the total cost of every try, failures included, divided by the number of tasks that passed.
+\incarpool{\file{carpool/ledger.py} computes exactly this: everything spent, including checks, failed tries and retries, divided by the accepted answers, with a shared call counted once. It also lists \emph{paired regressions}, cases that the old way solved and the new way did not, even when the totals look good. For coding sessions, \texttt{carpool session check} runs your tests and records only pass or fail, and \texttt{carpool session compare} puts two runs of the same tasks side by side.}
+
+\section{Sharing the start-up}
+When Claude Code starts a helper agent, the helper pays a start-up cost \(F\) before it does anything useful: it stores the fixed text and finds its way around. After that, each task costs \(r\). Think of a taxi: a fixed fare to get in, then the trip.
+
+\textbf{One task per helper.} Every task costs \(F+r\).
+
+\textbf{\(k\) tasks in one helper, one after another.} The start-up is paid once and shared:
+\[ \text{cost per task} = \frac{F+kr}{k} = \frac{F}{k} + r . \]
+The saving is
+\[ s(k) = 1-\frac{F/k+r}{F+r} = \frac{F+r-F/k-r}{F+r} = \Bigl(1-\frac1k\Bigr)\frac{F}{F+r} . \]
+Calculus tells us two things about this.
+\begin{itemize}\itemsep0pt
+\item \emph{A ceiling.} As \(k\) grows, \(1/k\) goes to 0, so \(s(k)\) goes to \(F/(F+r)\). The saving can never be bigger than the share of the cost that was start-up.
+\item \emph{Each extra task helps less.} Going from \(k\) to \(k+1\) tasks lowers the cost per task by \(F/k - F/(k+1) = F/\bigl(k(k+1)\bigr)\). That is \(F/2\) for the second task, \(F/6\) for the third and \(F/30\) for the sixth. The slope of \(F/k\) is \(-F/k^2\), which shrinks fast.
+\end{itemize}
+This also explains why batching saves less on the bill than on \(U\). In \(U\) the cost \(r\) leaves cache reads out, so \(r\) is small and the ceiling \(F/(F+r)\) is high. On the bill, \(r\) includes \(0.1P\) for every call of the task (Section~3), and sharing the start-up does not remove those reads. The same \(F\) with a bigger \(r\) gives a lower ceiling.
+
+\textbf{The conversation grows.} Section~3 says that every call re-reads everything before it. In a shared helper, task \(j\) still has the \(j-1\) earlier tasks in its conversation. If each finished task leaves \(H\) tokens behind and each task takes \(m\) calls, task \(j\) pays an extra \(0.1\,mH(j-1)\). Adding this over the \(k\) tasks with the shortcut of Section~3,
+\[ \text{extra in total} = 0.1\,mH\,\bigl(0+1+\dots+(k-1)\bigr) = 0.1\,mH\,\frac{k(k-1)}{2} , \]
+which is \(a(k-1)\) per task, with \(a = 0.05\,mH\). So the full cost per task is
+\[ c(k) = \frac{F}{k} + r + a\,(k-1) . \]
+The first part falls as \(k\) grows and the last part rises. The best \(k\) is where the slope is zero:
+\[ c'(k) = -\frac{F}{k^2} + a = 0 \quad\Longrightarrow\quad k^{*} = \sqrt{F/a} . \]
+Because \(c''(k) = 2F/k^3 > 0\), this is the bottom of the curve and not the top. When \(a=0\) there is no bottom, and we are back to the formula for \(s(k)\) above.
+
+For example, take \(F = 20{,}000\), \(m = 4\) calls and \(H = 2{,}500\) tokens. Then \(a = 0.05\times4\times2{,}500 = 500\) and \(k^{*} = \sqrt{40} \approx 6.3\). Leaving out \(r\), the part that changes with \(k\) is \(F/k + a(k-1)\): it is 20,000 at \(k=1\), 6,500 at \(k=4\), 5,833 at \(k=6\) and 6,222 at \(k=9\). Near the bottom the curve is flat, so getting \(k\) roughly right is enough. The same square-root rule is an old one: shops use it to decide how many items to order at once.
+
+One condition remains. The tasks must follow each other within the store's lifetime (Section~2). If the helper waits too long between tasks, the stored text is gone and part of \(F\) is paid again.
+\incarpool{Sharing is the core of the skill (\file{skills/carpool/SKILL.md}, step 2) and of the \texttt{/carpool} command. Claude lists the independent items, gives each an ID (T01, T02, \ldots), and answers all of them in one request that returns one answer per ID, together with the ID of the source it used. \file{carpool/batch.py} builds that request and reads the answers back, and \file{carpool/router.py} runs the whole policy. The two hooks only suggest it; they never block anything.
+
+Carpool can pick the group size with \file{carpool/sizing.py}, which uses the same formula. There, the growing cost comes from mistakes rather than re-reading: in a bigger group the model slips more often, and every slip has to be redone on its own. If the chance of a redo grows by \(\varphi\) for each extra task, then \(a = \varphi\,(F+r)\), and \(\varphi\) is learned from the redo counts of earlier groups.
+
+For coding work, the version we measured gave one helper several related tasks one after another, so that its start-up was shared. We ran it by hand with the research harness in \file{bench/optimizer_lab/}. The plugin does not do this for you yet.}
+
+\section{Writing less}
+Output is the most expensive kind of token, at 5. Claude Code has an effort setting, and at low effort the model thinks and writes less. Does that lower the bill? By fact (b) of Section~1,
+\[ \Delta B = \Delta n_{\text{in}} + 1.25\,\Delta n_{\text{w}} + 0.1\,\Delta n_{\text{r}} + 5\,\Delta n_{\text{out}} . \]
+Writing less makes \(\Delta n_{\text{out}}\) negative, which helps. But a model that thinks less may need more calls to finish, and Section~3 says each extra call reads a whole conversation again. Call the average read per call \(\bar R\) and the number of extra calls \(\Delta m\). Leaving out the small input and write terms,
+\[ \Delta B \approx -5\times(\text{output saved}) + 0.1\times\Delta m\times\bar R . \]
+This is a real saving, \(\Delta B<0\), only when
+\[ \text{output saved} > 0.02\times\Delta m\times\bar R . \]
+With \(\bar R = 60{,}000\), every extra call has to be paid for by 1,200 fewer written tokens. On \(U\) the reads do not count, so the same change always looks like a saving (fact (c) of Section~1). The rule is to ask for less writing only where it does not add calls.
+\incarpool{Effort is a Claude Code setting, and Carpool does not change it for you. Set it once when a helper starts. Changing it in the middle of a conversation can make the store drop the stored messages, so the reads become writes again (Section~2). To see whether lower effort pays on your own work, \texttt{carpool convo-replay} can replay logged conversations with \texttt{effort:low} and have a judge compare the answers, and \texttt{carpool session compare} shows whether a real session made more calls.}
+
+\section{Cutting text}
+Tools send text back to the model: files, test output, search results. Cutting some of it looks like an easy saving. Section~2 tells us when it is one.
+
+\textbf{Cut on the way in.} Say \(x\) tokens are cut before they are first stored, and \(N\) more calls follow. We save the write, \(1.25x\), and a read of \(0.1x\) on each later call:
+\[ \text{saving} = x\,(1.25 + 0.1\,N) > 0 . \]
+This is always a saving.
+
+\textbf{Cut after storing.} Now the write has already been paid. Because the store matches text from the start, cutting \(x\) tokens out of the middle means every token after the cut, say \(L\) of them, must be stored again. They cost 1.25 instead of 0.1, which is \(1.15L\) more, once. The cut saves \(0.1x\) on each later call, so it pays only when
+\[ 0.1\,x\,N > 1.15\,L, \qquad\text{that is}\qquad x\,N > 11.5\,L . \]
+For example, cutting 2,000 tokens with 20,000 tokens after them and 5 calls left saves 1,000 and costs 23,000.
+
+The rule is to cut text before it is stored, and never after. The same reasoning says the very start of the conversation, the fixed text \(P\), should be exactly the same from one helper to the next. One changed token at the front means storing all of it again.
+\incarpool{This is step 3 of the skill. Before the call, \file{carpool/compact.py} scores each source against the question with \emph{BM25}, a standard search-engine score that rewards words the question and the source share, and rare words most. If one source clearly leads, only that source is sent. If the scores are close, the full evidence goes in straight away, so the task is not paid for twice. Either way the cut happens before the text is stored. For conversations, \texttt{carpool serve} can trim file reads as they come in, and \file{carpool/compress.py} offers a plain compressor that keeps the sentences sharing the most words with the instructions.}
+
+\section{Trying cheap first}
+\textbf{Exact work as code.} If a plain program can work out the answer, such as looking up the status of an order, the model reads and writes nothing. Then \(n = 0\) and \(B = w\cdot 0 = 0\). Nothing beats that, so it comes first.
+
+\textbf{Cheap try, check, fall back.} Otherwise, try a cheap version first, at cost \(c_s\). Check the answer, at cost \(c_v\). If the check rejects it, run the full version, at cost \(c_r\). Let \(f\) be the chance that the check rejects. The \emph{expected value} of the cost is each outcome times its chance, added up:
+\[ (1-f)(c_s+c_v) + f\,(c_s+c_v+c_r) = c_s + c_v + f\,c_r . \]
+Going straight to the full version costs \(c_d\). The cheap path pays when
+\[ c_s + c_v + f\,c_r < c_d \quad\Longleftrightarrow\quad f < \frac{c_d - c_s - c_v}{c_r} . \]
+For example, with \(c_d = c_r = 10\), \(c_s = 3\) and \(c_v = 1\), it pays if fewer than 60\% of cheap answers are rejected.
+
+\textbf{Is the final answer right?} The cheap answer is right with chance \(q_s\). The check wrongly rejects a right answer with chance \(\beta\), and it catches a wrong one with chance \(\alpha\). After a wrong rejection the full version is right with chance \(q_r^{+}\), and after a caught mistake with chance \(q_r^{-}\). There are four paths. Along each path, multiply the chances:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Path & Chance of the path & Chance the final answer is right\\
+\midrule
+right, kept & \(q_s(1-\beta)\) & 1\\
+right, rejected, full version & \(q_s\,\beta\) & \(q_r^{+}\)\\
+wrong, caught, full version & \((1-q_s)\,\alpha\) & \(q_r^{-}\)\\
+wrong, not caught & \((1-q_s)(1-\alpha)\) & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The four path chances add up to \(q_s + (1-q_s) = 1\), as they should. Multiplying the two columns and adding the rows gives the chance that the final answer is right:
+\[ Q = q_s(1-\beta) + q_s\,\beta\,q_r^{+} + (1-q_s)\,\alpha\,q_r^{-} . \]
+The chance of falling back is the sum of rows two and three, \(f = q_s\beta + (1-q_s)\alpha\). The last row is the weak spot: if the check rarely catches mistakes (\(\alpha\) is small), every mistake survives and \(Q\) is no better than \(q_s\). A check that cannot fail does not help. Finally, by Section~4, if a task that ends wrong is tried again from the start, the cost per accepted task is \((c_s + c_v + f\,c_r)/Q\).
+\incarpool{\textbf{Code first.} \file{carpool/exact.py} builds an index and checks a contract before it answers (the key is unique, and the field exists and is not empty). Then it answers lookups, counts and sums with no model call.
+
+\textbf{The checks}, which set \(\alpha\) and \(\beta\). \file{carpool/batch.py} rejects answers that are missing, duplicated, or cite a source that belongs to another task. \file{carpool/compact.py} checks that a compact answer really appears in its source. The skill adds more: a bare number that appears with other units in the source, or a name that was cut short. \texttt{carpool suggest-checks} lets a model draft new checks and keeps only those that never reject a known good answer (\(\beta = 0\) on the known answers) and that do reject planted mistakes, which measures \(\alpha\). For open-ended answers, a model judge (\file{carpool/judge.py}) is used only after its agreement with human labels has been measured.
+
+\textbf{The fall-back.} \file{carpool/router.py} redoes each rejected task alone, with full evidence, and the redo replaces the first answer.}
+
+\section{How sure can we be?}
+Costs jump around from run to run. Three facts from statistics say how far to trust a measured saving.
+
+\textbf{Averages settle down.} Let the cost of one run have spread \(\sigma\), the \emph{standard deviation}. Its square \(\sigma^2\), the \emph{variance}, is the average squared distance from the mean. For runs that do not affect each other, variances add, so a sum of \(n\) runs has variance \(n\sigma^2\). The average is that sum divided by \(n\), and dividing by \(n\) divides the variance by \(n^2\):
+\[ \Var(\text{average}) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}, \qquad \text{spread of the average} = \frac{\sigma}{\sqrt n} . \]
+To halve the doubt, you need four times as many runs.
+
+\textbf{Pairing removes how hard each task is.} Run the same task with the old method, cost \(X\), and with the new one, cost \(Y\). Write \(a = X - \text{mean of }X\) and \(b = Y - \text{mean of }Y\). Expanding a square, \((a-b)^2 = a^2 + b^2 - 2ab\), and averaging gives
+\[ \Var(X-Y) = \Var X + \Var Y - 2\Cov(X,Y) , \]
+where \(\Cov(X,Y)\), the \emph{covariance}, is the average of \(ab\). It is positive when a hard task is expensive under both methods. Then the difference is less noisy than either cost on its own, which is why every comparison uses the same tasks for both methods.
+
+\textbf{Things that share luck are drawn together.} Tasks run in the same helper share its start and its conversation, so they are not independent, and the \(\sigma/\sqrt n\) rule does not hold for them one by one. Our saving is also a ratio of two averages, which has no simple spread formula. So we use the \emph{bootstrap}. Put each independent unit (a whole helper session, or a single run of one task) in a bag as a marble. Draw as many marbles as there are, putting each one back after drawing it, and compute the saving again. Do this 4,000 times and sort the answers. The value that 90\% of the answers lie above is the \emph{lower bound}. A result passes only if the lower bound is at least 25\% and the rules of Section~4 hold, and all of this is written down before the test.
+
+The bag holds only the tasks we tried. It says nothing about tasks we did not try.
+\incarpool{\file{carpool/certify.py} runs a \emph{paired non-inferiority test}, a method borrowed from medical trials. On the same records, it asks whether the cheaper plan's accuracy is at most a chosen margin below the direct plan's, at a stated confidence. The live Claude Code measurements use the bootstrap above, in \file{bench/optimizer_lab/live_pilot.py}. Writing the prediction down before the test is \emph{pre-registration}, also borrowed from science. In this repository it is the research diary, \file{bench/optimizer_lab/DIARY.md}: every test gets an entry before it runs and another after. Once a change is rolled out, \texttt{carpool drift} keeps checking that it is not starting to cost quality.}
+
+\begin{thebibliography}{5}\small\setlength{\itemsep}{0pt}
+\bibitem{batch} Z. Cheng, J. Kasai, T. Yu. \href{https://arxiv.org/abs/2301.08721}{Batch Prompting: Efficient Inference with Large Language Model APIs}. EMNLP Industry Track, 2023.
+\bibitem{tale} T. Han et al. \href{https://arxiv.org/abs/2412.18547}{Token-Budget-Aware LLM Reasoning}. 2024.
+\bibitem{caching} Anthropic. \href{https://www.anthropic.com/news/prompt-caching}{Prompt caching with Claude}. 2024.
+\bibitem{frugal} L. Chen, M. Zaharia, J. Zou. \href{https://arxiv.org/abs/2305.05176}{FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance}. 2023.
+\bibitem{notcost} S. Weinberger, A. Hozez. \href{https://arxiv.org/abs/2607.12161}{Token Reduction Is Not Cost Reduction}. 2026.
+\end{thebibliography}
+
+\end{document}

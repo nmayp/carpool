@@ -1,5 +1,7 @@
 # The evidence behind carpool
 
+The current theory paper is [How Carpool Saves Tokens](../paper/carpool-theory.pdf) ([LaTeX source](../paper/carpool-theory.tex), 9 December 2026). It builds the theory up from basic maths and shows where each part lives in the code; the Claude Code measurements are in the [research diary](../../bench/optimizer_lab/DIARY.md). This page summarizes the earlier working paper.
+
 A summary of the working paper "Lowering the Cost of Agent Work at a Fixed Quality Target: Direct tools, compact evidence, verified fallback, and batching" (revised, 26 November 2026).
 
 ## Where the savings come from

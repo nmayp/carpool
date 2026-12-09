@@ -1,0 +1,49 @@
+{
+ "label": "replay estimate on saved traces: share of U carried by the steps arms V and K remove; no quality claim",
+ "sets": [
+  {
+   "set": "set1",
+   "sessions": 18,
+   "calls": 998,
+   "v_test_cmd_share_pct": 0.0,
+   "v_upper_share_pct": 0.38,
+   "k_named_reads_share_pct": 0.01,
+   "v_test_cmd_calls": 0,
+   "v_upper_calls": 67,
+   "k_named_reads_calls": 3
+  },
+  {
+   "set": "set2",
+   "sessions": 9,
+   "calls": 1682,
+   "v_test_cmd_share_pct": 0.03,
+   "v_upper_share_pct": 1.49,
+   "k_named_reads_share_pct": 0.01,
+   "v_test_cmd_calls": 5,
+   "v_upper_calls": 121,
+   "k_named_reads_calls": 4
+  },
+  {
+   "set": "heldout_short",
+   "sessions": 93,
+   "calls": 318,
+   "v_test_cmd_share_pct": 0.0,
+   "v_upper_share_pct": 0.0,
+   "k_named_reads_share_pct": 0.28,
+   "v_test_cmd_calls": 0,
+   "v_upper_calls": 0,
+   "k_named_reads_calls": 15
+  },
+  {
+   "set": "lead",
+   "sessions": 1,
+   "calls": 606,
+   "v_test_cmd_share_pct": 0.53,
+   "v_upper_share_pct": 1.56,
+   "k_named_reads_share_pct": 0.0,
+   "v_test_cmd_calls": 5,
+   "v_upper_calls": 20,
+   "k_named_reads_calls": 0
+  }
+ ]
+}

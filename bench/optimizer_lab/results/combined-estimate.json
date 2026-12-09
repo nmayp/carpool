@@ -1,0 +1,64 @@
+{
+ "label": "replay estimate on saved traces (generic 0.1x reads); components need their own quality evidence",
+ "cap_bytes": 2000,
+ "target": 0.25,
+ "sets": [
+  {
+   "set": "set1",
+   "components": {
+    "byte_identical": 0.0303,
+    "thinking_drops": 0.2185,
+    "stubs_first_write": 0.009,
+    "caps_first_write": 0.0572
+   },
+   "thinking_share_p0": 0.4928,
+   "thinking_share_real": 0.4253,
+   "total_without_thinking_cut": 0.315,
+   "total_without_drops_or_cut": 0.0965,
+   "thinking_cut_needed_for_25pct": 0.0
+  },
+  {
+   "set": "set2",
+   "components": {
+    "byte_identical": 0.2147,
+    "thinking_drops": 0.0321,
+    "stubs_first_write": 0.0404,
+    "caps_first_write": 0.0445
+   },
+   "thinking_share_p0": 0.4782,
+   "thinking_share_real": 0.4365,
+   "total_without_thinking_cut": 0.3317,
+   "total_without_drops_or_cut": 0.2996,
+   "thinking_cut_needed_for_25pct": 0.0
+  },
+  {
+   "set": "heldout_short",
+   "components": {
+    "byte_identical": 0.0817,
+    "thinking_drops": -0.0101,
+    "stubs_first_write": 0.0016,
+    "caps_first_write": 0.1399
+   },
+   "thinking_share_p0": 0.073,
+   "thinking_share_real": 0.0671,
+   "total_without_thinking_cut": 0.2131,
+   "total_without_drops_or_cut": 0.2232,
+   "thinking_cut_needed_for_25pct": 0.506
+  },
+  {
+   "set": "lead",
+   "components": {
+    "byte_identical": 0.0004,
+    "thinking_drops": -0.0018,
+    "stubs_first_write": 0.1373,
+    "caps_first_write": 0.0546
+   },
+   "thinking_share_p0": 0.408,
+   "thinking_share_real": 0.4066,
+   "total_without_thinking_cut": 0.1905,
+   "total_without_drops_or_cut": 0.1923,
+   "thinking_cut_needed_for_25pct": 0.146
+  }
+ ],
+ "note": "lead stack-*.json is from the earlier, shorter lead transcript; the other lead components use the current one"
+}

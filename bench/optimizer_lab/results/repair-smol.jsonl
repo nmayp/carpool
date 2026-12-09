@@ -1,0 +1,2 @@
+{"block": "repair-1", "layout": "repair", "arm": "individual", "input": 3445, "cached": 0, "output": 36, "calls": 3, "model_seconds": 53.80151371800093, "rejected_edits": 2, "valid_edits": 1, "seconds": 53.92319046099965, "accepted": []}
+{"block": "repair-1", "layout": "repair", "arm": "sliced", "input": 4301, "cached": 0, "output": 68, "calls": 4, "model_seconds": 72.22640980699998, "rejected_edits": 3, "valid_edits": 3, "first_pass_accepted": 0, "retries": 3, "seconds": 72.54330427700006, "accepted": []}

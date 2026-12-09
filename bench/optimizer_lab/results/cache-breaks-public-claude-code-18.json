@@ -1,0 +1,76 @@
+{
+ "sessions": 18,
+ "uncached_input_plus_output": 12003415,
+ "rewrite_tokens": 9219269,
+ "rewrite_share_of_uncached": 0.7681,
+ "classes": {
+  "T": {
+   "calls": 3,
+   "misses": 3,
+   "miss_rate": 1.0,
+   "rewrite_tokens": 202988,
+   "share_of_rewrite_tokens": 0.022,
+   "excess_over_baseline_tokens": 177193,
+   "excess_share_of_rewrite_tokens": 0.0192
+  },
+  "U": {
+   "calls": 118,
+   "misses": 45,
+   "miss_rate": 0.3814,
+   "rewrite_tokens": 2782379,
+   "share_of_rewrite_tokens": 0.3018,
+   "excess_over_baseline_tokens": 1855213,
+   "excess_share_of_rewrite_tokens": 0.2012
+  },
+  "X": {
+   "calls": 15,
+   "misses": 9,
+   "miss_rate": 0.6,
+   "rewrite_tokens": 504290,
+   "share_of_rewrite_tokens": 0.0547,
+   "excess_over_baseline_tokens": 397483,
+   "excess_share_of_rewrite_tokens": 0.0431
+  },
+  "O": {
+   "calls": 842,
+   "misses": 107,
+   "miss_rate": 0.1271,
+   "rewrite_tokens": 5676052,
+   "share_of_rewrite_tokens": 0.6157,
+   "excess_over_baseline_tokens": 0,
+   "excess_share_of_rewrite_tokens": 0.0
+  },
+  "S": {
+   "calls": 1,
+   "misses": 1,
+   "miss_rate": 1.0,
+   "rewrite_tokens": 53560,
+   "share_of_rewrite_tokens": 0.0058,
+   "excess_over_baseline_tokens": 46754,
+   "excess_share_of_rewrite_tokens": 0.0051
+  }
+ },
+ "baseline_miss_rate": 0.1271,
+ "miss_after_a_miss": {
+  "calls": 165,
+  "misses": 50,
+  "rate": 0.303
+ },
+ "miss_rate_after_user_message_by_thinking_in_previous_turn": {
+  "with_thinking": {
+   "calls": 116,
+   "misses": 44,
+   "rate": 0.3793
+  },
+  "without_thinking": {
+   "calls": 2,
+   "misses": 1,
+   "rate": 0.5
+  }
+ },
+ "marker_bound_share_of_uncached": {
+  "conservative_user_message_misses_only": 0.2086,
+  "optimistic_all_misses": 0.6319
+ },
+ "assumptions": "a marker at the end of each user message would have been written by the call that answered it and still be alive; a miss after a user message is assumed to change context only after the previous user message (conservative); for other misses the latest user message is the boundary (optimistic)"
+}

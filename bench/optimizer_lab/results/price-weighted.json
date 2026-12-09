@@ -1,0 +1,199 @@
+{
+ "label": "re-scoring of saved live measurements (Claude Code subagents); weights are assumed price ratios",
+ "weights": {
+  "base": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.1,
+   "output": 5.0
+  },
+  "write_1h": {
+   "input": 1.0,
+   "cache_write": 2.0,
+   "cache_read": 0.1,
+   "output": 5.0
+  },
+  "output_4": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.1,
+   "output": 4.0
+  }
+ },
+ "one_task": {
+  "one-task-sessions": {
+   "read_share": {
+    "default": 0.7186,
+    "low": 0.7961
+   },
+   "base": {
+    "saving": 0.1257,
+    "saving_lower_90": 0.0994,
+    "regressions": []
+   },
+   "write_1h": {
+    "saving": 0.1463,
+    "saving_lower_90": 0.1223,
+    "regressions": []
+   },
+   "output_4": {
+    "saving": 0.1195,
+    "saving_lower_90": 0.093,
+    "regressions": []
+   }
+  },
+  "one-task-implement": {
+   "read_share": {
+    "default": 0.6373,
+    "low": 0.728
+   },
+   "base": {
+    "saving": -0.0563,
+    "saving_lower_90": -0.1145,
+    "regressions": []
+   },
+   "write_1h": {
+    "saving": -0.0401,
+    "saving_lower_90": -0.0967,
+    "regressions": []
+   },
+   "output_4": {
+    "saving": -0.0698,
+    "saving_lower_90": -0.1276,
+    "regressions": []
+   }
+  }
+ },
+ "batched": {
+  "launch_usage": {
+   "s1": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 151,
+    "thinking": 98,
+    "U": 153
+   },
+   "s2": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 140,
+    "thinking": 87,
+    "U": 142
+   },
+   "s3": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 137,
+    "thinking": 84,
+    "U": 139
+   },
+   "s4": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 105,
+    "thinking": 52,
+    "U": 107
+   },
+   "s5": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 52,
+    "thinking": 0,
+    "U": 54
+   },
+   "s6": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 52,
+    "thinking": 0,
+    "U": 54
+   },
+   "s7": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 52,
+    "thinking": 0,
+    "U": 54
+   },
+   "s8": {
+    "calls": 1,
+    "input": 2,
+    "cache_write": 0,
+    "cache_read": 57499,
+    "output": 52,
+    "thinking": 0,
+    "U": 54
+   }
+  },
+  "read_share": {
+   "default": 0.7039,
+   "low": 0.7731
+  },
+  "one_task_default_read_share": 0.6373,
+  "base": {
+   "low_vs_one_task_default": {
+    "saving": 0.2858,
+    "saving_lower_90": 0.237,
+    "regressions": []
+   },
+   "default_vs_one_task_default": {
+    "saving": 0.1957,
+    "saving_lower_90": 0.1545,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "saving": 0.112,
+    "saving_lower_90": 0.0651,
+    "regressions": []
+   }
+  },
+  "write_1h": {
+   "low_vs_one_task_default": {
+    "saving": 0.3249,
+    "saving_lower_90": 0.2787,
+    "regressions": []
+   },
+   "default_vs_one_task_default": {
+    "saving": 0.2235,
+    "saving_lower_90": 0.1848,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "saving": 0.1306,
+    "saving_lower_90": 0.0863,
+    "regressions": []
+   }
+  },
+  "output_4": {
+   "low_vs_one_task_default": {
+    "saving": 0.2809,
+    "saving_lower_90": 0.2319,
+    "regressions": []
+   },
+   "default_vs_one_task_default": {
+    "saving": 0.1954,
+    "saving_lower_90": 0.1553,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "saving": 0.1063,
+    "saving_lower_90": 0.0584,
+    "regressions": []
+   }
+  }
+ }
+}

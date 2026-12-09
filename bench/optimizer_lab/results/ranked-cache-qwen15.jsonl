@@ -1,0 +1,3 @@
+{"block": "aligned-1", "layout": "aligned", "arm": "individual", "input": 3375, "cached": 0, "output": 91, "calls": 4, "seconds": 40.67036797400033, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "warm-prefix", "input": 3375, "cached": 2470, "output": 91, "calls": 4, "seconds": 14.68762615200012, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "ranked-warm-prefix", "input": 2023, "cached": 1456, "output": 73, "calls": 4, "seconds": 8.965414821001104, "accepted": ["1", "3"]}

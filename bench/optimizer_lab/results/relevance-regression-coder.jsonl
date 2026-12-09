@@ -1,0 +1,5 @@
+{"block": "code-22", "arm": "full", "gold": true, "prediction": true, "accepted": ["1"], "input": 121, "cached": 0, "output": 13, "calls": 1, "seconds": 5.801711267995415}
+{"block": "code-31", "arm": "full", "gold": false, "prediction": false, "accepted": ["1"], "input": 154, "cached": 0, "output": 13, "calls": 1, "seconds": 5.726898822002113}
+{"block": "code-32", "arm": "full", "gold": false, "prediction": true, "accepted": [], "input": 135, "cached": 0, "output": 13, "calls": 1, "seconds": 5.099701309998636}
+{"block": "code-33", "arm": "full", "gold": true, "prediction": true, "accepted": ["1"], "input": 121, "cached": 0, "output": 13, "calls": 1, "seconds": 4.656203551996441}
+{"block": "code-58", "arm": "full", "gold": false, "prediction": true, "accepted": [], "input": 227, "cached": 0, "output": 13, "calls": 1, "seconds": 6.8863334950001445}

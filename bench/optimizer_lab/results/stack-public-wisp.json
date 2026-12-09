@@ -1,0 +1,114 @@
+{
+ "sessions": 9,
+ "uncached": 7194907,
+ "by_read_multiplier": {
+  "generic_0.1": {
+   "keepalive": 0.1897,
+   "tail": 0.0251,
+   "effort": 0.0122,
+   "drop_previous_step": 0.0262,
+   "drop_end_of_turn": 0.0059,
+   "byte_identical": 0.2147,
+   "with_request_equivalent": 0.227,
+   "with_input_changing": 0.2591,
+   "byte_identical_90pct_interval": [
+    0.1459,
+    0.3218
+   ],
+   "with_input_changing_90pct_interval": [
+    0.1489,
+    0.355
+   ],
+   "events": {
+    "keepalive_events": 7,
+    "tail_events_over_2000": 19,
+    "effort_events": 1,
+    "drop_previous_step_events": 366,
+    "drop_end_of_turn_events": 105
+   },
+   "per_session_byte_identical": [
+    0.4084,
+    0.3406,
+    0.1601,
+    0.085,
+    0.0452,
+    0.0008,
+    0.0006,
+    0.0006,
+    0.0006
+   ]
+  },
+  "opus_sonnet_5.5_0.05": {
+   "keepalive": 0.2103,
+   "tail": 0.0251,
+   "effort": 0.0122,
+   "drop_previous_step": 0.0213,
+   "drop_end_of_turn": 0.0059,
+   "byte_identical": 0.2354,
+   "with_request_equivalent": 0.2476,
+   "with_input_changing": 0.2748,
+   "byte_identical_90pct_interval": [
+    0.1566,
+    0.3251
+   ],
+   "with_input_changing_90pct_interval": [
+    0.1476,
+    0.3566
+   ],
+   "events": {
+    "keepalive_events": 8,
+    "tail_events_over_2000": 19,
+    "effort_events": 1,
+    "drop_previous_step_events": 366,
+    "drop_end_of_turn_events": 105
+   },
+   "per_session_byte_identical": [
+    0.4084,
+    0.3406,
+    0.1939,
+    0.085,
+    0.0452,
+    0.0008,
+    0.0006,
+    0.0006,
+    0.0006
+   ]
+  },
+  "fable_5.2_0.025": {
+   "keepalive": 0.2255,
+   "tail": 0.0251,
+   "effort": 0.0122,
+   "drop_previous_step": 0.0187,
+   "drop_end_of_turn": 0.0058,
+   "byte_identical": 0.2506,
+   "with_request_equivalent": 0.2628,
+   "with_input_changing": 0.2873,
+   "byte_identical_90pct_interval": [
+    0.156,
+    0.3478
+   ],
+   "with_input_changing_90pct_interval": [
+    0.1485,
+    0.374
+   ],
+   "events": {
+    "keepalive_events": 10,
+    "tail_events_over_2000": 19,
+    "effort_events": 1,
+    "drop_previous_step_events": 366,
+    "drop_end_of_turn_events": 105
+   },
+   "per_session_byte_identical": [
+    0.4084,
+    0.3696,
+    0.205,
+    0.085,
+    0.0452,
+    0.0008,
+    0.0006,
+    0.0006,
+    0.0006
+   ]
+  }
+ }
+}

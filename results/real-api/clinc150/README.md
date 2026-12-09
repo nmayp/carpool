@@ -25,7 +25,7 @@ accuracy (67 vs 70 of 96), routing −99% and 6 points lower; planner kept direc
 direction and same decision on both datasets, and every grouping/routing difference is within sampling noise on
 both. The routing loss is smaller here, plausibly because CLINC150 is much easier for Haiku (direct is 96%
 against 73% on Banking77). Different runners (Claude Code vs raw API), so the cost percentages are not
-comparable. I did not run Banking77 on the raw API.
+comparable. We did not run Banking77 on the raw API.
 
 ## Validation and retries
 
@@ -33,4 +33,4 @@ None fired: 0 retry requests and 0 unresolved records across all five plans, wit
 check active. Both models always returned a label from the list, so the check had nothing to reject.
 For a closed label set, validation protects against nothing here; it would only matter for a weaker model.
 The `oos` class is where the labels are noisiest (e.g. "is there a fee for cancelling a flight i've booked" is
-gold `oos`); per-record outputs were not saved in this run, so I cannot say how many of the misses are `oos`.
+gold `oos`); per-record outputs were not saved in this run, so we cannot say how many of the misses are `oos`.

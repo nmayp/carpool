@@ -46,13 +46,13 @@ baseline rerun. Plans `model:cheap` (Haiku 5.5), `history:2`, `cache`.
 structured tasks. `history:2` and `cache` saved under 5% (`cache` does nothing here: no system prompt, and a
 repeated prefix this short is under the provider's caching minimum), and `history:2` was below the bar.
 
-Caveats, stated plainly. (a) The judge is Sonnet 5.5 judging Sonnet 5.5's answers against Haiku's; I did not
+Caveats, stated plainly. (a) The judge is Sonnet 5.5 judging Sonnet 5.5's answers against Haiku's; we did not
 measure self-preference. (b) The calibration file (`results/convo-live/judge-calibration-sonnet-5-5.json`)
 was made with the Claude Code harness (`claude-lean:`), not the raw API judge used here; the tool accepted it,
 and it reports 84% agreement with MT-Bench humans on the planner's question, but WildChat is a different
 domain from MT-Bench. (c) 40 conversations, one run. (d) **Spend:** the answers cost $2.42 (sum of the rows).
 The report's `judge_cost_usd` is 0.0 only because the raw API backend does not report cost for judge calls; the
-judge's 400 calls (~3.1k input and ~100 output tokens each, from the answer token counts) cost about $2.9 by my
+judge's 400 calls (~3.1k input and ~100 output tokens each, from the answer token counts) cost about $2.9 by our
 estimate, not a measured figure.
 
 ## 3. Triage workload: replay, rollout, drift check
@@ -78,7 +78,7 @@ records in `direct`, 23 retry requests in `grouped`, all recovered. A per-record
 (`triage-diagnostic-direct-sonnet.json`, redacted, $0.29, a second run: 7 records retried, 6 recovered, 1
 unresolved) says what was rejected: 9 rejections, all "unparseable reply", none a `grounded` failure. Of 144
 raw replies, 130 were clean JSON arrays, 5 fenced code blocks, 8 started like JSON but did not parse (median 133
-output tokens against 55), 1 was prose. I did not read the malformed replies, so I cannot name the cause; it is
+output tokens against 55), 1 was prose. We did not read the malformed replies, so we cannot name the cause; it is
 consistent with the model copying quotes that contain characters JSON must escape, but that is not shown.
 
 Rollout (`policies.json`, `realized.jsonl`, `rollout-report.json`): policy `routed` at 50% (chosen from the
@@ -104,4 +104,4 @@ does not show drift detection working.
 - carpool's JSONL readers use `str.splitlines()`, which also splits on U+2028/U+2029, characters that WildChat
   text contains. A log written with raw such characters lost 2 of 4,105 lines in `carpool audit` (and the same
   pattern is in the workload, conversation and drift readers). The WildChat files are written with ASCII-escaped
-  JSON to avoid it; I did not change the readers.
+  JSON to avoid it; we did not change the readers.

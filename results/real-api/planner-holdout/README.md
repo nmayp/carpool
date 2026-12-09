@@ -87,7 +87,7 @@ Scored by `bench/suite/planner_holdout_score.py` into `summary.json`; per-record
 
 During Banking77 run 2 **every request of the two shots plans failed with zero tokens and no cost, and a rerun failed for all three
 plans.** A single probe then returned `401 authentication_error: invalid x-api-key` (request ID `[request ID omitted]`): the workspace
-key stopped being accepted partway through the run. Per the study's rule I stopped, made no further calls, and did not substitute anything.
+key stopped being accepted partway through the run. Per the study's rule we stopped, made no further calls, and did not substitute anything.
 The failed outputs are kept in `haiku-run2/failed-attempt-banking77/` (attempt 1 has a valid plain-Haiku row, 35/54, and two all-unresolved
 shots rows; `attempt2/` is all-unresolved). They are not scored. **Banking77's criterion needs two runs; it has one, so its verdict is incomplete.**
 

@@ -33,9 +33,9 @@ that the default zero-drop rule rejects, and that the noise floor cannot disting
 
 - Retries fired, but rarely: 1 retry request in `direct`, 1 in `routed`, none in the grouped plans. The
   rerun (`diagnostic-direct-sonnet.json`) had 2 records retried and 1 unresolved after 3 attempts.
-- Every rejected attempt that I can see was an **unparseable reply** (`rejected_errors` in the diagnostic:
+- Every rejected attempt that we can see was an **unparseable reply** (`rejected_errors` in the diagnostic:
   `attempt 1: unparseable reply`), not a `grounded` rejection. Sonnet 5.5 copied spans verbatim on every
-  answer that parsed, so `grounded` caught nothing here. I did not capture the raw unparseable reply, and
+  answer that parsed, so `grounded` caught nothing here. We did not capture the raw unparseable reply, and
   re-running the unresolved record alone succeeded, so the cause is not identified (transient or sampling).
 - Recovery: retries recovered 1 of 2 records in the diagnostic run (the other was unresolved after 3 tries).
   The 6-record gap between `direct` and `direct-unchecked` in this run cannot be credited to validation (and later runs showed it was noise, see Update): one retry

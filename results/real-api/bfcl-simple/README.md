@@ -32,13 +32,13 @@ loss is Haiku's, not grouping's; Haiku's misses are non-gold currency/place name
 `JPY`, "New York" for "New York, NY"), percentages given as 5 instead of 0.05, and added optional
 parameters. Sonnet's 5 misses are of the same kinds (`diagnostic-direct-sonnet.json`: "Beef Lasagna Recipe"
 for "Beef Lasagna", 3 instead of 0.03, "Japanese Yen", a dropped `detail`, an added `units`). Several are arguably
-fair answers the leaderboard's normalisation or alternative values would also reject or accept; I did not
+fair answers the leaderboard's normalisation or alternative values would also reject or accept; we did not
 re-score them.
 
 ## Validation and retries
 
 Fired only in the routed plan: 2 retry requests (the report does not itemise why: a `tool_call` rejection or an
-unparseable reply, and I did not capture which), 0 unresolved. None in `direct`, `grouped`, `grouped+dedup`, and none in the two direct
+unparseable reply, and we did not capture which), 0 unresolved. None in `direct`, `grouped`, `grouped+dedup`, and none in the two direct
 diagnostic runs. Sonnet and Haiku produced calls that fit the spec almost every time, so the check cannot
 help with what actually went wrong: values that are valid for the spec but not the gold (wrong normalisation,
 wrong scale). Whether retries recovered those 2 records is not separable from the report; the 9 regressions

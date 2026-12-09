@@ -267,6 +267,8 @@ def _saving(before: float, after: float) -> float | None:
 
 
 def _require_comparable(left: dict, right: dict) -> None:
+    if any(not (run["usage"].input_tokens + run["usage"].output_tokens) for run in (left, right)):
+        raise ValueError("nonzero token usage required")
     if not left["models"] or not right["models"] or left["models"] != right["models"]:
         raise ValueError("models differ or are unknown")
     fields = {"revision": "starting revision", "effort": "effort", "cache": "cache condition label"}
@@ -328,3 +330,36 @@ def compare(baseline: list[dict], candidate: list[dict], *, require_conditions: 
         "quality": {"checked_tasks": checked, "checks": check_count, "regressions": regressions,
                     "improvements": improvements},
     }
+
+
+def share_comparison(baseline: list[dict], candidate: list[dict]) -> str:
+    """Render a paired comparison using aggregate counts and fixed labels."""
+    report = compare(baseline, candidate, require_conditions=True)
+    tasks, quality = report["paired_tasks"], report["quality"]
+    if quality["checked_tasks"] != tasks:
+        raise ValueError("a shareable comparison requires quality checks for every pair")
+    before, after = report["baseline"], report["candidate"]
+    counts = [
+        ("Total tokens", "total_tokens"),
+        ("Uncached input + output", "uncached_plus_output_tokens"),
+        ("Cache-read tokens", "cached_input_tokens"),
+        ("Cache-write tokens", "cache_write_tokens"),
+    ]
+    checks = quality["checks"]
+    cold = sum(run["conditions"]["cache"] == "cold" for run in baseline)
+    warm = sum(run["conditions"]["cache"] == "warm" for run in baseline)
+    return "\n".join([
+        "# Carpool session comparison",
+        "",
+        f"Paired tasks: {tasks:,} · Checks that regressed: {len(quality['regressions']):,}",
+        "",
+        "| Metric | Baseline | Carpool |",
+        "| --- | ---: | ---: |",
+        *(f"| {name} | {before['usage'][key]:,} | {after['usage'][key]:,} |" for name, key in counts),
+        f"| Checks passed | {before['passed_checks']:,}/{checks:,} | {after['passed_checks']:,}/{checks:,} |",
+        f"| Tasks accepted | {before['accepted_tasks']:,}/{tasks:,} | {after['accepted_tasks']:,}/{tasks:,} |",
+        "",
+        "Each pair used the same client and usage source, with matching recorded model, starting revision, and effort.",
+        f"Starting cache labels matched: {cold:,} cold, {warm:,} warm, {tasks - cold - warm:,} other.",
+        "Counts reflect logged usage and recorded checks. Subscription billing and quotas depend on the provider.",
+    ])

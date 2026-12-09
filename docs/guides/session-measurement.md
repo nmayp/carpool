@@ -33,13 +33,15 @@ criteria in both. Choose the checks before starting. They can cover tests, lint,
 for behavior that takes judgment.
 
 After the baseline, run the checks from its finished checkout and attach their results to its usage
-report. Set `BASELINE_LOG` to the path to its session log. This example uses Codex, with `claude-code`
-as the client value for Claude Code.
+report. Set `BASELINE_LOG` to the path to its local log. Use the same `START_REVISION` Git hash,
+`EFFORT` setting and starting `CACHE` condition, such as `cold` or `warm`, for both arms when
+you know they matched. This example uses Claude Code. For Codex, use `--client codex`.
 
 ```bash
 report_dir=$(mktemp -d)
 carpool session check behavior -- python -m pytest -q > "$report_dir/baseline-check.json"
-carpool session measure "$BASELINE_LOG" --client codex --task fix-01 \
+carpool session measure "$BASELINE_LOG" --client claude-code --task fix-01 \
+  --revision "$START_REVISION" --effort "$EFFORT" --cache "$CACHE" \
   --check-result "$report_dir/baseline-check.json" > "$report_dir/baseline.json"
 ```
 
@@ -50,12 +52,31 @@ to each measurement after applying the same rubric.
 
 ```bash
 carpool session check behavior -- python -m pytest -q > "$report_dir/candidate-check.json"
-carpool session measure "$CANDIDATE_LOG" --client codex --task fix-01 \
+carpool session measure "$CANDIDATE_LOG" --client claude-code --task fix-01 \
+  --revision "$START_REVISION" --effort "$EFFORT" --cache "$CACHE" \
   --check-result "$report_dir/candidate-check.json" > "$report_dir/candidate.json"
 
 carpool session compare --baseline "$report_dir/baseline.json" \
   --candidate "$report_dir/candidate.json"
 ```
+
+## share a comparison
+
+Use the two [measurements above](#measure-usage-and-quality) to write a Markdown report you can paste
+into an issue or a post.
+
+```bash
+carpool session compare --share --baseline "$report_dir/baseline.json" \
+  --candidate "$report_dir/candidate.json" > "$report_dir/comparison.md"
+```
+
+The report shows both token counts, cache reads and writes, how many checks passed, and how many
+regressed. It includes aggregate cache conditions, with task and check names, revision hashes, and
+other local labels kept private. The source logs and measurements stay on your machine.
+
+Each pair needs nonzero recorded usage and at least one check per run. Both arms need matching
+clients, log types, known models, starting revisions, effort settings, and starting cache labels.
+When the export lacks a model ID, supply the known model with `--model` at measurement time.
 
 ## read the comparison
 

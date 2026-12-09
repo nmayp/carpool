@@ -146,6 +146,9 @@ def cmd_session(a):
         else:
             baseline = [json.loads(path.read_text(encoding="utf-8")) for path in a.baseline]
             candidate = [json.loads(path.read_text(encoding="utf-8")) for path in a.candidate]
+            if a.share:
+                print(session.share_comparison(baseline, candidate))
+                return
             report = session.compare(baseline, candidate)
     except (OSError, UnicodeError):
         sys.exit("carpool session: could not read an input file or start the check command")
@@ -951,7 +954,7 @@ def main(argv=None):
                    help="configure this agent (repeatable; defaults to detected agents)")
     s.add_argument("--remove", action="store_true", help="remove carpool configuration")
     s.add_argument("--no-backup", action="store_true", help="skip .carpool.bak files")
-    s.add_argument("--status-line", action="store_true", help="configure the opt-in display with --agent claude")
+    s.add_argument("--status-line", action="store_true", help="enable live tokens with --agent claude if no display is configured")
     s.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser("session", help="measure and compare recorded subscription coding sessions")
@@ -972,6 +975,7 @@ def main(argv=None):
     comparison = actions.add_parser("compare", help="compare tokens and quality on matching tasks")
     comparison.add_argument("--baseline", type=Path, required=True, action="append", help="baseline measurement JSON (repeatable)")
     comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
+    comparison.add_argument("--share", action="store_true", help="write aggregate-only Markdown for matched, checked runs")
     status = actions.add_parser("status", help="show local token usage or a completed comparison")
     source = status.add_mutually_exclusive_group(required=True)
     source.add_argument("--claude-statusline", action="store_true", help="read Claude Code status-line JSON on stdin")

@@ -8,14 +8,18 @@ View completed comparisons in the terminal, through MCP, or in the
 
 ### Claude Code quick start
 
-From a checkout, install the package, enable Carpool, then start Claude Code as usual.
+With uv on macOS or Linux, install Carpool, enable it, then start a new Claude Code session.
 
 ```bash
-python -m pip install .
+uv tool install git+https://github.com/nmayp/carpool.git
 carpool setup --agent claude --status-line
 ```
 
-This installs the skill, registers the MCP tools, and enables the live usage line on macOS and Linux.
+From a checkout, `python -m pip install .` is also supported. Use an environment you plan to keep so
+Claude Code can find the installed commands after you restart it.
+
+Setup installs the skill, registers the MCP tools, and enables the live usage line. It uses
+`CLAUDE_CONFIG_DIR` when you work in a separate Claude Code profile.
 The agent can use the skill and pick tools in a normal conversation. For example, it can count exact
 matches with a lookup, or group independent questions and verify the answers. The plugin below can
 also nudge the agent when a request looks suitable for grouping. Either way, the agent decides
@@ -25,10 +29,12 @@ The separate Python, proxy, and backend settings are for developers choosing how
 pipeline. Within a grouped run, Carpool picks compact evidence when it is safe, checks the answers,
 and retries failures. Start with one client setup unless you need those other integrations.
 
-If you already have a custom status line or use Windows, run `carpool setup --agent claude` and
-[configure the status line manually](session-measurement.md#claude-code-status-line).
+If you already have a custom status line, setup keeps it and installs the tools and skill. Add
+Carpool to that display through the [status line guide](session-measurement.md#claude-code-status-line).
+On Windows, run `carpool setup --agent claude` and configure the display manually.
 To undo the setup above, run `carpool setup --agent claude --status-line --remove`.
 
+[Try a tool](#try-an-mcp-tool) · [Compare a task and share your result](session-measurement.md#share-a-comparison)
 
 ### Claude Code plugin
 

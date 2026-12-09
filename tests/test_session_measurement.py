@@ -135,6 +135,40 @@ def test_session_cli_captures_failing_check_with_no_command_output_in_report(tmp
     assert "private" not in measured.stdout
 
 
+def test_share_comparison_requires_matching_conditions_and_exports_only_counts(tmp_path):
+    log = codex_exec(tmp_path / "private-session.jsonl", 96)
+    before = measure(log, "codex", "private-task", {"private-check": True}, model="private-model",
+                     revision="abc1234", effort="private-effort", cache="cold")
+    after = {**before, "checks": {"private-check": False}}
+    baseline, candidate = tmp_path / "before.json", tmp_path / "after.json"
+    baseline.write_text(json.dumps(before))
+
+    def share(report):
+        candidate.write_text(json.dumps(report))
+        return subprocess.run(
+            [sys.executable, "-m", "carpool.cli", "session", "compare", "--share",
+             "--baseline", str(baseline), "--candidate", str(candidate)],
+            text=True, capture_output=True, timeout=30,
+        )
+
+    result = share(after)
+    assert result.returncode == 0, result.stderr
+    assert "| Total tokens | 100 | 100 |" in result.stdout
+    assert "| Cache-read tokens | 5 | 5 |" in result.stdout
+    assert "| Checks passed | 1/1 | 0/1 |" in result.stdout
+    assert "Checks that regressed: 1" in result.stdout
+    assert "1 cold" in result.stdout
+    assert "private" not in result.stdout and "abc1234" not in result.stdout
+    mismatch = share({**after, "conditions": {**after["conditions"], "cache": "warm"}})
+    assert mismatch.returncode == 1 and not mismatch.stdout
+    assert "cache condition label differs" in mismatch.stderr
+
+    baseline.write_text(json.dumps({**before, "checks": {}}))
+    unchecked = share({**after, "checks": {}})
+    assert unchecked.returncode == 1 and not unchecked.stdout
+    assert "quality checks for every pair" in unchecked.stderr
+
+
 @pytest.mark.parametrize("client", ["claude-code", "codex"])
 def test_status_cli_from_log_through_finished_comparison(tmp_path, client, monkeypatch):
     def cli(*args, stdin=None, expected=0):

@@ -1,92 +1,111 @@
+<div align="center">
+
 # carpool
 
 **trying to make LLM calls cheaper while preserving quality :)**
 
-### start here
+[![PyPI version](https://img.shields.io/pypi/v/carpool-agents?label=PyPI&labelColor=202020&color=1840FF)](https://pypi.org/project/carpool-agents/)
+[![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-1840FF?labelColor=202020)](LICENSE)
 
-enable carpool once, keep working in your usual coding session, and check how the run went.
-[start with the live status line](docs/guides/connections.md#claude-code-quick-start)
-or [try the offline demo](#try-it).
+**[start here](#start-here)** · [demo](#watch-the-demo) · [results](#results) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [docs](docs/README.md)
 
-<details>
-<summary>tools at a glance</summary>
+</div>
 
-- **Make fewer calls.** Group tasks, deduplicate identical inputs, run exact lookups, and try compiled functions.
-- **Spend less on context.** Use prompt caching and compression, trim system prompts and history, or send focused file excerpts.
-- **Try cheaper settings.** Use provider batches, compare models and reasoning effort, or add examples to a cheaper plan.
-- **Check what holds up.** Audit spend, replay with the same checks, verify answers, retry or fall back, and watch for drift during rollout.
+Use your usual coding agent or LLM app. Carpool groups independent work, trims context, and checks whether the answers hold up.
+In one cold-cache Sonnet benchmark, it cut cost per completed task by **36.1%** with **32/32 tasks completed in both runs**. [See the results](#results).
 
-</details>
+## start here
 
-<details>
-<summary>plugins and connections</summary>
+### i use Claude Code
 
-- **Coding agents.** [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
-- **Apps and gateways.** [Python](docs/guides/get-started.md#use-it-from-python) · [OpenAI-compatible proxy](docs/guides/SERVE.md) · [Anthropic Messages proxy](docs/guides/SERVE.md#cache-repeated-anthropic-system-prompts) · [LiteLLM SDK and proxy](docs/guides/GATEWAY.md)
-- **Model backends.** [Signed-in Claude Code, Codex, and Gemini CLIs](docs/guides/connections.md#signed-in-clis) · [Anthropic API](docs/guides/connections.md#anthropic-api) · [Anthropic Batches](docs/guides/connections.md#anthropic-batches) · [OpenAI-compatible API](docs/guides/connections.md#openai-compatible-api) · [Gemini API](docs/guides/connections.md#gemini-api) · [Ollama](docs/guides/connections.md#ollama) · [Custom commands](docs/guides/connections.md#custom-commands)
-- **Logs and extensions.** [OTLP, Langfuse, Helicone, and LangSmith imports](docs/guides/connections.md#import-usage-logs) · [Replay plugins](docs/guides/REPLAY.md#levers-are-plugins) · [LLMLingua](docs/guides/connections.md#llmlingua)
-- **Subscription sessions.** [Measure tokens and compare quality in Codex CLI or Claude Code](docs/guides/session-measurement.md).
+With [uv](https://docs.astral.sh/uv/) installed on macOS or Linux, install the CLI and enable Carpool.
 
-</details>
+```bash
+uv tool install git+https://github.com/nmayp/carpool.git
+carpool setup --agent claude --status-line
+```
 
-<details>
-<summary>use carpool and check your savings</summary>
+Start a new Claude Code session. Carpool's tools are available as you work, and the status line shows your recorded tokens.
 
-<details>
-<summary>work like you normally do</summary>
+[Setup, including Windows and existing status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison) · [Codex setup](docs/guides/connections.md#codex)
 
-- turn on the [skill, plugin, or mcp tools](docs/guides/connections.md#coding-agents) once and keep using your usual chat. carpool is useful when there are independent items to batch.
-- to see if it kicked in, look for a grouped prompt and a verification call. if the agent only follows the skill, you might see it group the work without a named tool call.
+### try it
 
-</details>
-
-<details>
-<summary>check usage during a session</summary>
-
-- **terminal client** — use `/statusline` to show the built-in counters. carpool can read the local log afterward.
-- **transcript-based client** — carpool can read the local transcript. the opt-in live status line shows usage while you work.
-
-</details>
-
-<details>
-<summary>check whether you saved</summary>
-
-1. pick one task to benchmark. do it once with your usual setup and once with carpool, starting at the same commit with the same model, effort, and similar cache conditions.
-2. run the same checks on both results. use `carpool session check` for tests or record a manual check.
-3. use `carpool session measure` on each log, then `carpool session compare` on the two reports. look at the change in usage and any checks that regressed.
-
-you only need to repeat the tasks you want to benchmark. the [quick walkthrough](docs/guides/session-measurement.md#measure-usage-and-quality) has the commands.
-
-![mock carpool terminal output showing 18% less usage, all 6 checks passed, and zero regressions](docs/images/session-savings-example.png)
-
-*illustration with mock data. [rerun the paired example on a signed-in client](examples/session-comparison/README.md).*
-
-</details>
-
-<details>
-<summary>see the results where you work</summary>
-
-- **terminal** — use the comparison for supported local logs.
-- **in your client** — use the compact summary, live status line and plugin command, session-end hook, local mcp tool, or editor status bar. custom app server clients can hand carpool their usage stream.
-- **in hosted chats** — you can use the carpool workflow and see it group work. measuring that thread still needs a supported usage export. mcp can show reports from runs you already measured.
-
-</details>
-
-</details>
-
-## try it
+Run the mock benchmark offline.
 
 ```bash
 pip install carpool-agents
 carpool bench
 ```
 
-The demo runs offline with a mock model. It needs no API key.
+[Use Carpool from Python](docs/guides/get-started.md#use-it-from-python) · [Put the proxy in front of an existing app](docs/guides/SERVE.md)
 
-## pick a path
+### watch the demo
 
-- [Batch similar calls](docs/guides/EXTRACT.md)
-- [Try the proxy on an existing app](docs/guides/SERVE.md)
-- [See what saved money in real tests](docs/README.md#results-and-limits)
+<div align="center">
+  <a href="docs/assets/carpool-click-repair.mp4"><img src="docs/assets/carpool-click-repair.gif" alt="Saved Click parser repair with Claude Sonnet 5.5. The direct run used 36,366 input tokens across five model calls. The Carpool run used 18,397 across three calls. Both passed the same behavioral checks." width="820"></a>
+  <br><sub><a href="docs/assets/carpool-click-repair.mp4">play the video (MP4)</a> · <a href="examples/click-repair/README.md">recorded Click repair</a> · <a href="examples/token-demo.md">offline demo</a></sub>
+</div>
 
-[All guides and repo map](docs/README.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+## what it does
+
+Use the [plugin or MCP tools](docs/guides/connections.md#coding-agents) in your coding agent, or connect an app through [Python](docs/guides/EXTRACT.md) or the [proxy](docs/guides/SERVE.md).
+
+<details>
+<summary>tools at a glance</summary>
+
+- **Make fewer calls.** Batching, deduplication, exact lookups, and compiled functions.
+- **Send less context.** Caching, compression, prompt and history trimming, and focused file excerpts.
+- **Try cheaper settings.** Provider batches, model and effort comparisons, and examples.
+- **Check quality.** Paired replays, answer verification, retries, fallbacks, and rollout checks.
+
+</details>
+
+## how it works
+
+When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
+
+[Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
+
+## results
+
+| Workload | Result | Evidence |
+| --- | --- | --- |
+| Developer tasks with a cold cache · Sonnet 5.5 | **36.1% lower cost per completed task**, 32/32 completed in both runs | [Saved comparison](results/dev-workflows/sonnet-conversation-cache.json) |
+| Developer tasks with a cold cache · Haiku 5.5 | **23.3% lower cost per completed task**, 31/32 completed in both runs | [Saved comparison](results/dev-workflows/haiku-conversation-cache.json) |
+| SDK clients that already cache | **220 requests passed through**, with zero rewrites | [Saved cache checks](results/dev-workflows/existing-cache.json) |
+
+These runs used specific Anthropic models and workloads. Costs use provider list prices.
+[Read the methods and limits](docs/guides/DEV-TRAFFIC.md#compare-completed-developer-workflows) · [Browse all results](results/README.md)
+
+## the theory behind carpool
+
+Why grouping saves tokens, where retries eat into the savings, and how to check for quality regressions.
+
+[Open the PDF](docs/reference/carpool-theory.pdf) · [Read the Markdown](docs/reference/PAPER.md)
+
+## agent compatibility
+
+[Claude Code](docs/guides/connections.md#claude-code-quick-start) has a plugin and live status line. [Codex CLI](docs/guides/connections.md#codex) can use MCP tools and a [terminal summary](docs/guides/session-measurement.md#codex-cli-terminal-summary).
+
+<details>
+<summary>see all plugins and connections</summary>
+
+- **Coding agents.** [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
+- **Apps and gateways.** [Python](docs/guides/get-started.md#use-it-from-python) · [OpenAI-compatible proxy](docs/guides/SERVE.md) · [Anthropic Messages proxy](docs/guides/SERVE.md#cache-repeated-anthropic-system-prompts) · [LiteLLM SDK and proxy](docs/guides/GATEWAY.md)
+- **Model backends.** [Signed-in Claude Code, Codex, and Gemini CLIs](docs/guides/connections.md#signed-in-clis) · [Anthropic API](docs/guides/connections.md#anthropic-api) · [Anthropic Batches](docs/guides/connections.md#anthropic-batches) · [OpenAI-compatible API](docs/guides/connections.md#openai-compatible-api) · [Gemini API](docs/guides/connections.md#gemini-api) · [Ollama](docs/guides/connections.md#ollama) · [Custom commands](docs/guides/connections.md#custom-commands)
+- **Logs and extensions.** [OTLP, Langfuse, Helicone, and LangSmith imports](docs/guides/connections.md#import-usage-logs) · [Replay plugins](docs/guides/REPLAY.md#levers-are-plugins) · [LLMLingua](docs/guides/connections.md#llmlingua)
+- **Session reports.** [Terminal and status line](docs/guides/session-measurement.md#show-carpool-in-your-terminal) · [Plugin and MCP clients](docs/guides/session-measurement.md#claude-code-plugin-and-mcp-clients) · [Codex App Server](docs/guides/session-measurement.md#codex-app-server-clients) · [VS Code status bar](docs/guides/session-measurement.md#vs-code-status-bar)
+
+</details>
+
+## docs
+
+[All guides and repo map](docs/README.md) · [Benchmark suite and datasets](docs/reference/BENCHMARKS.md) · [Changelog](CHANGELOG.md)
+
+## contributing
+
+Tried Carpool? [Open an issue](https://github.com/nmayp/carpool/issues/new/choose) with your client, the task, and which checks passed.
+
+[Contributing guide](CONTRIBUTING.md) · [MIT license](LICENSE)

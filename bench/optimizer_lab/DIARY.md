@@ -4924,3 +4924,23 @@ sessions).
 - **Pilot now.** `swebench_sessions run --design helper --batch django30b --index 1 --tasks 3 --arms off on on2
   --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report against the stop rules of 11:14.
 - The session was idle from about 11:20 to 15:00 UTC (worker restarts); nothing ran in that time.
+
+## 2026-12-10 15:08 UTC · result · helper-v2 pilot: passes its stop rules; full run started
+
+One session per arm on Django 3.0 issues 11133, 11163 and 11179. Nothing is claimed from the pilot.
+
+| arm | resolved | helpers | messages to helper | calls (main) | cache write (1-hour) | cache read | output | bill (main / helpers) |
+|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 3 of 3 | 3 | 0 | 18 (7) | 40,538 (13,376) | 278,661 | 5,906 | $0.417 ($0.177 / $0.240) |
+| on: `/carpool:helper` v1 | 3 of 3 | 1 | 3 | 22 (10) | 37,335 (16,068) | 416,651 | 4,397 | $0.406 ($0.227 / $0.180) |
+| on2: `/carpool:helper` v2 | 3 of 3 | 1 | 0 | 8 (4) | 16,477 (10,264) | 136,543 | 2,829 | $0.197 ($0.132 / $0.065) |
+
+- **Stop rules.** All pass. off launched one helper per issue. on2 launched one helper with `effort: low`, the fixed
+  opening text and the three issues in its prompt, and sent no messages. No issue cost more than $0.15. Every bill
+  matches the CLI's own cost.
+- **What v2 changed.** The main conversation made 4 calls (launch, two test runs, the final line) against 10 in v1 and 7
+  without the plugin. The helper did all three issues in one turn and cost $0.065 against $0.180 in v1.
+- On three issues, v2 cost 52.7% less than off and v1 2.5% less. Three issues and one session per arm say little; the
+  full run decides.
+- **Full run now.** `swebench_sessions run --design helper --batch django30b|django31 --index 1..4 --arms off on on2
+  --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report. The gate is the one written at 11:14.

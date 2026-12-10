@@ -1,0 +1,323 @@
+{
+ "label": "offline validation of the venv grading harness (swebench_grade.py validate), 2026-12-10",
+ "python": {
+  "sympy/sympy 1.5": "3.9.25",
+  "django/django 3.0": "3.8.20"
+ },
+ "parquet_sha256": "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd",
+ "ok": true,
+ "instances": {
+  "django__django-10880": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     55,
+     55
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     55,
+     55
+    ]
+   }
+  },
+  "django__django-10914": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     98,
+     98
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     98,
+     98
+    ]
+   }
+  },
+  "django__django-10999": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     2,
+     2
+    ],
+    "pass_to_pass": [
+     10,
+     10
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     2
+    ],
+    "pass_to_pass": [
+     10,
+     10
+    ]
+   }
+  },
+  "django__django-11066": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     3,
+     3
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     3,
+     3
+    ]
+   }
+  },
+  "django__django-11099": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     3,
+     3
+    ],
+    "pass_to_pass": [
+     19,
+     19
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     3
+    ],
+    "pass_to_pass": [
+     19,
+     19
+    ]
+   }
+  },
+  "django__django-11119": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     7,
+     7
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     7,
+     7
+    ]
+   }
+  },
+  "sympy__sympy-16450": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     38,
+     38
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     38,
+     38
+    ]
+   }
+  },
+  "sympy__sympy-16766": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     7,
+     7
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     7,
+     7
+    ]
+   }
+  },
+  "sympy__sympy-16886": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     42,
+     42
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     42,
+     42
+    ]
+   }
+  },
+  "sympy__sympy-17139": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     2,
+     2
+    ],
+    "pass_to_pass": [
+     67,
+     67
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     2
+    ],
+    "pass_to_pass": [
+     67,
+     67
+    ]
+   }
+  },
+  "sympy__sympy-17655": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     2,
+     2
+    ],
+    "pass_to_pass": [
+     9,
+     9
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     2
+    ],
+    "pass_to_pass": [
+     9,
+     9
+    ]
+   }
+  },
+  "sympy__sympy-18763": {
+   "gold": {
+    "resolved": true,
+    "applied": true,
+    "fail_to_pass": [
+     1,
+     1
+    ],
+    "pass_to_pass": [
+     141,
+     141
+    ]
+   },
+   "empty": {
+    "resolved": false,
+    "applied": true,
+    "fail_to_pass": [
+     0,
+     1
+    ],
+    "pass_to_pass": [
+     141,
+     141
+    ]
+   }
+  }
+ }
+}

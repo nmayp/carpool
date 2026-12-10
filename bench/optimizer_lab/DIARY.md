@@ -4876,3 +4876,39 @@ sessions).
 - **Cost.** Full run $12.01 (off $6.77, on $5.25), pilot $0.89. Live spend today, including the plugin test: $17.68.
 - **Next.** The main conversation's round trips are the largest cost the command adds. A follow-up that removes them
   will be written down before it runs, and tested on issues not used here.
+
+## 2026-12-10 11:14 UTC · started · helper-v2: give the helper all its tasks at launch, tested on issues not used before
+
+- **Why.** In public-helper-schedule the helpers cost 53% less with `/carpool:helper`, but the main conversation cost 23%
+  more: it made a round trip for every issue (send, wait, reply and test), 19.4 calls per session against 11.4. The
+  schedule sends tasks one at a time so that the main conversation can check each before the next. That check can come
+  once, at the end.
+- **Change (v2), in the skill's section 6 and the command.** Launch one general-purpose helper with `effort: low` and a
+  fixed opening text, the same byte for byte in every launch, followed by the numbered tasks: "You are a coding helper. Do
+  the coding tasks below in order. For each task, work only where the task says and run its tests until they pass. When
+  all are done, reply with one short line per task." Wait for its one reply, then run every task's tests. Send "The tests
+  for task N still fail. Continue until they pass." with SendMessage at most twice per task. Up to 6 tasks per helper.
+  v2 is written on a separate local branch and ships only by the decision rule below.
+- **Hypothesis.** v2 costs at least 25% less per resolved issue than one subagent per issue, with as many issues
+  resolved. Expected 35–50%: the main conversation should cost about what it costs without the plugin or less, and the
+  helper about what it cost in v1.
+- **What would disprove it.** The gate below fails, or v2 loses issues because one low-effort helper with six tasks in
+  one turn skips or botches some.
+- **Issues, held out.** The 12 issues above were used to find the round-trip cost, so v2 is tested on new ones, by a rule
+  fixed now: the next six Django 3.0 issues rated "<15 min fix" by ID (after the six already used), and the first six
+  Django 3.1 issues with that rating (the next version with at least six). An issue whose official fix does not resolve
+  in our venvs, or that an empty change resolves, is replaced by the next one by ID before any session runs. SymPy has
+  no further version with six such issues.
+- **Arms, run at the same time per index.** off: one subagent per issue (no plugin, the same prompt as before). on:
+  `/carpool:helper` v1. on2: `/carpool:helper` v2. on and on2 get the same prompt; they differ only in the plugin's
+  text. 4 sessions per arm per batch, 24 sessions in all, CLI 2.1.341, claude-opus-5-5.
+- **Gate (primary: on2 against off).** The four conditions of the plan, unchanged, on the bill: resolved within 2,
+  no issue lost, saving of at least 25%, 90% lower bound of at least 25%. **Secondary**, reported whatever happens: on
+  against off (does the v1 result replicate on new issues) and on2 against on.
+- **Decision rule.** If on2 passes the gate, v2 replaces v1 in the skill and the command. If it fails the gate but costs
+  less than on with its 10th percentile above zero and resolves no fewer issues, v2 still replaces v1, and the claim is
+  only what was measured. Otherwise v1 stays.
+- **Pilot first.** One session per arm on the first three Django 3.0 held-out issues. **Stop and re-plan if** off
+  launches fewer helpers than issues, on2 launches more than one helper or sends tasks with SendMessage, or an issue costs
+  more than $2. Nothing is claimed from the pilot.
+- **Cost (estimate).** about $1.50 for the pilot and $15–18 for the full run.

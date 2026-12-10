@@ -122,6 +122,42 @@ def test_plugin_copy_holds_the_plugin_and_nothing_of_the_experiment(tmp_path):
     assert not list(dest.rglob("*swebench*")) and not list(dest.rglob("__pycache__"))
 
 
+def test_a_plugin_arm_can_carry_the_plugin_of_another_commit(tmp_path):
+    import subprocess
+
+    repo = tmp_path / "repo"
+    for part in ss.PLUGIN_PARTS:
+        (repo / part).mkdir(parents=True)
+        (repo / part / "f.md").write_text(part + " v1\n")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run([*git, "add", "."], cwd=repo, check=True)
+    subprocess.run([*git, "commit", "-qm", "v1"], cwd=repo, check=True)
+    (repo / "commands" / "f.md").write_text("commands v2\n")
+    (repo / "elsewhere.txt").write_text("not a plugin part\n")
+    v1 = ss.plugin_copy(tmp_path / "v1", src=repo, rev="HEAD")
+    v2 = ss.plugin_copy(tmp_path / "v2", src=repo)
+    assert (v1 / "commands" / "f.md").read_text() == "commands v1\n" and (v2 / "commands" / "f.md").read_text() == "commands v2\n"
+    assert {p.name for p in v1.iterdir()} == set(ss.PLUGIN_PARTS) == {p.name for p in v2.iterdir()}
+    # The digest names the text: equal for equal copies, different when one file differs.
+    assert ss.plugin_digest(v1) == ss.plugin_digest(ss.plugin_copy(tmp_path / "v1b", src=repo, rev="HEAD"))
+    assert ss.plugin_digest(v1) != ss.plugin_digest(v2)
+    # Every plugin arm gets the plugin dir and the same prompt; only the off arm runs without it.
+    assert ss.command(["claude"], "on2", v2, 8)[-2:] == ["--plugin-dir", str(v2)]
+    rows = [{"problem_statement": "Fix x."}]
+    assert ss.arm_prompt("helper", "on2", "django/django", rows) == ss.arm_prompt("helper", "on", "django/django", rows)
+
+
+def test_compare_takes_any_two_arms():
+    rows = [_row(arm, b, {b: True}, cost) for arm, cost in (("off", 100), ("on", 80), ("on2", 60)) for b in "ab"
+            for _ in range(4)]
+    v2_v1 = ss.compare(rows, base="on", treat="on2")
+    assert v2_v1["saving"] == 0.25 and v2_v1["arms"] == {"off": "on", "on": "on2"}
+    relabelled = [r | {"arm": {"on": "off", "on2": "on"}[r["arm"]]} for r in rows if r["arm"] != "off"]
+    assert {k: v for k, v in v2_v1.items() if k != "arms"} == ss.compare(relabelled)
+    assert "arms" not in ss.compare(rows) and ss.compare(rows)["saving"] == 0.2
+
+
 def test_end_to_end_with_a_stand_in_claude(tmp_path):
     rows, mirror, grader = _toy(tmp_path)
     work, stand_in = tmp_path / "work", tmp_path / "stand_in.py"
@@ -157,6 +193,17 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert c["resolved"] == {"off": 1, "on": 2}
     assert c["saving"] == round(1 - (on["cost"] / 2) / (off["cost"] / 1), 4) == c["saving_lower_90"] == c["saving_upper_90"]
     assert json.loads((work / "runs" / "toy" / "on-1" / "tasks.json").read_text()) == ["toy-1", "toy-2"]
+    assert "comparisons" not in out and on["plugin_sha256"] is None
+    # A third arm (a copy of the on session, as if run with another plugin text) adds the pairwise comparisons.
+    import shutil
+
+    shutil.copytree(work / "runs" / "toy" / "on-1", work / "runs" / "toy" / "on2-1")
+    (work / "runs" / "toy" / "on2-1" / "plugin.txt").write_text("ab12\n")
+    out3 = ss.report(work)
+    assert set(out3["comparisons"]) == {"on2_vs_off", "on_vs_off", "on2_vs_on"}
+    assert out3["comparisons"]["on_vs_off"]["cost"] | {"arms": None} == out3["compare"] | {"arms": None}
+    assert out3["comparisons"]["on2_vs_on"]["cost"]["saving"] == 0.0
+    assert [r["plugin_sha256"] for r in out3["sessions"] if r["arm"] == "on2"] == ["ab12"]
 
 
 def _row(arm, batch, resolved, cost):

@@ -4558,3 +4558,10 @@ nmayp/carpool pull request 15 (https://github.com/nmayp/carpool/pull/15), branch
 equals this branch at `b2d94f6`. pytest after the first commit: 455 passed, 4 skipped. A replay of every CI step on the
 last commit passed on 3.10, 3.12 and 3.14 (454 passed, 5 skipped; bench, suite, bulk and board ok). This entry is not in
 the pull request.
+
+## 2026-12-10 08:20 UTC · decision · claude-code-scorecard: pull request 15 closed by nmayp's choice
+
+Pull request 14 had already made the cover, the README screenshot and the Claude Code results the README needed, so
+nmayp chose to close pull request 15 without merging. The scorecard (`claude_code_scorecard.py`, its JSON and its test),
+the version pin (Claude Code 2.1.340, `claude-opus-5-5`) and the pilots' cost figures stay on this branch only. Main's
+README still says the live CLI version was not recorded.

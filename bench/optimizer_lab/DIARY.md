@@ -5101,3 +5101,30 @@ a test recomputes every comparison from its sessions).
 - **Commands.** `python -m bench.optimizer_lab.swebench_sessions run --design helper --work WORK --batch django30b
   --index N --arms own --budget 8` (and `--batch django31`), N = 1 to 4; then `grade` and `report --out FILE` with
   the same `--work`. Expected cost about $2 to $3 at list price.
+
+## 2026-12-10 21:43 UTC · result · own-arm: Claude Code doing the issues itself is cheaper than `/carpool:helper`, so the 54.7% was against a baseline we asked for
+
+- **Result (`bench/optimizer_lab/results/public-own-arm.json`).** On the same 12 held-out issues, 8 sessions per arm,
+  44 of 48 resolved in every arm (the same Django 11820 fails everywhere), cost per resolved issue at list price with
+  cache reads: `own` (neutral prompt, no plugin, no helpers) $0.0435; `/carpool:helper` v2 $0.0654; v1 $0.1267; one
+  subagent per issue $0.1443. v2 against `own`: 50.2% more (10th to 90th percentile 41.8% to 59.2% more). One subagent
+  per issue against `own`: 3.3 times as much (214% to 251% more, 10th to 90th percentile).
+  Uncached + output tokens per resolved issue, v2 against `own`: 6,192 against 3,520 input-token
+  equivalents. Every `own` session ended in success, launched no helper, and its bill is within $0.0001 of the CLI's own
+  cost. The `off`, `on` and `on2` comparisons recomputed from the same sessions equal
+  `public-helper-v2.json` exactly. The `own` sessions cost $1.92.
+- **Against the prediction.** Predicted `own` at $0.035 to $0.065 per resolved issue and at least 40 of 48 resolved:
+  $0.0435 and 44 of 48. The disproof (v2 at least 10% cheaper than `own` with the 10th percentile above zero) did
+  not happen: v2 was more expensive, and its whole interval is on that side.
+- **What this changes.** The 54.7% is true against one subagent per issue, which the `off` prompt asks for. It says
+  nothing about Claude Code's cost when it does the work itself, and on these issues that was the cheapest option. The
+  honest statement is about delegation: handing each issue to its own subagent cost 3.3 times as much as doing the
+  issues in the main conversation; giving one helper every task at launch cut that to 1.5 times. `/carpool:helper` is
+  not a saving over not delegating. The first screen, figure, card, guide and launch kit written earlier today led with
+  the 54.7% and were wrong to; they are being rewritten (PR 19 is a draft until then). The earlier 35.7% and 22.5%
+  figures compare ways of delegating and need the same note. The skill's section 6 is checked next for whether it nudges
+  users toward helpers they would be better off without.
+- **Limits.** One confound: the `own` sessions ran about 1.5 hours after the others, not at the same time. Same 12
+  Django issues rated "<15 min fix" (small fixes: delegating may pay off on larger or parallel work, which is untested),
+  one model and CLI version, grading in venvs. The plugin test's neutral-prompt arms (no helpers) on other issues cost
+  $0.0335 per resolved issue on Django 3.0 and $0.0719 on SymPy 1.5, in line with this result.

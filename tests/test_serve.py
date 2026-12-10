@@ -14,6 +14,8 @@ from carpool.mockllm import MockLLM
 from carpool.serve import AnthropicUpstream, BackendUpstream, Carpooler, CarpoolServer, HTTPUpstream, group_key
 from carpool.types import Completion
 
+FIXTURE_CREDENTIAL = "fixture-key"  # a stand-in value for the local test servers, never a real credential
+
 
 class Upstream:
     """Answers grouped prompts per record (echo), and single requests directly. Records each call."""
@@ -439,12 +441,12 @@ def test_anthropic_cache_respects_existing_policy_and_only_changes_messages(mode
         handler.end_headers()
 
     with http_upstream(respond, AnthropicUpstream, cache_system=mode != "disabled",
-                       api_key="fixture-key") as upstream, CarpoolServer(upstream) as proxy:
+                       api_key=FIXTURE_CREDENTIAL) as upstream, CarpoolServer(upstream) as proxy:
         request = urllib.request.Request(proxy.url + path, data=raw, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=3) as response:
             assert response.status == 200
     [(upstream_path, key, data)] = received
-    assert upstream_path == "/v1" + path and key == "fixture-key"
+    assert upstream_path == "/v1" + path and key == FIXTURE_CREDENTIAL
     if mode == "plain-system":
         body["system"] = [{"type": "text", "text": body["system"], "cache_control": {"type": "ephemeral"}}]
         assert json.loads(data) == body
@@ -502,7 +504,7 @@ def test_anthropic_sdk_can_stream_a_tool_call_then_submit_the_result(monkeypatch
     messages = [{"role": "user", "content": "Where is order A123?"}]
     with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, CarpoolServer(upstream) as proxy:
         base_url = proxy.url.removesuffix("/v1")
-        with anthropic.Anthropic(base_url=base_url, api_key="fixture-key", max_retries=0, timeout=3) as client:
+        with anthropic.Anthropic(base_url=base_url, api_key=FIXTURE_CREDENTIAL, max_retries=0, timeout=3) as client:
             counts = client.messages.count_tokens(**request, messages=messages)
             assert counts.input_tokens == 1600
             with client.messages.stream(**request, messages=messages, max_tokens=64) as stream:
@@ -544,7 +546,7 @@ def test_dev_traffic_capture_keeps_body_and_timing_without_auth_headers(tmp_path
         with CarpoolServer(bench.CaptureUpstream(upstream.base, trace)) as proxy:
             for endpoint in ("/messages/count_tokens", "/messages?beta=true", "/messages"):
                 request = urllib.request.Request(proxy.url + endpoint, data=json.dumps(body).encode(), headers={
-                    "content-type": "application/json", "x-api-key": "fixture-key", "anthropic-version": "2023-06-01",
+                    "content-type": "application/json", "x-api-key": FIXTURE_CREDENTIAL, "anthropic-version": "2023-06-01",
                 })
                 with urllib.request.urlopen(request, timeout=3) as response:
                     assert response.status == 200
@@ -553,7 +555,7 @@ def test_dev_traffic_capture_keeps_body_and_timing_without_auth_headers(tmp_path
     assert all(row["body"] == body and row["headers"] == {"anthropic-version": "2023-06-01"} for row in rows)
     assert rows[0]["query"] == {"beta": "true"}
     assert received == [("/v1" + path, body) for path in ("/messages/count_tokens", "/messages?beta=true", "/messages")]
-    assert "fixture-key" not in path.read_text() and path.stat().st_mode & 0o777 == 0o600
+    assert FIXTURE_CREDENTIAL not in path.read_text() and path.stat().st_mode & 0o777 == 0o600
 
 
 def test_dev_traffic_replay_includes_misses_and_surfaces_quality_regressions(tmp_path, monkeypatch, capsys):
@@ -609,7 +611,7 @@ def test_dev_traffic_replay_includes_misses_and_surfaces_quality_regressions(tmp
         cooldowns.append((seconds, arm))
 
     monkeypatch.setattr(bench, "cool_cache", reset_cache)
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture-key")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FIXTURE_CREDENTIAL)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
     common = {"model": model, "messages": [{"role": "user", "content": "Check the patch."}], "max_tokens": 30}

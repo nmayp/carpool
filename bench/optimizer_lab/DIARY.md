@@ -4649,7 +4649,7 @@ command, every earlier block reproduced unchanged and an `opus_5_5` block added;
 - **Not changed.** The theory paper's worked examples use the generic 0.1x, which is correct for most models. The
   19:14 comparison with published tools used 28.6%; its conclusion (our test is small and on our own fixtures) stands.
 
-## 2026-12-10 09:42 UTC · correction · diary times
+## 2026-12-10 09:40 UTC · correction · diary times
 
 Six headings dated 2026-12-10, from 00:25 onward, carried times that did not match the clock. Five were later than the
 commit that recorded the entry, by 15 to 40 minutes. One, the closing of pull request 15, was 35 minutes earlier than the

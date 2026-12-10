@@ -4912,3 +4912,15 @@ sessions).
   launches fewer helpers than issues, on2 launches more than one helper or sends tasks with SendMessage, or an issue costs
   more than $2. Nothing is claimed from the pilot.
 - **Cost (estimate).** about $1.50 for the pilot and $15–18 for the full run.
+
+## 2026-12-10 15:06 UTC · checkpoint · helper-v2: held-out issues validated, pilot started
+
+- **Issues.** Django 3.0: 11133, 11163, 11179, 11239, 11299, 11433. Django 3.1: 11820, 11880, 11951, 11964, 12125,
+  12193. In the venvs (Python 3.8.20 for both), each official fix resolves its issue and an empty change resolves none,
+  so no issue was replaced. Evidence: `bench/optimizer_lab/fixtures/swebench_verified_heldout.json`,
+  `bench/optimizer_lab/results/swebench-heldout-validation.json`.
+- **Plugin texts.** on carries the plugin of `carpool-research` (v1), on2 that of the local branch `helper-v2` (v2).
+  They differ only in `commands/helper.md` and section 6 of the skill. Each session records the sha256 of its plugin.
+- **Pilot now.** `swebench_sessions run --design helper --batch django30b --index 1 --tasks 3 --arms off on on2
+  --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report against the stop rules of 11:14.
+- The session was idle from about 11:20 to 15:00 UTC (worker restarts); nothing ran in that time.

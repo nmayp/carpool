@@ -4959,3 +4959,43 @@ One session per arm on Django 3.0 issues 11133, 11163 and 11179. Nothing is clai
   incomplete and left out of every comparison, so a limit cannot pass for a failed fix.
 - **Resume:** `swebench_sessions run ... --batch django31 --index 3`, then `--batch django30b --index 4` and
   `--batch django31 --index 4`, the same arms and plugin revisions; then grade and report.
+
+## 2026-12-10 20:17 UTC · result · helper-v2: 54.7% lower bill per resolved issue on held-out issues, gate passed; v2 replaces v1
+
+24 sessions, 8 per arm, on the 12 held-out Django issues (the 15 from the first pass and the 9 rerun after the usage
+limit; no session has an API error). Evidence: `bench/optimizer_lab/results/public-helper-v2.json` (aggregates only;
+a test recomputes every comparison from its sessions).
+
+| arm | resolved | helpers per session | messages per session | calls per session (main) | cache write (1-hour) | cache read | output | bill | per resolved issue |
+|---|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 44 of 48 | 6 | 0 | 34–42 (7–11) | 502,106 (185,436) | 4,973,475 | 114,195 | $6.348 | $0.1443 |
+| on: `/carpool:helper` v1 | 44 of 48 | 1 | 6 | 36–49 (16–22) | 357,700 (221,454) | 7,824,822 | 77,781 | $5.576 | $0.1267 |
+| on2: `/carpool:helper` v2 | 44 of 48 | 1 | 0 | 9–16 (4–8) | 224,658 (132,071) | 2,020,169 | 47,571 | $2.876 | $0.0654 |
+
+- **Gate (on2 against off).** (1) Resolved within 2: pass, 44 and 44. (2) No issue lost: pass. (3) Saving of at least
+  25%: **pass, 54.7%**. (4) Lower bound of at least 25%: **pass, 51.8%** (90th percentile 57.6%). The gate passes. With
+  all writes at the 5-minute rate: 57.2% (54.4% to 59.9%). In uncached + output tokens: 55.8% (52.8% to 58.7%). The
+  prediction (35–50%) was low.
+- **Secondary.** v1 against off, on new issues: 12.2% (7.7% to 16.6%), below the gate again (22.5% on the first 12
+  issues), so the v1 result replicates in direction, smaller. v2 against v1: 48.4% (45.7% to 51.1%), with the same
+  issues resolved.
+- **Where the money went.** Against off, v2's main conversation cost 33.8% less ($1.783 against $2.694) and its
+  helpers 70.1% less ($1.093 against $3.654). v1's main conversation cost 32.8% more than off, its helpers 45.3%
+  less. v2's main conversation made 5.4 calls per session (4–8), against 9.3 without the plugin and 18.8 in v1.
+- **Behaviour.** Every on2 session launched one helper with `effort: low`, the fixed opening text and all six issues,
+  and sent no messages, so no continue message was needed. Every session ended in success, with no permission
+  denials, CLI 2.1.341, claude-opus-5-5, and a bill within $0.0001 of the CLI's own cost. Each plugin arm ran one
+  plugin text throughout (one sha256 per arm).
+- **Quality.** Django 3.0: 24 of 24 in every arm. Django 3.1: 20 of 24 in every arm. Issue 11820 fails in all 24
+  sessions: they make `pk` resolve in `Meta.ordering` checks, as the issue asks, but the official fix also stops the
+  walk after a non-relation field, and its second test (`test_ordering_pointing_multiple_times_to_model_fields`)
+  fails without that. Checked on one session of each arm.
+- **Decision (rule of 11:14).** on2 passed the gate, so v2 replaces v1 in the skill and in `/carpool:helper`. The
+  public claim is what was measured here: on 12 held-out SWE-bench Verified issues, with every call counted, 54.7%
+  lower bill per resolved issue than one subagent per issue, with the same issues resolved.
+- **Limits.** Two Django versions only; issues rated "<15 min fix"; six issues per session; one model and CLI version;
+  grading in venvs, not the official Docker harness. The baseline asks for one subagent per issue; a user who fixes
+  issues in the main conversation is the plugin test's case, where nothing changed.
+- **Cost.** Full run $14.80 for the 24 kept sessions (off $6.35, on $5.58, on2 $2.88), pilot $1.02. The 9
+  sessions stopped by the limit ended within 20 seconds each; their logs were replaced by the rerun, so their exact cost
+  is not recorded. Live spend today: about $33.5.

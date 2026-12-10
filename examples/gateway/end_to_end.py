@@ -36,6 +36,7 @@ from carpool.rollout import Policy, PolicyStore, render_report, report, run_work
 from carpool.workload import load_workload  # noqa: E402
 
 WORKFLOW = "invoice-extract"
+MOCK_CREDENTIAL = "mock-key"  # the mock gateway accepts any value
 INSTRUCTIONS_LONG = INSTRUCTIONS + "\n" + "\n".join(
     f"Guidance {i}: how to read vendor names, invoice numbers, currencies and VAT, case {i}." for i in range(40))
 
@@ -51,7 +52,7 @@ def todays_app(invoices, url: str, use_litellm: bool) -> None:
         if use_litellm:
             import litellm
 
-            litellm.completion(model="openai/mock-large", messages=msgs, api_base=url, api_key="mock-key",
+            litellm.completion(model="openai/mock-large", messages=msgs, api_base=url, api_key=MOCK_CREDENTIAL,
                                metadata={"carpool_workflow": WORKFLOW, "carpool_item": r.id},
                                extra_headers={"x-carpool-workflow": WORKFLOW})
         else:
@@ -65,7 +66,7 @@ def backend_factory(url: str, model: str, use_litellm: bool):
         from carpool.gateway import LiteLLMBackend
 
         # cache_control marks the shared prefix when a plan asks for caching (explicit caching, Anthropic-style)
-        return lambda: LiteLLMBackend(f"openai/{model}", workflow=WORKFLOW, api_base=url, api_key="mock-key",
+        return lambda: LiteLLMBackend(f"openai/{model}", workflow=WORKFLOW, api_base=url, api_key=MOCK_CREDENTIAL,
                                       cache_control=True, extra_headers={"x-carpool-workflow": WORKFLOW})
     from carpool.agents import OpenAICompatBackend
 

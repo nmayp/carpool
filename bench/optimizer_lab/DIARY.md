@@ -4841,3 +4841,38 @@ One pair on sympy 16450, 16766 and 16886. Nothing is claimed from the pilot.
 - On three issues the on arm cost 15.8% less. Six issues per helper, as in the full run, give the helper more to reuse.
 - **Full run now.** `swebench_sessions run --design helper --batch sympy|django --index 1..4 --budget 8`, then grade and
   report. The gate is the one written at 10:18.
+
+## 2026-12-10 11:10 UTC · result · public-helper-schedule: 22.5% lower bill per resolved issue, below the 25% gate; the helpers cost 53% less, the main conversation 23% more
+
+16 sessions, 8 per arm, the same 12 issues and grading as the plugin test. Evidence:
+`bench/optimizer_lab/results/public-helper-schedule.json` (aggregates only; a test recomputes every comparison from its
+sessions).
+
+| arm | resolved | helpers per session | messages per session | calls per session | cache write (1-hour) | cache read | output | bill | per resolved issue |
+|---|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 40 of 48 | 6 | 0 | 34–44 | 515,039 (183,431) | 5,556,923 | 126,359 | $6.767 | $0.1692 |
+| on: `/carpool:helper` | 40 of 48 | 1 | 6 | 36–46 | 334,210 (201,022) | 7,617,701 | 72,336 | $5.247 | $0.1312 |
+
+- **Gate.** (1) Resolved within 2: pass, 40 and 40. (2) No issue lost: pass. (3) Saving of at least 25%: **fail**, 22.5%.
+  (4) Lower bound of at least 25%: **fail**, 19.7% (90th percentile 25.0%). The test fails. The prediction (24–36%) was
+  slightly high. With all writes at the 5-minute rate the saving is 25.3% (22.5% to 27.9%). In uncached + output tokens it
+  is 36.6% (34.3% to 38.8%), which would pass all four conditions, but the gate is on the bill.
+- **Both arms did what their prompt asked, in every session.** off launched six default helpers. on launched one helper
+  with `effort: low` and the command's fixed prompt, then sent the six issues with SendMessage. No continue messages were
+  needed. Every session ended in success, with no permission denials, on CLI 2.1.341 and claude-opus-5-5. Each bill matches
+  the CLI's own cost to within $0.0001. The same two issues fail in every session of both arms (sympy 18763 and Django
+  10999, as in the plugin test).
+- **Where the money went.** The helpers cost $4.023 without the plugin and $1.877 with it, **53.4% less**. The main
+  conversation cost $2.744 without it and $3.370 with it, **22.8% more**. Per session the on arm's main conversation made
+  19.4 calls against 11.4, and read 608,000 cached tokens against 328,000. Each issue costs it a round trip: a call that
+  sends the issue, a short call that ends the turn to wait, and a call for the reply that runs the issue's tests. The off
+  arm launches all six helpers in one call and waits once. The main conversation's writes are 1-hour writes (2x), the
+  helpers' are 5-minute writes (1.25x).
+- **Why the fixture number was higher.** The fixture tests behind the 35.7% did not count the orchestrating session
+  ("The orchestrating session's tokens are not counted", entries of 2026-12-09). This test counts every call. On the
+  helpers alone, which is the closest match to what the fixtures measured, the public saving is 53.4%.
+- **What this means for the claims.** The README keeps 35.7% as a fixture result for helper tokens only, and adds this
+  public result: 22.5% lower bill with every call counted, below the 25% gate.
+- **Cost.** Full run $12.01 (off $6.77, on $5.25), pilot $0.89. Live spend today, including the plugin test: $17.68.
+- **Next.** The main conversation's round trips are the largest cost the command adds. A follow-up that removes them
+  will be written down before it runs, and tested on issues not used here.

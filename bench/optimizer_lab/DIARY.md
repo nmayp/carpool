@@ -4944,3 +4944,18 @@ One session per arm on Django 3.0 issues 11133, 11163 and 11179. Nothing is clai
   full run decides.
 - **Full run now.** `swebench_sessions run --design helper --batch django30b|django31 --index 1..4 --arms off on on2
   --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report. The gate is the one written at 11:14.
+
+## 2026-12-10 20:04 UTC · checkpoint · helper-v2 full run: stopped by the usage limit after 15 of 24 sessions
+
+- At 15:18 UTC the account's 5-hour usage limit was reached ("You've hit your 5-hour limit · resets 8pm (UTC)", HTTP
+  429 `usage_limit_reached` in each result event). The session that drives this research was idle until 20:03.
+- **Done, with no error in any result event:** Django 3.0 held-out indexes 1–3 and Django 3.1 indexes 1–2, all three
+  arms each (15 sessions).
+- **Not done:** Django 3.1 index 3 and both batches' index 4 (9 sessions). They ended within seconds with the limit
+  error; one of them (Django 3.1 off-3) had launched its six helpers, five of which failed. Their grades (0 of 6, or 3
+  of 6) measure the limit, not the arms, so these 9 sessions are discarded and each of the three index triples is run
+  again from scratch, all three arms at the same time as before.
+- **Change to the driver before the rerun:** a session whose result event carries an API error is reported as
+  incomplete and left out of every comparison, so a limit cannot pass for a failed fix.
+- **Resume:** `swebench_sessions run ... --batch django31 --index 3`, then `--batch django30b --index 4` and
+  `--batch django31 --index 4`, the same arms and plugin revisions; then grade and report.

@@ -4,7 +4,9 @@ Each test compares low effort (or batching) against default effort on fresh fixt
 subagents. This module reads the saved aggregate results and puts them on two bases:
 
   U      input + cache write + output, the research goal's metric (cache reads left out)
-  bill   input + 1.25 cache write + 0.1 cache read + 5 output, in units of one input token (`price_weighted.WEIGHTS`)
+  bill   input + 1.25 cache write + 0.05 cache read + 5 output, in units of one input token: Claude Opus 5.5's list
+         prices, the model every live test ran on (`price_weighted.OPUS_5_5`). The 0.1x-read figures used before stay in
+         `price-weighted.json` under "base".
 
 Single-session tests (one subagent per arm, tasks in sequence) are scored per task from their saved rows. Their launch
 write is added at 1.25 for the "with launch" figure, using the warm write where an arm paid a cold launch (as the diary
@@ -22,7 +24,7 @@ import argparse
 import json
 from pathlib import Path
 
-from bench.optimizer_lab.price_weighted import WEIGHTS, cost
+from bench.optimizer_lab.price_weighted import OPUS_5_5, cost, read_share
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
@@ -55,7 +57,7 @@ def _per(total, n):
     return round(total / n, 1) if n else None
 
 
-def single_session(name, result, w=WEIGHTS):
+def single_session(name, result, w=OPUS_5_5):
     """Per-task and with-launch U and bill for each arm of a single-session test, and savings against default."""
     arms = result["per_arm"]
     swap = WARM_WRITE_FROM.get(name, {})
@@ -86,20 +88,25 @@ def single_session(name, result, w=WEIGHTS):
     return out
 
 
-def one_task(name, result, priced):
-    p = priced["one_task"][name]["base"]
+def one_task(name, result, priced, key="opus_5_5", w=OPUS_5_5):
+    p = priced["one_task"][name][key]
     c = result["low_vs_default"]
     arms = {a: {"runs": v["runs"], "accepted": v["accepted"]} for a, v in result["per_arm"].items()}
-    return {"arms": arms, "read_share_of_bill": priced["one_task"][name]["read_share"],
+    shares = {a: read_share([r for r in result["per_run"] if r["arm"] == a], w) for a in arms}
+    return {"arms": arms, "read_share_of_bill": shares,
             "low_vs_default": {"U_saving": c["saving"], "U_saving_lower_90": c["saving_lower_90"],
                                "bill_saving": p["saving"], "bill_saving_lower_90": p["saving_lower_90"],
                                "regressions": c["regressions"]}}
 
 
-def batched(result, priced):
-    p = priced["batched"]["base"]
+def batched(result, priced, key="opus_5_5", w=OPUS_5_5):
+    p = priced["batched"][key]
     arms = {a: {"sessions": v["sessions"], "accepted": v["accepted"]} for a, v in result["per_arm"].items()}
-    out = {"arms": arms, "read_share_of_bill": priced["batched"]["read_share"]}
+    launch = priced["batched"]["launch_usage"]
+    shares = {a: read_share([r for r in result["per_task_run"] if r["arm"] == a]
+                            + [launch[x] for x in {r["session"] for r in result["per_task_run"] if r["arm"] == a}], w)
+              for a in arms}
+    out = {"arms": arms, "read_share_of_bill": shares}
     for k in ("low_vs_one_task_default", "default_vs_one_task_default", "low_vs_default"):
         out[k] = {"U_saving": result[k]["saving"], "U_saving_lower_90": result[k]["saving_lower_90"],
                   "bill_saving": p[k]["saving"], "bill_saving_lower_90": p[k]["saving_lower_90"],
@@ -139,7 +146,7 @@ def pins(runs):
     return {"claude_code_versions": sorted(versions), "models": sorted(models)}
 
 
-def scorecard(results_dir=RESULTS, pinned=None, w=WEIGHTS):
+def scorecard(results_dir=RESULTS, pinned=None, w=OPUS_5_5, key="opus_5_5"):
     load = lambda f: json.loads((Path(results_dir) / f).read_text())
     priced = load("price-weighted.json")
     tests = []
@@ -148,19 +155,19 @@ def scorecard(results_dir=RESULTS, pinned=None, w=WEIGHTS):
                       "evidence": f"bench/optimizer_lab/results/{f}", "verdict": verdict, **single_session(name, load(f), w)})
     for name, f, family, verdict in ONE_TASK:
         tests.append({"test": name, "family": family, "design": "one task per subagent, 4 runs per arm per task",
-                      "evidence": f"bench/optimizer_lab/results/{f}", "verdict": verdict, **one_task(name, load(f), priced)})
+                      "evidence": f"bench/optimizer_lab/results/{f}", "verdict": verdict, **one_task(name, load(f), priced, key, w)})
     tests.append({"test": "seq-sessions-implement", "family": "implement",
                   "design": "6 tasks per subagent, 4 sessions per arm, against one task per subagent",
                   "evidence": "bench/optimizer_lab/results/seq-sessions-implement.json",
                   "verdict": "passes: 24/24 per arm, 0 regressions, U lower bound 57.5%",
-                  **batched(load("seq-sessions-implement.json"), priced)})
+                  **batched(load("seq-sessions-implement.json"), priced, key, w)})
     for name, family, verdict in NOT_FINISHED:
         tests.append({"test": name, "family": family, "verdict": verdict})
     for t in tests:
         if pinned and t["test"] in pinned:
             t.update(pinned[t["test"]])
     return {"label": "live Claude Code measurements on nmayp's subscription, re-scored from saved aggregates",
-            "weights": w, "tests": tests}
+            "weights": w, "priced_block": key, "tests": tests}
 
 
 def main():

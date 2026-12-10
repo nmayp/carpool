@@ -1,7 +1,8 @@
 """Price-weighted cost per accepted task for saved live runs, cache reads included.
 
 The goal metric U (input + cache write + output) leaves cache reads out. Independent tests of coding-agent token-saving
-tools report billed cost, where cache reads are priced (at a tenth of input on Anthropic's published ratios). This module
+tools report billed cost, where cache reads are priced (a tenth of input on most Anthropic models, a twentieth on Claude
+Opus 5.5 and Sonnet 5.5, the model the live tests ran on). This module
 re-scores saved live results with relative weights, so the two can be compared on the same basis. Weights are ratios to
 base input price and are inputs, not facts this module checks.
 
@@ -17,6 +18,9 @@ from pathlib import Path
 from bench.optimizer_lab import live_pilot as lp
 
 WEIGHTS = {"input": 1.0, "cache_write": 1.25, "cache_read": 0.1, "output": 5.0}
+# Claude Opus 5.5 list prices per million tokens: $4 input, $5 5-minute cache write, $0.20 cache read, $20 output
+# (platform.claude.com/docs/en/about-claude/pricing, read 2026-12-10).
+OPUS_5_5 = WEIGHTS | {"cache_read": 0.05}
 
 
 def cost(row, w=WEIGHTS):
@@ -101,7 +105,8 @@ def main():
     p.add_argument("--root", type=Path, help="workspace root of the batched runs")
     p.add_argument("--out", type=Path)
     a = p.parse_args()
-    weights = {"base": WEIGHTS, "write_1h": WEIGHTS | {"cache_write": 2.0}, "output_4": WEIGHTS | {"output": 4.0}}
+    weights = {"base": WEIGHTS, "write_1h": WEIGHTS | {"cache_write": 2.0}, "output_4": WEIGHTS | {"output": 4.0},
+               "opus_5_5": OPUS_5_5}
     one = {f.stem: json.loads(f.read_text()) for f in a.one_task}
     launches = launches_from_transcripts(json.loads(a.runs.read_text()), a.root) if a.batched else None
     res = report(one, json.loads(a.batched.read_text()) if a.batched else None, launches,

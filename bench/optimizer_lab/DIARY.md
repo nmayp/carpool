@@ -4616,3 +4616,35 @@ pricing page) gives Claude Opus 5.5 as $4 input and $20 output per million token
 - **Method.** Add an `opus_5_5` weight set (1, 1.25, 0.05, 5) next to `base`, re-run the one-task and batched comparisons
   from the saved results and saved launch usage (same bootstrap, same units), and the single-session ones through the
   scorecard. Nothing on main changes without nmayp's say.
+
+## 2026-12-10 09:40 UTC · result · opus55-prices: at Opus 5.5's real cache-read price, batching saves 35.7% (lower bound 31.2%)
+
+**Source.** The official pricing page (`https://platform.claude.com/docs/en/about-claude/pricing.md`, fetched and read
+2026-12-10) lists Claude Opus 5.5 at $4 input, $5 5-minute cache write, $8 1-hour cache write, $0.20 cache hit and $20 output
+per million tokens, with the footnote "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x
+the base input price". The bundled API documentation says the same. So the weights for the model every live test ran on
+are 1, 1.25, 0.05 and 5. The 0.1x used so far is the rate of most other models.
+
+**Re-scored** (`price_weighted.py` now has `OPUS_5_5`; `price-weighted.json` regenerated from the transcripts with the same
+command, every earlier block reproduced unchanged and an `opus_5_5` block added; the scorecard now prices at Opus 5.5):
+
+| comparison | at 0.1x reads (before) | at Opus 5.5's 0.05x |
+|---|---|---|
+| batched low vs one task per default helper | 28.6% (lower bound 23.7%) | **35.7% (31.2%)** |
+| batched default vs one task per default helper | 19.6% (15.5%) | 23.5% (19.4%) |
+| batched low vs batched default | 11.2% (6.5%) | 15.9% (11.6%) |
+| one task per helper, large bug fixes, low vs default | 12.6% (9.9%) | 17.9% (15.6%) |
+| one task per helper, implement, low vs default | −5.6% (−11.5%) | 1.4% (−4.3%) |
+| live-effort-seq, with setup | 15.4% | 18.8% |
+| live-effort-confirm, large bug fixes / implement, with setup | −3.2% / 17.3% | 1.6% / 21.3% |
+| setup-live, with setup | 3.6% | 7.3% |
+
+- **Verdict.** The hypothesis holds: the batched saving passes 35% (35.7%), above the 32% disproof line, and every test
+  moved toward its U saving, none the other way. The batched comparison now clears 25% at its 90% lower bound as well.
+  Cache reads fall to 47-71% of each arm's bill.
+- **What changed on this branch.** README table, notes and pilot figures (each matched to its scorecard field; the one-task
+  bug-fix figure is 17.851% unrounded, shown as 17.9%), the skill's section 6, the scorecard test (now 0.357, with a
+  control that the generic 0.1x rate gives the old 0.2858), and the default-multiplier note in `carpool/pricing.py`.
+  Main's README still shows the 0.1x figures; that needs a pull request, which nmayp decides.
+- **Not changed.** The theory paper's worked examples use the generic 0.1x, which is correct for most models. The
+  19:14 comparison with published tools used 28.6%; its conclusion (our test is small and on our own fixtures) stands.

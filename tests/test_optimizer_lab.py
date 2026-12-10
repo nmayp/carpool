@@ -2374,9 +2374,9 @@ def test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_sa
     c = cs.single_session("t", res)["low_vs_default"]
     assert c["U_saving_per_task"] == 0.25                          # 150 against 200 per task
     assert c["U_saving_with_launch"] == round(1 - 350 / 400, 4)   # the 400-token launch write spread over 2 tasks
-    assert c["bill_saving_per_task"] == round(1 - 450 / 700, 4)   # 100 + 5*50 + 0.1*1000 against 100 + 5*100 + 0.1*1000
+    assert c["bill_saving_per_task"] == round(1 - 400 / 650, 4)   # 100 + 5*50 + 0.05*1000 against 100 + 5*100 + 0.05*1000
     # failure control: more cache reads on the low arm leave the U saving alone and turn the bill saving negative
-    res["per_task"] = rows("default", 100, 1000) + rows("low", 50, 4000)
+    res["per_task"] = rows("default", 100, 1000) + rows("low", 50, 8000)
     c = cs.single_session("t", res)["low_vs_default"]
     assert c["U_saving_per_task"] == 0.25 and c["bill_saving_per_task"] < 0
 
@@ -2384,7 +2384,11 @@ def test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_sa
     assert card["live-effort-seq"]["low_vs_default"]["U_saving_per_task"] == 0.4486
     assert card["live-effort-confirm-implement"]["low_vs_default"]["U_saving_with_launch"] == 0.3201
     assert card["live-effort-confirm-bugfix_large"]["low_vs_default"]["U_saving_with_launch"] == 0.1678
-    assert card["seq-sessions-implement"]["low_vs_one_task_default"]["bill_saving"] == 0.2858
+    assert card["seq-sessions-implement"]["low_vs_one_task_default"]["bill_saving"] == 0.357   # Opus 5.5: reads at 0.05x
+    # failure control: pricing reads at the generic 0.1x gives the smaller figure reported before the correction
+    from bench.optimizer_lab.price_weighted import WEIGHTS
+    generic = {t["test"]: t for t in cs.scorecard(w=WEIGHTS, key="base")["tests"]}
+    assert generic["seq-sessions-implement"]["low_vs_one_task_default"]["bill_saving"] == 0.2858
     # failure control: charging the default arm its cold launch write instead of the warm one inflates the saving
     raw = json.loads((cs.RESULTS / "live-effort-confirm-bugfix_large.json").read_text())
     assert cs.single_session("no-warm-swap", raw)["low_vs_default"]["U_saving_with_launch"] > 0.1678

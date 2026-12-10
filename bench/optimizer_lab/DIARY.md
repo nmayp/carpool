@@ -5013,3 +5013,46 @@ a test recomputes every comparison from its sessions).
   Claude Code fixes the issues itself and the plugin changes nothing (plugin test, 0.3%).
 - **Open:** other projects and harder issues, more than six tasks per helper, and the official Docker harness.
 - The PR branch carries every commit of the public tests; its CI passed on Python 3.10, 3.12 and 3.14.
+
+## 2026-12-10 21:17 UTC · started · growth: scoped first screen, two-command install, a reproduction path; baseline recorded before anything is shared
+
+- **Why.** nmayp asked for ownership of growing Carpool by the methods that other developer-tool repositories used
+  (supplied as a research note; its numbers are nmayp's and were not checked here). Product direction is Claude Code
+  first, with the price-weighted bill as the lead claim (AGENTS.md). The repository so far had a general tagline, the
+  plugin install only in a guide, an out-of-date social preview card (an earlier ~80% claim) and no way for a reader to
+  rerun the public test.
+- **Change, repo side only.** README first screen: the scoped result (54.7% lower cost per resolved issue on 12
+  public SWE-bench Verified issues, same fixes, against one subagent per issue), the figure, the plugin-alone caveat
+  (0.3%, within noise), the two plugin commands before the CLI install, and a no-install look (`uvx --from
+  carpool-agents carpool bench`, a mock benchmark with estimated tokens, not a Claude Code number). A guide to rerun
+  the test (`docs/guides/reproduce-public-test.md`, about $9 at list price for two arms) and an issue form for reruns.
+  A new social preview card built from the same results file. Tests tie the figure, card, README first screen and guide
+  to `bench/optimizer_lab/results/public-helper-v2.json` and each command flag to the driver source, with failure
+  controls (`tests/test_growth_assets.py`).
+- **Not done here, on purpose.** Nothing is posted anywhere and no third-party repository is touched: this session has no
+  access to them and no credentials, and posting for nmayp could break a list's contribution rules or read as
+  astroturfing. Releases, version bumps and the PyPI upload are nmayp's call. The social preview must be uploaded by
+  hand (no API).
+- **Baseline, taken 2026-12-10 21:17 UTC from the repository's own API** (`gh api repos/nmayp/carpool` and `/traffic/views`,
+  `/traffic/clones`, `/traffic/popular/referrers`; the traffic window is the last 14 days and runs one to two days
+  behind): stars 2, forks 0, watchers 1, open issues 0. Views 338 (95 unique), clones 606 (195 unique). Clones include
+  CI, mirrors and crawlers, and some views are nmayp's own. Views peaked on 2026-11-27 (146, 54 unique) and again on
+  2026-12-05 (37, 19 unique); the referrer list does not explain the first peak (Hacker News accounts for 11 views in
+  all). Referrers: news.ycombinator.com 11 views (9 unique), github.com 11, reddit.com
+  4, and a few aggregators with 1–3 each. Latest PyPI release 0.3.0 (`carpool-agents`); GitHub releases v0.2.0 and
+  v0.3.0 have empty notes; the plugin manifest still says 0.1.0.
+- **Hypothesis.** A reader who lands on the repository and sees a specific, scoped, reproducible result with a
+  two-command install is more likely to try it, star it or report a rerun than one who sees a general tagline.
+- **What would disprove it, and what would count as signal.** Log, do not interpret, over the 14 days after the first
+  reader-led share: stars and forks; unique visitors and clones with their referrers; issues opened with the
+  replication form by anyone other than nmayp. As a rough yardstick, not a test: if a share brings 100 or more unique
+  visitors and the star count does not move, the first screen is not what limits growth. A single replication report from another person is the strongest signal available from here; a star count alone is
+  not evidence of use.
+- **No causal claim will be made.** Several things change at once (first screen, card, guide), traffic depends on where
+  and when something is shared, and the repositories this method came from had existing audiences and some virality.
+  Nothing here guarantees stars.
+- **Re-check.** Pin the Claude Code version a claim was measured on (2.1.341) and re-run the public test after
+  releases (AGENTS.md). To read the traffic again: `gh api repos/nmayp/carpool/traffic/views` (and `clones`,
+  `popular/referrers`, `popular/paths`); it needs admin access to the repository.
+- **Quality gate.** `pytest -q` passes; `carpool board --check` passes; the privacy scan finds nothing new; every number
+  on the first screen, figure, card and guide equals a field of the results file.

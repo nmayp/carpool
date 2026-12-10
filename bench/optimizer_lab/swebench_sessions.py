@@ -47,6 +47,8 @@ KEEP_ENV_PREFIX = ("ANTHROPIC_", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_
 
 
 PERMISSION = "You may use subagents if that helps."
+FAN_OUT = "Give each issue to its own subagent, one subagent per issue, and check each result."
+HELPER_COMMAND = "/carpool:helper"
 
 
 def prompt_text(repo, rows, permissive=False):
@@ -61,6 +63,20 @@ def prompt_text(repo, rows, permissive=False):
             f"When all are done, reply with one line per issue: the folder and what you changed.")
     parts = [head] + [f"## issue{k}\n\n{r['problem_statement'].strip()}" for k, r in enumerate(rows, 1)]
     return "\n\n".join(parts) + "\n"
+
+
+def arm_prompt(design, arm, repo, rows, permissive=False):
+    """The prompt of one arm. Design "plugin" gives both arms the same prompt. Design "helper" compares the two ways a
+    user can hand related coding tasks to helpers: without the plugin, asking for one subagent per issue (the off arm);
+    with it, passing the same issues to `/carpool:helper` (the on arm). The issue text is the same in both."""
+    text = prompt_text(repo, rows, permissive=permissive)
+    if design == "plugin":
+        return text
+    if design != "helper" or permissive:
+        raise ValueError(f"design {design!r} with permissive={permissive}")
+    if arm == "off":
+        return text.replace("Do not change or add tests. ", f"Do not change or add tests. {FAN_OUT} ", 1)
+    return f"{HELPER_COMMAND} {text}"
 
 
 def plugin_copy(dest: Path, src: Path = ROOT) -> Path:
@@ -336,6 +352,9 @@ def main():
     p.add_argument("--timeout", type=float, default=5400)
     p.add_argument("--claude", default="claude")
     p.add_argument("--prompt", choices=["neutral", "permissive"], default="neutral")
+    p.add_argument("--design", choices=["plugin", "helper"], default="plugin",
+                   help="plugin: same prompt, plugin off or on; helper: one subagent per issue (no plugin) against "
+                        "/carpool:helper (plugin)")
     p.add_argument("--out", type=Path)
     a = p.parse_args()
     if a.command == "run":
@@ -344,8 +363,9 @@ def main():
         mirror = sg.ensure_mirror(a.work, repo, [r["base_commit"] for r in rows])
         venv_bin = sg.ensure_venv(a.work, repo, version).parent
         plugin = plugin_copy(a.work / "plugin")
-        prompt, jobs = prompt_text(repo, rows, permissive=a.prompt == "permissive"), []
+        jobs = []
         for arm in a.arms:
+            prompt = arm_prompt(a.design, arm, repo, rows, permissive=a.prompt == "permissive")
             cwd, run = prepare(a.work, a.batch, arm, a.index, rows, mirror)
             env = child_env(run / "config", venv_bin)
             jobs.append(launch(cwd, run, command(a.claude.split(), arm, plugin, a.budget), prompt, env, a.timeout))

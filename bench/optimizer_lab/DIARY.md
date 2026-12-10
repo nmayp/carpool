@@ -4804,3 +4804,24 @@ the comparison from the stored sessions.
   writes (checked: 0 one-hour write tokens in their 108 transcripts), so their 1.25x pricing stands.
 - **Cost of the whole public test.** $4.78 at list price: full run $4.21, the two pilots $0.28 and $0.29, and the API
   check $0.0015.
+
+## 2026-12-10 10:18 UTC · started · public-helper-schedule: the shared-helper comparison, replicated on public issues
+
+- **Why.** The README's lead number, 35.7%, compares one low-effort helper for six tasks with one default helper per
+  task, on this project's fixtures. AGENTS.md asks for a paired public test before promoting a number. The plugin test
+  above could not give one, because default sessions never fan out. This test sets up the comparison directly. Both
+  arms get the same 12 issues and the same issue text. Without the plugin, the prompt asks for one subagent per issue.
+  With the plugin, the same text is passed to `/carpool:helper`. That compares what a user does today to delegate
+  related issues with what Carpool offers in its place.
+- **Arms.** off: neutral prompt plus "Give each issue to its own subagent, one subagent per issue, and check each
+  result." (no plugin). on: "/carpool:helper " + the neutral prompt (plugin loaded). Same model, CLI, environment and
+  grading as the plugin test (`swebench_sessions run --design helper`; a test checks that the prompts differ only in
+  that way).
+- **Hypothesis.** The on arm costs at least 25% less per resolved issue than the off arm and resolves no fewer. Expected
+  from the fixtures: about 24–36% lower, since each extra helper pays its own cold context.
+- **Gate.** The plugin test's four conditions, unchanged: resolved within 2 of 48, no issue lost from 3 or 4 of 4 to 1 or
+  0 of 4, saving of at least 25%, 90% lower bound of at least 25%. Bill as before (each write at its lifetime's rate).
+- **Pilot first.** One pair on the first three sympy issues. **Stop and re-plan if** the off arm launches fewer helpers
+  than issues, the on arm does not use one helper with SendMessage, or an issue costs more than $2. Nothing is claimed
+  from the pilot.
+- **Cost (estimate).** $0.5–1 per session, so about $10–15 for the full run.

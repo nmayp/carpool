@@ -6,6 +6,8 @@ import subprocess
 import sys
 import textwrap
 
+import pytest
+
 from bench.optimizer_lab import swebench_grade as sg
 from bench.optimizer_lab import swebench_sessions as ss
 from bench.optimizer_lab.price_weighted import OPUS_5_5
@@ -86,6 +88,19 @@ def test_prompt_is_neutral_and_still_triggers_the_prompt_hook():
     permissive = ss.prompt_text("sympy/sympy", rows, permissive=True)
     assert permissive.replace(ss.PERMISSION + " ", "", 1) == text and ss.PERMISSION in permissive
     assert prompt_hint.decide(permissive)[0] == "permission"
+
+
+def test_helper_design_differs_only_by_how_the_issues_are_handed_out():
+    rows = [{"problem_statement": "First issue."}, {"problem_statement": "Second issue."}, {"problem_statement": "Third."}]
+    neutral = ss.prompt_text("django/django", rows)
+    assert ss.arm_prompt("plugin", "off", "django/django", rows) == ss.arm_prompt("plugin", "on", "django/django", rows)
+    fan, helper = (ss.arm_prompt("helper", arm, "django/django", rows) for arm in ("off", "on"))
+    assert fan.replace(ss.FAN_OUT + " ", "", 1) == neutral and ss.FAN_OUT in fan
+    assert helper == f"/carpool:helper {neutral}"
+    # Without the plugin the fan-out arm has no hook; with one, the hook would read the request and stay silent.
+    assert prompt_hint.decide(fan)[0] == "request"
+    with pytest.raises(ValueError):
+        ss.arm_prompt("helper", "off", "django/django", rows, permissive=True)
 
 
 def test_arms_differ_only_by_the_plugin_dir_and_the_child_gets_no_session_variables(tmp_path):

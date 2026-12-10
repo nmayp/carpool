@@ -7,8 +7,9 @@ Price file (JSON), USD per million tokens:
                              "cache_read": 0.2, "cache_write": 2.5, "batch_discount": 0.5}},
      "source": "where these numbers came from, and when"}
 
-`cache_read` and `cache_write` default to 0.1x and 1.25x `input` (Anthropic's multipliers for 5-minute
-cache writes; other providers differ: set them). `batch_discount` is the share taken off for asynchronous
+`cache_read` and `cache_write` default to 0.1x and 1.25x `input` (Anthropic's standard multipliers for 5-minute
+cache writes; Claude Opus 5.5 and Sonnet 5.5 read at 0.05x and some newer models at 0.025x, and other providers
+differ: set them). `batch_discount` is the share taken off for asynchronous
 batch APIs (0.5 = half price).
 """
 from __future__ import annotations

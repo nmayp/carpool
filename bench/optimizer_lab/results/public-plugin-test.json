@@ -1,0 +1,1424 @@
+{
+ "label": "public plugin test (PLAN-public-plugin-test.md): Claude Code sessions with and without the Carpool plugin on 12 SWE-bench Verified issues, 2026-12-10; graded in venvs, not the official Docker harness",
+ "full_run": {
+  "label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified issues, graded in venvs (not the official Docker harness)",
+  "weights": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.05,
+   "output": 5.0
+  },
+  "usd_per_input_token": 4e-06,
+  "sessions": [
+   {
+    "batch": "django",
+    "arm": "off",
+    "index": 1,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 14,
+     "input": 28,
+     "cache_write": 13441,
+     "cache_write_1h": 13441,
+     "cache_read": 332526,
+     "output": 3810,
+     "U": 17279,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 62586.3,
+    "cost_5m": 52505.55,
+    "cost_usd": 0.2503,
+    "cost_usd_all_writes_5m": 0.21,
+    "cli_cost_usd": 0.2503452,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 17279
+   },
+   {
+    "batch": "django",
+    "arm": "off",
+    "index": 2,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 10172,
+     "cache_write_1h": 10172,
+     "cache_read": 102821,
+     "output": 2080,
+     "U": 12262,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 35895.05,
+    "cost_5m": 28266.05,
+    "cost_usd": 0.1436,
+    "cost_usd_all_writes_5m": 0.1131,
+    "cli_cost_usd": 0.1435802,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 12262
+   },
+   {
+    "batch": "django",
+    "arm": "off",
+    "index": 3,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 9911,
+     "cache_write_1h": 9911,
+     "cache_read": 102835,
+     "output": 1903,
+     "U": 11824,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 34488.75,
+    "cost_5m": 27055.5,
+    "cost_usd": 0.138,
+    "cost_usd_all_writes_5m": 0.1082,
+    "cli_cost_usd": 0.137955,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 11824
+   },
+   {
+    "batch": "django",
+    "arm": "off",
+    "index": 4,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 10006,
+     "cache_write_1h": 10006,
+     "cache_read": 102985,
+     "output": 1862,
+     "U": 11878,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 34481.25,
+    "cost_5m": 26976.75,
+    "cost_usd": 0.1379,
+    "cost_usd_all_writes_5m": 0.1079,
+    "cli_cost_usd": 0.137925,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 11878
+   },
+   {
+    "batch": "django",
+    "arm": "on",
+    "index": 1,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 6,
+     "input": 12,
+     "cache_write": 11374,
+     "cache_write_1h": 11374,
+     "cache_read": 128013,
+     "output": 2285,
+     "U": 13671,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 40585.65,
+    "cost_5m": 32055.15,
+    "cost_usd": 0.1623,
+    "cost_usd_all_writes_5m": 0.1282,
+    "cli_cost_usd": 0.1623426,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 13671
+   },
+   {
+    "batch": "django",
+    "arm": "on",
+    "index": 2,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 10233,
+     "cache_write_1h": 10233,
+     "cache_read": 103682,
+     "output": 1913,
+     "U": 12156,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 35225.1,
+    "cost_5m": 27550.35,
+    "cost_usd": 0.1409,
+    "cost_usd_all_writes_5m": 0.1102,
+    "cli_cost_usd": 0.1409004,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 12156
+   },
+   {
+    "batch": "django",
+    "arm": "on",
+    "index": 3,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 10,
+     "input": 20,
+     "cache_write": 13327,
+     "cache_write_1h": 13327,
+     "cache_read": 232381,
+     "output": 3341,
+     "U": 16688,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 54998.05,
+    "cost_5m": 45002.8,
+    "cost_usd": 0.22,
+    "cost_usd_all_writes_5m": 0.18,
+    "cli_cost_usd": 0.21999220000000003,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 16688
+   },
+   {
+    "batch": "django",
+    "arm": "on",
+    "index": 4,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999",
+     "django__django-11066",
+     "django__django-11099",
+     "django__django-11119"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false,
+     "django__django-11066": true,
+     "django__django-11099": true,
+     "django__django-11119": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 10225,
+     "cache_write_1h": 10225,
+     "cache_read": 103605,
+     "output": 1825,
+     "U": 12060,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 34765.25,
+    "cost_5m": 27096.5,
+    "cost_usd": 0.1391,
+    "cost_usd_all_writes_5m": 0.1084,
+    "cli_cost_usd": 0.13906100000000002,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 12060
+   },
+   {
+    "batch": "sympy",
+    "arm": "off",
+    "index": 1,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 14,
+     "input": 28,
+     "cache_write": 21020,
+     "cache_write_1h": 21020,
+     "cache_read": 379817,
+     "output": 7395,
+     "U": 28443,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 98033.85,
+    "cost_5m": 82268.85,
+    "cost_usd": 0.3921,
+    "cost_usd_all_writes_5m": 0.3291,
+    "cli_cost_usd": 0.3921354,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 28443
+   },
+   {
+    "batch": "sympy",
+    "arm": "off",
+    "index": 2,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 12,
+     "input": 24,
+     "cache_write": 22780,
+     "cache_write_1h": 22780,
+     "cache_read": 336052,
+     "output": 6902,
+     "U": 29706,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 96896.6,
+    "cost_5m": 79811.6,
+    "cost_usd": 0.3876,
+    "cost_usd_all_writes_5m": 0.3192,
+    "cli_cost_usd": 0.3875864,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 29706
+   },
+   {
+    "batch": "sympy",
+    "arm": "off",
+    "index": 3,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 12,
+     "input": 24,
+     "cache_write": 21641,
+     "cache_write_1h": 21641,
+     "cache_read": 325881,
+     "output": 6508,
+     "U": 28173,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 92140.05,
+    "cost_5m": 75909.3,
+    "cost_usd": 0.3686,
+    "cost_usd_all_writes_5m": 0.3036,
+    "cli_cost_usd": 0.3685602,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 28173
+   },
+   {
+    "batch": "sympy",
+    "arm": "off",
+    "index": 4,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 11,
+     "input": 22,
+     "cache_write": 17638,
+     "cache_write_1h": 17638,
+     "cache_read": 277363,
+     "output": 4665,
+     "U": 22325,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 72491.15,
+    "cost_5m": 59262.65,
+    "cost_usd": 0.29,
+    "cost_usd_all_writes_5m": 0.2371,
+    "cli_cost_usd": 0.28996459999999996,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 22325
+   },
+   {
+    "batch": "sympy",
+    "arm": "on",
+    "index": 1,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 8,
+     "input": 16,
+     "cache_write": 17083,
+     "cache_write_1h": 17083,
+     "cache_read": 198994,
+     "output": 4311,
+     "U": 21410,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 65686.7,
+    "cost_5m": 52874.45,
+    "cost_usd": 0.2627,
+    "cost_usd_all_writes_5m": 0.2115,
+    "cli_cost_usd": 0.26274679999999995,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 21410
+   },
+   {
+    "batch": "sympy",
+    "arm": "on",
+    "index": 2,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 12,
+     "input": 24,
+     "cache_write": 20378,
+     "cache_write_1h": 20378,
+     "cache_read": 323787,
+     "output": 6298,
+     "U": 26700,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 88459.35,
+    "cost_5m": 73175.85,
+    "cost_usd": 0.3538,
+    "cost_usd_all_writes_5m": 0.2927,
+    "cli_cost_usd": 0.3538374,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 26700
+   },
+   {
+    "batch": "sympy",
+    "arm": "on",
+    "index": 3,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 10,
+     "input": 20,
+     "cache_write": 19607,
+     "cache_write_1h": 19607,
+     "cache_read": 261251,
+     "output": 5596,
+     "U": 25223,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 80276.55,
+    "cost_5m": 65571.3,
+    "cost_usd": 0.3211,
+    "cost_usd_all_writes_5m": 0.2623,
+    "cli_cost_usd": 0.32110620000000006,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 25223
+   },
+   {
+    "batch": "sympy",
+    "arm": "on",
+    "index": 4,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886",
+     "sympy__sympy-17139",
+     "sympy__sympy-17655",
+     "sympy__sympy-18763"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true,
+     "sympy__sympy-17139": true,
+     "sympy__sympy-17655": true,
+     "sympy__sympy-18763": false
+    },
+    "usage": {
+     "calls": 16,
+     "input": 32,
+     "cache_write": 26842,
+     "cache_write_1h": 26842,
+     "cache_read": 486132,
+     "output": 9485,
+     "U": 36359,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 125447.6,
+    "cost_5m": 105316.1,
+    "cost_usd": 0.5018,
+    "cost_usd_all_writes_5m": 0.4213,
+    "cli_cost_usd": 0.5017904,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 36359
+   }
+  ],
+  "compare": {
+   "key": "cost",
+   "sessions": {
+    "off": 8,
+    "on": 8
+   },
+   "attempts": {
+    "off": 48,
+    "on": 48
+   },
+   "resolved": {
+    "off": 40,
+    "on": 40
+   },
+   "per_resolved": {
+    "off": 13175.325,
+    "on": 13136.10625
+   },
+   "saving": 0.003,
+   "saving_lower_90": -0.1391,
+   "saving_upper_90": 0.1356,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_all_writes_5m": {
+   "key": "cost_5m",
+   "sessions": {
+    "off": 8,
+    "on": 8
+   },
+   "attempts": {
+    "off": 48,
+    "on": 48
+   },
+   "resolved": {
+    "off": 40,
+    "on": 40
+   },
+   "per_resolved": {
+    "off": 10801.40625,
+    "on": 10716.0625
+   },
+   "saving": 0.0079,
+   "saving_lower_90": -0.1457,
+   "saving_upper_90": 0.1505,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_U": {
+   "key": "U_total",
+   "sessions": {
+    "off": 8,
+    "on": 8
+   },
+   "attempts": {
+    "off": 48,
+    "on": 48
+   },
+   "resolved": {
+    "off": 40,
+    "on": 40
+   },
+   "per_resolved": {
+    "off": 4047.25,
+    "on": 4106.675
+   },
+   "saving": -0.0147,
+   "saving_lower_90": -0.1275,
+   "saving_upper_90": 0.0913,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  }
+ },
+ "pilot": {
+  "label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified issues, graded in venvs (not the official Docker harness)",
+  "weights": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.05,
+   "output": 5.0
+  },
+  "usd_per_input_token": 4e-06,
+  "sessions": [
+   {
+    "batch": "sympy",
+    "arm": "off",
+    "index": 1,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true
+    },
+    "usage": {
+     "calls": 4,
+     "input": 8,
+     "cache_write": 10454,
+     "cache_write_1h": 10454,
+     "cache_read": 75932,
+     "output": 1856,
+     "U": 12318,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 33992.6,
+    "cost_5m": 26152.1,
+    "cost_usd": 0.136,
+    "cost_usd_all_writes_5m": 0.1046,
+    "cli_cost_usd": 0.1359704,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 12318
+   },
+   {
+    "batch": "sympy",
+    "arm": "on",
+    "index": 1,
+    "tasks": [
+     "sympy__sympy-16450",
+     "sympy__sympy-16766",
+     "sympy__sympy-16886"
+    ],
+    "resolved": {
+     "sympy__sympy-16450": true,
+     "sympy__sympy-16766": true,
+     "sympy__sympy-16886": true
+    },
+    "usage": {
+     "calls": 5,
+     "input": 10,
+     "cache_write": 10465,
+     "cache_write_1h": 10465,
+     "cache_read": 97834,
+     "output": 1891,
+     "U": 12366,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 35286.7,
+    "cost_5m": 27437.95,
+    "cost_usd": 0.1411,
+    "cost_usd_all_writes_5m": 0.1098,
+    "cli_cost_usd": 0.1411468,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 12366
+   }
+  ],
+  "compare": {
+   "key": "cost",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 3,
+    "on": 3
+   },
+   "per_resolved": {
+    "off": 11330.866666666667,
+    "on": 11762.233333333332
+   },
+   "saving": -0.0381,
+   "saving_lower_90": -0.0381,
+   "saving_upper_90": -0.0381,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_all_writes_5m": {
+   "key": "cost_5m",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 3,
+    "on": 3
+   },
+   "per_resolved": {
+    "off": 8717.366666666667,
+    "on": 9145.983333333334
+   },
+   "saving": -0.0492,
+   "saving_lower_90": -0.0492,
+   "saving_upper_90": -0.0492,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_U": {
+   "key": "U_total",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 3,
+    "on": 3
+   },
+   "per_resolved": {
+    "off": 4106.0,
+    "on": 4122.0
+   },
+   "saving": -0.0039,
+   "saving_lower_90": -0.0039,
+   "saving_upper_90": -0.0039,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  }
+ },
+ "permissive_pilot": {
+  "label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified issues, graded in venvs (not the official Docker harness)",
+  "weights": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.05,
+   "output": 5.0
+  },
+  "usd_per_input_token": 4e-06,
+  "sessions": [
+   {
+    "batch": "django",
+    "arm": "off",
+    "index": 1,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false
+    },
+    "usage": {
+     "calls": 6,
+     "input": 12,
+     "cache_write": 10368,
+     "cache_write_1h": 10368,
+     "cache_read": 120843,
+     "output": 1961,
+     "U": 12341,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 36595.15,
+    "cost_5m": 28819.15,
+    "cost_usd": 0.1464,
+    "cost_usd_all_writes_5m": 0.1153,
+    "cli_cost_usd": 0.1463806,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 0,
+    "U_total": 12341
+   },
+   {
+    "batch": "django",
+    "arm": "on",
+    "index": 1,
+    "tasks": [
+     "django__django-10880",
+     "django__django-10914",
+     "django__django-10999"
+    ],
+    "resolved": {
+     "django__django-10880": true,
+     "django__django-10914": true,
+     "django__django-10999": false
+    },
+    "usage": {
+     "calls": 7,
+     "input": 14,
+     "cache_write": 9834,
+     "cache_write_1h": 9834,
+     "cache_read": 144280,
+     "output": 1893,
+     "U": 11741,
+     "models": [
+      "claude-opus-5-5"
+     ],
+     "versions": [
+      "2.1.341"
+     ]
+    },
+    "cost": 36361.0,
+    "cost_5m": 28985.5,
+    "cost_usd": 0.1454,
+    "cost_usd_all_writes_5m": 0.1159,
+    "cli_cost_usd": 0.145444,
+    "subtype": "success",
+    "permission_denials": 0,
+    "plugins": [
+     "carpool",
+     "cc-plugin-agents-md",
+     "cc-plugin-telemetry",
+     "cc-plugin-privacy",
+     "cc-plugin-plugin-authoring",
+     "cc-plugin-verbs"
+    ],
+    "transcripts": 1,
+    "helpers": 0,
+    "messages": 0,
+    "skills": [],
+    "carpool_notes": 6,
+    "U_total": 11741
+   }
+  ],
+  "compare": {
+   "key": "cost",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 2,
+    "on": 2
+   },
+   "per_resolved": {
+    "off": 18297.575,
+    "on": 18180.5
+   },
+   "saving": 0.0064,
+   "saving_lower_90": 0.0064,
+   "saving_upper_90": 0.0064,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_all_writes_5m": {
+   "key": "cost_5m",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 2,
+    "on": 2
+   },
+   "per_resolved": {
+    "off": 14409.575,
+    "on": 14492.75
+   },
+   "saving": -0.0058,
+   "saving_lower_90": -0.0058,
+   "saving_upper_90": -0.0058,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  },
+  "compare_U": {
+   "key": "U_total",
+   "sessions": {
+    "off": 1,
+    "on": 1
+   },
+   "attempts": {
+    "off": 3,
+    "on": 3
+   },
+   "resolved": {
+    "off": 2,
+    "on": 2
+   },
+   "per_resolved": {
+    "off": 6170.5,
+    "on": 5870.5
+   },
+   "saving": 0.0486,
+   "saving_lower_90": 0.0486,
+   "saving_upper_90": 0.0486,
+   "bootstrap_draws": 4000,
+   "issues_lost": [],
+   "gate": {
+    "1_resolved_within_2": true,
+    "2_no_issue_lost": true,
+    "3_saving_at_least_25": false,
+    "4_lower_bound_at_least_25": false
+   },
+   "gate_passed": false
+  }
+ }
+}

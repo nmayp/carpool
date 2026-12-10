@@ -1,0 +1,369 @@
+{
+ "label": "live Claude Code measurements on nmayp's subscription, re-scored from saved aggregates",
+ "weights": {
+  "input": 1.0,
+  "cache_write": 1.25,
+  "cache_read": 0.05,
+  "output": 5.0
+ },
+ "priced_block": "opus_5_5",
+ "tests": [
+  {
+   "test": "live-effort-seq",
+   "family": "large bug fix",
+   "design": "one subagent per arm, 6 tasks in sequence",
+   "evidence": "bench/optimizer_lab/results/live-effort-seq.json",
+   "verdict": "exploratory: one session per arm, no gate",
+   "arms": {
+    "default": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 12030,
+     "U_per_accepted_task": 3854.2,
+     "U_per_accepted_with_launch": 5859.2,
+     "bill_per_accepted_task": 19218.7,
+     "bill_per_accepted_with_launch": 21725.0,
+     "cache_read_share_of_bill": 0.6112
+    },
+    "low": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 12029,
+     "U_per_accepted_task": 2125.2,
+     "U_per_accepted_with_launch": 4130.0,
+     "bill_per_accepted_task": 15140.3,
+     "bill_per_accepted_with_launch": 17646.3,
+     "cache_read_share_of_bill": 0.7045
+    }
+   },
+   "low_vs_default": {
+    "U_saving_per_task": 0.4486,
+    "U_saving_with_launch": 0.2951,
+    "bill_saving_per_task": 0.2122,
+    "bill_saving_with_launch": 0.1877,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "live-effort-confirm-bugfix_large",
+   "family": "large bug fix",
+   "design": "one subagent per arm, 6 tasks in sequence",
+   "evidence": "bench/optimizer_lab/results/live-effort-confirm-bugfix_large.json",
+   "verdict": "fails: 16.8% with the launch write is under 25%",
+   "arms": {
+    "default": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 11975,
+     "U_per_accepted_task": 2787.5,
+     "U_per_accepted_with_launch": 4783.3,
+     "bill_per_accepted_task": 15715.9,
+     "bill_per_accepted_with_launch": 18210.7,
+     "cache_read_share_of_bill": 0.6204
+    },
+    "repeat": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 11975,
+     "U_per_accepted_task": 2824.8,
+     "U_per_accepted_with_launch": 4820.7,
+     "bill_per_accepted_task": 16814.3,
+     "bill_per_accepted_with_launch": 19309.1,
+     "cache_read_share_of_bill": 0.6323
+    },
+    "low": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 11972,
+     "U_per_accepted_task": 1985.5,
+     "U_per_accepted_with_launch": 3980.8,
+     "bill_per_accepted_task": 15421.7,
+     "bill_per_accepted_with_launch": 17915.9,
+     "cache_read_share_of_bill": 0.709
+    }
+   },
+   "repeat_vs_default": {
+    "U_saving_per_task": -0.0134,
+    "U_saving_with_launch": -0.0078,
+    "bill_saving_per_task": -0.0699,
+    "bill_saving_with_launch": -0.0603,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "U_saving_per_task": 0.2877,
+    "U_saving_with_launch": 0.1678,
+    "bill_saving_per_task": 0.0187,
+    "bill_saving_with_launch": 0.0162,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "live-effort-confirm-implement",
+   "family": "implement",
+   "design": "one subagent per arm, 6 tasks in sequence",
+   "evidence": "bench/optimizer_lab/results/live-effort-confirm-implement.json",
+   "verdict": "passes at pilot scale: 32.0% with the launch write, null spread 1.8%",
+   "arms": {
+    "default": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 12012,
+     "U_per_accepted_task": 5808.3,
+     "U_per_accepted_with_launch": 7810.3,
+     "bill_per_accepted_task": 22079.7,
+     "bill_per_accepted_with_launch": 24582.2,
+     "cache_read_share_of_bill": 0.4864
+    },
+    "repeat": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 12006,
+     "U_per_accepted_task": 5672.0,
+     "U_per_accepted_with_launch": 7673.0,
+     "bill_per_accepted_task": 21961.9,
+     "bill_per_accepted_with_launch": 24463.2,
+     "cache_read_share_of_bill": 0.4812
+    },
+    "low": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 12009,
+     "U_per_accepted_task": 3308.8,
+     "U_per_accepted_with_launch": 5310.3,
+     "bill_per_accepted_task": 16851.5,
+     "bill_per_accepted_with_launch": 19353.4,
+     "cache_read_share_of_bill": 0.5855
+    }
+   },
+   "repeat_vs_default": {
+    "U_saving_per_task": 0.0235,
+    "U_saving_with_launch": 0.0176,
+    "bill_saving_per_task": 0.0053,
+    "bill_saving_with_launch": 0.0048,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "U_saving_per_task": 0.4303,
+    "U_saving_with_launch": 0.3201,
+    "bill_saving_per_task": 0.2368,
+    "bill_saving_with_launch": 0.2127,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "setup-live",
+   "family": "large bug fix",
+   "design": "one subagent per arm, 6 tasks in sequence",
+   "evidence": "bench/optimizer_lab/results/setup-live.json",
+   "verdict": "no claim: the default repeat cost 26% more than default",
+   "arms": {
+    "default": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 171,
+     "U_per_accepted_task": 2987.8,
+     "U_per_accepted_with_launch": 3016.3,
+     "bill_per_accepted_task": 17224.4,
+     "bill_per_accepted_with_launch": 17260.1,
+     "cache_read_share_of_bill": 0.6422
+    },
+    "repeat": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 336,
+     "U_per_accepted_task": 3744.8,
+     "U_per_accepted_with_launch": 3800.8,
+     "bill_per_accepted_task": 18969.0,
+     "bill_per_accepted_with_launch": 19039.0,
+     "cache_read_share_of_bill": 0.5932
+    },
+    "low": {
+     "tasks": 6,
+     "accepted": 6,
+     "launch_write": 54,
+     "U_per_accepted_task": 2276.5,
+     "U_per_accepted_with_launch": 2285.5,
+     "bill_per_accepted_task": 15981.2,
+     "bill_per_accepted_with_launch": 15992.4,
+     "cache_read_share_of_bill": 0.7084
+    }
+   },
+   "repeat_vs_default": {
+    "U_saving_per_task": -0.2534,
+    "U_saving_with_launch": -0.2601,
+    "bill_saving_per_task": -0.1013,
+    "bill_saving_with_launch": -0.1031,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "U_saving_per_task": 0.2381,
+    "U_saving_with_launch": 0.2423,
+    "bill_saving_per_task": 0.0722,
+    "bill_saving_with_launch": 0.0734,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "one-task-sessions",
+   "family": "large bug fix",
+   "design": "one task per subagent, 4 runs per arm per task",
+   "evidence": "bench/optimizer_lab/results/one-task-sessions.json",
+   "verdict": "passes: 24 runs per arm, lower bound 34.3%",
+   "arms": {
+    "default": {
+     "runs": 24,
+     "accepted": 24
+    },
+    "low": {
+     "runs": 24,
+     "accepted": 24
+    }
+   },
+   "read_share_of_bill": {
+    "default": 0.5608,
+    "low": 0.6612
+   },
+   "low_vs_default": {
+    "U_saving": 0.3584,
+    "U_saving_lower_90": 0.3431,
+    "bill_saving": 0.1785,
+    "bill_saving_lower_90": 0.1562,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "one-task-implement",
+   "family": "implement",
+   "design": "one task per subagent, 4 runs per arm per task",
+   "evidence": "bench/optimizer_lab/results/one-task-implement.json",
+   "verdict": "fails: 13.1%, lower bound 8.5%",
+   "arms": {
+    "default": {
+     "runs": 24,
+     "accepted": 24
+    },
+    "low": {
+     "runs": 24,
+     "accepted": 24
+    }
+   },
+   "read_share_of_bill": {
+    "default": 0.4677,
+    "low": 0.5723
+   },
+   "low_vs_default": {
+    "U_saving": 0.1314,
+    "U_saving_lower_90": 0.0854,
+    "bill_saving": 0.014,
+    "bill_saving_lower_90": -0.0431,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "seq-sessions-implement",
+   "family": "implement",
+   "design": "6 tasks per subagent, 4 sessions per arm, against one task per subagent",
+   "evidence": "bench/optimizer_lab/results/seq-sessions-implement.json",
+   "verdict": "passes: 24/24 per arm, 0 regressions, U lower bound 57.5%",
+   "arms": {
+    "default": {
+     "sessions": 4,
+     "accepted": 24
+    },
+    "low": {
+     "sessions": 4,
+     "accepted": 24
+    }
+   },
+   "read_share_of_bill": {
+    "default": 0.5431,
+    "low": 0.6301
+   },
+   "low_vs_one_task_default": {
+    "U_saving": 0.6039,
+    "U_saving_lower_90": 0.5748,
+    "bill_saving": 0.357,
+    "bill_saving_lower_90": 0.3116,
+    "regressions": []
+   },
+   "default_vs_one_task_default": {
+    "U_saving": 0.406,
+    "U_saving_lower_90": 0.3631,
+    "bill_saving": 0.235,
+    "bill_saving_lower_90": 0.1938,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "U_saving": 0.3331,
+    "U_saving_lower_90": 0.2829,
+    "bill_saving": 0.1594,
+    "bill_saving_lower_90": 0.1163,
+    "regressions": []
+   },
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "live-effort-pilot",
+   "family": "small bug fix",
+   "verdict": "paused after 6 of 48 runs to re-plan; no comparison",
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "test": "seq-sessions-bugfix_large3",
+   "family": "large bug fix",
+   "verdict": "stopped by nmayp after task 1 of 6; no comparison",
+   "claude_code_versions": [
+    "2.1.340"
+   ],
+   "models": [
+    "claude-opus-5-5"
+   ]
+  }
+ ]
+}

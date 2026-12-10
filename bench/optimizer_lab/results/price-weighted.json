@@ -18,6 +18,12 @@
    "cache_write": 1.25,
    "cache_read": 0.1,
    "output": 4.0
+  },
+  "opus_5_5": {
+   "input": 1.0,
+   "cache_write": 1.25,
+   "cache_read": 0.05,
+   "output": 5.0
   }
  },
  "one_task": {
@@ -40,6 +46,11 @@
     "saving": 0.1195,
     "saving_lower_90": 0.093,
     "regressions": []
+   },
+   "opus_5_5": {
+    "saving": 0.1785,
+    "saving_lower_90": 0.1562,
+    "regressions": []
    }
   },
   "one-task-implement": {
@@ -60,6 +71,11 @@
    "output_4": {
     "saving": -0.0698,
     "saving_lower_90": -0.1276,
+    "regressions": []
+   },
+   "opus_5_5": {
+    "saving": 0.014,
+    "saving_lower_90": -0.0431,
     "regressions": []
    }
   }
@@ -192,6 +208,23 @@
    "low_vs_default": {
     "saving": 0.1063,
     "saving_lower_90": 0.0584,
+    "regressions": []
+   }
+  },
+  "opus_5_5": {
+   "low_vs_one_task_default": {
+    "saving": 0.357,
+    "saving_lower_90": 0.3116,
+    "regressions": []
+   },
+   "default_vs_one_task_default": {
+    "saving": 0.235,
+    "saving_lower_90": 0.1938,
+    "regressions": []
+   },
+   "low_vs_default": {
+    "saving": 0.1594,
+    "saving_lower_90": 0.1163,
     "regressions": []
    }
   }

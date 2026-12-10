@@ -4440,3 +4440,439 @@ change. Plan: merge `main` into this work, resolve the one conflict (`README.md`
 nmayp/carpool as commits by topic, authored by nmayp, with tests in the commit that adds what they need.
 `docs/reference/PAPER.md` said the theory paper "adds the Claude Code measurements"; it no longer has any, so the line
 now points to the research diary.
+
+## 2026-12-09 22:10 UTC · result · release-prep: the pull request is open in nmayp/carpool
+
+nmayp/carpool pull request 13 (https://github.com/nmayp/carpool/pull/13), branch `optimizer-lab-research`, sits on
+`main` at `956d9f8` (after pull request 12) as 8 commits by nmayp. It changes 381 files: 368 added, 13 changed, none
+removed. In order: CI collection and test dependencies, "we" in the study notes, lab fixtures, lab harness and tests, lab
+results, this diary with `AGENTS.md` and the research skills, the theory paper, and the README. pytest at each commit gave
+356, 356, 356, 454, 454, 454, 454 and 454 passed (4 skipped each). The CI replay on the last commit passed on 3.10, 3.12 and
+3.14 (453 passed, 5 skipped). The final tree equals this branch. The README's Claude Code numbers now link to
+`seq-sessions-implement.json`, `one-task-sessions.json` and `price-weighted.json`, and each matches a named saving
+field there. The mistaken draft in the private repository is closed.
+
+## 2026-12-09 22:16 UTC · started · paper-front: images on the paper's first page, a screenshot of it in the README, one PDF removed
+
+nmayp asked for three changes, for the open carpool pull request.
+- The theory paper's first page gets two images and no new text: nmayp's GitHub avatar (`docs/paper/images/avatar.png`,
+  identical to the current avatar) and the Claude mark with a mustache, drawn in TikZ as in the paper's first version.
+- A screenshot of that first page goes into the README's theory section.
+- `docs/reference/carpool-theory.pdf` (the two-page technical note) is removed, together with the README link to it.
+
+**Done when** the PDF builds with no Type 3 fonts, page 1 shows only the title, subtitle, byline and the two images, and
+the PNG in the README is a render of that page. pytest and `carpool board --check` must still pass, and no link may
+point to the removed file.
+
+## 2026-12-09 22:20 UTC · started · claude-code-scorecard: every live Claude Code test on one billed basis, and a README built around it
+
+nmayp asked for three things. The byline should read "nmayp and Sam Claude": the earlier request was only that the
+paper must not say Claude alone did the work. The README should be built around Claude Code. And it should show every
+Claude Code test with its fair values.
+- **Hypothesis.** The earlier single-session tests (live-effort-seq, live-effort-confirm, setup-live) lose most of their
+  U saving once cache reads are priced, as the one-task runs did. Only batching keeps a billed saving above 25%.
+- **Disproved if** any low-effort-only arm keeps a billed saving of 25% or more.
+- **Method.** `price_weighted.py` gets a third input kind, single-session sequential runs, scored per task from the saved
+  per-task rows (input, cache write, cache read, output), with the same weights (1, 1.25, 0.1, 5). The launch's fixed
+  write is priced at 1.25. Its cache reads are not stored, so they are left out, and that is stated. These designs have
+  one session per arm, so no bootstrap bound is claimed for them (session-power showed they cannot meet the rule).
+- **Pinning.** The Claude Code version and model of every live run are read from the saved transcripts (aggregates only).
+- **Output.** `results/claude-code-scorecard.json`.
+
+## 2026-12-10 00:06 UTC · result · paper-front: done
+
+All three changes are in commit `d3e82be` and `2ac7db4`. The check was cut short by a usage limit, so it was repeated now.
+- `docs/paper/carpool-theory.pdf` builds to 11 pages with no Type 3 fonts. The text on page 1 is the title, the subtitle
+  and the byline "Done by nmayp and Sam Claude"; the two images (the avatar and the mustached Claude mark) carry no
+  caption.
+- `docs/assets/theory-first-page.png` is a 120 dpi render of that page (1024 x 1324). The README's theory section shows it
+  and links it to the PDF.
+- `docs/reference/carpool-theory.pdf` is gone, and no file outside this diary links to it.
+- On the working tree (which also holds the scorecard test below): pytest 455 passed, 4 skipped; `carpool board --check`
+  exits 0.
+
+## 2026-12-10 00:07 UTC · result · claude-code-scorecard: the hypothesis holds; batching is the only billed saving above 25%, and its lower bound is not
+
+`bench/optimizer_lab/claude_code_scorecard.py` writes `results/claude-code-scorecard.json`. It reads the saved results
+and `price-weighted.json`, and imports the weights from `price_weighted.py`. That is a change from the plan, which put a
+third input kind into `price_weighted.py` itself; the scoring is the same.
+
+Billed saving of low effort against default effort (cache reads priced at 0.1), and the U saving for comparison:
+
+| test | design | bill, per task | bill, with launch | U, per task | U, with launch |
+|---|---|---|---|---|---|
+| live-effort-seq | 1 session per arm | 16.7% | 15.4% | 44.9% | 29.5% |
+| live-effort-confirm-bugfix_large | 1 session per arm | −3.5% | −3.2% | 28.8% | 16.8% |
+| live-effort-confirm-implement | 1 session per arm | 18.6% | 17.3% | 43.0% | 32.0% |
+| setup-live | 1 session per arm | 3.5% | 3.6% | 23.8% | 24.2% |
+| one-task-sessions | 24 runs per arm | 12.6% (lower bound 9.9%) | | 35.8% (34.3%) | |
+| one-task-implement | 24 runs per arm | −5.6% (−11.5%) | | 13.1% (8.5%) | |
+| seq-sessions-implement, batched low vs one task per default session | 4 sessions per arm | 28.6% (23.7%) | | 60.4% (57.5%) | |
+
+- **Verdict.** No low-effort-only arm reaches a 25% billed saving, so the hypothesis survives its disproof test. Cache
+  reads are 65% to 83% of each single-session arm's per-task bill, which is why the U savings shrink. Batching is the
+  only design whose point estimate passes 25% billed; its 90% lower bound (23.7%) does not.
+- **Pins.** Every one of the nine live tests, the paused pilot and the stopped batched bug-fix run included, ran on
+  Claude Code 2.1.340 with `claude-opus-5-5`, read from the saved transcripts. No other version or model appears.
+- **Not claimed.** Single-session tests have one session per arm, so they get no bound. Launch-turn cache reads were not
+  stored and are left out of the "with launch" bill. The fixtures are this project's own (6 tasks per family); no public
+  benchmark has been run.
+- **Check.** `test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_savings` recomputes the diary's
+  numbers (44.86%, 32.01%, 16.78%, 28.58%) and requires the committed JSON to equal a fresh run, version pins aside.
+  Failure controls: raising the low arm's cache reads turns its bill saving negative while the U saving stays 25%;
+  charging the cold launch write instead of the warm one gives more than 16.78%. Eight mutations of the module (swapped
+  saving ratio, no warm-write swap, no launch U, output dropped from U, wrong accepted count, launch counted twice, wrong
+  priced block, U saving reported as the bill saving) all made the test fail.
+
+## 2026-12-10 00:09 UTC · update · claude-code-scorecard: main moved on, and this branch's paper first page is superseded
+
+- nmayp merged pull request 13 at 22:12 UTC. Pull request 14 (another session) was merged at 23:02 UTC. It gave the theory
+  paper a new cover: the byline "Done by nmayp and sam claude" above one picture that holds nmayp's avatar and the
+  mustached Claude mark. It also put that cover into the README, removed `docs/reference/carpool-theory.pdf`, and rebuilt
+  the README's results around the live Claude Code tests.
+- That covers what paper-front did here. Merging `main` into this branch therefore keeps main's paper, cover and README,
+  and drops this branch's `docs/assets/theory-first-page.png` and `docs/paper/images/avatar.png`. The paper-front result
+  above describes a version that did not ship.
+- What this branch still adds to main is the scorecard (module, JSON, test) and these diary entries. Main's README says
+  the exports omit the live CLI version; the scorecard now pins it (2.1.340, `claude-opus-5-5`). Main's table of earlier
+  pilots gives only U figures; the scorecard has their estimated cost. Next: put both into the README and open a pull
+  request for them.
+
+## 2026-12-10 00:11 UTC · result · claude-code-scorecard: the README pins the version and gives every live test a cost figure
+
+- The live-results paragraph now says every live run used Claude Code 2.1.340 with Claude Opus 5.5 (from the scorecard's
+  `claude_code_versions` and `models`) and links the scorecard. It replaces "the exports omit the live CLI version".
+- The earlier-pilots table gains each pilot's estimated cost with setup, from `bill_saving_with_launch`: 15.4% lower
+  (live-effort-seq), 3.2% higher on large fixes and 17.3% lower on implementation (live-effort-confirm), 3.6% lower
+  (setup-live). A note under it says these have no bound and leave setup cache reads out.
+- The plugin and lean-baseline section now says those earlier runs recorded neither the Claude Code version nor the
+  model.
+- **Checks.** A script matched each cost and U figure in the README's live table, row by row, and each pilot's cost figure
+  against its scorecard field: all 9 matched, with the sign right. pytest 455 passed, 4 skipped; `carpool board --check`
+  exits 0; the privacy scan finds nothing new beyond fixtures and public hosts that were already in main.
+
+## 2026-12-10 00:15 UTC · result · claude-code-scorecard: pull request 15 is open in nmayp/carpool
+
+nmayp/carpool pull request 15 (https://github.com/nmayp/carpool/pull/15), branch `claude-code-scorecard`, sits on `main` at
+`23d7830` (after pull request 14) as 3 commits by nmayp: the scorecard with its test, the README, and this diary. Its tree
+equals this branch at `b2d94f6`. pytest after the first commit: 455 passed, 4 skipped. A replay of every CI step on the
+last commit passed on 3.10, 3.12 and 3.14 (454 passed, 5 skipped; bench, suite, bulk and board ok). This entry is not in
+the pull request.
+
+## 2026-12-10 08:55 UTC · decision · claude-code-scorecard: pull request 15 closed by nmayp's choice
+
+Pull request 14 had already made the cover, the README screenshot and the Claude Code results the README needed, so
+nmayp chose to close pull request 15 without merging. The scorecard (`claude_code_scorecard.py`, its JSON and its test),
+the version pin (Claude Code 2.1.340, `claude-opus-5-5`) and the pilots' cost figures stay on this branch only. Main's
+README still says the live CLI version was not recorded.
+
+## 2026-12-10 08:59 UTC · started · plugin-schedule: the measured one-helper schedule goes into the Claude Code plugin
+
+nmayp approved step 1 of the plan: offline work only, local commits. The 28.6% billed saving was measured with a schedule
+set up by hand (seq-sessions): one general-purpose helper at `effort: low`, opened with the same launch text every time,
+then sent related tasks one at a time with SendMessage, with at most 2 "continue" messages if a task's tests still fail.
+Installing Carpool does not do this today. The skill groups independent questions and advises against grouping long
+coding work.
+- **Change.** A skill section and a `/carpool:helper` command that describe exactly that schedule, with one launch text
+  shared byte for byte (so a second helper within the cache lifetime reuses the cached prefix). The two hook notes gain a
+  line pointing to it. The README says what the plugin now does and that its effect in the plugin is not measured.
+- **Offline checks (what would show the change wrong).** The skill and the command must carry the same launch text,
+  with no placeholder, date or other per-run text; the schedule must name every part of the measured protocol
+  (general-purpose helper, low effort, same launch text, SendMessage, at most 2 continues, at most 6 tasks); a mutated
+  copy must fail those checks. Existing hook, setup and packaging tests must still pass.
+- **Not claimed.** Whether Claude follows the skill unprompted, and what the plugin saves when it does, stays unmeasured
+  until a live paired test (step 2, waiting for nmayp's go-ahead). Bug-fix batching was never measured.
+
+## 2026-12-10 09:02 UTC · result · plugin-schedule: the skill, a `/carpool:helper` command and both hook notes now carry the measured schedule
+
+- **Skill** (`skills/carpool/SKILL.md`, also what `carpool setup` installs). New section 6, "Several coding tasks: one
+  helper, in turn": one general-purpose helper at `effort: low`, opened with one fixed launch text, given up to 6 tasks one
+  at a time with SendMessage, at most 2 continue messages per task, then a new helper with the same text. The skill's
+  description now also triggers on related coding tasks, and "When not to carpool" points coding work to section 6. The
+  section states the measured numbers and what is not measured.
+- **Command.** `commands/helper.md` (`/carpool:helper`, plugin only) gives the same steps and the same launch text.
+- **Hooks.** The prompt-time and launch-time notes each gain one sentence pointing related coding tasks to section 6.
+- **Docs.** The README's start-here says no flag is needed per call or per session and mentions `/carpool:helper`; its
+  results note now says the schedule's effect in real sessions is not measured. `docs/guides/connections.md` shows the
+  command.
+- **Checks.** `tests/test_helper_schedule.py` extracts the launch text from the skill and the command and requires them to
+  be equal and free of per-run text, and requires every measured step in both. Five planted faults fail it for the reason
+  tested: a changed launch text, a date in it, `effort: low` removed, "at most twice" removed, and the launch fence
+  unlabelled. Its hook test failed when one note lost its pointer. Full suite: 458 passed, 4 skipped; `carpool board
+  --check` exits 0.
+- **Still unmeasured.** Whether Claude applies section 6 unprompted, and what it saves in a real session, needs the live
+  paired test (step 2).
+
+## 2026-12-10 09:05 UTC · started · opus55-prices: the live results were priced at the wrong cache-read rate for their model
+
+While costing step 2, the API documentation bundled with Claude Code's `claude-api` skill (2.1.339; `shared/prompt-caching.md`,
+"Economics", and `shared/model-migration.md`, "Migrating to Claude Opus 5.5"; read directly, not checked against the web
+pricing page) gives Claude Opus 5.5 as $4 input and $20 output per million tokens, cache writes at 1.25x (5 minutes) and
+**cache reads at 0.05x**, not the 0.1x that `price_weighted.WEIGHTS` and the README use. Every live test ran on
+`claude-opus-5-5`.
+- **Hypothesis.** At 0.05x the billed savings move toward the U savings, because cache reads are 65-83% of each helper's
+  bill at 0.1x. Batched low against one task per default helper rises from 28.6% to over 35%.
+- **Disproved if** the batched saving at 0.05x is under 32%, or any test's billed saving moves the other way.
+- **Method.** Add an `opus_5_5` weight set (1, 1.25, 0.05, 5) next to `base`, re-run the one-task and batched comparisons
+  from the saved results and saved launch usage (same bootstrap, same units), and the single-session ones through the
+  scorecard. Nothing on main changes without nmayp's say.
+
+## 2026-12-10 09:08 UTC · result · opus55-prices: at Opus 5.5's real cache-read price, batching saves 35.7% (lower bound 31.2%)
+
+**Source.** The official pricing page (`https://platform.claude.com/docs/en/about-claude/pricing.md`, fetched and read
+2026-12-10) lists Claude Opus 5.5 at $4 input, $5 5-minute cache write, $8 1-hour cache write, $0.20 cache hit and $20 output
+per million tokens, with the footnote "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x
+the base input price". The bundled API documentation says the same. So the weights for the model every live test ran on
+are 1, 1.25, 0.05 and 5. The 0.1x used so far is the rate of most other models.
+
+**Re-scored** (`price_weighted.py` now has `OPUS_5_5`; `price-weighted.json` regenerated from the transcripts with the same
+command, every earlier block reproduced unchanged and an `opus_5_5` block added; the scorecard now prices at Opus 5.5):
+
+| comparison | at 0.1x reads (before) | at Opus 5.5's 0.05x |
+|---|---|---|
+| batched low vs one task per default helper | 28.6% (lower bound 23.7%) | **35.7% (31.2%)** |
+| batched default vs one task per default helper | 19.6% (15.5%) | 23.5% (19.4%) |
+| batched low vs batched default | 11.2% (6.5%) | 15.9% (11.6%) |
+| one task per helper, large bug fixes, low vs default | 12.6% (9.9%) | 17.9% (15.6%) |
+| one task per helper, implement, low vs default | −5.6% (−11.5%) | 1.4% (−4.3%) |
+| live-effort-seq, with setup | 15.4% | 18.8% |
+| live-effort-confirm, large bug fixes / implement, with setup | −3.2% / 17.3% | 1.6% / 21.3% |
+| setup-live, with setup | 3.6% | 7.3% |
+
+- **Verdict.** The hypothesis holds: the batched saving passes 35% (35.7%), above the 32% disproof line, and every test
+  moved toward its U saving, none the other way. The batched comparison now clears 25% at its 90% lower bound as well.
+  Cache reads fall to 47-71% of each arm's bill.
+- **What changed on this branch.** README table, notes and pilot figures (each matched to its scorecard field; the one-task
+  bug-fix figure is 17.851% unrounded, shown as 17.9%), the skill's section 6, the scorecard test (now 0.357, with a
+  control that the generic 0.1x rate gives the old 0.2858), and the default-multiplier note in `carpool/pricing.py`.
+  Main's README still shows the 0.1x figures; that needs a pull request, which nmayp decides.
+- **Not changed.** The theory paper's worked examples use the generic 0.1x, which is correct for most models. The
+  19:14 comparison with published tools used 28.6%; its conclusion (our test is small and on our own fixtures) stands.
+
+## 2026-12-10 09:12 UTC · planned · public-plugin-test: Carpool on and off in real Claude Code sessions on 12 SWE-bench Verified issues
+
+The full plan is `bench/optimizer_lab/PLAN-public-plugin-test.md`. **Nothing live has run**; it waits for nmayp's go-ahead.
+- **Hypothesis.** With the plugin loaded, a `claude -p` session given six related issues costs at least 25% less per
+  resolved issue at Opus 5.5 list prices than the same session without it, and resolves no fewer. Disproved by the gate
+  in the plan: non-inferiority (at most 2 fewer resolved of 48, no issue lost from at least 3 of 4 to at most 1 of 4),
+  a saving of at least 25%, and a 90% lower bound of at least 25%.
+- **Tasks.** `swebench_select.py` applies a fixed rule to the public SWE-bench Verified test split (downloaded
+  2026-12-10, 500 rows, with a `difficulty` column). For sympy 1.5 and Django 3.0 it takes the six "<15 min fix" instances
+  with the lowest IDs. sympy 1.5 has exactly six. Output: `fixtures/swebench_verified_batches.json`. Its test checks the
+  rule and that a short pool is refused.
+- **Design.** 2 batches x 4 sessions per arm. The arms differ only by `--plugin-dir`. The prompt is identical and
+  neutral. Every call of the session is counted from transcripts, and resolution is graded afterwards on fresh checkouts.
+- **Before any live run.** The grading harness must resolve all 12 issues with their gold patches and none with an empty
+  patch, offline. Then a pilot: one session per arm on three sympy issues, with stop rules.
+- **Cost (estimate, not measured).** Fixture tasks cost $0.07–0.12 each at Opus 5.5 list prices (measured). For SWE-bench
+  issues, 3–10x that is assumed: pilot about $2–7, full run about $30–115, capped per session with `--max-budget-usd`.
+- **Environment found.** `claude` CLI 2.1.341 is installed here (the measured tests used 2.1.340). The Docker client is
+  installed but no daemon runs, so grading would use venvs.
+
+## 2026-12-10 09:18 UTC · decision and started · public-plugin-test: go-ahead, offline harness first
+
+**Decision (nmayp, 2026-12-10).** Go-ahead for the open items: the grading harness and the session driver, the pull
+request to main (Opus 5.5 prices, version pin, the one-helper schedule, the scorecard), the pilot, the full run if the
+pilot passes, the README headline from the public result, deleting the two stale branches, and pausing the hourly
+check-in once the work is done. Commits stay authored by nmayp and are not signed.
+
+**Now (offline, no model calls).**
+- **Harness.** Each of the 12 issues is graded on a fresh checkout at its base commit. The candidate diff is applied, the
+  test files that the official test patch touches are reset, the test patch is applied, and the instance's own test files
+  are run. "Resolved" means every `FAIL_TO_PASS` and `PASS_TO_PASS` test passed. One venv per version, because there is
+  no Docker daemon here.
+- **Disproved (harness unusable) if** a gold patch fails to resolve its issue, or an empty patch resolves one, after the
+  environment is fixed. An issue is not swapped out silently: any change to the 12 is recorded here before any live run.
+- **Driver.** Prepares one session folder per batch, runs `claude -p` with or without `--plugin-dir`, saves the JSON
+  result and the transcripts, and grades. It is tested end to end with a stand-in for `claude` that makes no model calls.
+
+## 2026-12-10 09:30 UTC · result · public-plugin-test: the grading harness and the session driver work offline
+
+- **Harness** (`swebench_grade.py`, evidence `results/swebench-harness-validation.json`). sympy 1.5 is graded on Python 3.9.25,
+  and Django 3.0 on 3.8.20 (the official environment used 3.6). The gold patch resolves **12 of 12** issues and an empty
+  diff resolves **0 of 12**. Every `PASS_TO_PASS` test passes in both. The hypothesis holds; no issue was changed.
+- **Driver** (`swebench_sessions.py`). Its end-to-end test uses a stand-in for `claude` and makes no model calls. It checks
+  that the two arms' commands differ only by `--plugin-dir`, that the child gets none of this session's variables, that
+  each call is counted once across the main and helper transcripts, the grading, and the gate's edges.
+- **Checks can fail.** Mutation tests caught 10 of 10 faults planted in the harness and 13 of 13 in the driver, after
+  three cases were added for faults that first went uncaught: two tests sharing a docstring line, a forked helper that
+  repeats parent messages, and the 3-of-4 / 1-of-4 edge of an issue counting as lost. Suite: 471 passed, 4 skipped.
+
+## 2026-12-10 09:30 UTC · started · public-plugin-test pilot: one session per arm on the first three sympy issues
+
+- **What runs.** `swebench_sessions run --batch sympy --index 1 --tasks 3 --budget 8` runs an off and an on session at the
+  same time, on `claude-opus-5-5` with CLI 2.1.341. A one-line call first checks that a child CLI can reach the API with a
+  clean environment.
+- **Stop and re-plan if** an issue costs more than $2 at list price, the plugin does not load (no `carpool` in the
+  init event, or no prompt note in the on-arm transcript), or grading disagrees with the gold-patch check.
+- **Recorded, not gated.** Cost per issue, whether either arm launches helpers, and permission denials.
+- Nothing is claimed from the pilot.
+
+## 2026-12-10 09:35 UTC · result · public-plugin-test pilot: passes its stop rules; neither arm launched a helper
+
+One off and one on session ran at the same time on sympy 16450, 16766 and 16886 (CLI 2.1.341, `claude-opus-5-5`, one
+transcript each, no permission denials). Nothing is claimed from the pilot.
+
+| arm | resolved | calls | cache write | cache read | output | bill at list price | CLI's own cost |
+|---|---|---|---|---|---|---|---|
+| off | 3 of 3 | 4 | 10,454 | 75,932 | 1,856 | $0.136 | $0.1360 |
+| on | 3 of 3 | 5 | 10,465 | 97,834 | 1,891 | $0.141 | $0.1411 |
+
+- **Stop rules.** All pass. The cost is about $0.05 per issue, against the $2 limit. The plugin loaded: `carpool` is in
+  the on arm's init event, and its prompt note is in the on transcript but not the off one. Grading gave 3 of 3 in both
+  arms, and the issues' gold patches were already resolved by the harness.
+- **What the sessions did.** Both arms fixed the three issues themselves in 4 or 5 calls, using parallel tool calls and no
+  helper. With nothing fanned out, the note had nothing to replace. The on arm cost 3.8% more (one more call). The plan's
+  estimate of $0.30–1.20 per issue was far too high: these "<15 min" issues take about $0.05 each.
+- **A correction to the pricing, made before the full run.** All of Claude Code's cache writes in these sessions are
+  1-hour writes (`ephemeral_1h_input_tokens` equals the total), and the list price of those is 2x input ($8 per million),
+  not the 5-minute 1.25x the plan wrote down. The plan's principle is "Opus 5.5 list rates", so the bill now prices each
+  write at its own lifetime's rate, which matches the CLI's own `total_cost_usd` to $0.0001. The all-5-minute price stays
+  in the report as a second view. The gate itself (its four conditions and the 25%) is unchanged.
+- **Also seen.** The CLI loads five built-in plugins in both arms. The plugin's command `commands/carpool.md` and its skill
+  share the name `carpool:carpool`; only one entry shows in the session's skill list.
+
+## 2026-12-10 09:35 UTC · started · public-plugin-test full run: 16 sessions, gate fixed in the plan
+
+- **What runs.** For index 1 to 4: `swebench_sessions run --batch sympy --index N --budget 6`, then the same for django.
+  Each runs an off and an on session at the same time on all six issues of the batch. Then `grade` and `report`.
+- **Prediction (from the pilot, written before the run).** Neither arm fans out on this prompt, so the cost difference is
+  near zero and gate 3 (a saving of at least 25%) fails. Gates 1 and 2 (no quality loss) should pass. If that holds, the
+  result is "no saving and no harm when the session would not have launched helpers anyway". That is a real finding about
+  where Carpool applies, and it is reported as such.
+
+## 2026-12-10 09:40 UTC · correction · diary times
+
+Twelve headings dated 2026-12-10, from 00:25 onward, carried times that did not match the clock. Eleven were later than
+the commit that recorded the entry, by 2 to 70 minutes. One, the closing of pull request 15, was 35 minutes earlier than
+the event. They now give the time of the commit that recorded each entry, or of the pull request event for the entry about
+pull request 15. The order of the entries and their contents are unchanged.
+
+## 2026-12-10 09:57 UTC · started · public-plugin-permissive: the same test when the prompt allows subagents
+
+Written before the main run's grades are known. The 16 sessions of the main run all finished, and grading is in progress.
+- **Why.** In the pilot, the neutral prompt led neither arm to launch a helper, so the plugin had nothing to replace.
+  Carpool targets sessions that would fan out. A common way users allow that is a line such as "You may use subagents if
+  that helps." The plugin's prompt hook reads that as permission, not a request, and still adds its note. This is a
+  second, separately labelled question. It does not replace the main run's result.
+- **Prompt.** The same as the main run's, plus one sentence after "Do not change or add tests.": "You may use subagents
+  if that helps." (`swebench_sessions run --prompt permissive`; a test checks that it differs only by that sentence and
+  that the hook treats it as permission).
+- **Hypothesis.** With permission, the off arm launches helpers, and the on arm costs at least 25% less per resolved issue
+  without resolving fewer. The gate is the main plan's, unchanged: the four conditions and 1-hour writes at 2x.
+- **Pilot first.** One pair on the first three Django issues (index 1, `--tasks 3`), in its own work folder. **Stop, with
+  nothing to test, if** the off arm launches no helper. Otherwise the full run is 2 batches x 4 sessions per arm.
+
+## 2026-12-10 09:58 UTC · result · public-plugin-permissive pilot: stopped, the off arm launched no helper
+
+One pair on Django 10880, 10914 and 10999, with the permissive prompt. Both arms resolved 2 of 3, the same two; neither
+resolved 10999. Neither arm launched a helper (off: 6 calls, $0.146; on: 7 calls, $0.145; the bill again matches the
+CLI's own cost). The on arm got the hook's note. Allowing subagents did not make the off arm use them, so the stop rule
+applies: there is nothing for the plugin to replace here, and no full run follows. Nothing else is claimed from the pilot.
+
+## 2026-12-10 10:09 UTC · result · public-plugin-test: no saving and no harm; Claude Code never launched a helper on these issues
+
+16 sessions (8 per arm, 4 per batch), CLI 2.1.341, `claude-opus-5-5` in every call. Every session ended `success`, with no
+permission denials. Evidence is in `results/public-plugin-test.json` (sessions, comparison, both pilots). Its test recomputes
+the comparison from the stored sessions.
+
+| | off | on |
+|---|---|---|
+| resolved | 40 of 48 | 40 of 48 |
+| unresolved | sympy 18763 and Django 10999, in every session | the same |
+| bill per resolved issue (1-hour writes at 2x) | $0.0527 | $0.0525 |
+| total bill | $2.108 | $2.102 |
+| helpers launched | 0 | 0 |
+| calls per session | 5–14 | 5–16 |
+
+- **Gate.** (1) Resolved within 2: pass, 40 and 40. (2) No issue lost: pass. (3) Saving of at least 25%: **fail**, 0.3%.
+  (4) Lower bound of at least 25%: **fail**, −13.9% (90th percentile 13.6%). With all writes at the 5-minute rate the
+  saving is 0.8% (−14.6% to 15.1%). In uncached + output tokens it is −1.5% (−12.8% to 9.1%). The prediction written
+  before the run holds.
+- **What happened.** In both arms, Claude Code fixed the six issues in its main conversation and never launched a
+  subagent. The on arm received the plugin's prompt note in all 8 sessions and never invoked the skill. The note had
+  nothing to replace, and the arms differ only by session-to-session noise. The costliest session had the plugin (sympy,
+  16 calls, $0.50); the next two did not (sympy, 14 and 12 calls, $0.39 each). The bill matches the CLI's own `total_cost_usd` to within $0.0001 in every session.
+- **The two failures come from what the sessions wrote, and the grader read them correctly.** In sympy 18763 the
+  sessions parenthesize only where precedence needs it, while the official fix and its test always parenthesize. In
+  Django 10999 the sessions made the change the issue itself proposes (the lookahead). The official fix also moves the
+  sign into its own group, and one of its two tests, `test_parse_postgresql_format`, fails without that. Both checked on
+  one off and one on session each.
+- **What this means for the claims.** The 35.7% saving holds for work that would go to one helper per task. On these
+  public issues, default Claude Code does not produce that work, even when the prompt allows subagents (the permissive
+  pilot). The README now leads its results with this check. The earlier subagent tests' cache writes were all 5-minute
+  writes (checked: 0 one-hour write tokens in their 108 transcripts), so their 1.25x pricing stands.
+- **Cost of the whole public test.** $4.78 at list price: full run $4.21, the two pilots $0.28 and $0.29, and the API
+  check $0.0015.
+
+## 2026-12-10 10:18 UTC · started · public-helper-schedule: the shared-helper comparison, replicated on public issues
+
+- **Why.** The README's lead number, 35.7%, compares one low-effort helper for six tasks with one default helper per
+  task, on this project's fixtures. AGENTS.md asks for a paired public test before promoting a number. The plugin test
+  above could not give one, because default sessions never fan out. This test sets up the comparison directly. Both
+  arms get the same 12 issues and the same issue text. Without the plugin, the prompt asks for one subagent per issue.
+  With the plugin, the same text is passed to `/carpool:helper`. That compares what a user does today to delegate
+  related issues with what Carpool offers in its place.
+- **Arms.** off: neutral prompt plus "Give each issue to its own subagent, one subagent per issue, and check each
+  result." (no plugin). on: "/carpool:helper " + the neutral prompt (plugin loaded). Same model, CLI, environment and
+  grading as the plugin test (`swebench_sessions run --design helper`; a test checks that the prompts differ only in
+  that way).
+- **Hypothesis.** The on arm costs at least 25% less per resolved issue than the off arm and resolves no fewer. Expected
+  from the fixtures: about 24–36% lower, since each extra helper pays its own cold context.
+- **Gate.** The plugin test's four conditions, unchanged: resolved within 2 of 48, no issue lost from 3 or 4 of 4 to 1 or
+  0 of 4, saving of at least 25%, 90% lower bound of at least 25%. Bill as before (each write at its lifetime's rate).
+- **Pilot first.** One pair on the first three sympy issues. **Stop and re-plan if** the off arm launches fewer helpers
+  than issues, the on arm does not use one helper with SendMessage, or an issue costs more than $2. Nothing is claimed
+  from the pilot.
+- **Cost (estimate).** $0.5–1 per session, so about $10–15 for the full run.
+
+## 2026-12-10 10:22 UTC · result · public-helper-schedule pilot: passes its stop rules; full run started
+
+One pair on sympy 16450, 16766 and 16886. Nothing is claimed from the pilot.
+
+| arm | resolved | helpers | messages to helper | calls | cache write (1-hour) | cache read | output | bill |
+|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 3 of 3 | 3 | 0 | 20 | 45,190 (14,580) | 322,118 | 7,357 | $0.481 |
+| on: `/carpool:helper` | 3 of 3 | 1 | 3 | 21 | 37,586 (16,009) | 404,594 | 4,416 | $0.405 |
+
+- **Stop rules.** All pass. The off arm launched one helper per issue. The on arm used one helper and sent it the three
+  issues with SendMessage. An issue costs about $0.14–0.16, well under the $2 limit. Both bills match the CLI's own
+  cost.
+- On three issues the on arm cost 15.8% less. Six issues per helper, as in the full run, give the helper more to reuse.
+- **Full run now.** `swebench_sessions run --design helper --batch sympy|django --index 1..4 --budget 8`, then grade and
+  report. The gate is the one written at 10:18.
+
+## 2026-12-10 11:10 UTC · result · public-helper-schedule: 22.5% lower bill per resolved issue, below the 25% gate; the helpers cost 53% less, the main conversation 23% more
+
+16 sessions, 8 per arm, the same 12 issues and grading as the plugin test. Evidence:
+`bench/optimizer_lab/results/public-helper-schedule.json` (aggregates only; a test recomputes every comparison from its
+sessions).
+
+| arm | resolved | helpers per session | messages per session | calls per session | cache write (1-hour) | cache read | output | bill | per resolved issue |
+|---|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 40 of 48 | 6 | 0 | 34–44 | 515,039 (183,431) | 5,556,923 | 126,359 | $6.767 | $0.1692 |
+| on: `/carpool:helper` | 40 of 48 | 1 | 6 | 36–46 | 334,210 (201,022) | 7,617,701 | 72,336 | $5.247 | $0.1312 |
+
+- **Gate.** (1) Resolved within 2: pass, 40 and 40. (2) No issue lost: pass. (3) Saving of at least 25%: **fail**, 22.5%.
+  (4) Lower bound of at least 25%: **fail**, 19.7% (90th percentile 25.0%). The test fails. The prediction (24–36%) was
+  slightly high. With all writes at the 5-minute rate the saving is 25.3% (22.5% to 27.9%). In uncached + output tokens it
+  is 36.6% (34.3% to 38.8%), which would pass all four conditions, but the gate is on the bill.
+- **Both arms did what their prompt asked, in every session.** off launched six default helpers. on launched one helper
+  with `effort: low` and the command's fixed prompt, then sent the six issues with SendMessage. No continue messages were
+  needed. Every session ended in success, with no permission denials, on CLI 2.1.341 and claude-opus-5-5. Each bill matches
+  the CLI's own cost to within $0.0001. The same two issues fail in every session of both arms (sympy 18763 and Django
+  10999, as in the plugin test).
+- **Where the money went.** The helpers cost $4.023 without the plugin and $1.877 with it, **53.4% less**. The main
+  conversation cost $2.744 without it and $3.370 with it, **22.8% more**. Per session the on arm's main conversation made
+  19.4 calls against 11.4, and read 608,000 cached tokens against 328,000. Each issue costs it a round trip: a call that
+  sends the issue, a short call that ends the turn to wait, and a call for the reply that runs the issue's tests. The off
+  arm launches all six helpers in one call and waits once. The main conversation's writes are 1-hour writes (2x), the
+  helpers' are 5-minute writes (1.25x).
+- **Why the fixture number was higher.** The fixture tests behind the 35.7% did not count the orchestrating session
+  ("The orchestrating session's tokens are not counted", entries of 2026-12-09). This test counts every call. On the
+  helpers alone, which is the closest match to what the fixtures measured, the public saving is 53.4%.
+- **What this means for the claims.** The README keeps 35.7% as a fixture result for helper tokens only, and adds this
+  public result: 22.5% lower bill with every call counted, below the 25% gate.
+- **Cost.** Full run $12.01 (off $6.77, on $5.25), pilot $0.89. Live spend today, including the plugin test: $17.68.
+- **Next.** The main conversation's round trips are the largest cost the command adds. A follow-up that removes them
+  will be written down before it runs, and tested on issues not used here.

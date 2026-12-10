@@ -1,6 +1,6 @@
 ---
 name: carpool
-description: Cut agent token spend without losing quality. Use whenever a task contains several independent questions, lookups, files, records or sub-tasks that need answers — before spawning subagents, looping one model call per item, or reading a big table into context. Run exact operations as code, carpool independent reasoning into one request with stable IDs, send compact evidence only when one source clearly wins, verify every answer, and retry only the failures.
+description: Cut agent token spend without losing quality. Use whenever a task contains several independent questions, lookups, files, records or sub-tasks that need answers — before spawning subagents, looping one model call per item, or reading a big table into context. Also use it when several related coding tasks (bug fixes, functions to implement) would each get their own helper. Run exact operations as code, carpool independent reasoning into one request with stable IDs, send compact evidence only when one source clearly wins, verify every answer, and retry only the failures.
 ---
 
 # carpool: many tasks, one ride
@@ -80,9 +80,33 @@ attempts and retries, with a shared call counted once. A change only counts as a
 win if no task that used to pass now fails. Report any such regression even
 when savings elsewhere make up for it.
 
+## 6. Several coding tasks: one helper, in turn
+
+When you would hand several related coding tasks to helpers (bug fixes or functions in the same project,
+each with its own tests), don't launch one helper per task. Every new helper pays its launch and the
+harness's reminders again, and starts with nothing read. Give up to 6 tasks to one helper instead:
+
+1. Launch one general-purpose helper with `effort: low` and exactly this prompt, with nothing added:
+
+   ```
+   You are a coding helper. I will send you coding tasks one at a time. For each task, work only where the task says, run its tests, and when they pass reply with one short line. Reply READY now.
+   ```
+
+   Use the same prompt, byte for byte, for every helper you launch, so a later helper reuses the cached one.
+2. Send the tasks to that helper one at a time with SendMessage: the task, where to work, and its test
+   command. Send the next task as soon as the previous one is done, so the helper's cache stays warm.
+3. After each reply, run that task's tests yourself. If they fail, send "The tests still fail. Continue
+   until they pass." at most twice, then move on and report the task as failed.
+4. After 6 tasks, start a new helper with the same prompt.
+
+Measured in Claude Code 2.1.340 with Opus 5.5 on 6 implementation tasks of our own (4 helpers of 6 tasks each, against 24 one-task helpers):
+60.4% fewer uncached and output tokens per passing task and 28.6% lower price-weighted cost (cache reads
+included) than one default-effort helper per task, with 24/24 passing in both. Not yet measured on bug
+fixes, on public benchmarks, or when the schedule comes from this skill rather than a test harness.
+
 ## When not to carpool
 
-- Tasks that depend on each other, or open-ended work where each item needs a long conversation.
+- Tasks that depend on each other, or open-ended work where each item needs a long conversation, in one request. For related coding tasks, use section 6 instead.
 - A single task: there is nothing to share.
 - Groups so large that one bad answer could drag the rest down. Split into groups of about 10–48. Small local models need smaller groups.
 

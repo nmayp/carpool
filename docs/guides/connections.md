@@ -49,6 +49,10 @@ In Claude Code, run `/carpool:carpool` with a task that has several independent 
 `/carpool:carpool find which heading mentions the deadline in each of these three docs`. The plugin
 also loads the carpool skill and suggests it when a request looks like a fit for grouping.
 
+For several related coding tasks, run `/carpool:helper` with the tasks, for example `/carpool:helper make
+the failing tests pass in parser.py, lexer.py and cli.py`. Claude gives them to one low-effort helper in
+turn instead of starting a helper for each one.
+
 ### MCP setup
 
 For the latest setup commands, install from this checkout with `python -m pip install -e .`. Run the

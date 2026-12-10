@@ -4582,3 +4582,23 @@ coding work.
   copy must fail those checks. Existing hook, setup and packaging tests must still pass.
 - **Not claimed.** Whether Claude follows the skill unprompted, and what the plugin saves when it does, stays unmeasured
   until a live paired test (step 2, waiting for nmayp's go-ahead). Bug-fix batching was never measured.
+
+## 2026-12-10 09:02 UTC · result · plugin-schedule: the skill, a `/carpool:helper` command and both hook notes now carry the measured schedule
+
+- **Skill** (`skills/carpool/SKILL.md`, also what `carpool setup` installs). New section 6, "Several coding tasks: one
+  helper, in turn": one general-purpose helper at `effort: low`, opened with one fixed launch text, given up to 6 tasks one
+  at a time with SendMessage, at most 2 continue messages per task, then a new helper with the same text. The skill's
+  description now also triggers on related coding tasks, and "When not to carpool" points coding work to section 6. The
+  section states the measured numbers and what is not measured.
+- **Command.** `commands/helper.md` (`/carpool:helper`, plugin only) gives the same steps and the same launch text.
+- **Hooks.** The prompt-time and launch-time notes each gain one sentence pointing related coding tasks to section 6.
+- **Docs.** The README's start-here says no flag is needed per call or per session and mentions `/carpool:helper`; its
+  results note now says the schedule's effect in real sessions is not measured. `docs/guides/connections.md` shows the
+  command.
+- **Checks.** `tests/test_helper_schedule.py` extracts the launch text from the skill and the command and requires them to
+  be equal and free of per-run text, and requires every measured step in both. Five planted faults fail it for the reason
+  tested: a changed launch text, a date in it, `effort: low` removed, "at most twice" removed, and the launch fence
+  unlabelled. Its hook test failed when one note lost its pointer. Full suite: 458 passed, 4 skipped; `carpool board
+  --check` exits 0.
+- **Still unmeasured.** Whether Claude applies section 6 unprompted, and what it saves in a real session, needs the live
+  paired test (step 2).

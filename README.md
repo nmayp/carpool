@@ -23,7 +23,7 @@ uv tool install git+https://github.com/nmayp/carpool.git
 carpool setup --agent claude --status-line
 ```
 
-Start a new Claude Code session to see your recorded tokens. Try an exact lookup or give the agent several independent questions and ask it to group and verify them.
+Start a new Claude Code session to see your recorded tokens. Try an exact lookup or give the agent several independent questions and ask it to group and verify them. For several related coding tasks, the skill has Claude send them to one low-effort helper in turn instead of one helper each; with the plugin, `/carpool:helper` asks for it directly. You don't add a flag per call or per session.
 
 [Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Install the plugin](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)
 
@@ -45,7 +45,7 @@ We tested six authored tasks per family, with four repetitions per task and zero
 
 The figures use relative prices of 1× for new input, 1.25× for cache writes, 0.1× for cache reads, and 5× for output. The one-task estimates price combined new input and writes at the write rate because the saved reports combine those counts. Every live run used Claude Code 2.1.340 with Claude Opus 5.5, as recorded in the saved session logs. [Scorecard for every live test](bench/optimizer_lab/results/claude-code-scorecard.json) · [Price-weighted calculations](bench/optimizer_lab/results/price-weighted.json) · [Research diary](bench/optimizer_lab/DIARY.md)
 
-The shared-helper schedule was tested in the research harness. The installed plugin gives you tools for grouping and verification. The results describe these fixtures, and the first public-benchmark check of the schedule remains open. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
+The shared-helper schedule was tested in the research harness. The skill and `/carpool:helper` now describe the same schedule, but what they save when Claude follows them in your sessions has not been measured yet. The results describe these fixtures, and the first public-benchmark check of the schedule remains open. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
 
 <details>
 <summary>earlier live pilots and repeat controls</summary>

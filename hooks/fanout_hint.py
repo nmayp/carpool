@@ -21,7 +21,8 @@ NOTE = (
     "(often 20k+ tokens) before doing its task. If these are independent, short questions (per file, "
     "per record, per ticket), answer them in ONE pass instead: give each item an ID, return a JSON "
     "array of {{id, answer, source}}, check each answer against its own evidence, and redo only the "
-    "ones that fail. Keep subagents for long, open-ended or dependent work."
+    "ones that fail. Keep subagents for long, open-ended or dependent work, and send related coding tasks "
+    "to one helper in turn (carpool skill, section 6) rather than one helper each."
 )
 
 

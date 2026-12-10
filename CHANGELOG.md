@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `/carpool:helper` and section 6 of the skill give every task to one low-effort helper in its launch prompt, instead
+  of sending the tasks one at a time. On 12 held-out SWE-bench Verified issues (Claude Code 2.1.341, every call
+  counted), this cost 54.7% less per resolved issue than one subagent per issue, with the same issues resolved; the
+  one-at-a-time version saved 12.2% there (`bench/optimizer_lab/results/public-helper-v2.json`).
 - Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
   held-out labels and consistent paired outcomes. See [the replay guide](docs/guides/REPLAY.md) and
   [saved study summaries](results/theory-checks/README.md).

@@ -101,13 +101,12 @@ harness's reminders again, and starts with nothing read. Give up to 6 tasks to o
    then report the task as failed.
 4. With more than 6 tasks, give each further group of 6 tasks to a new helper with the same opening text.
 
-Measured in Claude Code 2.1.340 with Opus 5.5 on 6 implementation tasks of our own (4 helpers of 6 tasks each, against 24 one-task helpers):
-60.4% fewer uncached and output tokens per passing task and 35.7% lower cost at Opus 5.5 list prices (cache
-reads included) than one default-effort helper per task, with 24/24 passing in both. Those figures count the
-helpers only, not the session that sends the tasks. On 12 public SWE-bench Verified issues (Claude Code 2.1.341,
-every call counted), `/carpool:helper` cost 22.5% less per resolved issue than asking for one subagent per issue,
-with 40 of 48 resolved in both: the helpers cost 53% less and the main session 23% more. Asked only to fix the
-issues, Claude Code launched no helper with or without this plugin, so this section did not apply.
+Measured in Claude Code 2.1.341 with Opus 5.5 on 12 public SWE-bench Verified issues (Django 3.0 and 3.1) that were
+not used to design this schedule, six per session and every call counted: 54.7% lower cost per resolved issue at
+list prices (cache reads included) than asking for one subagent per issue, with the same 44 of 48 resolved. An
+earlier version that sent the tasks one at a time saved only 12–23%: each message cost your own conversation a
+round trip. Asked only to fix the issues, Claude Code launched no helper with or without this plugin, so this
+section did not apply.
 
 ## When not to carpool
 

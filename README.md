@@ -43,7 +43,7 @@ These are paired research runs on a Claude Code subscription. **Estimated cost**
 
 We tested six authored tasks per family, with four repetitions per task and zero observed paired regressions in these comparisons. The shared-helper runs used warm launches. The one-task baselines came from earlier runs on the same fixtures, and the cold primers were reported separately. The **28.6%** estimate has a **23.7%** one-sided 90% lower bound under the base price assumptions.
 
-The figures use relative prices of 1× for new input, 1.25× for cache writes, 0.1× for cache reads, and 5× for output. The one-task estimates price combined new input and writes at the write rate because the saved reports combine those counts. The exports omit the live CLI version. [Price-weighted calculations](bench/optimizer_lab/results/price-weighted.json) · [Research diary](bench/optimizer_lab/DIARY.md)
+The figures use relative prices of 1× for new input, 1.25× for cache writes, 0.1× for cache reads, and 5× for output. The one-task estimates price combined new input and writes at the write rate because the saved reports combine those counts. Every live run used Claude Code 2.1.340 with Claude Opus 5.5, as recorded in the saved session logs. [Scorecard for every live test](bench/optimizer_lab/results/claude-code-scorecard.json) · [Price-weighted calculations](bench/optimizer_lab/results/price-weighted.json) · [Research diary](bench/optimizer_lab/DIARY.md)
 
 The shared-helper schedule was tested in the research harness. The installed plugin gives you tools for grouping and verification. The results describe these fixtures, and the first public-benchmark check of the schedule remains open. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
 
@@ -53,15 +53,19 @@ The shared-helper schedule was tested in the research harness. The installed plu
 | Test | Result | Evidence |
 | --- | --- | --- |
 | First one-helper-per-task pilot | Paused after 6 of 48 planned runs. Starting a helper could write about 65,000 tokens of fixed context. | [Initial pilot](bench/optimizer_lab/DIARY.md#2026-12-09-1240-utc--result-partial--pause--live-effort-pilot-after-6-of-48-runs-each-subagents-fixed-context-write-is-about-65000-tokens-and-claude-barely-thinks-on-these-tasks-paused-to-re-plan-with-nmayp) |
-| Six large fixes in one helper · early low-effort pilot | 6/6 in both arms and 29.5% fewer uncached + output tokens including setup. One session per arm. | [Sequential pilot](bench/optimizer_lab/results/live-effort-seq.json) |
-| Low effort vs default and a default repeat | 6/6 in each arm for both families. With comparable warm setup, uncached + output fell 16.8% on large fixes and 32.0% on implementation. Default repeats differed by 0.8% and 1.8%. | [Large fixes](bench/optimizer_lab/results/live-effort-confirm-bugfix_large.json) · [Implementation](bench/optimizer_lab/results/live-effort-confirm-implement.json) · [Warm-cache adjustment](bench/optimizer_lab/DIARY.md) |
-| Reuse an identical launch across helpers | All three warmed launches recorded zero writes. Low used 24.2% fewer uncached + output tokens, and a default repeat used 26.0% more than the first default. The pilot missed the noise gate. | [Launch control](bench/optimizer_lab/results/setup-live.json) |
+| Six large fixes in one helper · early low-effort pilot | 6/6 in both arms. Including setup, 29.5% fewer uncached + output tokens and 15.4% lower estimated cost. One session per arm. | [Sequential pilot](bench/optimizer_lab/results/live-effort-seq.json) |
+| Low effort vs default and a default repeat | 6/6 in each arm for both families. With comparable warm setup, uncached + output fell 16.8% on large fixes and 32.0% on implementation, but estimated cost rose 3.2% on large fixes and fell only 17.3% on implementation. Default repeats differed by 0.8% and 1.8%. | [Large fixes](bench/optimizer_lab/results/live-effort-confirm-bugfix_large.json) · [Implementation](bench/optimizer_lab/results/live-effort-confirm-implement.json) · [Warm-cache adjustment](bench/optimizer_lab/DIARY.md) |
+| Reuse an identical launch across helpers | All three warmed launches recorded zero writes. Low used 24.2% fewer uncached + output tokens and cost an estimated 3.6% less, and a default repeat used 26.0% more tokens than the first default. The pilot missed the noise gate. | [Launch control](bench/optimizer_lab/results/setup-live.json) |
 | Six large fixes per warm helper | The first attempt hit the usage limit. The rerun covered the first task in eight sessions and part of the second. The planned six-task comparison is incomplete. | [Stopped batching trial](bench/optimizer_lab/DIARY.md#2026-12-09-1920-utc--stopped--seq-sessions-bugfix_large3-the-rerun-was-stopped-by-nmayp-after-task-1-all-8-sessions-and-part-of-task-2-nmayp-asked-for-no-more-subagent-runs) |
+
+With one session per arm, these pilots have no confidence bound. Their estimated cost adds the setup write at 1.25× and leaves out setup cache reads, which were not saved. [Per-pilot scorecard](bench/optimizer_lab/results/claude-code-scorecard.json)
 
 </details>
 
 <details>
 <summary>installed plugin checks and lean Claude Code baselines</summary>
+
+These earlier runs did not record the Claude Code version or model. Their write-up names Claude Sonnet 5.5 as the default model at the time. [Setup and limits](docs/RESULTS.md)
 
 - **Ticket triage and counting:** both arms got all 20 tickets and the counts right. The warm runs gave no measurable cost improvement when Claude Code already handled the work in one pass. [Plugin trial](results/e2e-tickets-claude-code.json)
 - **Fan-out and hook controls:** all large-module runs found 10/10 bugs. Controls without a hook fanned out in 6 of 8 runs. Runs with any hook, including a no-op, fanned out in 1 of 14. The small sample and no-op result leave the cause open. [Fan-out trial](docs/RESULTS.md#8-does-the-fan-out-hook-change-what-an-agent-does) · [No-op control](results/e2e-noophook-large-claude-code.json)

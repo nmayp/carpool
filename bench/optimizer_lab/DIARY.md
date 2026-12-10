@@ -5148,3 +5148,26 @@ a test recomputes every comparison from its sessions).
   `tests/test_swebench_sessions.py` recomputes every comparison in the file from its 32 sessions and asserts the earlier
   ones equal `public-helper-v2.json`. Full suite: 513 passed, 4 skipped.
 - **Resume.** Nothing is running. To rerun the three arms, follow `docs/guides/reproduce-public-test.md` (about $11).
+
+## 2026-12-10 22:35 UTC · tool · `carpool session delegation`: a local report of what helpers cost, and its checks
+
+- **Why.** The research note's growth cases give users a command that prints a number from their own work (RTK's
+  `rtk gain`, agy-fast's offline transcript comparator, llmfit's contributed benchmarks). After the own-arm result
+  Carpool's honest claim is about delegation, so the matching command is one that splits a user's own Claude Code bill
+  into the main conversation and its helpers. It reports what helpers cost, not what they saved, because one log cannot
+  show the counterfactual; the closing note points at the paired public test instead.
+- **What it does.** `carpool session delegation` reads `~/.claude/projects/*/*.jsonl` and each session's
+  `subagents/agent-*.jsonl`, counts every model call once (largest streamed counters per message ID; a call in both the
+  main and a subagent transcript stays in the main one), and prints aggregates in price-weighted input tokens (1, 1.25 or
+  2 for cache writes, 0.05 for reads, 5 for output) or dollars from a price file per model. Models missing from a price
+  file are listed, never guessed. No transcript text, paths or session names reach the output (`--sessions` shows hashes).
+- **Checks.** The split equals the independently written `bench.optimizer_lab.swebench_sessions.split` on a synthetic
+  session (test) and on one long real local session (main and helper totals identical to the unit; the real session's
+  numbers are not recorded here). `tests/test_delegation.py` has 16 tests, including a planted marker that must never
+  reach the output and every documented command parsing; 8 of 8 planted faults (dropped cross-file dedupe, wrong
+  read or 1-hour weights, first-line counters, launches counted in sidechains, sidechain kept in main, 1-hour write
+  priced as 5-minute, a path leaking into the output) failed the suite. Full suite: 529 passed, 4 skipped.
+- **Not measured.** Whether users who run it change how they delegate, and whether helpers on a cheaper model make the
+  weighted-token share misleading for them (the report warns when several models appear and offers `--prices`).
+- **Also changed.** The plugin marketplace description said "same answers, a fraction of the tokens", a claim the
+  own-arm result does not support for coding tasks; it now describes what the plugin does.

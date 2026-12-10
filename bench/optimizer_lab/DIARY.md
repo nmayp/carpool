@@ -5012,4 +5012,4 @@ a test recomputes every comparison from its sessions).
 - **What the claims cover:** related coding tasks that a user hands to helpers. When the prompt asks for no helpers,
   Claude Code fixes the issues itself and the plugin changes nothing (plugin test, 0.3%).
 - **Open:** other projects and harder issues, more than six tasks per helper, and the official Docker harness.
-- The PR branch carries every commit of this session's public tests; its CI passed on Python 3.10, 3.12 and 3.14.
+- The PR branch carries every commit of the public tests; its CI passed on Python 3.10, 3.12 and 3.14.

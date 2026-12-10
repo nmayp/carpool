@@ -4,6 +4,11 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The README opens with the measured result and its scope, a figure built from `public-helper-v2.json`, and the
+  two plugin install commands. A new guide, `docs/guides/reproduce-public-test.md`, reruns the public test (two arms,
+  about $9 at list price), and an issue form collects the results of reruns. The social preview card is rebuilt from
+  the same results file (`docs/assets/make_social_preview.py`); GitHub requires uploading it by hand under
+  Settings > General.
 - `/carpool:helper` and section 6 of the skill give every task to one low-effort helper in its launch prompt, instead
   of sending the tasks one at a time. On 12 held-out SWE-bench Verified issues (Claude Code 2.1.341, every call
   counted), this cost 54.7% less per resolved issue than one subagent per issue, with the same issues resolved; the

@@ -206,6 +206,31 @@ def usage(paths):
     return total | {"models": sorted(m for m in models if m), "versions": sorted(versions)}
 
 
+def split(main: Path | None, others, w=OPUS_5_5):
+    """The bill of the main conversation and of the helpers, apart (each call once, the main transcript first)."""
+    if main is None:
+        return None
+    main_calls = {c["id"] for c in st.load(main, main_only=False)}
+
+    def bill(paths, skip=()):
+        total = dict.fromkeys(("input", "cache_write", "cache_write_1h", "cache_read", "output"), 0)
+        seen = set(skip)
+        for path in paths:
+            for c in st.load(path, main_only=False):
+                if c["id"] in seen:
+                    continue
+                seen.add(c["id"])
+                u = c["usage"]
+                total["input"] += u.get("input_tokens", 0)
+                total["cache_write"] += u.get("cache_creation_input_tokens", 0)
+                total["cache_write_1h"] += (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens", 0)
+                total["cache_read"] += u.get("cache_read_input_tokens", 0)
+                total["output"] += u.get("output_tokens", 0)
+        return cost(total, w) + (WRITE_1H - w["cache_write"]) * total["cache_write_1h"]
+
+    return {"main": bill([main]), "helpers": bill(others, skip=main_calls)}
+
+
 def behaviour(main: Path | None):
     """What the main session did: helpers launched, messages sent to helpers, skills used, Carpool notes it received."""
     out = {"helpers": 0, "messages": 0, "skills": [], "carpool_notes": 0}
@@ -261,7 +286,8 @@ def session_row(run: Path, w=OPUS_5_5):
             "cli_cost_usd": res.get("total_cost_usd"), "subtype": res.get("subtype"),
             "permission_denials": len(res.get("permission_denials") or []),
             "plugins": [p.get("name") for p in init.get("plugins") or []],
-            "transcripts": 1 + len(others) if main else len(others), **behaviour(main)}
+            "transcripts": 1 + len(others) if main else len(others), "split": split(main, others, w),
+            **behaviour(main)}
 
 
 def compare(rows, boot=4000, seed=0, key="cost"):

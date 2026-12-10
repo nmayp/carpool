@@ -148,6 +148,10 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert on["cost"] == 14 + 2.0 * 100 + 1.25 * 50 + 0.05 * 1400 + 5 * 29
     assert off["resolved"] == {"toy-1": True, "toy-2": False} and on["resolved"] == {"toy-1": True, "toy-2": True}
     assert (off["helpers"], on["helpers"], off["carpool_notes"], on["carpool_notes"]) == (0, 1, 0, 1)
+    # The split puts the helper's own call (h1) on the helpers' side and its copy of m2 on the main side only.
+    assert off["split"] == {"main": off["cost"], "helpers": 0}
+    assert on["split"] == {"main": off["cost"], "helpers": 3 + 1.25 * 50 + 0.05 * 400 + 5 * 7}
+    assert on["split"]["main"] + on["split"]["helpers"] == on["cost"]
     assert on["plugins"] == ["carpool"] and off["plugins"] == [] and on["transcripts"] == 2
     c = out["compare"]
     assert c["resolved"] == {"off": 1, "on": 2}

@@ -103,6 +103,34 @@ def test_helper_design_differs_only_by_how_the_issues_are_handed_out():
         ss.arm_prompt("helper", "off", "django/django", rows, permissive=True)
 
 
+def test_own_arm_is_claude_code_doing_the_issues_itself(tmp_path):
+    rows = [{"problem_statement": "First issue."}, {"problem_statement": "Second issue."}]
+    own = ss.arm_prompt("helper", "own", "django/django", rows)
+    assert own == ss.prompt_text("django/django", rows) == ss.arm_prompt("plugin", "off", "django/django", rows)
+    assert not any(w in own.lower() for w in ("subagent", "helper", "carpool", "effort"))
+    # No plugin, so the command is the off arm's; only the prompt differs from it.
+    assert ss.command(["claude"], "own", tmp_path, 8) == ss.command(["claude"], "off", tmp_path, 8)
+    assert "--plugin-dir" not in ss.command(["claude"], "own", tmp_path, 8)
+    assert ss.arm_prompt("helper", "off", "django/django", rows) != own
+
+
+def test_report_compares_every_arm_with_the_own_arm(tmp_path, monkeypatch):
+    costs = {"own": 50, "off": 100, "on2": 60}
+    for arm in costs:
+        for b in "ab":
+            run = tmp_path / "runs" / b / f"{arm}-1"
+            run.mkdir(parents=True)
+            (run / "events.jsonl").write_text("")
+    monkeypatch.setattr(ss, "session_row", lambda run: _row(run.name.split("-")[0], run.parent.name, {run.parent.name: True},
+                                                            costs[run.name.split("-")[0]]) | {"usage": {"U": 1}, "cost_5m": costs[run.name.split("-")[0]]})
+    out = ss.report(tmp_path, boot=50)
+    assert set(out["comparisons"]) == {"on2_vs_off", "on2_vs_own", "off_vs_own"}
+    # A negative saving is a cost increase: the helper costs 20% more than doing the issues itself here.
+    assert out["comparisons"]["on2_vs_own"]["cost"]["saving"] == -0.2
+    assert out["comparisons"]["off_vs_own"]["cost"]["saving"] == -1.0
+    assert out["comparisons"]["on2_vs_off"]["cost"]["saving"] == 0.4
+
+
 def test_arms_differ_only_by_the_plugin_dir_and_the_child_gets_no_session_variables(tmp_path):
     off, on = ss.command(["claude"], "off", tmp_path, 8), ss.command(["claude"], "on", tmp_path, 8)
     assert on[:-2] == off and on[-2:] == ["--plugin-dir", str(tmp_path)]

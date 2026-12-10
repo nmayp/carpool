@@ -5070,3 +5070,34 @@ a test recomputes every comparison from its sessions).
 - **Next unfinished unit.** nmayp merges the PR, uploads the card, and shares in one place at a time. Then, at 1, 7 and
   14 days after each share, record the numbers named above (stars, forks, views, clones, referrers, replication issues)
   in a diary entry. No result about growth exists yet.
+
+## 2026-12-10 21:30 UTC · started · own-arm: is `/carpool:helper` cheaper than Claude Code doing the issues itself?
+
+- **Why.** nmayp said the new figure and card feel like an untrue scam. The 54.7% is measured against a baseline we asked
+  for: the `off` arm's prompt tells Claude Code to give each issue to its own subagent. The plugin test (neutral
+  prompt, no request for helpers) showed Claude Code then launches none and fixes the issues in its main conversation,
+  and that is not what the helper test compared against. From the two saved results, per resolved issue, no helpers,
+  no plugin: $0.0335 on the first six Django 3.0 issues (24/24 resolved) and $0.0719 on six SymPy 1.5 issues
+  (20/24); `/carpool:helper` v2 on the held-out Django 3.0 issues: $0.0545 (24/24). Different issues, so this is
+  not a comparison, but it points the wrong way for the headline.
+- **Change.** New arm `own` in `swebench_sessions.py`: the neutral prompt, no plugin, no mention of subagents or
+  helpers. Same 12 held-out issues, same batches and indexes (django30b and django31, index 1 to 4: 8 sessions, six
+  issues each), Claude Code 2.1.341, claude-opus-5-5, `--budget 8`, run in the work folder of the helper-v2 run so
+  one report covers all four arms. `report` now also compares each other arm with `own`.
+- **Hypothesis.** Claude Code doing the six issues itself costs less per resolved issue than `/carpool:helper` v2
+  ($0.0654). Prediction: `own` at $0.035 to $0.065 per resolved issue, at least 40 of 48 resolved.
+- **What would disprove it.** v2 at least 10% cheaper per resolved issue than `own`, with the 10th percentile of the
+  saving above zero and no issue lost. Then the headline holds against both baselines.
+- **What follows.** If `own` is as cheap or cheaper: the public claim becomes "cuts the cost of handing coding tasks to
+  helpers", never "cuts Claude Code's cost"; the first screen, figure, card, repository description and launch kit are
+  rewritten to say so, with `own` on the figure; the skill's section 6 is checked for whether it nudges users toward
+  helpers they would be better off without. If v2 wins: the figure gains the `own` bar and the claim is stated against
+  both baselines.
+- **Quality gate.** The `off`, `on` and `on2` comparisons recomputed by `report` must equal
+  `bench/optimizer_lab/results/public-helper-v2.json` (they use the same sessions). Resolved counts per arm are
+  reported whatever they are.
+- **Limits known in advance.** `own` sessions run later than the other arms, not at the same time, so a drift in the
+  API or its load is a possible confound. The sample is the same 12 issues.
+- **Commands.** `python -m bench.optimizer_lab.swebench_sessions run --design helper --work WORK --batch django30b
+  --index N --arms own --budget 8` (and `--batch django31`), N = 1 to 4; then `grade` and `report --out FILE` with
+  the same `--work`. Expected cost about $2 to $3 at list price.

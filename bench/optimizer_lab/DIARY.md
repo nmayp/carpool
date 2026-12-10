@@ -4923,7 +4923,7 @@ sessions).
   They differ only in `commands/helper.md` and section 6 of the skill. Each session records the sha256 of its plugin.
 - **Pilot now.** `swebench_sessions run --design helper --batch django30b --index 1 --tasks 3 --arms off on on2
   --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report against the stop rules of 11:14.
-- The session was idle from about 11:20 to 15:00 UTC (worker restarts); nothing ran in that time.
+- Nothing ran from about 11:20 to 15:00 UTC.
 
 ## 2026-12-10 15:08 UTC · result · helper-v2 pilot: passes its stop rules; full run started
 
@@ -4948,7 +4948,7 @@ One session per arm on Django 3.0 issues 11133, 11163 and 11179. Nothing is clai
 ## 2026-12-10 20:04 UTC · checkpoint · helper-v2 full run: stopped by the usage limit after 15 of 24 sessions
 
 - At 15:18 UTC the account's 5-hour usage limit was reached ("You've hit your 5-hour limit · resets 8pm (UTC)", HTTP
-  429 `usage_limit_reached` in each result event). The session that drives this research was idle until 20:03.
+  429 `usage_limit_reached` in each result event). Nothing ran until the limit reset at 20:00.
 - **Done, with no error in any result event:** Django 3.0 held-out indexes 1–3 and Django 3.1 indexes 1–2, all three
   arms each (15 sessions).
 - **Not done:** Django 3.1 index 3 and both batches' index 4 (9 sessions). They ended within seconds with the limit

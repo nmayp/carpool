@@ -9,13 +9,38 @@
 [![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-1840FF?labelColor=202020)](LICENSE)
 
-**[start here](#start-here)** · [results](#results) · [reproduce it](docs/guides/reproduce-public-test.md) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [docs](docs/README.md)
+**[start here](#start-here)** · [how it works](#how-it-works) · [demo](#watch-the-demo) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [results](#results) · [reproduce it](docs/guides/reproduce-public-test.md) · [docs](docs/README.md)
 
 <img src="docs/assets/helper-v2-cost.svg" alt="Bar chart of cost per resolved issue on 12 SWE-bench Verified issues. Claude Code on its own, no helpers: $0.0435. Carpool helper with every task at launch: $0.0654, 1.5 times as much. Carpool helper with tasks sent one at a time: $0.1267, 2.9 times. One subagent per issue: $0.1443, 3.3 times. 44 of 48 issues resolved in every arm." width="820">
 
 </div>
 
 Measured with Claude Code 2.1.341 and Claude Opus 5.5: 8 sessions per arm, six small Django issues per session, every fix graded with the issue's tests, every call counted at list price with cache reads. Doing the issues in the main conversation was the cheapest option, so hand work to helpers when you have a reason to, such as long or parallel work or keeping your own context small. `/carpool:helper` is the cheapest way we found to delegate: one helper given every task cost 54.7% less than one subagent per issue, and still 50.2% more than not delegating. [What was measured and what was not](#public-benchmark-checks) · [Reproduce it for about $11](docs/guides/reproduce-public-test.md)
+
+## how it works
+
+![Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path](docs/assets/architecture.svg)
+
+When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
+
+[Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
+
+## watch the demo
+
+This terminal replay shows one Click repair from the Anthropic SDK benchmark.
+
+<div align="center">
+  <a href="docs/assets/carpool-click-repair.mp4"><img src="docs/assets/carpool-click-repair.gif" alt="Saved Click parser repair with Claude Sonnet 5.5. The direct run used 36,366 input tokens across five model calls. The Carpool run used 18,397 across three calls. Both passed the same behavioral checks." width="820"></a>
+  <br><sub><a href="docs/assets/carpool-click-repair.mp4">play the video (MP4)</a> · <a href="examples/click-repair/README.md">recorded Click repair</a> · <a href="examples/token-demo.md">offline walkthrough</a></sub>
+</div>
+
+## the theory behind carpool
+
+Why grouping saves tokens, where retries eat into the savings, and how to check for quality regressions.
+
+<a href="docs/paper/carpool-theory.pdf"><img src="docs/paper/carpool-theory-cover.png" alt="Theory paper first page, credited to nmayp and sam claude, with the two cover images" width="370"></a>
+
+[Read the theory paper (PDF)](docs/paper/carpool-theory.pdf) · [Read the Markdown](docs/reference/PAPER.md)
 
 ## start here
 
@@ -40,6 +65,44 @@ Start a new Claude Code session. Try an exact lookup, or give the agent several 
 Want to look before installing? `uvx --from carpool-agents carpool bench` runs a mock benchmark offline with no API calls. Its token counts are estimates, so it shows the mechanism, not Claude Code savings.
 
 [Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Plugin details](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)
+
+## try it
+
+Run the mock benchmark offline.
+
+```bash
+pip install carpool-agents
+carpool bench
+```
+
+## what it does
+
+The Claude Code skill and MCP tools help you send less repeated work to the model. The same building blocks can also run through Python or the proxy. [Agent tools](docs/guides/connections.md#coding-agents) · [Python](docs/guides/EXTRACT.md) · [Proxy](docs/guides/SERVE.md)
+
+<details>
+<summary>tools at a glance</summary>
+
+- **Make fewer calls.** Batching, deduplication, exact lookups, and compiled functions.
+- **Send less context.** Caching, compression, prompt and history trimming, and focused file excerpts.
+- **Try cheaper settings.** Provider batches, model and effort comparisons, and examples.
+- **Check quality.** Paired replays, answer verification, retries, fallbacks, and rollout checks.
+
+</details>
+
+## agent compatibility
+
+[Claude Code](docs/guides/connections.md#claude-code-quick-start) has a plugin and live status line. [Codex CLI](docs/guides/connections.md#codex) can use MCP tools and a [terminal summary](docs/guides/session-measurement.md#codex-cli-terminal-summary).
+
+<details>
+<summary>see all plugins and connections</summary>
+
+- **Coding agents** (savings measured on Claude Code, plus one earlier Codex study). [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
+- **Apps and gateways.** [Python](docs/guides/get-started.md#use-it-from-python) · [OpenAI-compatible proxy](docs/guides/SERVE.md) · [Anthropic Messages proxy](docs/guides/SERVE.md#cache-repeated-anthropic-system-prompts) · [LiteLLM SDK and proxy](docs/guides/GATEWAY.md)
+- **Model backends.** [Signed-in Claude Code, Codex, and Gemini CLIs](docs/guides/connections.md#signed-in-clis) · [Anthropic API](docs/guides/connections.md#anthropic-api) · [Anthropic Batches](docs/guides/connections.md#anthropic-batches) · [OpenAI-compatible API](docs/guides/connections.md#openai-compatible-api) · [Gemini API](docs/guides/connections.md#gemini-api) · [Ollama](docs/guides/connections.md#ollama) · [Custom commands](docs/guides/connections.md#custom-commands)
+- **Logs and extensions.** [OTLP, Langfuse, Helicone, and LangSmith imports](docs/guides/connections.md#import-usage-logs) · [Replay plugins](docs/guides/REPLAY.md#levers-are-plugins) · [LLMLingua](docs/guides/connections.md#llmlingua)
+- **Session reports.** [Terminal and status line](docs/guides/session-measurement.md#show-carpool-in-your-terminal) · [Plugin and MCP clients](docs/guides/session-measurement.md#claude-code-plugin-and-mcp-clients) · [Codex App Server](docs/guides/session-measurement.md#codex-app-server-clients) · [VS Code status bar](docs/guides/session-measurement.md#vs-code-status-bar)
+
+</details>
 
 ## results
 
@@ -129,69 +192,6 @@ The separate Anthropic SDK benchmark used list-price cost per completed task.
 | SDK clients that already cache | 220 requests passed through with zero rewrites | [Saved cache checks](results/dev-workflows/existing-cache.json) |
 
 [SDK benchmark methods](docs/guides/DEV-TRAFFIC.md) · [Earlier benchmarks](docs/RESULTS.md) · [Full results index](results/README.md)
-
-</details>
-
-### watch the demo
-
-This terminal replay shows one Click repair from the Anthropic SDK benchmark.
-
-<div align="center">
-  <a href="docs/assets/carpool-click-repair.mp4"><img src="docs/assets/carpool-click-repair.gif" alt="Saved Click parser repair with Claude Sonnet 5.5. The direct run used 36,366 input tokens across five model calls. The Carpool run used 18,397 across three calls. Both passed the same behavioral checks." width="820"></a>
-  <br><sub><a href="docs/assets/carpool-click-repair.mp4">play the video (MP4)</a> · <a href="examples/click-repair/README.md">recorded Click repair</a> · <a href="examples/token-demo.md">offline walkthrough</a></sub>
-</div>
-
-### try it
-
-Run the mock benchmark offline.
-
-```bash
-pip install carpool-agents
-carpool bench
-```
-
-## what it does
-
-The Claude Code skill and MCP tools help you send less repeated work to the model. The same building blocks can also run through Python or the proxy. [Agent tools](docs/guides/connections.md#coding-agents) · [Python](docs/guides/EXTRACT.md) · [Proxy](docs/guides/SERVE.md)
-
-<details>
-<summary>tools at a glance</summary>
-
-- **Make fewer calls.** Batching, deduplication, exact lookups, and compiled functions.
-- **Send less context.** Caching, compression, prompt and history trimming, and focused file excerpts.
-- **Try cheaper settings.** Provider batches, model and effort comparisons, and examples.
-- **Check quality.** Paired replays, answer verification, retries, fallbacks, and rollout checks.
-
-</details>
-
-## how it works
-
-![Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path](docs/assets/architecture.svg)
-
-When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
-
-[Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
-
-## the theory behind carpool
-
-Why grouping saves tokens, where retries eat into the savings, and how to check for quality regressions.
-
-<a href="docs/paper/carpool-theory.pdf"><img src="docs/paper/carpool-theory-cover.png" alt="Theory paper first page, credited to nmayp and sam claude, with the two cover images" width="370"></a>
-
-[Read the theory paper (PDF)](docs/paper/carpool-theory.pdf) · [Read the Markdown](docs/reference/PAPER.md)
-
-## agent compatibility
-
-[Claude Code](docs/guides/connections.md#claude-code-quick-start) has a plugin and live status line. [Codex CLI](docs/guides/connections.md#codex) can use MCP tools and a [terminal summary](docs/guides/session-measurement.md#codex-cli-terminal-summary).
-
-<details>
-<summary>see all plugins and connections</summary>
-
-- **Coding agents** (savings measured on Claude Code, plus one earlier Codex study). [Claude Code plugin](docs/guides/connections.md#claude-code-plugin) · [Claude Code MCP](docs/guides/connections.md#claude-code-mcp) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [OpenCode](docs/guides/connections.md#opencode) · [Windsurf, Cline, and Claude Desktop](docs/guides/connections.md#other-mcp-clients) · [Other chats and agents](docs/guides/connections.md#other-chats-and-agents)
-- **Apps and gateways.** [Python](docs/guides/get-started.md#use-it-from-python) · [OpenAI-compatible proxy](docs/guides/SERVE.md) · [Anthropic Messages proxy](docs/guides/SERVE.md#cache-repeated-anthropic-system-prompts) · [LiteLLM SDK and proxy](docs/guides/GATEWAY.md)
-- **Model backends.** [Signed-in Claude Code, Codex, and Gemini CLIs](docs/guides/connections.md#signed-in-clis) · [Anthropic API](docs/guides/connections.md#anthropic-api) · [Anthropic Batches](docs/guides/connections.md#anthropic-batches) · [OpenAI-compatible API](docs/guides/connections.md#openai-compatible-api) · [Gemini API](docs/guides/connections.md#gemini-api) · [Ollama](docs/guides/connections.md#ollama) · [Custom commands](docs/guides/connections.md#custom-commands)
-- **Logs and extensions.** [OTLP, Langfuse, Helicone, and LangSmith imports](docs/guides/connections.md#import-usage-logs) · [Replay plugins](docs/guides/REPLAY.md#levers-are-plugins) · [LLMLingua](docs/guides/connections.md#llmlingua)
-- **Session reports.** [Terminal and status line](docs/guides/session-measurement.md#show-carpool-in-your-terminal) · [Plugin and MCP clients](docs/guides/session-measurement.md#claude-code-plugin-and-mcp-clients) · [Codex App Server](docs/guides/session-measurement.md#codex-app-server-clients) · [VS Code status bar](docs/guides/session-measurement.md#vs-code-status-bar)
 
 </details>
 

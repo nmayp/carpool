@@ -4440,3 +4440,113 @@ change. Plan: merge `main` into this work, resolve the one conflict (`README.md`
 nmayp/carpool as commits by topic, authored by nmayp, with tests in the commit that adds what they need.
 `docs/reference/PAPER.md` said the theory paper "adds the Claude Code measurements"; it no longer has any, so the line
 now points to the research diary.
+
+## 2026-12-09 22:10 UTC · result · release-prep: the pull request is open in nmayp/carpool
+
+nmayp/carpool pull request 13 (https://github.com/nmayp/carpool/pull/13), branch `optimizer-lab-research`, sits on
+`main` at `956d9f8` (after pull request 12) as 8 commits by nmayp. It changes 381 files: 368 added, 13 changed, none
+removed. In order: CI collection and test dependencies, "we" in the study notes, lab fixtures, lab harness and tests, lab
+results, this diary with `AGENTS.md` and the research skills, the theory paper, and the README. pytest at each commit gave
+356, 356, 356, 454, 454, 454, 454 and 454 passed (4 skipped each). The CI replay on the last commit passed on 3.10, 3.12 and
+3.14 (453 passed, 5 skipped). The final tree equals this branch. The README's Claude Code numbers now link to
+`seq-sessions-implement.json`, `one-task-sessions.json` and `price-weighted.json`, and each matches a named saving
+field there. The mistaken draft in the private repository is closed.
+
+## 2026-12-09 22:16 UTC · started · paper-front: images on the paper's first page, a screenshot of it in the README, one PDF removed
+
+nmayp asked for three changes, for the open carpool pull request.
+- The theory paper's first page gets two images and no new text: nmayp's GitHub avatar (`docs/paper/images/avatar.png`,
+  identical to the current avatar) and the Claude mark with a mustache, drawn in TikZ as in the paper's first version.
+- A screenshot of that first page goes into the README's theory section.
+- `docs/reference/carpool-theory.pdf` (the two-page technical note) is removed, together with the README link to it.
+
+**Done when** the PDF builds with no Type 3 fonts, page 1 shows only the title, subtitle, byline and the two images, and
+the PNG in the README is a render of that page. pytest and `carpool board --check` must still pass, and no link may
+point to the removed file.
+
+## 2026-12-09 22:20 UTC · started · claude-code-scorecard: every live Claude Code test on one billed basis, and a README built around it
+
+nmayp asked for three things. The byline should read "nmayp and Sam Claude": the earlier request was only that the
+paper must not say Claude alone did the work. The README should be built around Claude Code. And it should show every
+Claude Code test with its fair values.
+- **Hypothesis.** The earlier single-session tests (live-effort-seq, live-effort-confirm, setup-live) lose most of their
+  U saving once cache reads are priced, as the one-task runs did. Only batching keeps a billed saving above 25%.
+- **Disproved if** any low-effort-only arm keeps a billed saving of 25% or more.
+- **Method.** `price_weighted.py` gets a third input kind, single-session sequential runs, scored per task from the saved
+  per-task rows (input, cache write, cache read, output), with the same weights (1, 1.25, 0.1, 5). The launch's fixed
+  write is priced at 1.25. Its cache reads are not stored, so they are left out, and that is stated. These designs have
+  one session per arm, so no bootstrap bound is claimed for them (session-power showed they cannot meet the rule).
+- **Pinning.** The Claude Code version and model of every live run are read from the saved transcripts (aggregates only).
+- **Output.** `results/claude-code-scorecard.json`.
+
+## 2026-12-10 00:06 UTC · result · paper-front: done
+
+All three changes are in commit `d3e82be` and `2ac7db4`. The check was cut short by a usage limit, so it was repeated now.
+- `docs/paper/carpool-theory.pdf` builds to 11 pages with no Type 3 fonts. The text on page 1 is the title, the subtitle
+  and the byline "Done by nmayp and Sam Claude"; the two images (the avatar and the mustached Claude mark) carry no
+  caption.
+- `docs/assets/theory-first-page.png` is a 120 dpi render of that page (1024 x 1324). The README's theory section shows it
+  and links it to the PDF.
+- `docs/reference/carpool-theory.pdf` is gone, and no file outside this diary links to it.
+- On the working tree (which also holds the scorecard test below): pytest 455 passed, 4 skipped; `carpool board --check`
+  exits 0.
+
+## 2026-12-10 00:07 UTC · result · claude-code-scorecard: the hypothesis holds; batching is the only billed saving above 25%, and its lower bound is not
+
+`bench/optimizer_lab/claude_code_scorecard.py` writes `results/claude-code-scorecard.json`. It reads the saved results
+and `price-weighted.json`, and imports the weights from `price_weighted.py`. That is a change from the plan, which put a
+third input kind into `price_weighted.py` itself; the scoring is the same.
+
+Billed saving of low effort against default effort (cache reads priced at 0.1), and the U saving for comparison:
+
+| test | design | bill, per task | bill, with launch | U, per task | U, with launch |
+|---|---|---|---|---|---|
+| live-effort-seq | 1 session per arm | 16.7% | 15.4% | 44.9% | 29.5% |
+| live-effort-confirm-bugfix_large | 1 session per arm | −3.5% | −3.2% | 28.8% | 16.8% |
+| live-effort-confirm-implement | 1 session per arm | 18.6% | 17.3% | 43.0% | 32.0% |
+| setup-live | 1 session per arm | 3.5% | 3.6% | 23.8% | 24.2% |
+| one-task-sessions | 24 runs per arm | 12.6% (lower bound 9.9%) | | 35.8% (34.3%) | |
+| one-task-implement | 24 runs per arm | −5.6% (−11.5%) | | 13.1% (8.5%) | |
+| seq-sessions-implement, batched low vs one task per default session | 4 sessions per arm | 28.6% (23.7%) | | 60.4% (57.5%) | |
+
+- **Verdict.** No low-effort-only arm reaches a 25% billed saving, so the hypothesis survives its disproof test. Cache
+  reads are 65% to 83% of each single-session arm's per-task bill, which is why the U savings shrink. Batching is the
+  only design whose point estimate passes 25% billed; its 90% lower bound (23.7%) does not.
+- **Pins.** Every one of the nine live tests, the paused pilot and the stopped batched bug-fix run included, ran on
+  Claude Code 2.1.340 with `claude-opus-5-5`, read from the saved transcripts. No other version or model appears.
+- **Not claimed.** Single-session tests have one session per arm, so they get no bound. Launch-turn cache reads were not
+  stored and are left out of the "with launch" bill. The fixtures are this project's own (6 tasks per family); no public
+  benchmark has been run.
+- **Check.** `test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_savings` recomputes the diary's
+  numbers (44.86%, 32.01%, 16.78%, 28.58%) and requires the committed JSON to equal a fresh run, version pins aside.
+  Failure controls: raising the low arm's cache reads turns its bill saving negative while the U saving stays 25%;
+  charging the cold launch write instead of the warm one gives more than 16.78%. Eight mutations of the module (swapped
+  saving ratio, no warm-write swap, no launch U, output dropped from U, wrong accepted count, launch counted twice, wrong
+  priced block, U saving reported as the bill saving) all made the test fail.
+
+## 2026-12-10 00:25 UTC · update · claude-code-scorecard: main moved on, and this branch's paper first page is superseded
+
+- nmayp merged pull request 13 at 22:12 UTC. Pull request 14 (another session) was merged at 23:02 UTC. It gave the theory
+  paper a new cover: the byline "Done by nmayp and sam claude" above one picture that holds nmayp's avatar and the
+  mustached Claude mark. It also put that cover into the README, removed `docs/reference/carpool-theory.pdf`, and rebuilt
+  the README's results around the live Claude Code tests.
+- That covers what paper-front did here. Merging `main` into this branch therefore keeps main's paper, cover and README,
+  and drops this branch's `docs/assets/theory-first-page.png` and `docs/paper/images/avatar.png`. The paper-front result
+  above describes a version that did not ship.
+- What this branch still adds to main is the scorecard (module, JSON, test) and these diary entries. Main's README says
+  the exports omit the live CLI version; the scorecard now pins it (2.1.340, `claude-opus-5-5`). Main's table of earlier
+  pilots gives only U figures; the scorecard has their estimated cost. Next: put both into the README and open a pull
+  request for them.
+
+## 2026-12-10 00:40 UTC · result · claude-code-scorecard: the README pins the version and gives every live test a cost figure
+
+- The live-results paragraph now says every live run used Claude Code 2.1.340 with Claude Opus 5.5 (from the scorecard's
+  `claude_code_versions` and `models`) and links the scorecard. It replaces "the exports omit the live CLI version".
+- The earlier-pilots table gains each pilot's estimated cost with setup, from `bill_saving_with_launch`: 15.4% lower
+  (live-effort-seq), 3.2% higher on large fixes and 17.3% lower on implementation (live-effort-confirm), 3.6% lower
+  (setup-live). A note under it says these have no bound and leave setup cache reads out.
+- The plugin and lean-baseline section now says those earlier runs recorded neither the Claude Code version nor the
+  model.
+- **Checks.** A script matched each cost and U figure in the README's live table, row by row, and each pilot's cost figure
+  against its scorecard field: all 9 matched, with the sign right. pytest 455 passed, 4 skipped; `carpool board --check`
+  exits 0; the privacy scan finds nothing new beyond fixtures and public hosts that were already in main.

@@ -360,3 +360,35 @@ def test_the_committed_helper_v2_result_recomputes_and_passes_its_gate():
     # Control: had v2's bills been 70% higher, the lower-bound condition would have failed.
     dearer = [r | {"cost": r["cost"] * (1.7 if r["arm"] == "on2" else 1)} for r in sessions]
     assert not ss.compare(dearer, base="off", treat="on2")["gate"]["4_lower_bound_at_least_25"]
+
+
+def test_the_committed_own_arm_result_recomputes_and_keeps_the_old_comparisons():
+    results = ss.ROOT / "bench" / "optimizer_lab" / "results"
+    data = json.loads((results / "public-own-arm.json").read_text())
+    full = data["full_run"]
+    sessions = full["sessions"]
+    assert "incomplete" not in full and not any(r.get("api_error") for r in sessions)
+    assert len(sessions) == 32 and {r["arm"] for r in sessions} == {"own", "off", "on", "on2"}
+    for k, field in {"cost": "compare", "cost_5m": "compare_all_writes_5m", "U_total": "compare_U"}.items():
+        assert ss.compare(sessions, key=k) == full[field]
+        for name, pair in full["comparisons"].items():
+            treat, base = name.split("_vs_")
+            assert ss.compare(sessions, key=k, base=base, treat=treat) == pair[k]
+    # Adding the own arm changed none of the earlier comparisons: they equal the published helper-v2 result.
+    earlier = json.loads((results / "public-helper-v2.json").read_text())["full_run"]
+    for name in ("on2_vs_off", "on_vs_off", "on2_vs_on"):
+        for k in ("cost", "cost_5m", "U_total"):
+            assert full["comparisons"][name][k] == earlier["comparisons"][name][k]
+    # The reference arm: Claude Code ran the issues itself, with no helpers and no plugin, and cost less than every other.
+    own = [r for r in sessions if r["arm"] == "own"]
+    assert len(own) == 8 and all((r["helpers"], r["messages"], r["plugin_sha256"]) == (0, 0, None) for r in own)
+    assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
+    assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
+    cost = {name: full["comparisons"][name]["cost"] for name in ("on2_vs_own", "on_vs_own", "off_vs_own")}
+    assert all(c["resolved"]["off"] == c["resolved"]["on"] == 44 and c["issues_lost"] == [] for c in cost.values())
+    assert (cost["on2_vs_own"]["saving"], cost["on2_vs_own"]["saving_lower_90"],
+            cost["on2_vs_own"]["saving_upper_90"]) == (-0.5016, -0.5918, -0.4179)
+    assert all(c["saving"] < 0 and c["saving_upper_90"] < 0 for c in cost.values())  # every other arm cost more
+    # Control: had the helper's bills been a third lower, it would have been about as cheap as Claude Code alone.
+    cheaper = [r | {"cost": r["cost"] * (2 / 3 if r["arm"] == "on2" else 1)} for r in sessions]
+    assert ss.compare(cheaper, base="own", treat="on2")["saving_upper_90"] > -0.05

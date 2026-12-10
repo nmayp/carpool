@@ -39,8 +39,10 @@ NOTE = (
     "pay the full agent context again (in a measured code-review task, 4-6x the cost for the same result). "
     "Unless an item needs a long, open-ended or dependent investigation, handle them in one pass yourself: "
     "read them together, give each an ID, answer each from its own evidence, check each answer, and redo only "
-    "the ones that fail. If they are coding tasks that each need their own work, give them to one low-effort "
-    "helper in turn (carpool skill, section 6) rather than one helper each.{permission}"
+    "the ones that fail. If they are small coding tasks, do them yourself, one after another, in this "
+    "conversation: that cost less than any way of handing them to helpers in a measured test. If you do hand "
+    "coding tasks to helpers, give them all to one low-effort helper in turn (carpool skill, section 6) rather "
+    "than one helper each.{permission}"
 )
 
 

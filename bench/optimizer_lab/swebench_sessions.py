@@ -304,6 +304,7 @@ def session_row(run: Path, w=OPUS_5_5):
             "usage": u, "cost": priced, "cost_5m": all_5m, "cost_usd": round(priced * USD_PER_INPUT_TOKEN, 4),
             "cost_usd_all_writes_5m": round(all_5m * USD_PER_INPUT_TOKEN, 4),
             "cli_cost_usd": res.get("total_cost_usd"), "subtype": res.get("subtype"),
+            **({"api_error": res["api_error"]} if res.get("api_error") else {}),
             "permission_denials": len(res.get("permission_denials") or []),
             "plugins": [p.get("name") for p in init.get("plugins") or []],
             "transcripts": 1 + len(others) if main else len(others), "split": split(main, others, w),
@@ -315,8 +316,8 @@ def compare(rows, boot=4000, seed=0, key="cost", base="off", treat="on"):
     """Saving of the `treat` arm against the `base` arm in `key` per resolved issue, with a one-sided 90% bootstrap lower
     bound (sessions resampled whole within their batch), and the plan's quality checks. In the result, "off" is the base
     arm and "on" the treated one."""
-    arms = {"off": [r for r in rows if r["arm"] == base and r["resolved"] is not None],
-            "on": [r for r in rows if r["arm"] == treat and r["resolved"] is not None]}
+    rows = [r for r in rows if r["resolved"] is not None and not r.get("api_error")]  # an API error is no attempt
+    arms = {"off": [r for r in rows if r["arm"] == base], "on": [r for r in rows if r["arm"] == treat]}
 
     def per_resolved(rs):
         # fsum is exactly rounded, so the result is the same on every Python version (plain sum() of floats is not).
@@ -373,6 +374,9 @@ def report(work: Path, boot=4000, seed=0):
     out = {"label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified "
                     "issues, graded in venvs (not the official Docker harness)",
            "weights": OPUS_5_5, "usd_per_input_token": USD_PER_INPUT_TOKEN, "sessions": rows}
+    incomplete = [f"{r['batch']}/{r['arm']}-{r['index']}: {r['api_error']}" for r in rows if r.get("api_error")]
+    if incomplete:  # e.g. a usage limit; these sessions are left out of every comparison and must be run again
+        out["incomplete"] = incomplete
     if any(r["resolved"] is not None for r in rows):
         out["compare"] = compare(rows, boot, seed, "cost")
         out["compare_all_writes_5m"] = compare(rows, boot, seed, "cost_5m")

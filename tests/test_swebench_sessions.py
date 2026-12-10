@@ -156,6 +156,9 @@ def test_compare_takes_any_two_arms():
     relabelled = [r | {"arm": {"on": "off", "on2": "on"}[r["arm"]]} for r in rows if r["arm"] != "off"]
     assert {k: v for k, v in v2_v1.items() if k != "arms"} == ss.compare(relabelled)
     assert "arms" not in ss.compare(rows) and ss.compare(rows)["saving"] == 0.2
+    # A session stopped by an API error (a usage limit) is no attempt: it changes nothing, whatever it "resolved".
+    limited = rows + [_row("on2", "a", {"a": False}, 1) | {"api_error": "usage_limit_reached"}]
+    assert ss.compare(limited, base="on", treat="on2") == v2_v1
 
 
 def test_end_to_end_with_a_stand_in_claude(tmp_path):
@@ -204,6 +207,14 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert out3["comparisons"]["on_vs_off"]["cost"] | {"arms": None} == out3["compare"] | {"arms": None}
     assert out3["comparisons"]["on2_vs_on"]["cost"]["saving"] == 0.0
     assert [r["plugin_sha256"] for r in out3["sessions"] if r["arm"] == "on2"] == ["ab12"]
+    # A session whose result event carries an API error is listed as incomplete and left out of the comparison.
+    shutil.copytree(work / "runs" / "toy" / "off-1", work / "runs" / "toy" / "off-2")
+    with open(work / "runs" / "toy" / "off-2" / "events.jsonl", "a") as f:
+        f.write(json.dumps({"type": "result", "subtype": "success", "is_error": True, "api_error": "usage_limit_reached",
+                            "total_cost_usd": 0}) + "\n")
+    out4 = ss.report(work)
+    assert out4["incomplete"] == ["toy/off-2: usage_limit_reached"]
+    assert out4["compare"] == out3["compare"] and "incomplete" not in out3
 
 
 def _row(arm, batch, resolved, cost):

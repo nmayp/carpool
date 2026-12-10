@@ -5013,3 +5013,138 @@ a test recomputes every comparison from its sessions).
   Claude Code fixes the issues itself and the plugin changes nothing (plugin test, 0.3%).
 - **Open:** other projects and harder issues, more than six tasks per helper, and the official Docker harness.
 - The PR branch carries every commit of the public tests; its CI passed on Python 3.10, 3.12 and 3.14.
+
+## 2026-12-10 21:17 UTC · started · growth: scoped first screen, two-command install, a reproduction path; baseline recorded before anything is shared
+
+- **Why.** nmayp asked for ownership of growing Carpool by the methods that other developer-tool repositories used
+  (supplied as a research note; its numbers are nmayp's and were not checked here). Product direction is Claude Code
+  first, with the price-weighted bill as the lead claim (AGENTS.md). The repository so far had a general tagline, the
+  plugin install only in a guide, an out-of-date social preview card (an earlier ~80% claim) and no way for a reader to
+  rerun the public test.
+- **Change, repo side only.** README first screen: the scoped result (54.7% lower cost per resolved issue on 12
+  public SWE-bench Verified issues, same fixes, against one subagent per issue), the figure, the plugin-alone caveat
+  (0.3%, within noise), the two plugin commands before the CLI install, and a no-install look (`uvx --from
+  carpool-agents carpool bench`, a mock benchmark with estimated tokens, not a Claude Code number). A guide to rerun
+  the test (`docs/guides/reproduce-public-test.md`, about $9 at list price for two arms) and an issue form for reruns.
+  A new social preview card built from the same results file. Tests tie the figure, card, README first screen and guide
+  to `bench/optimizer_lab/results/public-helper-v2.json` and each command flag to the driver source, with failure
+  controls (`tests/test_growth_assets.py`).
+- **Not done here, on purpose.** Nothing is posted anywhere and no third-party repository is touched: this session has no
+  access to them and no credentials, and posting for nmayp could break a list's contribution rules or read as
+  astroturfing. Releases, version bumps and the PyPI upload are nmayp's call. The social preview must be uploaded by
+  hand (no API).
+- **Baseline, taken 2026-12-10 21:17 UTC from the repository's own API** (`gh api repos/nmayp/carpool` and `/traffic/views`,
+  `/traffic/clones`, `/traffic/popular/referrers`; the traffic window is the last 14 days and runs one to two days
+  behind): stars 2, forks 0, watchers 1, open issues 0. Views 338 (95 unique), clones 606 (195 unique). Clones include
+  CI, mirrors and crawlers, and some views are nmayp's own. Views peaked on 2026-11-27 (146, 54 unique) and again on
+  2026-12-05 (37, 19 unique); the referrer list does not explain the first peak (Hacker News accounts for 11 views in
+  all). Referrers: news.ycombinator.com 11 views (9 unique), github.com 11, reddit.com
+  4, and a few aggregators with 1–3 each. Latest PyPI release 0.3.0 (`carpool-agents`); GitHub releases v0.2.0 and
+  v0.3.0 have empty notes; the plugin manifest still says 0.1.0.
+- **Hypothesis.** A reader who lands on the repository and sees a specific, scoped, reproducible result with a
+  two-command install is more likely to try it, star it or report a rerun than one who sees a general tagline.
+- **What would disprove it, and what would count as signal.** Log, do not interpret, over the 14 days after the first
+  reader-led share: stars and forks; unique visitors and clones with their referrers; issues opened with the
+  replication form by anyone other than nmayp. As a rough yardstick, not a test: if a share brings 100 or more unique
+  visitors and the star count does not move, the first screen is not what limits growth. A single replication report from another person is the strongest signal available from here; a star count alone is
+  not evidence of use.
+- **No causal claim will be made.** Several things change at once (first screen, card, guide), traffic depends on where
+  and when something is shared, and the repositories this method came from had existing audiences and some virality.
+  Nothing here guarantees stars.
+- **Re-check.** Pin the Claude Code version a claim was measured on (2.1.341) and re-run the public test after
+  releases (AGENTS.md). To read the traffic again: `gh api repos/nmayp/carpool/traffic/views` (and `clones`,
+  `popular/referrers`, `popular/paths`); it needs admin access to the repository.
+- **Quality gate.** `pytest -q` passes; `carpool board --check` passes; the privacy scan finds nothing new; every number
+  on the first screen, figure, card and guide equals a field of the results file.
+
+## 2026-12-10 21:23 UTC · checkpoint · growth: repo-side assets done and in review; sharing has not started
+
+- **Done.** Pull request 19 holds the README first screen, the figure, the reproduction guide, the replication issue
+  form, the social preview card and its generator, and the tests that tie them to the results file (503 passed, 4
+  skipped; CI passed on Python 3.10, 3.12 and 3.14). The selection command in the guide reproduces
+  `bench/optimizer_lab/fixtures/swebench_verified_heldout.json` byte for byte. The two plugin commands and the `uvx`
+  try-it were run with a clean Claude Code config directory and no model call.
+- **Not done, and why.** The repository description and topics: the API refused repository settings writes from this
+  session, so nmayp sets them by hand. The social preview must be uploaded by hand. No release, version bump or PyPI
+  upload. Nothing has been posted or submitted anywhere, and no third-party repository was touched.
+- **Next unfinished unit.** nmayp merges the PR, uploads the card, and shares in one place at a time. Then, at 1, 7 and
+  14 days after each share, record the numbers named above (stars, forks, views, clones, referrers, replication issues)
+  in a diary entry. No result about growth exists yet.
+
+## 2026-12-10 21:30 UTC · started · own-arm: is `/carpool:helper` cheaper than Claude Code doing the issues itself?
+
+- **Why.** nmayp said the new figure and card feel like an untrue scam. The 54.7% is measured against a baseline we asked
+  for: the `off` arm's prompt tells Claude Code to give each issue to its own subagent. The plugin test (neutral
+  prompt, no request for helpers) showed Claude Code then launches none and fixes the issues in its main conversation,
+  and that is not what the helper test compared against. From the two saved results, per resolved issue, no helpers,
+  no plugin: $0.0335 on the first six Django 3.0 issues (24/24 resolved) and $0.0719 on six SymPy 1.5 issues
+  (20/24); `/carpool:helper` v2 on the held-out Django 3.0 issues: $0.0545 (24/24). Different issues, so this is
+  not a comparison, but it points the wrong way for the headline.
+- **Change.** New arm `own` in `swebench_sessions.py`: the neutral prompt, no plugin, no mention of subagents or
+  helpers. Same 12 held-out issues, same batches and indexes (django30b and django31, index 1 to 4: 8 sessions, six
+  issues each), Claude Code 2.1.341, claude-opus-5-5, `--budget 8`, run in the work folder of the helper-v2 run so
+  one report covers all four arms. `report` now also compares each other arm with `own`.
+- **Hypothesis.** Claude Code doing the six issues itself costs less per resolved issue than `/carpool:helper` v2
+  ($0.0654). Prediction: `own` at $0.035 to $0.065 per resolved issue, at least 40 of 48 resolved.
+- **What would disprove it.** v2 at least 10% cheaper per resolved issue than `own`, with the 10th percentile of the
+  saving above zero and no issue lost. Then the headline holds against both baselines.
+- **What follows.** If `own` is as cheap or cheaper: the public claim becomes "cuts the cost of handing coding tasks to
+  helpers", never "cuts Claude Code's cost"; the first screen, figure, card, repository description and launch kit are
+  rewritten to say so, with `own` on the figure; the skill's section 6 is checked for whether it nudges users toward
+  helpers they would be better off without. If v2 wins: the figure gains the `own` bar and the claim is stated against
+  both baselines.
+- **Quality gate.** The `off`, `on` and `on2` comparisons recomputed by `report` must equal
+  `bench/optimizer_lab/results/public-helper-v2.json` (they use the same sessions). Resolved counts per arm are
+  reported whatever they are.
+- **Limits known in advance.** `own` sessions run later than the other arms, not at the same time, so a drift in the
+  API or its load is a possible confound. The sample is the same 12 issues.
+- **Commands.** `python -m bench.optimizer_lab.swebench_sessions run --design helper --work WORK --batch django30b
+  --index N --arms own --budget 8` (and `--batch django31`), N = 1 to 4; then `grade` and `report --out FILE` with
+  the same `--work`. Expected cost about $2 to $3 at list price.
+
+## 2026-12-10 21:43 UTC · result · own-arm: Claude Code doing the issues itself is cheaper than `/carpool:helper`, so the 54.7% was against a baseline we asked for
+
+- **Result (`bench/optimizer_lab/results/public-own-arm.json`).** On the same 12 held-out issues, 8 sessions per arm,
+  44 of 48 resolved in every arm (the same Django 11820 fails everywhere), cost per resolved issue at list price with
+  cache reads: `own` (neutral prompt, no plugin, no helpers) $0.0435; `/carpool:helper` v2 $0.0654; v1 $0.1267; one
+  subagent per issue $0.1443. v2 against `own`: 50.2% more (10th to 90th percentile 41.8% to 59.2% more). One subagent
+  per issue against `own`: 3.3 times as much (214% to 251% more, 10th to 90th percentile).
+  Uncached + output tokens per resolved issue, v2 against `own`: 6,192 against 3,520 input-token
+  equivalents. Every `own` session ended in success, launched no helper, and its bill is within $0.0001 of the CLI's own
+  cost. The `off`, `on` and `on2` comparisons recomputed from the same sessions equal
+  `public-helper-v2.json` exactly. The `own` sessions cost $1.92.
+- **Against the prediction.** Predicted `own` at $0.035 to $0.065 per resolved issue and at least 40 of 48 resolved:
+  $0.0435 and 44 of 48. The disproof (v2 at least 10% cheaper than `own` with the 10th percentile above zero) did
+  not happen: v2 was more expensive, and its whole interval is on that side.
+- **What this changes.** The 54.7% is true against one subagent per issue, which the `off` prompt asks for. It says
+  nothing about Claude Code's cost when it does the work itself, and on these issues that was the cheapest option. The
+  honest statement is about delegation: handing each issue to its own subagent cost 3.3 times as much as doing the
+  issues in the main conversation; giving one helper every task at launch cut that to 1.5 times. `/carpool:helper` is
+  not a saving over not delegating. The first screen, figure, card, guide and launch kit written earlier today led with
+  the 54.7% and were wrong to; they are being rewritten (PR 19 is a draft until then). The earlier 35.7% and 22.5%
+  figures compare ways of delegating and need the same note. The skill's section 6 is checked next for whether it nudges
+  users toward helpers they would be better off without.
+- **Limits.** One confound: the `own` sessions ran about 1.5 hours after the others, not at the same time. Same 12
+  Django issues rated "<15 min fix" (small fixes: delegating may pay off on larger or parallel work, which is untested),
+  one model and CLI version, grading in venvs. The plugin test's neutral-prompt arms (no helpers) on other issues cost
+  $0.0335 per resolved issue on Django 3.0 and $0.0719 on SymPy 1.5, in line with this result.
+
+## 2026-12-10 21:52 UTC · checkpoint · own-arm: public claims rewritten around the reference arm; hook-note wording changed and not measured
+
+- **Done.** The README first screen, the figure (`docs/assets/helper-v2-cost.svg`), the social card, the reproduction
+  guide, the replication form, the changelog, section 6 of the skill and the two hook notes (`prompt_hint.py`,
+  `fanout_hint.py`) now state the result against Claude Code doing the issues itself: 1.0 times, 1.5 times for one helper
+  given every task, 2.9 times for the one-at-a-time helper, 3.3 times for one subagent per issue. The 54.7% appears only
+  next to the 50.2% it must be read with. `/carpool:helper`'s own command text (`commands/helper.md`) is unchanged, so
+  the prompt that was measured is still the prompt that ships.
+- **Not measured.** The new hook-note wording ("do small coding tasks yourself; if you delegate, give one helper
+  all of them") has not been run against any arm. What was measured is that doing the issues itself cost the least and
+  that one helper given every task cost the least of the ways of delegating. Whether the note moves Claude Code toward
+  doing small tasks itself, and whether that lowers real bills, is untested. Next unit if wanted: a paired test of the
+  hook note on fresh issues, with the `own` arm as the reference. It needs live runs, which wait for nmayp.
+- **Checks.** `tests/test_growth_assets.py` now reads `public-own-arm.json` and fails if the figure, card, README
+  first screen and results section, guide or form disagree with it, or if a saving against one subagent per issue
+  appears without the comparison against `own` (each check has a planted-fault control).
+  `tests/test_swebench_sessions.py` recomputes every comparison in the file from its 32 sessions and asserts the earlier
+  ones equal `public-helper-v2.json`. Full suite: 513 passed, 4 skipped.
+- **Resume.** Nothing is running. To rerun the three arms, follow `docs/guides/reproduce-public-test.md` (about $11).

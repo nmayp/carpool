@@ -54,3 +54,10 @@ def test_hook_notes_point_to_the_schedule():
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         assert "helper in turn (carpool skill, section 6)" in module.NOTE, hook
+        assert "do them yourself" in module.NOTE or "done yourself" in module.NOTE, hook  # do not push users toward helpers
+
+
+def test_the_skill_says_what_the_public_check_found_about_not_delegating():
+    skill = " ".join(SKILL.read_text().split())
+    assert "do them yourself, or give one helper all of them" in skill
+    assert "cheapest way" in skill and "$0.0435" in skill and "still costs 50% more than not delegating" in skill

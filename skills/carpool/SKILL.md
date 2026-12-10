@@ -80,7 +80,11 @@ attempts and retries, with a shared call counted once. A change only counts as a
 win if no task that used to pass now fails. Report any such regression even
 when savings elsewhere make up for it.
 
-## 6. Several coding tasks: one helper, in turn
+## 6. Several coding tasks: do them yourself, or give one helper all of them
+
+On small fixes, the cheapest way to do several related coding tasks was to do them yourself, in order, in
+your own conversation. Handing them to helpers cost more (numbers below). Delegate when you have a reason:
+long or parallel work, keeping your own context small, or the user asked for helpers.
 
 When you would hand several related coding tasks to helpers (bug fixes or functions in the same project,
 each with its own tests), don't launch one helper per task. Every new helper pays its launch and the
@@ -101,12 +105,13 @@ harness's reminders again, and starts with nothing read. Give up to 6 tasks to o
    then report the task as failed.
 4. With more than 6 tasks, give each further group of 6 tasks to a new helper with the same opening text.
 
-Measured in Claude Code 2.1.341 with Opus 5.5 on 12 public SWE-bench Verified issues (Django 3.0 and 3.1) that were
-not used to design this schedule, six per session and every call counted: 54.7% lower cost per resolved issue at
-list prices (cache reads included) than asking for one subagent per issue, with the same 44 of 48 resolved. An
-earlier version that sent the tasks one at a time saved only 12–23%: each message cost your own conversation a
-round trip. Asked only to fix the issues, Claude Code launched no helper with or without this plugin, so this
-section did not apply.
+Measured in Claude Code 2.1.341 with Opus 5.5 on 12 public SWE-bench Verified issues (Django 3.0 and 3.1, small
+fixes) that were not used to design this schedule, six per session and every call counted, with 44 of 48 resolved in
+every arm. Cost per resolved issue at list prices (cache reads included): $0.0435 doing the issues in the main
+conversation, $0.0654 with one helper given every task at launch, $0.1267 with the tasks sent to the helper one at a
+time, $0.1443 with one subagent per issue. So one helper for all the tasks cuts the cost of delegating by 54.7%, and
+still costs 50% more than not delegating on these issues. Asked only to fix the issues, Claude Code launched no
+helper, with or without this plugin.
 
 ## When not to carpool
 

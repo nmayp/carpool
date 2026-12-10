@@ -4,10 +4,22 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The README opens with a measured result and its scope, a figure built from `public-own-arm.json`, and the two
+  plugin install commands. A new guide, `docs/guides/reproduce-public-test.md`, reruns the public test (three arms,
+  about $11 at list price), and an issue form collects the results of reruns. The social preview card is rebuilt from
+  the same results file (`docs/assets/make_social_preview.py`); GitHub requires uploading it by hand under
+  Settings > General.
+- New `own` arm in `bench/optimizer_lab/swebench_sessions.py`: Claude Code does the issues itself, with no plugin
+  and no helpers, and `report` compares every arm with it. On 12 held-out SWE-bench Verified issues (Claude Code
+  2.1.341, every call counted) it cost $0.0435 per resolved issue. One subagent per issue cost 3.3 times as much;
+  `/carpool:helper` cost 1.5 times as much (50.2% more, 41.8% to 59.2%). The same 44 of 48 issues were resolved in
+  every arm (`bench/optimizer_lab/results/public-own-arm.json`).
 - `/carpool:helper` and section 6 of the skill give every task to one low-effort helper in its launch prompt, instead
-  of sending the tasks one at a time. On 12 held-out SWE-bench Verified issues (Claude Code 2.1.341, every call
-  counted), this cost 54.7% less per resolved issue than one subagent per issue, with the same issues resolved; the
-  one-at-a-time version saved 12.2% there (`bench/optimizer_lab/results/public-helper-v2.json`).
+  of sending the tasks one at a time. This cost 54.7% less per resolved issue than one subagent per issue on those 12
+  issues, but not less than doing the issues without helpers. The skill and the two hook notes now say that small
+  coding tasks are cheaper to do yourself and that a helper should get all of them in one launch; the new hook wording
+  has not been measured. The one-at-a-time version saved 12.2% against one subagent per issue
+  (`bench/optimizer_lab/results/public-helper-v2.json`).
 - Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
   held-out labels and consistent paired outcomes. See [the replay guide](docs/guides/REPLAY.md) and
   [saved study summaries](results/theory-checks/README.md).

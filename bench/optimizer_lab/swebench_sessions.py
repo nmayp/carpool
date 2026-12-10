@@ -54,6 +54,7 @@ KEEP_ENV_PREFIX = ("ANTHROPIC_", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_
 PERMISSION = "You may use subagents if that helps."
 FAN_OUT = "Give each issue to its own subagent, one subagent per issue, and check each result."
 HELPER_COMMAND = "/carpool:helper"
+NO_PLUGIN = ("off", "own")  # arms that run without the plugin
 
 
 def prompt_text(repo, rows, permissive=False):
@@ -73,7 +74,9 @@ def prompt_text(repo, rows, permissive=False):
 def arm_prompt(design, arm, repo, rows, permissive=False):
     """The prompt of one arm. Design "plugin" gives both arms the same prompt. Design "helper" compares the two ways a
     user can hand related coding tasks to helpers: without the plugin, asking for one subagent per issue (the off arm);
-    with it, passing the same issues to `/carpool:helper` (the on arm). The issue text is the same in both."""
+    with it, passing the same issues to `/carpool:helper` (the on arm). The issue text is the same in both. The "own" arm
+    is the fair reference for both: no plugin and no request for helpers, so Claude Code fixes the issues itself, in the
+    main conversation (the plugin test's neutral prompt)."""
     text = prompt_text(repo, rows, permissive=permissive)
     if design == "plugin":
         return text
@@ -81,6 +84,8 @@ def arm_prompt(design, arm, repo, rows, permissive=False):
         raise ValueError(f"design {design!r} with permissive={permissive}")
     if arm == "off":
         return text.replace("Do not change or add tests. ", f"Do not change or add tests. {FAN_OUT} ", 1)
+    if arm == "own":
+        return text
     return f"{HELPER_COMMAND} {text}"  # every plugin arm (on, on2) gets the same prompt; only the plugin text differs
 
 
@@ -121,7 +126,7 @@ def command(claude, arm, plugin_dir, budget):
     cmd = [*claude, "-p", "--model", MODEL, "--output-format", "stream-json", "--verbose",
            "--permission-mode", "acceptEdits", "--allowedTools", ALLOWED, "--disallowedTools", DENIED,
            "--strict-mcp-config", "--mcp-config", '{"mcpServers": {}}', "--max-budget-usd", str(budget)]
-    return cmd + (["--plugin-dir", str(plugin_dir)] if arm != "off" else [])
+    return cmd + (["--plugin-dir", str(plugin_dir)] if arm not in NO_PLUGIN else [])
 
 
 def session_paths(work: Path, batch, arm, index):
@@ -382,8 +387,10 @@ def report(work: Path, boot=4000, seed=0):
         out["compare_all_writes_5m"] = compare(rows, boot, seed, "cost_5m")
         out["compare_U"] = compare(rows, boot, seed, "U_total")
         arms = {r["arm"] for r in rows}
-        if "on2" in arms:  # helper-v2: v2 against no plugin (the gate), v1 against no plugin, v2 against v1
-            pairs = [(b, t) for b, t in (("off", "on2"), ("off", "on"), ("on", "on2")) if {b, t} <= arms]
+        if "on2" in arms or "own" in arms:  # helper-v2: v2 against no plugin (the gate), v1 against no plugin, v2 against
+            # v1; with an "own" arm, each of them against Claude Code doing the issues itself
+            pairs = [(b, t) for b, t in (("off", "on2"), ("off", "on"), ("on", "on2"), ("own", "on2"), ("own", "on"),
+                                         ("own", "off")) if {b, t} <= arms]
             out["comparisons"] = {f"{t}_vs_{b}": {k: compare(rows, boot, seed, k, b, t)
                                                   for k in ("cost", "cost_5m", "U_total")} for b, t in pairs}
     return out
@@ -431,7 +438,7 @@ def main():
             prompt = arm_prompt(a.design, arm, repo, rows, permissive=a.prompt == "permissive")
             cwd, run = prepare(a.work, a.batch, arm, a.index, rows, mirror)
             plugin = None
-            if arm != "off":
+            if arm not in NO_PLUGIN:
                 plugin = plugin_copy(a.work / ("plugin" if arm == "on" else f"plugin-{arm}"), rev=revs.get(arm))
                 (run / "plugin.txt").write_text(plugin_digest(plugin) + "\n")
             env = child_env(run / "config", venv_bin)

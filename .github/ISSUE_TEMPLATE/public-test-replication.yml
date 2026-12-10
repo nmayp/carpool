@@ -1,0 +1,46 @@
+name: Public test replication
+description: Share what you got when you reran the public SWE-bench Verified test (counts and dollars only).
+title: "[replication] <Claude Code version>"
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is for a rerun of [the public test](https://github.com/nmayp/carpool/blob/main/docs/guides/reproduce-public-test.md).
+        Counts and dollar figures are enough. Leave out transcripts, prompts, paths and tokens. A result that
+        disagrees with ours is as useful as one that agrees.
+  - type: input
+    id: claude-code
+    attributes: {label: Claude Code version, description: "Output of claude --version. The published run used 2.1.341.", placeholder: "2.1.341"}
+    validations: {required: true}
+  - type: input
+    id: commit
+    attributes: {label: Carpool commit tested, description: "git rev-parse --short HEAD in your checkout"}
+    validations: {required: true}
+  - type: input
+    id: resolved
+    attributes: {label: "Issues resolved, own / off / on", description: "Published run: 44/48, 44/48 and 44/48", placeholder: "44/48, 44/48 and 44/48"}
+    validations: {required: true}
+  - type: input
+    id: cost
+    attributes: {label: "Cost per resolved issue, own / off / on", description: "From report.json: per_resolved times usd_per_input_token. Published run: $0.0435, $0.1443 and $0.0654.", placeholder: "$0.0435, $0.1443 and $0.0654"}
+    validations: {required: true}
+  - type: input
+    id: saving
+    attributes: {label: "Saving of on against off and against own, with the 10th–90th percentile", description: "saving, saving_lower_90 and saving_upper_90 from the report. Published run: 54.7% (51.8% to 57.6%) against off, −50.2% (−59.2% to −41.8%) against own.", placeholder: "54.7% (51.8% to 57.6%); −50.2% (−59.2% to −41.8%)"}
+    validations: {required: true}
+  - type: dropdown
+    id: gate
+    attributes:
+      label: gate_passed in the report (on against off)
+      options: ["true", "false"]
+    validations: {required: true}
+  - type: dropdown
+    id: complete
+    attributes:
+      label: Sessions
+      options: ["All 24 completed", "Some were left out as incomplete (say how many below)"]
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Anything else, description: "Changes you made to the setup, sessions that failed, how you paid (API key or subscription), surprises"}

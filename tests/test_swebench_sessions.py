@@ -299,3 +299,36 @@ def test_the_committed_helper_schedule_result_recomputes_from_its_own_sessions()
     # Control: the same sessions with the plugin arm's bills cut by a further tenth would have passed the saving condition.
     cheaper = [r | {"cost": r["cost"] * (0.9 if r["arm"] == "on" else 1)} for r in sessions]
     assert ss.compare(cheaper, key="cost")["gate"]["3_saving_at_least_25"]
+
+
+def test_the_committed_helper_v2_result_recomputes_and_passes_its_gate():
+    data = json.loads((ss.ROOT / "bench" / "optimizer_lab" / "results" / "public-helper-v2.json").read_text())
+    full = data["full_run"]
+    sessions = full["sessions"]
+    assert "incomplete" not in full and not any(r.get("api_error") for r in sessions)
+    keys = {"cost": "compare", "cost_5m": "compare_all_writes_5m", "U_total": "compare_U"}
+    for k, field in keys.items():
+        assert ss.compare(sessions, key=k) == full[field]
+        for name, pair in full["comparisons"].items():
+            treat, base = name.split("_vs_")
+            assert ss.compare(sessions, key=k, base=base, treat=treat) == pair[k]
+    g = full["comparisons"]["on2_vs_off"]["cost"]
+    assert g["sessions"] == {"off": 8, "on": 8} and g["resolved"] == {"off": 44, "on": 44} and g["issues_lost"] == []
+    assert (g["saving"], g["saving_lower_90"], g["saving_upper_90"]) == (0.547, 0.5181, 0.5757) and g["gate_passed"]
+    v1 = full["comparisons"]["on_vs_off"]["cost"]
+    assert (v1["saving"], v1["saving_lower_90"]) == (0.1216, 0.0765) and not v1["gate_passed"]
+    assert full["comparisons"]["on2_vs_on"]["cost"]["saving"] == 0.4843
+    # Each arm followed its prompt, and each plugin arm ran one plugin text throughout.
+    want = {"off": (6, 0), "on": (1, 6), "on2": (1, 0)}
+    assert all((r["helpers"], r["messages"]) == want[r["arm"]] for r in sessions)
+    assert len({r["plugin_sha256"] for r in sessions if r["arm"] == "on"}) == 1
+    assert len({r["plugin_sha256"] for r in sessions if r["arm"] == "on2"}) == 1
+    assert {r["plugin_sha256"] for r in sessions if r["arm"] == "off"} == {None}
+    assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
+    assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
+    # The one issue no session resolved fails in every arm alike.
+    failed = {(r["arm"], t) for r in sessions for t, ok in r["resolved"].items() if not ok}
+    assert failed == {(a, "django__django-11820") for a in ("off", "on", "on2")}
+    # Control: had v2's bills been 70% higher, the lower-bound condition would have failed.
+    dearer = [r | {"cost": r["cost"] * (1.7 if r["arm"] == "on2" else 1)} for r in sessions]
+    assert not ss.compare(dearer, base="off", treat="on2")["gate"]["4_lower_bound_at_least_25"]

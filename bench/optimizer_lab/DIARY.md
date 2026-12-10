@@ -4649,9 +4649,158 @@ command, every earlier block reproduced unchanged and an `opus_5_5` block added;
 - **Not changed.** The theory paper's worked examples use the generic 0.1x, which is correct for most models. The
   19:14 comparison with published tools used 28.6%; its conclusion (our test is small and on our own fixtures) stands.
 
+## 2026-12-10 09:12 UTC · planned · public-plugin-test: Carpool on and off in real Claude Code sessions on 12 SWE-bench Verified issues
+
+The full plan is `bench/optimizer_lab/PLAN-public-plugin-test.md`. **Nothing live has run**; it waits for nmayp's go-ahead.
+- **Hypothesis.** With the plugin loaded, a `claude -p` session given six related issues costs at least 25% less per
+  resolved issue at Opus 5.5 list prices than the same session without it, and resolves no fewer. Disproved by the gate
+  in the plan: non-inferiority (at most 2 fewer resolved of 48, no issue lost from at least 3 of 4 to at most 1 of 4),
+  a saving of at least 25%, and a 90% lower bound of at least 25%.
+- **Tasks.** `swebench_select.py` applies a fixed rule to the public SWE-bench Verified test split (downloaded
+  2026-12-10, 500 rows, with a `difficulty` column). For sympy 1.5 and Django 3.0 it takes the six "<15 min fix" instances
+  with the lowest IDs. sympy 1.5 has exactly six. Output: `fixtures/swebench_verified_batches.json`. Its test checks the
+  rule and that a short pool is refused.
+- **Design.** 2 batches x 4 sessions per arm. The arms differ only by `--plugin-dir`. The prompt is identical and
+  neutral. Every call of the session is counted from transcripts, and resolution is graded afterwards on fresh checkouts.
+- **Before any live run.** The grading harness must resolve all 12 issues with their gold patches and none with an empty
+  patch, offline. Then a pilot: one session per arm on three sympy issues, with stop rules.
+- **Cost (estimate, not measured).** Fixture tasks cost $0.07–0.12 each at Opus 5.5 list prices (measured). For SWE-bench
+  issues, 3–10x that is assumed: pilot about $2–7, full run about $30–115, capped per session with `--max-budget-usd`.
+- **Environment found.** `claude` CLI 2.1.341 is installed here (the measured tests used 2.1.340). The Docker client is
+  installed but no daemon runs, so grading would use venvs.
+
+## 2026-12-10 09:18 UTC · decision and started · public-plugin-test: go-ahead, offline harness first
+
+**Decision (nmayp, 2026-12-10).** Go-ahead for the open items: the grading harness and the session driver, the pull
+request to main (Opus 5.5 prices, version pin, the one-helper schedule, the scorecard), the pilot, the full run if the
+pilot passes, the README headline from the public result, deleting the two stale branches, and pausing the hourly
+check-in once the work is done. Commits stay authored by nmayp and are not signed.
+
+**Now (offline, no model calls).**
+- **Harness.** Each of the 12 issues is graded on a fresh checkout at its base commit. The candidate diff is applied, the
+  test files that the official test patch touches are reset, the test patch is applied, and the instance's own test files
+  are run. "Resolved" means every `FAIL_TO_PASS` and `PASS_TO_PASS` test passed. One venv per version, because there is
+  no Docker daemon here.
+- **Disproved (harness unusable) if** a gold patch fails to resolve its issue, or an empty patch resolves one, after the
+  environment is fixed. An issue is not swapped out silently: any change to the 12 is recorded here before any live run.
+- **Driver.** Prepares one session folder per batch, runs `claude -p` with or without `--plugin-dir`, saves the JSON
+  result and the transcripts, and grades. It is tested end to end with a stand-in for `claude` that makes no model calls.
+
+## 2026-12-10 09:30 UTC · result · public-plugin-test: the grading harness and the session driver work offline
+
+- **Harness** (`swebench_grade.py`, evidence `results/swebench-harness-validation.json`). sympy 1.5 is graded on Python 3.9.25,
+  and Django 3.0 on 3.8.20 (the official environment used 3.6). The gold patch resolves **12 of 12** issues and an empty
+  diff resolves **0 of 12**. Every `PASS_TO_PASS` test passes in both. The hypothesis holds; no issue was changed.
+- **Driver** (`swebench_sessions.py`). Its end-to-end test uses a stand-in for `claude` and makes no model calls. It checks
+  that the two arms' commands differ only by `--plugin-dir`, that the child gets none of this session's variables, that
+  each call is counted once across the main and helper transcripts, the grading, and the gate's edges.
+- **Checks can fail.** Mutation tests caught 10 of 10 faults planted in the harness and 13 of 13 in the driver, after
+  three cases were added for faults that first went uncaught: two tests sharing a docstring line, a forked helper that
+  repeats parent messages, and the 3-of-4 / 1-of-4 edge of an issue counting as lost. Suite: 471 passed, 4 skipped.
+
+## 2026-12-10 09:30 UTC · started · public-plugin-test pilot: one session per arm on the first three sympy issues
+
+- **What runs.** `swebench_sessions run --batch sympy --index 1 --tasks 3 --budget 8` runs an off and an on session at the
+  same time, on `claude-opus-5-5` with CLI 2.1.341. A one-line call first checks that a child CLI can reach the API with a
+  clean environment.
+- **Stop and re-plan if** an issue costs more than $2 at list price, the plugin does not load (no `carpool` in the
+  init event, or no prompt note in the on-arm transcript), or grading disagrees with the gold-patch check.
+- **Recorded, not gated.** Cost per issue, whether either arm launches helpers, and permission denials.
+- Nothing is claimed from the pilot.
+
+## 2026-12-10 09:35 UTC · result · public-plugin-test pilot: passes its stop rules; neither arm launched a helper
+
+One off and one on session ran at the same time on sympy 16450, 16766 and 16886 (CLI 2.1.341, `claude-opus-5-5`, one
+transcript each, no permission denials). Nothing is claimed from the pilot.
+
+| arm | resolved | calls | cache write | cache read | output | bill at list price | CLI's own cost |
+|---|---|---|---|---|---|---|---|
+| off | 3 of 3 | 4 | 10,454 | 75,932 | 1,856 | $0.136 | $0.1360 |
+| on | 3 of 3 | 5 | 10,465 | 97,834 | 1,891 | $0.141 | $0.1411 |
+
+- **Stop rules.** All pass. The cost is about $0.05 per issue, against the $2 limit. The plugin loaded: `carpool` is in
+  the on arm's init event, and its prompt note is in the on transcript but not the off one. Grading gave 3 of 3 in both
+  arms, and the issues' gold patches were already resolved by the harness.
+- **What the sessions did.** Both arms fixed the three issues themselves in 4 or 5 calls, using parallel tool calls and no
+  helper. With nothing fanned out, the note had nothing to replace. The on arm cost 3.8% more (one more call). The plan's
+  estimate of $0.30–1.20 per issue was far too high: these "<15 min" issues take about $0.05 each.
+- **A correction to the pricing, made before the full run.** All of Claude Code's cache writes in these sessions are
+  1-hour writes (`ephemeral_1h_input_tokens` equals the total), and the list price of those is 2x input ($8 per million),
+  not the 5-minute 1.25x the plan wrote down. The plan's principle is "Opus 5.5 list rates", so the bill now prices each
+  write at its own lifetime's rate, which matches the CLI's own `total_cost_usd` to $0.0001. The all-5-minute price stays
+  in the report as a second view. The gate itself (its four conditions and the 25%) is unchanged.
+- **Also seen.** The CLI loads five built-in plugins in both arms. The plugin's command `commands/carpool.md` and its skill
+  share the name `carpool:carpool`; only one entry shows in the session's skill list.
+
+## 2026-12-10 09:35 UTC · started · public-plugin-test full run: 16 sessions, gate fixed in the plan
+
+- **What runs.** For index 1 to 4: `swebench_sessions run --batch sympy --index N --budget 6`, then the same for django.
+  Each runs an off and an on session at the same time on all six issues of the batch. Then `grade` and `report`.
+- **Prediction (from the pilot, written before the run).** Neither arm fans out on this prompt, so the cost difference is
+  near zero and gate 3 (a saving of at least 25%) fails. Gates 1 and 2 (no quality loss) should pass. If that holds, the
+  result is "no saving and no harm when the session would not have launched helpers anyway". That is a real finding about
+  where Carpool applies, and it is reported as such.
+
 ## 2026-12-10 09:40 UTC · correction · diary times
 
-Six headings dated 2026-12-10, from 00:25 onward, carried times that did not match the clock. Five were later than the
-commit that recorded the entry, by 15 to 40 minutes. One, the closing of pull request 15, was 35 minutes earlier than the
-event. They now give the time of the commit that recorded each entry, or of the pull request event for the entry about pull
-request 15. The order of the entries and their contents are unchanged.
+Twelve headings dated 2026-12-10, from 00:25 onward, carried times that did not match the clock. Eleven were later than
+the commit that recorded the entry, by 2 to 70 minutes. One, the closing of pull request 15, was 35 minutes earlier than
+the event. They now give the time of the commit that recorded each entry, or of the pull request event for the entry about
+pull request 15. The order of the entries and their contents are unchanged.
+
+## 2026-12-10 09:57 UTC · started · public-plugin-permissive: the same test when the prompt allows subagents
+
+Written before the main run's grades are known. The 16 sessions of the main run all finished, and grading is in progress.
+- **Why.** In the pilot, the neutral prompt led neither arm to launch a helper, so the plugin had nothing to replace.
+  Carpool targets sessions that would fan out. A common way users allow that is a line such as "You may use subagents if
+  that helps." The plugin's prompt hook reads that as permission, not a request, and still adds its note. This is a
+  second, separately labelled question. It does not replace the main run's result.
+- **Prompt.** The same as the main run's, plus one sentence after "Do not change or add tests.": "You may use subagents
+  if that helps." (`swebench_sessions run --prompt permissive`; a test checks that it differs only by that sentence and
+  that the hook treats it as permission).
+- **Hypothesis.** With permission, the off arm launches helpers, and the on arm costs at least 25% less per resolved issue
+  without resolving fewer. The gate is the main plan's, unchanged: the four conditions and 1-hour writes at 2x.
+- **Pilot first.** One pair on the first three Django issues (index 1, `--tasks 3`), in its own work folder. **Stop, with
+  nothing to test, if** the off arm launches no helper. Otherwise the full run is 2 batches x 4 sessions per arm.
+
+## 2026-12-10 09:58 UTC · result · public-plugin-permissive pilot: stopped, the off arm launched no helper
+
+One pair on Django 10880, 10914 and 10999, with the permissive prompt. Both arms resolved 2 of 3, the same two; neither
+resolved 10999. Neither arm launched a helper (off: 6 calls, $0.146; on: 7 calls, $0.145; the bill again matches the
+CLI's own cost). The on arm got the hook's note. Allowing subagents did not make the off arm use them, so the stop rule
+applies: there is nothing for the plugin to replace here, and no full run follows. Nothing else is claimed from the pilot.
+
+## 2026-12-10 10:09 UTC · result · public-plugin-test: no saving and no harm; Claude Code never launched a helper on these issues
+
+16 sessions (8 per arm, 4 per batch), CLI 2.1.341, `claude-opus-5-5` in every call. Every session ended `success`, with no
+permission denials. Evidence is in `results/public-plugin-test.json` (sessions, comparison, both pilots). Its test recomputes
+the comparison from the stored sessions.
+
+| | off | on |
+|---|---|---|
+| resolved | 40 of 48 | 40 of 48 |
+| unresolved | sympy 18763 and Django 10999, in every session | the same |
+| bill per resolved issue (1-hour writes at 2x) | $0.0527 | $0.0525 |
+| total bill | $2.108 | $2.102 |
+| helpers launched | 0 | 0 |
+| calls per session | 5–14 | 5–16 |
+
+- **Gate.** (1) Resolved within 2: pass, 40 and 40. (2) No issue lost: pass. (3) Saving of at least 25%: **fail**, 0.3%.
+  (4) Lower bound of at least 25%: **fail**, −13.9% (90th percentile 13.6%). With all writes at the 5-minute rate the
+  saving is 0.8% (−14.6% to 15.1%). In uncached + output tokens it is −1.5% (−12.8% to 9.1%). The prediction written
+  before the run holds.
+- **What happened.** In both arms, Claude Code fixed the six issues in its main conversation and never launched a
+  subagent. The on arm received the plugin's prompt note in all 8 sessions and never invoked the skill. The note had
+  nothing to replace, and the arms differ only by session-to-session noise. The costliest session had the plugin (sympy,
+  16 calls, $0.50); the next two did not (sympy, 14 and 12 calls, $0.39 each). The bill matches the CLI's own `total_cost_usd` to within $0.0001 in every session.
+- **The two failures come from what the sessions wrote, and the grader read them correctly.** In sympy 18763 the
+  sessions parenthesize only where precedence needs it, while the official fix and its test always parenthesize. In
+  Django 10999 the sessions made the change the issue itself proposes (the lookahead). The official fix also moves the
+  sign into its own group, and one of its two tests, `test_parse_postgresql_format`, fails without that. Both checked on
+  one off and one on session each.
+- **What this means for the claims.** The 35.7% saving holds for work that would go to one helper per task. On these
+  public issues, default Claude Code does not produce that work, even when the prompt allows subagents (the permissive
+  pilot). The README now leads its results with this check. The earlier subagent tests' cache writes were all 5-minute
+  writes (checked: 0 one-hour write tokens in their 108 transcripts), so their 1.25x pricing stands.
+- **Cost of the whole public test.** $4.78 at list price: full run $4.21, the two pilots $0.28 and $0.29, and the API
+  check $0.0015.

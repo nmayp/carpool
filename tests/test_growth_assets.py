@@ -278,3 +278,93 @@ def test_failure_control_guide_cost_total_changed():
     wrong = guide.replace("in all", "in total")
     assert wrong != guide
     assert any("in all" in p for p in guide_problems(wrong, helper, sources))
+
+
+# ---- social preview card -------------------------------------------------------------------------------------------
+
+import hashlib
+import struct
+
+CARD_SVG = ROOT / "docs/assets/social-preview.svg"
+CARD_PNG = ROOT / "docs/assets/social-preview.png"
+
+
+def png_facts(data):
+    """(width, height, text chunks) of a PNG, with the standard library alone."""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = struct.unpack(">II", data[16:24])
+    texts, at = {}, 8
+    while at < len(data):
+        (length,) = struct.unpack(">I", data[at:at + 4])
+        kind, body = data[at + 4:at + 8], data[at + 8:at + 8 + length]
+        if kind == b"tEXt":
+            key, _, value = body.partition(b"\0")
+            texts[key.decode("latin-1")] = value.decode("latin-1")
+        at += 12 + length
+    return width, height, texts
+
+
+def card_problems(svg_bytes, png_bytes, results):
+    exp, problems = expected(results), []
+    root = ET.fromstring(svg_bytes)
+    texts = ["".join(t.itertext()) for t in root.iterfind(".//s:text", NS)]
+    if (root.get("width"), root.get("height")) != ("1280", "640"):
+        problems.append("the card SVG is not 1280 x 640")
+    pct = f"{exp['saving'] * 100:.1f}%"
+    for want in (f"{pct} lower cost per resolved issue,", f"−{pct}",
+                 f"{exp['resolved']} of {exp['attempts']} resolved in every arm. Claude Code 2.1.341, Claude Opus 5.5."):
+        if want not in texts:
+            problems.append(f"card does not say {want!r}")
+    for _, usd in exp["bars"]:
+        if f"${usd:.4f}" not in texts:
+            problems.append(f"card does not show ${usd:.4f}")
+    heights = [float(r.get("height")) for r in root.iterfind(".//s:rect", NS) if r.get("width") == "130.0"]
+    if len(heights) != 3:
+        problems.append(f"expected 3 bars, found {len(heights)}")
+    else:
+        for h, (_, usd) in zip(heights, exp["bars"]):
+            if abs(h / heights[0] - usd / exp["bars"][0][1]) > 0.002:
+                problems.append(f"bar of ${usd:.4f} is not to scale")
+    width, height, chunks = png_facts(png_bytes)
+    if (width, height) != (1280, 640):
+        problems.append(f"the PNG is {width} x {height}, not 1280 x 640")
+    if len(png_bytes) > 1_000_000:
+        problems.append("the PNG is over GitHub's 1 MB limit for a social preview")
+    if chunks.get("source-sha256") != hashlib.sha256(svg_bytes).hexdigest():
+        problems.append("the PNG was not rendered from this SVG (run docs/assets/make_social_preview.py)")
+    return problems
+
+
+def card_inputs():
+    return CARD_SVG.read_bytes(), CARD_PNG.read_bytes(), json.loads(RESULTS.read_text(encoding="utf-8"))
+
+
+def test_social_preview_matches_results_and_its_source():
+    assert card_problems(*card_inputs()) == []
+
+
+def test_failure_control_card_number_changed():
+    svg, png, results = card_inputs()
+    wrong = svg.replace(b"$0.0654", b"$0.0554")
+    assert wrong != svg
+    assert any("0.0654" in p for p in card_problems(wrong, png, results))
+
+
+def test_failure_control_card_png_from_another_svg():
+    svg, png, results = card_inputs()
+    wrong = svg.replace(b"related coding tasks.", b"related coding tasks!")
+    assert wrong != svg
+    assert any("not rendered from this SVG" in p for p in card_problems(wrong, png, results))
+
+
+def test_failure_control_card_bar_not_to_scale():
+    svg, png, results = card_inputs()
+    wrong = re.sub(rb'(<rect x="1060" y="[0-9.]+" width="130\.0" height=")[0-9.]+', rb"\g<1>250.0", svg)
+    assert wrong != svg
+    assert any("not to scale" in p for p in card_problems(wrong, png, results))
+
+
+def test_failure_control_card_png_wrong_size():
+    svg, png, results = card_inputs()
+    bad = png[:16] + struct.pack(">II", 1200, 630) + png[24:]
+    assert any("1280 x 640" in p for p in card_problems(svg, bad, results))

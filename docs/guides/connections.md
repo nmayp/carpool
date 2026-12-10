@@ -50,8 +50,8 @@ In Claude Code, run `/carpool:carpool` with a task that has several independent 
 also loads the carpool skill and suggests it when a request looks like a fit for grouping.
 
 For several related coding tasks, run `/carpool:helper` with the tasks, for example `/carpool:helper make
-the failing tests pass in parser.py, lexer.py and cli.py`. Claude gives them to one low-effort helper in
-turn instead of starting a helper for each one.
+the failing tests pass in parser.py, lexer.py and cli.py`. Claude gives them all to one low-effort helper at
+launch instead of starting a helper for each one, then runs every task's tests once the helper replies.
 
 ### MCP setup
 

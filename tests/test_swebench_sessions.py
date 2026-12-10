@@ -122,6 +122,45 @@ def test_plugin_copy_holds_the_plugin_and_nothing_of_the_experiment(tmp_path):
     assert not list(dest.rglob("*swebench*")) and not list(dest.rglob("__pycache__"))
 
 
+def test_a_plugin_arm_can_carry_the_plugin_of_another_commit(tmp_path):
+    import subprocess
+
+    repo = tmp_path / "repo"
+    for part in ss.PLUGIN_PARTS:
+        (repo / part).mkdir(parents=True)
+        (repo / part / "f.md").write_text(part + " v1\n")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run([*git, "add", "."], cwd=repo, check=True)
+    subprocess.run([*git, "commit", "-qm", "v1"], cwd=repo, check=True)
+    (repo / "commands" / "f.md").write_text("commands v2\n")
+    (repo / "elsewhere.txt").write_text("not a plugin part\n")
+    v1 = ss.plugin_copy(tmp_path / "v1", src=repo, rev="HEAD")
+    v2 = ss.plugin_copy(tmp_path / "v2", src=repo)
+    assert (v1 / "commands" / "f.md").read_text() == "commands v1\n" and (v2 / "commands" / "f.md").read_text() == "commands v2\n"
+    assert {p.name for p in v1.iterdir()} == set(ss.PLUGIN_PARTS) == {p.name for p in v2.iterdir()}
+    # The digest names the text: equal for equal copies, different when one file differs.
+    assert ss.plugin_digest(v1) == ss.plugin_digest(ss.plugin_copy(tmp_path / "v1b", src=repo, rev="HEAD"))
+    assert ss.plugin_digest(v1) != ss.plugin_digest(v2)
+    # Every plugin arm gets the plugin dir and the same prompt; only the off arm runs without it.
+    assert ss.command(["claude"], "on2", v2, 8)[-2:] == ["--plugin-dir", str(v2)]
+    rows = [{"problem_statement": "Fix x."}]
+    assert ss.arm_prompt("helper", "on2", "django/django", rows) == ss.arm_prompt("helper", "on", "django/django", rows)
+
+
+def test_compare_takes_any_two_arms():
+    rows = [_row(arm, b, {b: True}, cost) for arm, cost in (("off", 100), ("on", 80), ("on2", 60)) for b in "ab"
+            for _ in range(4)]
+    v2_v1 = ss.compare(rows, base="on", treat="on2")
+    assert v2_v1["saving"] == 0.25 and v2_v1["arms"] == {"off": "on", "on": "on2"}
+    relabelled = [r | {"arm": {"on": "off", "on2": "on"}[r["arm"]]} for r in rows if r["arm"] != "off"]
+    assert {k: v for k, v in v2_v1.items() if k != "arms"} == ss.compare(relabelled)
+    assert "arms" not in ss.compare(rows) and ss.compare(rows)["saving"] == 0.2
+    # A session stopped by an API error (a usage limit) is no attempt: it changes nothing, whatever it "resolved".
+    limited = rows + [_row("on2", "a", {"a": False}, 1) | {"api_error": "usage_limit_reached"}]
+    assert ss.compare(limited, base="on", treat="on2") == v2_v1
+
+
 def test_end_to_end_with_a_stand_in_claude(tmp_path):
     rows, mirror, grader = _toy(tmp_path)
     work, stand_in = tmp_path / "work", tmp_path / "stand_in.py"
@@ -157,6 +196,25 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert c["resolved"] == {"off": 1, "on": 2}
     assert c["saving"] == round(1 - (on["cost"] / 2) / (off["cost"] / 1), 4) == c["saving_lower_90"] == c["saving_upper_90"]
     assert json.loads((work / "runs" / "toy" / "on-1" / "tasks.json").read_text()) == ["toy-1", "toy-2"]
+    assert "comparisons" not in out and on["plugin_sha256"] is None
+    # A third arm (a copy of the on session, as if run with another plugin text) adds the pairwise comparisons.
+    import shutil
+
+    shutil.copytree(work / "runs" / "toy" / "on-1", work / "runs" / "toy" / "on2-1")
+    (work / "runs" / "toy" / "on2-1" / "plugin.txt").write_text("ab12\n")
+    out3 = ss.report(work)
+    assert set(out3["comparisons"]) == {"on2_vs_off", "on_vs_off", "on2_vs_on"}
+    assert out3["comparisons"]["on_vs_off"]["cost"] | {"arms": None} == out3["compare"] | {"arms": None}
+    assert out3["comparisons"]["on2_vs_on"]["cost"]["saving"] == 0.0
+    assert [r["plugin_sha256"] for r in out3["sessions"] if r["arm"] == "on2"] == ["ab12"]
+    # A session whose result event carries an API error is listed as incomplete and left out of the comparison.
+    shutil.copytree(work / "runs" / "toy" / "off-1", work / "runs" / "toy" / "off-2")
+    with open(work / "runs" / "toy" / "off-2" / "events.jsonl", "a") as f:
+        f.write(json.dumps({"type": "result", "subtype": "success", "is_error": True, "api_error": "usage_limit_reached",
+                            "total_cost_usd": 0}) + "\n")
+    out4 = ss.report(work)
+    assert out4["incomplete"] == ["toy/off-2: usage_limit_reached"]
+    assert out4["compare"] == out3["compare"] and "incomplete" not in out3
 
 
 def _row(arm, batch, resolved, cost):
@@ -241,3 +299,36 @@ def test_the_committed_helper_schedule_result_recomputes_from_its_own_sessions()
     # Control: the same sessions with the plugin arm's bills cut by a further tenth would have passed the saving condition.
     cheaper = [r | {"cost": r["cost"] * (0.9 if r["arm"] == "on" else 1)} for r in sessions]
     assert ss.compare(cheaper, key="cost")["gate"]["3_saving_at_least_25"]
+
+
+def test_the_committed_helper_v2_result_recomputes_and_passes_its_gate():
+    data = json.loads((ss.ROOT / "bench" / "optimizer_lab" / "results" / "public-helper-v2.json").read_text())
+    full = data["full_run"]
+    sessions = full["sessions"]
+    assert "incomplete" not in full and not any(r.get("api_error") for r in sessions)
+    keys = {"cost": "compare", "cost_5m": "compare_all_writes_5m", "U_total": "compare_U"}
+    for k, field in keys.items():
+        assert ss.compare(sessions, key=k) == full[field]
+        for name, pair in full["comparisons"].items():
+            treat, base = name.split("_vs_")
+            assert ss.compare(sessions, key=k, base=base, treat=treat) == pair[k]
+    g = full["comparisons"]["on2_vs_off"]["cost"]
+    assert g["sessions"] == {"off": 8, "on": 8} and g["resolved"] == {"off": 44, "on": 44} and g["issues_lost"] == []
+    assert (g["saving"], g["saving_lower_90"], g["saving_upper_90"]) == (0.547, 0.5181, 0.5757) and g["gate_passed"]
+    v1 = full["comparisons"]["on_vs_off"]["cost"]
+    assert (v1["saving"], v1["saving_lower_90"]) == (0.1216, 0.0765) and not v1["gate_passed"]
+    assert full["comparisons"]["on2_vs_on"]["cost"]["saving"] == 0.4843
+    # Each arm followed its prompt, and each plugin arm ran one plugin text throughout.
+    want = {"off": (6, 0), "on": (1, 6), "on2": (1, 0)}
+    assert all((r["helpers"], r["messages"]) == want[r["arm"]] for r in sessions)
+    assert len({r["plugin_sha256"] for r in sessions if r["arm"] == "on"}) == 1
+    assert len({r["plugin_sha256"] for r in sessions if r["arm"] == "on2"}) == 1
+    assert {r["plugin_sha256"] for r in sessions if r["arm"] == "off"} == {None}
+    assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
+    assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
+    # The one issue no session resolved fails in every arm alike.
+    failed = {(r["arm"], t) for r in sessions for t, ok in r["resolved"].items() if not ok}
+    assert failed == {(a, "django__django-11820") for a in ("off", "on", "on2")}
+    # Control: had v2's bills been 70% higher, the lower-bound condition would have failed.
+    dearer = [r | {"cost": r["cost"] * (1.7 if r["arm"] == "on2" else 1)} for r in sessions]
+    assert not ss.compare(dearer, base="off", treat="on2")["gate"]["4_lower_bound_at_least_25"]

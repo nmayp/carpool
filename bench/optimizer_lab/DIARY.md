@@ -4876,3 +4876,140 @@ sessions).
 - **Cost.** Full run $12.01 (off $6.77, on $5.25), pilot $0.89. Live spend today, including the plugin test: $17.68.
 - **Next.** The main conversation's round trips are the largest cost the command adds. A follow-up that removes them
   will be written down before it runs, and tested on issues not used here.
+
+## 2026-12-10 11:14 UTC · started · helper-v2: give the helper all its tasks at launch, tested on issues not used before
+
+- **Why.** In public-helper-schedule the helpers cost 53% less with `/carpool:helper`, but the main conversation cost 23%
+  more: it made a round trip for every issue (send, wait, reply and test), 19.4 calls per session against 11.4. The
+  schedule sends tasks one at a time so that the main conversation can check each before the next. That check can come
+  once, at the end.
+- **Change (v2), in the skill's section 6 and the command.** Launch one general-purpose helper with `effort: low` and a
+  fixed opening text, the same byte for byte in every launch, followed by the numbered tasks: "You are a coding helper. Do
+  the coding tasks below in order. For each task, work only where the task says and run its tests until they pass. When
+  all are done, reply with one short line per task." Wait for its one reply, then run every task's tests. Send "The tests
+  for task N still fail. Continue until they pass." with SendMessage at most twice per task. Up to 6 tasks per helper.
+  v2 is written on a separate local branch and ships only by the decision rule below.
+- **Hypothesis.** v2 costs at least 25% less per resolved issue than one subagent per issue, with as many issues
+  resolved. Expected 35–50%: the main conversation should cost about what it costs without the plugin or less, and the
+  helper about what it cost in v1.
+- **What would disprove it.** The gate below fails, or v2 loses issues because one low-effort helper with six tasks in
+  one turn skips or botches some.
+- **Issues, held out.** The 12 issues above were used to find the round-trip cost, so v2 is tested on new ones, by a rule
+  fixed now: the next six Django 3.0 issues rated "<15 min fix" by ID (after the six already used), and the first six
+  Django 3.1 issues with that rating (the next version with at least six). An issue whose official fix does not resolve
+  in our venvs, or that an empty change resolves, is replaced by the next one by ID before any session runs. SymPy has
+  no further version with six such issues.
+- **Arms, run at the same time per index.** off: one subagent per issue (no plugin, the same prompt as before). on:
+  `/carpool:helper` v1. on2: `/carpool:helper` v2. on and on2 get the same prompt; they differ only in the plugin's
+  text. 4 sessions per arm per batch, 24 sessions in all, CLI 2.1.341, claude-opus-5-5.
+- **Gate (primary: on2 against off).** The four conditions of the plan, unchanged, on the bill: resolved within 2,
+  no issue lost, saving of at least 25%, 90% lower bound of at least 25%. **Secondary**, reported whatever happens: on
+  against off (does the v1 result replicate on new issues) and on2 against on.
+- **Decision rule.** If on2 passes the gate, v2 replaces v1 in the skill and the command. If it fails the gate but costs
+  less than on with its 10th percentile above zero and resolves no fewer issues, v2 still replaces v1, and the claim is
+  only what was measured. Otherwise v1 stays.
+- **Pilot first.** One session per arm on the first three Django 3.0 held-out issues. **Stop and re-plan if** off
+  launches fewer helpers than issues, on2 launches more than one helper or sends tasks with SendMessage, or an issue costs
+  more than $2. Nothing is claimed from the pilot.
+- **Cost (estimate).** about $1.50 for the pilot and $15–18 for the full run.
+
+## 2026-12-10 15:06 UTC · checkpoint · helper-v2: held-out issues validated, pilot started
+
+- **Issues.** Django 3.0: 11133, 11163, 11179, 11239, 11299, 11433. Django 3.1: 11820, 11880, 11951, 11964, 12125,
+  12193. In the venvs (Python 3.8.20 for both), each official fix resolves its issue and an empty change resolves none,
+  so no issue was replaced. Evidence: `bench/optimizer_lab/fixtures/swebench_verified_heldout.json`,
+  `bench/optimizer_lab/results/swebench-heldout-validation.json`.
+- **Plugin texts.** on carries the plugin of `carpool-research` (v1), on2 that of the local branch `helper-v2` (v2).
+  They differ only in `commands/helper.md` and section 6 of the skill. Each session records the sha256 of its plugin.
+- **Pilot now.** `swebench_sessions run --design helper --batch django30b --index 1 --tasks 3 --arms off on on2
+  --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report against the stop rules of 11:14.
+- Nothing ran from about 11:20 to 15:00 UTC.
+
+## 2026-12-10 15:08 UTC · result · helper-v2 pilot: passes its stop rules; full run started
+
+One session per arm on Django 3.0 issues 11133, 11163 and 11179. Nothing is claimed from the pilot.
+
+| arm | resolved | helpers | messages to helper | calls (main) | cache write (1-hour) | cache read | output | bill (main / helpers) |
+|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 3 of 3 | 3 | 0 | 18 (7) | 40,538 (13,376) | 278,661 | 5,906 | $0.417 ($0.177 / $0.240) |
+| on: `/carpool:helper` v1 | 3 of 3 | 1 | 3 | 22 (10) | 37,335 (16,068) | 416,651 | 4,397 | $0.406 ($0.227 / $0.180) |
+| on2: `/carpool:helper` v2 | 3 of 3 | 1 | 0 | 8 (4) | 16,477 (10,264) | 136,543 | 2,829 | $0.197 ($0.132 / $0.065) |
+
+- **Stop rules.** All pass. off launched one helper per issue. on2 launched one helper with `effort: low`, the fixed
+  opening text and the three issues in its prompt, and sent no messages. No issue cost more than $0.15. Every bill
+  matches the CLI's own cost.
+- **What v2 changed.** The main conversation made 4 calls (launch, two test runs, the final line) against 10 in v1 and 7
+  without the plugin. The helper did all three issues in one turn and cost $0.065 against $0.180 in v1.
+- On three issues, v2 cost 52.7% less than off and v1 2.5% less. Three issues and one session per arm say little; the
+  full run decides.
+- **Full run now.** `swebench_sessions run --design helper --batch django30b|django31 --index 1..4 --arms off on on2
+  --plugin-rev on=carpool-research on2=helper-v2 --budget 8`, then grade and report. The gate is the one written at 11:14.
+
+## 2026-12-10 20:04 UTC · checkpoint · helper-v2 full run: stopped by the usage limit after 15 of 24 sessions
+
+- At 15:18 UTC the account's 5-hour usage limit was reached ("You've hit your 5-hour limit · resets 8pm (UTC)", HTTP
+  429 `usage_limit_reached` in each result event). Nothing ran until the limit reset at 20:00.
+- **Done, with no error in any result event:** Django 3.0 held-out indexes 1–3 and Django 3.1 indexes 1–2, all three
+  arms each (15 sessions).
+- **Not done:** Django 3.1 index 3 and both batches' index 4 (9 sessions). They ended within seconds with the limit
+  error; one of them (Django 3.1 off-3) had launched its six helpers, five of which failed. Their grades (0 of 6, or 3
+  of 6) measure the limit, not the arms, so these 9 sessions are discarded and each of the three index triples is run
+  again from scratch, all three arms at the same time as before.
+- **Change to the driver before the rerun:** a session whose result event carries an API error is reported as
+  incomplete and left out of every comparison, so a limit cannot pass for a failed fix.
+- **Resume:** `swebench_sessions run ... --batch django31 --index 3`, then `--batch django30b --index 4` and
+  `--batch django31 --index 4`, the same arms and plugin revisions; then grade and report.
+
+## 2026-12-10 20:17 UTC · result · helper-v2: 54.7% lower bill per resolved issue on held-out issues, gate passed; v2 replaces v1
+
+24 sessions, 8 per arm, on the 12 held-out Django issues (the 15 from the first pass and the 9 rerun after the usage
+limit; no session has an API error). Evidence: `bench/optimizer_lab/results/public-helper-v2.json` (aggregates only;
+a test recomputes every comparison from its sessions).
+
+| arm | resolved | helpers per session | messages per session | calls per session (main) | cache write (1-hour) | cache read | output | bill | per resolved issue |
+|---|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 44 of 48 | 6 | 0 | 34–42 (7–11) | 502,106 (185,436) | 4,973,475 | 114,195 | $6.348 | $0.1443 |
+| on: `/carpool:helper` v1 | 44 of 48 | 1 | 6 | 36–49 (16–22) | 357,700 (221,454) | 7,824,822 | 77,781 | $5.576 | $0.1267 |
+| on2: `/carpool:helper` v2 | 44 of 48 | 1 | 0 | 9–16 (4–8) | 224,658 (132,071) | 2,020,169 | 47,571 | $2.876 | $0.0654 |
+
+- **Gate (on2 against off).** (1) Resolved within 2: pass, 44 and 44. (2) No issue lost: pass. (3) Saving of at least
+  25%: **pass, 54.7%**. (4) Lower bound of at least 25%: **pass, 51.8%** (90th percentile 57.6%). The gate passes. With
+  all writes at the 5-minute rate: 57.2% (54.4% to 59.9%). In uncached + output tokens: 55.8% (52.8% to 58.7%). The
+  prediction (35–50%) was low.
+- **Secondary.** v1 against off, on new issues: 12.2% (7.7% to 16.6%), below the gate again (22.5% on the first 12
+  issues), so the v1 result replicates in direction, smaller. v2 against v1: 48.4% (45.7% to 51.1%), with the same
+  issues resolved.
+- **Where the money went.** Against off, v2's main conversation cost 33.8% less ($1.783 against $2.694) and its
+  helpers 70.1% less ($1.093 against $3.654). v1's main conversation cost 32.8% more than off, its helpers 45.3%
+  less. v2's main conversation made 5.4 calls per session (4–8), against 9.3 without the plugin and 18.8 in v1.
+- **Behaviour.** Every on2 session launched one helper with `effort: low`, the fixed opening text and all six issues,
+  and sent no messages, so no continue message was needed. Every session ended in success, with no permission
+  denials, CLI 2.1.341, claude-opus-5-5, and a bill within $0.0001 of the CLI's own cost. Each plugin arm ran one
+  plugin text throughout (one sha256 per arm).
+- **Quality.** Django 3.0: 24 of 24 in every arm. Django 3.1: 20 of 24 in every arm. Issue 11820 fails in all 24
+  sessions: they make `pk` resolve in `Meta.ordering` checks, as the issue asks, but the official fix also stops the
+  walk after a non-relation field, and its second test (`test_ordering_pointing_multiple_times_to_model_fields`)
+  fails without that. Checked on one session of each arm.
+- **Decision (rule of 11:14).** on2 passed the gate, so v2 replaces v1 in the skill and in `/carpool:helper`. The
+  public claim is what was measured here: on 12 held-out SWE-bench Verified issues, with every call counted, 54.7%
+  lower bill per resolved issue than one subagent per issue, with the same issues resolved.
+- **Limits.** Two Django versions only; issues rated "<15 min fix"; six issues per session; one model and CLI version;
+  grading in venvs, not the official Docker harness. The baseline asks for one subagent per issue; a user who fixes
+  issues in the main conversation is the plugin test's case, where nothing changed.
+- **Cost.** Full run $14.80 for the 24 kept sessions (off $6.35, on $5.58, on2 $2.88), pilot $1.02. The 9
+  sessions stopped by the limit ended within 20 seconds each; their logs were replaced by the rerun, so their exact cost
+  is not recorded. Live spend today: about $33.5.
+
+## 2026-12-10 20:22 UTC · status · where the goal stands after the public tests
+
+- **Met, on a held-out public set:** `/carpool:helper` v2 against one subagent per issue cost 54.7% less per resolved
+  issue (90% lower bound 51.8%) and used 55.8% fewer uncached + output tokens (lower bound 52.8%), with no paired
+  regression: no issue lost, 44 of 48 resolved in each arm. Claude Code 2.1.341, claude-opus-5-5. Re-check after
+  Claude Code releases (AGENTS.md).
+- **Not met everywhere:** acceptance of at least 90% per task family holds for Django 3.0 (24 of 24 in every arm) but
+  not for Django 3.1 (20 of 24 in every arm, including without the plugin). The shortfall is one issue, 11820, that no
+  session in any arm fixed; it is not a difference between the arms.
+- **What the claims cover:** related coding tasks that a user hands to helpers. When the prompt asks for no helpers,
+  Claude Code fixes the issues itself and the plugin changes nothing (plugin test, 0.3%).
+- **Open:** other projects and harder issues, more than six tasks per helper, and the official Docker harness.
+- The PR branch carries every commit of the public tests; its CI passed on Python 3.10, 3.12 and 3.14.

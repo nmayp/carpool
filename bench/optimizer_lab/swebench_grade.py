@@ -11,7 +11,7 @@ not passed. This is not the official harness: no Docker images, Python builds fr
 en_US.UTF-8. `validate` checks it the way the plan requires: each gold patch must resolve its issue and an empty diff
 must resolve none.
 
-    python -m bench.optimizer_lab.swebench_grade validate --work WORK [--parquet FILE] [--only ID ...]
+    python -m bench.optimizer_lab.swebench_grade validate --work WORK [--parquet FILE] [--only ID ...] [--fixture FILE]
     python -m bench.optimizer_lab.swebench_grade grade --work WORK --instance ID --diff FILE
 
 `WORK` holds the mirrors, the venvs and the scratch trees. The parquet is the public test split; if it is not given it is
@@ -33,6 +33,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FIXTURE = HERE / "fixtures" / "swebench_verified_batches.json"
+HELDOUT = HERE / "fixtures" / "swebench_verified_heldout.json"  # the helper-v2 test's issues (`swebench_select --heldout`)
 PARQUET_URL = ("https://huggingface.co/api/datasets/princeton-nlp/SWE-bench_Verified/parquet/default/test/0.parquet")
 PARQUET_SHA256 = "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd"
 
@@ -50,6 +51,9 @@ SPECS = {
         "cmd": ["tests/runtests.py", "--verbosity", "2", "--settings=test_sqlite", "--parallel", "1"],
         "env": {"LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONIOENCODING": "utf8"}},
 }
+# Django 3.1 needs a newer asgiref (>= 3.2.10); everything else as for 3.0.
+SPECS[("django/django", "3.1")] = {**SPECS[("django/django", "3.0")], "pip": [
+    "asgiref>=3.2.10,<4", *[x for x in SPECS[("django/django", "3.0")]["pip"] if not x.startswith("asgiref")]]}
 PASSED, FAILED, ERROR, SKIPPED = "PASSED", "FAILED", "ERROR", "SKIPPED"
 
 
@@ -314,8 +318,9 @@ def main():
     p.add_argument("--instance")
     p.add_argument("--diff", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--fixture", type=Path, default=FIXTURE)
     a = p.parse_args()
-    rows = load_rows(parquet_path(a.work, a.parquet))
+    rows = load_rows(parquet_path(a.work, a.parquet), a.fixture)
     if a.command == "validate":
         res = validate(a.work, rows, a.only)
     else:

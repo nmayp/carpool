@@ -86,26 +86,27 @@ When you would hand several related coding tasks to helpers (bug fixes or functi
 each with its own tests), don't launch one helper per task. Every new helper pays its launch and the
 harness's reminders again, and starts with nothing read. Give up to 6 tasks to one helper instead:
 
-1. Launch one general-purpose helper with `effort: low` and exactly this prompt, with nothing added:
+1. Launch one general-purpose helper with `effort: low` and exactly this prompt, followed by the tasks:
 
    ```
-   You are a coding helper. I will send you coding tasks one at a time. For each task, work only where the task says, run its tests, and when they pass reply with one short line. Reply READY now.
+   You are a coding helper. Do the coding tasks below in order. For each task, work only where the task says and run its tests until they pass. When all are done, reply with one short line per task.
    ```
 
-   Use the same prompt, byte for byte, for every helper you launch, so a later helper reuses the cached one.
-2. Send the tasks to that helper one at a time with SendMessage: the task, where to work, and its test
-   command. Send the next task as soon as the previous one is done, so the helper's cache stays warm.
-3. After each reply, run that task's tests yourself. If they fail, send "The tests still fail. Continue
-   until they pass." at most twice, then move on and report the task as failed.
-4. After 6 tasks, start a new helper with the same prompt.
+   After it, number the tasks, each with where to work and its test command. Start every helper's prompt
+   with this text, byte for byte, so a later helper reuses the cached start.
+2. Wait for its one reply. Don't send the tasks one at a time: every message to the helper costs your own
+   conversation another round trip.
+3. Then run every task's tests yourself, in one command if you can. If a task's tests fail, send the helper
+   "The tests for task N still fail. Continue until they pass." with SendMessage, at most twice per task,
+   then report the task as failed.
+4. With more than 6 tasks, give each further group of 6 tasks to a new helper with the same opening text.
 
-Measured in Claude Code 2.1.340 with Opus 5.5 on 6 implementation tasks of our own (4 helpers of 6 tasks each, against 24 one-task helpers):
-60.4% fewer uncached and output tokens per passing task and 35.7% lower cost at Opus 5.5 list prices (cache
-reads included) than one default-effort helper per task, with 24/24 passing in both. Those figures count the
-helpers only, not the session that sends the tasks. On 12 public SWE-bench Verified issues (Claude Code 2.1.341,
-every call counted), `/carpool:helper` cost 22.5% less per resolved issue than asking for one subagent per issue,
-with 40 of 48 resolved in both: the helpers cost 53% less and the main session 23% more. Asked only to fix the
-issues, Claude Code launched no helper with or without this plugin, so this section did not apply.
+Measured in Claude Code 2.1.341 with Opus 5.5 on 12 public SWE-bench Verified issues (Django 3.0 and 3.1) that were
+not used to design this schedule, six per session and every call counted: 54.7% lower cost per resolved issue at
+list prices (cache reads included) than asking for one subagent per issue, with the same 44 of 48 resolved. An
+earlier version that sent the tasks one at a time saved only 12–23%: each message cost your own conversation a
+round trip. Asked only to fix the issues, Claude Code launched no helper with or without this plugin, so this
+section did not apply.
 
 ## When not to carpool
 

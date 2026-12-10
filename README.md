@@ -23,7 +23,7 @@ uv tool install git+https://github.com/nmayp/carpool.git
 carpool setup --agent claude --status-line
 ```
 
-Start a new Claude Code session to see your recorded tokens. Try an exact lookup or give the agent several independent questions and ask it to group and verify them. For several related coding tasks, the skill has Claude send them to one low-effort helper in turn instead of one helper each; with the plugin, `/carpool:helper` asks for it directly. You don't add a flag per call or per session.
+Start a new Claude Code session to see your recorded tokens. Try an exact lookup or give the agent several independent questions and ask it to group and verify them. For several related coding tasks, the skill has Claude give them all to one low-effort helper at launch instead of one helper each; with the plugin, `/carpool:helper` asks for it directly. You don't add a flag per call or per session.
 
 [Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Install the plugin](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)
 
@@ -31,7 +31,21 @@ Start a new Claude Code session to see your recorded tokens. Try an exact lookup
 
 ### public benchmark checks
 
-We ran real Claude Code sessions (`claude -p`, Claude Code 2.1.341, Claude Opus 5.5) on 12 public [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) issues, with and without the Carpool plugin. The issues were the six SymPy 1.5 and six Django 3.0 issues rated "<15 min fix" with the lowest IDs. Each session got the six issues of one project and the same prompt, and each arm had 8 sessions.
+We ran real Claude Code sessions (`claude -p`, Claude Code 2.1.341, Claude Opus 5.5) on public [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) issues and graded every fix with the issue's official tests. Each session got six issues of one project. Costs count every call of the session, its helpers included, at list price with cache reads.
+
+**`/carpool:helper` against one subagent per issue.** Without the plugin, the prompt asked for one subagent per issue. With it, the same prompt went to `/carpool:helper`, which gives all six issues to one low-effort helper in a single launch. The 12 issues were picked by a fixed rule and were not used to design the command: Django 3.0 issues 7–12 and the first six Django 3.1 issues rated "<15 min fix". Each arm had 8 sessions.
+
+| | One subagent per issue | `/carpool:helper` |
+| --- | ---: | ---: |
+| Issues resolved | 44/48 | 44/48 |
+| Cost per resolved issue, at list price | $0.1443 | $0.0654 |
+| Helpers launched per session | 6 | 1 |
+
+Cost per resolved issue was **54.7% lower** with `/carpool:helper` (10th–90th percentile: 51.8% to 57.6%), with the same issues resolved. That passes the gate we set before the run: no issue lost and a saving of at least 25% at the lower bound. Uncached + output tokens fell 55.8%. Helper cost fell 70.1% and the main conversation's cost 33.8%. The one issue no session fixed (Django 11820) failed in every arm alike. [Results](bench/optimizer_lab/results/public-helper-v2.json) · [Research diary](bench/optimizer_lab/DIARY.md)
+
+The first version of the command sent the issues to the helper one at a time. It saved 22.5% on the six SymPy 1.5 and six Django 3.0 issues we used to find the problem, and 12.2% on the 12 issues above, both below the gate. Each message cost the main conversation a round trip, so the main conversation made about twice as many calls as without the plugin. [First version's results](bench/optimizer_lab/results/public-helper-schedule.json)
+
+**The plugin alone, with no request for helpers.** On those first 12 issues, with the same prompt in both arms, no session launched a helper with or without the plugin. Claude Code fixed all six issues in its main conversation, so the plugin had nothing to replace.
 
 | | Without the plugin | With the plugin |
 | --- | ---: | ---: |
@@ -39,17 +53,7 @@ We ran real Claude Code sessions (`claude -p`, Claude Code 2.1.341, Claude Opus 
 | Cost per resolved issue, at list price | $0.0527 | $0.0525 |
 | Helpers launched | 0 | 0 |
 
-The plugin did not change the cost or the result. Cost was 0.3% lower with it, and the bootstrap's 10th–90th percentile range runs from 13.9% higher to 13.6% lower. Both arms resolved the same issues. No session in either arm launched a helper: Claude Code fixed all six issues in its main conversation, so the plugin had nothing to replace. In a pilot, adding "You may use subagents if that helps" to the prompt did not change that. So the savings below apply only when coding tasks would otherwise go to one helper each. On these public issues, Claude Code did not do that by itself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 12 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json) · [Plan and gate](bench/optimizer_lab/PLAN-public-plugin-test.md)
-
-We then asked for the helpers directly, on the same 12 issues with 8 sessions per arm. Without the plugin, the prompt asked for one subagent per issue. With the plugin, the same prompt went to `/carpool:helper`, which sends the issues one at a time to one low-effort helper.
-
-| | One subagent per issue | `/carpool:helper` |
-| --- | ---: | ---: |
-| Issues resolved | 40/48 | 40/48 |
-| Cost per resolved issue, at list price | $0.1692 | $0.1312 |
-| Helpers launched per session | 6 | 1 |
-
-Cost per resolved issue was **22.5% lower** with `/carpool:helper` (10th–90th percentile: 19.7% to 25.0%), with the same issues resolved. That misses the 25% gate we set before the run. Uncached + output tokens fell 36.6%. The helpers cost 53.4% less, but the main conversation cost 22.8% more, because it makes a round trip for every issue. [Results](bench/optimizer_lab/results/public-helper-schedule.json) · [Research diary](bench/optimizer_lab/DIARY.md)
+Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So the savings apply when coding tasks would otherwise go to one helper each. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json) · [Plan and gate](bench/optimizer_lab/PLAN-public-plugin-test.md)
 
 ### live Claude Code subagent tests
 
@@ -67,7 +71,7 @@ We tested six authored tasks per family, with four repetitions per task and zero
 
 The figures use Claude Opus 5.5's list prices relative to new input: 1.25× for cache writes, 0.05× for cache reads, and 5× for output ([pricing](https://platform.claude.com/docs/en/about-claude/pricing)). At the 0.1× read price most other models have, the shared-helper saving would be 28.6% (lower bound 23.7%) and low effort alone would raise the one-task implementation cost by 5.6%. The one-task estimates price combined new input and writes at the write rate because the saved reports combine those counts. Every live run used Claude Code 2.1.340 with Claude Opus 5.5, as recorded in the saved session logs. [Scorecard for every live test](bench/optimizer_lab/results/claude-code-scorecard.json) · [Price-weighted calculations](bench/optimizer_lab/results/price-weighted.json) · [Research diary](bench/optimizer_lab/DIARY.md)
 
-The shared-helper schedule was first tested in the research harness. The skill and `/carpool:helper` describe the same schedule. On public issues, with every call counted, `/carpool:helper` cost 22.5% less than one subagent per issue (above). Without a request for subagents, no session launched any, so the schedule never came into play. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
+These fixture tests measured the first version of the shared-helper schedule, which sends tasks one at a time. The skill and `/carpool:helper` now give the helper every task at launch, which is what the public check above measured. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
 
 <details>
 <summary>earlier live pilots and repeat controls</summary>

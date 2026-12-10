@@ -5,7 +5,8 @@ the SWE-bench Verified batches, then grade them and price them.
     python -m bench.optimizer_lab.swebench_sessions grade --work WORK
     python -m bench.optimizer_lab.swebench_sessions report --work WORK [--out FILE]
 
-`run` prepares an "on" and an "off" session for one batch and index and runs them at the same time. Each session gets a
+`run` prepares one session per arm (`--arms`, by default "off" and "on") for one batch and index and runs them at the
+same time; `--plugin-rev on2=REV` gives a plugin arm the plugin of another commit, so two plugin texts can be compared. Each session gets a
 folder with one clean checkout per issue (`issue1` ...), the same prompt, and its own empty `CLAUDE_CONFIG_DIR`. The
 arms differ only by `--plugin-dir`, which points at a copy of the plugin parts of this checkout (manifest, skills, hooks,
 commands), so the session cannot see this project's fixtures or results. `grade` takes each folder's diff and grades it
@@ -16,6 +17,7 @@ entries, listed at 2x input), and applies the plan's gate. The price with every 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -31,7 +33,10 @@ from bench.optimizer_lab.price_weighted import OPUS_5_5, cost
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_PARTS = (".claude-plugin", "skills", "hooks", "commands")
-BATCHES = {"sympy": ("sympy/sympy", "1.5"), "django": ("django/django", "3.0")}
+BATCHES = {"sympy": ("sympy/sympy", "1.5"), "django": ("django/django", "3.0"),
+           # held-out issues of the helper-v2 test (`swebench_select --heldout`)
+           "django30b": ("django/django", "3.0"), "django31": ("django/django", "3.1")}
+FIXTURE_OF = {"django30b": sg.HELDOUT, "django31": sg.HELDOUT}
 PROJECT = {"sympy/sympy": "SymPy", "django/django": "Django"}
 TEST_HINT = {"sympy/sympy": "python bin/test <test file>",
              "django/django": "PYTHONPATH=. python tests/runtests.py <test module>"}
@@ -76,15 +81,30 @@ def arm_prompt(design, arm, repo, rows, permissive=False):
         raise ValueError(f"design {design!r} with permissive={permissive}")
     if arm == "off":
         return text.replace("Do not change or add tests. ", f"Do not change or add tests. {FAN_OUT} ", 1)
-    return f"{HELPER_COMMAND} {text}"
+    return f"{HELPER_COMMAND} {text}"  # every plugin arm (on, on2) gets the same prompt; only the plugin text differs
 
 
-def plugin_copy(dest: Path, src: Path = ROOT) -> Path:
+def plugin_copy(dest: Path, src: Path = ROOT, rev: str | None = None) -> Path:
+    """The plugin parts of the working tree, or of commit `rev` (so two arms can carry two versions of the plugin)."""
     if dest.exists():
         shutil.rmtree(dest)
-    for part in PLUGIN_PARTS:
-        shutil.copytree(src / part, dest / part, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    if rev is None:
+        for part in PLUGIN_PARTS:
+            shutil.copytree(src / part, dest / part, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        return dest
+    dest.mkdir(parents=True)
+    archive = subprocess.run(["git", "archive", "--format=tar", rev, *PLUGIN_PARTS], cwd=src, check=True,
+                             capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
     return dest
+
+
+def plugin_digest(plugin: Path) -> str:
+    """sha256 over the plugin's files (path and bytes), so a session row names the plugin text it ran with."""
+    h = hashlib.sha256()
+    for f in sorted(x for x in plugin.rglob("*") if x.is_file() and "__pycache__" not in x.parts):
+        h.update(f.relative_to(plugin).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
 
 
 def child_env(config: Path, venv_bin: Path | None, base=None):
@@ -101,7 +121,7 @@ def command(claude, arm, plugin_dir, budget):
     cmd = [*claude, "-p", "--model", MODEL, "--output-format", "stream-json", "--verbose",
            "--permission-mode", "acceptEdits", "--allowedTools", ALLOWED, "--disallowedTools", DENIED,
            "--strict-mcp-config", "--mcp-config", '{"mcpServers": {}}', "--max-budget-usd", str(budget)]
-    return cmd + (["--plugin-dir", str(plugin_dir)] if arm == "on" else [])
+    return cmd + (["--plugin-dir", str(plugin_dir)] if arm != "off" else [])
 
 
 def session_paths(work: Path, batch, arm, index):
@@ -284,16 +304,20 @@ def session_row(run: Path, w=OPUS_5_5):
             "usage": u, "cost": priced, "cost_5m": all_5m, "cost_usd": round(priced * USD_PER_INPUT_TOKEN, 4),
             "cost_usd_all_writes_5m": round(all_5m * USD_PER_INPUT_TOKEN, 4),
             "cli_cost_usd": res.get("total_cost_usd"), "subtype": res.get("subtype"),
+            **({"api_error": res["api_error"]} if res.get("api_error") else {}),
             "permission_denials": len(res.get("permission_denials") or []),
             "plugins": [p.get("name") for p in init.get("plugins") or []],
             "transcripts": 1 + len(others) if main else len(others), "split": split(main, others, w),
+            "plugin_sha256": (run / "plugin.txt").read_text().strip() if (run / "plugin.txt").exists() else None,
             **behaviour(main)}
 
 
-def compare(rows, boot=4000, seed=0, key="cost"):
-    """Saving of the on arm against the off arm in `key` per resolved issue, with a one-sided 90% bootstrap lower bound
-    (sessions resampled whole within their batch), and the plan's quality checks."""
-    arms = {a: [r for r in rows if r["arm"] == a and r["resolved"] is not None] for a in ("off", "on")}
+def compare(rows, boot=4000, seed=0, key="cost", base="off", treat="on"):
+    """Saving of the `treat` arm against the `base` arm in `key` per resolved issue, with a one-sided 90% bootstrap lower
+    bound (sessions resampled whole within their batch), and the plan's quality checks. In the result, "off" is the base
+    arm and "on" the treated one."""
+    rows = [r for r in rows if r["resolved"] is not None and not r.get("api_error")]  # an API error is no attempt
+    arms = {"off": [r for r in rows if r["arm"] == base], "on": [r for r in rows if r["arm"] == treat]}
 
     def per_resolved(rs):
         # fsum is exactly rounded, so the result is the same on every Python version (plain sum() of floats is not).
@@ -339,7 +363,8 @@ def compare(rows, boot=4000, seed=0, key="cost"):
             "per_resolved": {"off": a, "on": b}, "saving": round(saving, 4) if saving is not None else None,
             "saving_lower_90": round(lower, 4) if lower is not None else None,
             "saving_upper_90": round(upper, 4) if upper is not None else None, "bootstrap_draws": len(draws),
-            "issues_lost": lost, "gate": gate, "gate_passed": all(gate.values())}
+            "issues_lost": lost, "gate": gate, "gate_passed": all(gate.values()),
+            **({} if (base, treat) == ("off", "on") else {"arms": {"off": base, "on": treat}})}
 
 
 def report(work: Path, boot=4000, seed=0):
@@ -349,10 +374,18 @@ def report(work: Path, boot=4000, seed=0):
     out = {"label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified "
                     "issues, graded in venvs (not the official Docker harness)",
            "weights": OPUS_5_5, "usd_per_input_token": USD_PER_INPUT_TOKEN, "sessions": rows}
+    incomplete = [f"{r['batch']}/{r['arm']}-{r['index']}: {r['api_error']}" for r in rows if r.get("api_error")]
+    if incomplete:  # e.g. a usage limit; these sessions are left out of every comparison and must be run again
+        out["incomplete"] = incomplete
     if any(r["resolved"] is not None for r in rows):
         out["compare"] = compare(rows, boot, seed, "cost")
         out["compare_all_writes_5m"] = compare(rows, boot, seed, "cost_5m")
         out["compare_U"] = compare(rows, boot, seed, "U_total")
+        arms = {r["arm"] for r in rows}
+        if "on2" in arms:  # helper-v2: v2 against no plugin (the gate), v1 against no plugin, v2 against v1
+            pairs = [(b, t) for b, t in (("off", "on2"), ("off", "on"), ("on", "on2")) if {b, t} <= arms]
+            out["comparisons"] = {f"{t}_vs_{b}": {k: compare(rows, boot, seed, k, b, t)
+                                                  for k in ("cost", "cost_5m", "U_total")} for b, t in pairs}
     return out
 
 
@@ -360,8 +393,10 @@ def report(work: Path, boot=4000, seed=0):
 
 def rows_for(batch, ntasks, parquet, work):
     repo, version = BATCHES[batch]
-    rows = sg.load_rows(sg.parquet_path(work, parquet))
-    ordered = [rows[t["instance_id"]] for t in sg.fixture_tasks().values() if (t["repo"], t["version"]) == (repo, version)]
+    fixture = FIXTURE_OF.get(batch, sg.FIXTURE)
+    rows = sg.load_rows(sg.parquet_path(work, parquet), fixture)
+    ordered = [rows[t["instance_id"]] for t in sg.fixture_tasks(fixture).values()
+               if (t["repo"], t["version"]) == (repo, version)]
     return ordered[:ntasks] if ntasks else ordered
 
 
@@ -382,23 +417,30 @@ def main():
                    help="plugin: same prompt, plugin off or on; helper: one subagent per issue (no plugin) against "
                         "/carpool:helper (plugin)")
     p.add_argument("--out", type=Path)
+    p.add_argument("--plugin-rev", nargs="*", default=[], metavar="ARM=REV",
+                   help="give a plugin arm the plugin of a commit instead of the working tree (e.g. on2=helper-v2)")
     a = p.parse_args()
     if a.command == "run":
         rows = rows_for(a.batch, a.tasks, a.parquet, a.work)
         repo, version = BATCHES[a.batch]
         mirror = sg.ensure_mirror(a.work, repo, [r["base_commit"] for r in rows])
         venv_bin = sg.ensure_venv(a.work, repo, version).parent
-        plugin = plugin_copy(a.work / "plugin")
+        revs = dict(x.split("=", 1) for x in a.plugin_rev)
         jobs = []
         for arm in a.arms:
             prompt = arm_prompt(a.design, arm, repo, rows, permissive=a.prompt == "permissive")
             cwd, run = prepare(a.work, a.batch, arm, a.index, rows, mirror)
+            plugin = None
+            if arm != "off":
+                plugin = plugin_copy(a.work / ("plugin" if arm == "on" else f"plugin-{arm}"), rev=revs.get(arm))
+                (run / "plugin.txt").write_text(plugin_digest(plugin) + "\n")
             env = child_env(run / "config", venv_bin)
             jobs.append(launch(cwd, run, command(a.claude.split(), arm, plugin, a.budget), prompt, env, a.timeout))
         for job in jobs:
             print(job["run"].name, wait(job), flush=True)
     elif a.command == "grade":
-        rows = sg.load_rows(sg.parquet_path(a.work, a.parquet))
+        parquet = sg.parquet_path(a.work, a.parquet)
+        rows = {**sg.load_rows(parquet), **sg.load_rows(parquet, sg.HELDOUT)}
         for run in sorted((a.work / "runs").glob("*/*-*")):
             if (run / "grades.json").exists() or not (run / "meta.json").exists():
                 continue

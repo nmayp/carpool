@@ -163,3 +163,16 @@ def test_a_diff_that_does_not_apply_is_not_resolved(toy):
     grade, _ = toy
     bad = grade("diff --git a/calc.py b/calc.py\n--- a/calc.py\n+++ b/calc.py\n@@ -1,2 +1,2 @@\n-nothing here\n+x\n")
     assert bad == {"instance_id": "toy-1", "applied": False, "resolved": False, "seconds": bad["seconds"]}
+
+
+def test_the_heldout_issues_are_new_and_the_grader_judges_each_of_them():
+    import json
+
+    main, held = sg.fixture_tasks(), sg.fixture_tasks(sg.HELDOUT)
+    assert len(held) == 12 and not set(main) & set(held)
+    assert sorted({(t["repo"], t["version"]) for t in held.values()}) == [("django/django", "3.0"), ("django/django", "3.1")]
+    # Every held-out issue: the official fix resolves it in the venvs, an empty change does not.
+    data = json.loads((sg.HERE / "results" / "swebench-heldout-validation.json").read_text())
+    assert set(data["instances"]) == set(held) and data["ok"]
+    assert all(v["gold"]["resolved"] and not v["empty"]["resolved"] for v in data["instances"].values())
+    assert ("django/django", "3.1") in sg.SPECS

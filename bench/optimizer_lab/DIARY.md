@@ -5056,3 +5056,17 @@ a test recomputes every comparison from its sessions).
   `popular/referrers`, `popular/paths`); it needs admin access to the repository.
 - **Quality gate.** `pytest -q` passes; `carpool board --check` passes; the privacy scan finds nothing new; every number
   on the first screen, figure, card and guide equals a field of the results file.
+
+## 2026-12-10 21:23 UTC · checkpoint · growth: repo-side assets done and in review; sharing has not started
+
+- **Done.** Pull request 19 holds the README first screen, the figure, the reproduction guide, the replication issue
+  form, the social preview card and its generator, and the tests that tie them to the results file (503 passed, 4
+  skipped; CI passed on Python 3.10, 3.12 and 3.14). The selection command in the guide reproduces
+  `bench/optimizer_lab/fixtures/swebench_verified_heldout.json` byte for byte. The two plugin commands and the `uvx`
+  try-it were run with a clean Claude Code config directory and no model call.
+- **Not done, and why.** The repository description and topics: the API refused repository settings writes from this
+  session, so nmayp sets them by hand. The social preview must be uploaded by hand. No release, version bump or PyPI
+  upload. Nothing has been posted or submitted anywhere, and no third-party repository was touched.
+- **Next unfinished unit.** nmayp merges the PR, uploads the card, and shares in one place at a time. Then, at 1, 7 and
+  14 days after each share, record the numbers named above (stars, forks, views, clones, referrers, replication issues)
+  in a diary entry. No result about growth exists yet.

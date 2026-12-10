@@ -5,7 +5,7 @@
     {
       "name": "carpool",
       "source": "./",
-      "description": "Many agent tasks, one ride: same answers, a fraction of the tokens."
+      "description": "Many agent tasks, one ride: group independent requests, run exact lookups locally, and give related coding tasks to one low-effort helper instead of one each."
     }
   ]
 }

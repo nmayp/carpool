@@ -20,6 +20,12 @@ Changelog started 27 November 2026.
   coding tasks are cheaper to do yourself and that a helper should get all of them in one launch; the new hook wording
   has not been measured. The one-at-a-time version saved 12.2% against one subagent per issue
   (`bench/optimizer_lab/results/public-helper-v2.json`).
+- `carpool session delegation` reads local Claude Code transcripts and splits each session's bill into the main
+  conversation and its helpers (price-weighted input tokens, or dollars from a price file), every call counted once.
+  Aggregates only, no network. It reports what helpers cost, not what they saved
+  ([guide](docs/guides/session-measurement.md#see-what-your-helpers-cost)).
+- The plugin marketplace description no longer says "a fraction of the tokens"; the measured result is that small
+  coding fixes cost more with helpers than without.
 - Optional paired accuracy checks in `carpool replay` and offline rescoring with `carpool certify`. Both require complete
   held-out labels and consistent paired outcomes. See [the replay guide](docs/guides/REPLAY.md) and
   [saved study summaries](results/theory-checks/README.md).

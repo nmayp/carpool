@@ -214,3 +214,30 @@ def test_the_committed_public_result_recomputes_from_its_own_sessions():
     # Control: the same sessions with the plugin arm's bills cut by a third would have passed the saving condition.
     cheaper = [r | {"cost": r["cost"] * (2 / 3 if r["arm"] == "on" else 1)} for r in sessions]
     assert ss.compare(cheaper, key="cost")["gate"]["3_saving_at_least_25"]
+
+
+def test_the_committed_helper_schedule_result_recomputes_from_its_own_sessions():
+    data = json.loads((ss.ROOT / "bench" / "optimizer_lab" / "results" / "public-helper-schedule.json").read_text())
+    full = data["full_run"]
+    sessions = full["sessions"]
+    assert ss.compare(sessions, key="cost") == full["compare"]
+    assert ss.compare(sessions, key="cost_5m") == full["compare_all_writes_5m"]
+    assert ss.compare(sessions, key="U_total") == full["compare_U"]
+    c = full["compare"]
+    assert c["sessions"] == {"off": 8, "on": 8} and c["resolved"] == {"off": 40, "on": 40} and c["issues_lost"] == []
+    assert (c["saving"], c["saving_lower_90"], c["saving_upper_90"]) == (0.2246, 0.1967, 0.2502)
+    assert c["gate"] == {"1_resolved_within_2": True, "2_no_issue_lost": True, "3_saving_at_least_25": False,
+                         "4_lower_bound_at_least_25": False}
+    assert full["compare_U"]["gate_passed"] and not full["compare_all_writes_5m"]["gate_passed"]
+    # Each arm followed its prompt: six default helpers per session without the plugin, one helper with six messages with it.
+    assert all((r["helpers"], r["messages"]) == ((6, 0) if r["arm"] == "off" else (1, 6)) for r in sessions)
+    assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
+    assert all(abs(r["split"]["main"] + r["split"]["helpers"] - r["cost"]) < 1e-6 for r in sessions)
+    assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
+    # The helpers cost about half as much with the plugin; the main conversation cost more.
+    part = {(arm, k): sum(r["split"][k] for r in sessions if r["arm"] == arm) for arm in ("off", "on") for k in ("main", "helpers")}
+    assert round(1 - part["on", "helpers"] / part["off", "helpers"], 4) == 0.5335
+    assert round(part["on", "main"] / part["off", "main"] - 1, 4) == 0.2284
+    # Control: the same sessions with the plugin arm's bills cut by a further tenth would have passed the saving condition.
+    cheaper = [r | {"cost": r["cost"] * (0.9 if r["arm"] == "on" else 1)} for r in sessions]
+    assert ss.compare(cheaper, key="cost")["gate"]["3_saving_at_least_25"]

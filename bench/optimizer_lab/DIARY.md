@@ -4999,3 +4999,17 @@ a test recomputes every comparison from its sessions).
 - **Cost.** Full run $14.80 for the 24 kept sessions (off $6.35, on $5.58, on2 $2.88), pilot $1.02. The 9
   sessions stopped by the limit ended within 20 seconds each; their logs were replaced by the rerun, so their exact cost
   is not recorded. Live spend today: about $33.5.
+
+## 2026-12-10 20:22 UTC · status · where the goal stands after the public tests
+
+- **Met, on a held-out public set:** `/carpool:helper` v2 against one subagent per issue cost 54.7% less per resolved
+  issue (90% lower bound 51.8%) and used 55.8% fewer uncached + output tokens (lower bound 52.8%), with no paired
+  regression: no issue lost, 44 of 48 resolved in each arm. Claude Code 2.1.341, claude-opus-5-5. Re-check after
+  Claude Code releases (AGENTS.md).
+- **Not met everywhere:** acceptance of at least 90% per task family holds for Django 3.0 (24 of 24 in every arm) but
+  not for Django 3.1 (20 of 24 in every arm, including without the plugin). The shortfall is one issue, 11820, that no
+  session in any arm fixed; it is not a difference between the arms.
+- **What the claims cover:** related coding tasks that a user hands to helpers. When the prompt asks for no helpers,
+  Claude Code fixes the issues itself and the plugin changes nothing (plugin test, 0.3%).
+- **Open:** other projects and harder issues, more than six tasks per helper, and the official Docker harness.
+- The PR branch carries every commit of this session's public tests; its CI passed on Python 3.10, 3.12 and 3.14.

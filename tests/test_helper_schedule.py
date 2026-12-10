@@ -1,4 +1,4 @@
-"""The one-helper schedule in the skill and in /carpool:helper must match the protocol that was measured live."""
+"""The one-helper schedule in the skill and in /carpool:helper must agree: one launch text, every task in the launch."""
 import re
 from pathlib import Path
 
@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/carpool/SKILL.md"
 COMMAND = ROOT / "commands/helper.md"
 FENCE = re.compile(r"exactly this prompt[^\n]*\n\s*```\n(.*?)\n\s*```", re.S)
-# every part of the measured schedule (seq-sessions): helper type, effort, one launch text, tasks in turn, retries, size
+# every part of the schedule: helper type, effort, one launch text, retries by SendMessage, size
 SKILL_STEPS = ["general-purpose", "`effort: low`", "byte for byte", "SendMessage", "at most twice", "6 tasks"]
 COMMAND_STEPS = ["general-purpose", "`effort: low`", "byte for byte", "SendMessage", "at most twice", "6 tasks"]
 
@@ -37,9 +37,9 @@ def test_skill_and_command_carry_the_measured_schedule():
 
 def test_the_schedule_check_rejects_drift():
     skill, command = SKILL.read_text(), COMMAND.read_text()
-    assert problems(skill, command.replace("Reply READY now.", "Reply READY.")) == ["launch texts differ"]
-    dated = "Reply READY now. Today is 2026-12-10."
-    assert problems(skill.replace("Reply READY now.", dated), command.replace("Reply READY now.", dated)) == [
+    assert problems(skill, command.replace("one short line per task.", "one line per task.")) == ["launch texts differ"]
+    dated = "one short line per task. Today is 2026-12-10."
+    assert problems(skill.replace("one short line per task.", dated), command.replace("one short line per task.", dated)) == [
         "launch text has per-run text"]
     assert problems(skill.replace("`effort: low`", "default effort"), command) == ["skill misses `effort: low`"]
     assert problems(skill, command.replace("at most twice", "until they pass")) == ["command misses at most twice"]

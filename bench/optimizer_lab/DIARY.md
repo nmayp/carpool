@@ -5128,3 +5128,23 @@ a test recomputes every comparison from its sessions).
   Django issues rated "<15 min fix" (small fixes: delegating may pay off on larger or parallel work, which is untested),
   one model and CLI version, grading in venvs. The plugin test's neutral-prompt arms (no helpers) on other issues cost
   $0.0335 per resolved issue on Django 3.0 and $0.0719 on SymPy 1.5, in line with this result.
+
+## 2026-12-10 21:52 UTC · checkpoint · own-arm: public claims rewritten around the reference arm; hook-note wording changed and not measured
+
+- **Done.** The README first screen, the figure (`docs/assets/helper-v2-cost.svg`), the social card, the reproduction
+  guide, the replication form, the changelog, section 6 of the skill and the two hook notes (`prompt_hint.py`,
+  `fanout_hint.py`) now state the result against Claude Code doing the issues itself: 1.0 times, 1.5 times for one helper
+  given every task, 2.9 times for the one-at-a-time helper, 3.3 times for one subagent per issue. The 54.7% appears only
+  next to the 50.2% it must be read with. `/carpool:helper`'s own command text (`commands/helper.md`) is unchanged, so
+  the prompt that was measured is still the prompt that ships.
+- **Not measured.** The new hook-note wording ("do small coding tasks yourself; if you delegate, give one helper
+  all of them") has not been run against any arm. What was measured is that doing the issues itself cost the least and
+  that one helper given every task cost the least of the ways of delegating. Whether the note moves Claude Code toward
+  doing small tasks itself, and whether that lowers real bills, is untested. Next unit if wanted: a paired test of the
+  hook note on fresh issues, with the `own` arm as the reference. It needs live runs, which wait for nmayp.
+- **Checks.** `tests/test_growth_assets.py` now reads `public-own-arm.json` and fails if the figure, card, README
+  first screen and results section, guide or form disagree with it, or if a saving against one subagent per issue
+  appears without the comparison against `own` (each check has a planted-fault control).
+  `tests/test_swebench_sessions.py` recomputes every comparison in the file from its 32 sessions and asserts the earlier
+  ones equal `public-helper-v2.json`. Full suite: 513 passed, 4 skipped.
+- **Resume.** Nothing is running. To rerun the three arms, follow `docs/guides/reproduce-public-test.md` (about $11).

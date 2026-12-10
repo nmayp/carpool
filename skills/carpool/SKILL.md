@@ -102,7 +102,9 @@ harness's reminders again, and starts with nothing read. Give up to 6 tasks to o
 Measured in Claude Code 2.1.340 with Opus 5.5 on 6 implementation tasks of our own (4 helpers of 6 tasks each, against 24 one-task helpers):
 60.4% fewer uncached and output tokens per passing task and 35.7% lower cost at Opus 5.5 list prices (cache
 reads included) than one default-effort helper per task, with 24/24 passing in both. Not yet measured on bug
-fixes, on public benchmarks, or when the schedule comes from this skill rather than a test harness.
+fixes, or when the schedule comes from this skill rather than a test harness. On 12 public SWE-bench Verified
+issues given six at a time, Claude Code (2.1.341) launched no helper with or without this plugin, so this
+section did not apply there and the plugin changed neither cost nor results.
 
 ## When not to carpool
 

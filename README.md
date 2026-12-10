@@ -29,6 +29,18 @@ Start a new Claude Code session to see your recorded tokens. Try an exact lookup
 
 ## results
 
+### public benchmark check
+
+We ran real Claude Code sessions (`claude -p`, Claude Code 2.1.341, Claude Opus 5.5) on 12 public [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) issues, with and without the Carpool plugin. The issues were the six SymPy 1.5 and six Django 3.0 issues rated "<15 min fix" with the lowest IDs. Each session got the six issues of one project and the same prompt, and each arm had 8 sessions.
+
+| | Without the plugin | With the plugin |
+| --- | ---: | ---: |
+| Issues resolved | 40/48 | 40/48 |
+| Cost per resolved issue, at list price | $0.0527 | $0.0525 |
+| Helpers launched | 0 | 0 |
+
+The plugin did not change the cost or the result. Cost was 0.3% lower with it, and the bootstrap's 10th–90th percentile range runs from 13.9% higher to 13.6% lower. Both arms resolved the same issues. No session in either arm launched a helper: Claude Code fixed all six issues in its main conversation, so the plugin had nothing to replace. In a pilot, adding "You may use subagents if that helps" to the prompt did not change that. So the savings below apply only when coding tasks would otherwise go to one helper each. On these public issues, Claude Code did not do that by itself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 12 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json) · [Plan and gate](bench/optimizer_lab/PLAN-public-plugin-test.md)
+
 ### live Claude Code subagent tests
 
 These are paired research runs on a Claude Code subscription. **Estimated cost** prices every token, including cache reads. **Uncached + output** counts new input, cache writes, and output tokens. Both columns are per accepted task.
@@ -45,7 +57,7 @@ We tested six authored tasks per family, with four repetitions per task and zero
 
 The figures use Claude Opus 5.5's list prices relative to new input: 1.25× for cache writes, 0.05× for cache reads, and 5× for output ([pricing](https://platform.claude.com/docs/en/about-claude/pricing)). At the 0.1× read price most other models have, the shared-helper saving would be 28.6% (lower bound 23.7%) and low effort alone would raise the one-task implementation cost by 5.6%. The one-task estimates price combined new input and writes at the write rate because the saved reports combine those counts. Every live run used Claude Code 2.1.340 with Claude Opus 5.5, as recorded in the saved session logs. [Scorecard for every live test](bench/optimizer_lab/results/claude-code-scorecard.json) · [Price-weighted calculations](bench/optimizer_lab/results/price-weighted.json) · [Research diary](bench/optimizer_lab/DIARY.md)
 
-The shared-helper schedule was tested in the research harness. The skill and `/carpool:helper` now describe the same schedule, but what they save when Claude follows them in your sessions has not been measured yet. The results describe these fixtures, and the first public-benchmark check of the schedule remains open. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
+The shared-helper schedule was tested in the research harness. The skill and `/carpool:helper` now describe the same schedule, but what they save when Claude follows them in your sessions has not been measured yet. The results describe these fixtures. In the public check above, no session launched helpers, so the schedule never came into play. [Research protocol](bench/optimizer_lab/PROTOCOL.md)
 
 <details>
 <summary>earlier live pilots and repeat controls</summary>

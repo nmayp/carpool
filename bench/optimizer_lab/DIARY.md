@@ -4602,3 +4602,17 @@ coding work.
   --check` exits 0.
 - **Still unmeasured.** Whether Claude applies section 6 unprompted, and what it saves in a real session, needs the live
   paired test (step 2).
+
+## 2026-12-10 09:20 UTC · started · opus55-prices: the live results were priced at the wrong cache-read rate for their model
+
+While costing step 2, the API documentation bundled with Claude Code's `claude-api` skill (2.1.339; `shared/prompt-caching.md`,
+"Economics", and `shared/model-migration.md`, "Migrating to Claude Opus 5.5"; read directly, not checked against the web
+pricing page) gives Claude Opus 5.5 as $4 input and $20 output per million tokens, cache writes at 1.25x (5 minutes) and
+**cache reads at 0.05x**, not the 0.1x that `price_weighted.WEIGHTS` and the README use. Every live test ran on
+`claude-opus-5-5`.
+- **Hypothesis.** At 0.05x the billed savings move toward the U savings, because cache reads are 65-83% of each helper's
+  bill at 0.1x. Batched low against one task per default helper rises from 28.6% to over 35%.
+- **Disproved if** the batched saving at 0.05x is under 32%, or any test's billed saving moves the other way.
+- **Method.** Add an `opus_5_5` weight set (1, 1.25, 0.05, 5) next to `base`, re-run the one-task and batched comparisons
+  from the saved results and saved launch usage (same bootstrap, same units), and the single-session ones through the
+  scorecard. Nothing on main changes without nmayp's say.

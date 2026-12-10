@@ -2417,3 +2417,10 @@ def test_swebench_select_takes_the_lowest_easy_ids_of_each_version_and_refuses_a
     # failure control: a pool smaller than the batch is refused rather than padded from another version or difficulty
     with pytest.raises(ValueError):
         ss.select(rows, rule=[("r/x", "1.0")], size=6)
+    # held-out batches: skip the first ones by ID, and replace an excluded one with the next
+    later = ss.select(rows, rule=[("r/x", "1.0", 1)], size=3, exclude={"x-005"})
+    assert [t["instance_id"] for t in later["batches"][0]["tasks"]] == ["x-003", "x-007", "x-009"]
+    assert later["rule"]["excluded"] == ["x-005"]
+    with pytest.raises(ValueError):
+        ss.select(rows, rule=[("r/x", "1.0", 2)], size=3, exclude={"x-005"})
+    assert ss.HELDOUT == [("django/django", "3.0", 6), ("django/django", "3.1", 0)]

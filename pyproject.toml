@@ -23,8 +23,8 @@ Changelog = "https://github.com/nmayp/carpool/blob/main/CHANGELOG.md"
 [project.optional-dependencies]
 anthropic = ["anthropic"]
 litellm = ["litellm"]
-card = ["Pillow>=10.1"]
-dev = ["pytest", "Pillow>=10.1", "numpy", "requests"]  # numpy and requests: the optimizer-lab tests
+card = ["Pillow>=12.3.0"]
+dev = ["pytest", "Pillow>=12.3.0", "numpy", "requests"]  # numpy and requests: the optimizer-lab tests
 
 [project.scripts]
 carpool = "carpool.cli:main"

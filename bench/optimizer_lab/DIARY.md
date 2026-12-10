@@ -4524,7 +4524,7 @@ Billed saving of low effort against default effort (cache reads priced at 0.1), 
   saving ratio, no warm-write swap, no launch U, output dropped from U, wrong accepted count, launch counted twice, wrong
   priced block, U saving reported as the bill saving) all made the test fail.
 
-## 2026-12-10 00:25 UTC · update · claude-code-scorecard: main moved on, and this branch's paper first page is superseded
+## 2026-12-10 00:09 UTC · update · claude-code-scorecard: main moved on, and this branch's paper first page is superseded
 
 - nmayp merged pull request 13 at 22:12 UTC. Pull request 14 (another session) was merged at 23:02 UTC. It gave the theory
   paper a new cover: the byline "Done by nmayp and sam claude" above one picture that holds nmayp's avatar and the
@@ -4538,7 +4538,7 @@ Billed saving of low effort against default effort (cache reads priced at 0.1), 
   pilots gives only U figures; the scorecard has their estimated cost. Next: put both into the README and open a pull
   request for them.
 
-## 2026-12-10 00:40 UTC · result · claude-code-scorecard: the README pins the version and gives every live test a cost figure
+## 2026-12-10 00:11 UTC · result · claude-code-scorecard: the README pins the version and gives every live test a cost figure
 
 - The live-results paragraph now says every live run used Claude Code 2.1.340 with Claude Opus 5.5 (from the scorecard's
   `claude_code_versions` and `models`) and links the scorecard. It replaces "the exports omit the live CLI version".
@@ -4551,7 +4551,7 @@ Billed saving of low effort against default effort (cache reads priced at 0.1), 
   against its scorecard field: all 9 matched, with the sign right. pytest 455 passed, 4 skipped; `carpool board --check`
   exits 0; the privacy scan finds nothing new beyond fixtures and public hosts that were already in main.
 
-## 2026-12-10 00:55 UTC · result · claude-code-scorecard: pull request 15 is open in nmayp/carpool
+## 2026-12-10 00:15 UTC · result · claude-code-scorecard: pull request 15 is open in nmayp/carpool
 
 nmayp/carpool pull request 15 (https://github.com/nmayp/carpool/pull/15), branch `claude-code-scorecard`, sits on `main` at
 `23d7830` (after pull request 14) as 3 commits by nmayp: the scorecard with its test, the README, and this diary. Its tree
@@ -4559,7 +4559,7 @@ equals this branch at `b2d94f6`. pytest after the first commit: 455 passed, 4 sk
 last commit passed on 3.10, 3.12 and 3.14 (454 passed, 5 skipped; bench, suite, bulk and board ok). This entry is not in
 the pull request.
 
-## 2026-12-10 08:20 UTC · decision · claude-code-scorecard: pull request 15 closed by nmayp's choice
+## 2026-12-10 08:55 UTC · decision · claude-code-scorecard: pull request 15 closed by nmayp's choice
 
 Pull request 14 had already made the cover, the README screenshot and the Claude Code results the README needed, so
 nmayp chose to close pull request 15 without merging. The scorecard (`claude_code_scorecard.py`, its JSON and its test),
@@ -4603,7 +4603,7 @@ coding work.
 - **Still unmeasured.** Whether Claude applies section 6 unprompted, and what it saves in a real session, needs the live
   paired test (step 2).
 
-## 2026-12-10 09:20 UTC · started · opus55-prices: the live results were priced at the wrong cache-read rate for their model
+## 2026-12-10 09:05 UTC · started · opus55-prices: the live results were priced at the wrong cache-read rate for their model
 
 While costing step 2, the API documentation bundled with Claude Code's `claude-api` skill (2.1.339; `shared/prompt-caching.md`,
 "Economics", and `shared/model-migration.md`, "Migrating to Claude Opus 5.5"; read directly, not checked against the web
@@ -4617,7 +4617,7 @@ pricing page) gives Claude Opus 5.5 as $4 input and $20 output per million token
   from the saved results and saved launch usage (same bootstrap, same units), and the single-session ones through the
   scorecard. Nothing on main changes without nmayp's say.
 
-## 2026-12-10 09:40 UTC · result · opus55-prices: at Opus 5.5's real cache-read price, batching saves 35.7% (lower bound 31.2%)
+## 2026-12-10 09:08 UTC · result · opus55-prices: at Opus 5.5's real cache-read price, batching saves 35.7% (lower bound 31.2%)
 
 **Source.** The official pricing page (`https://platform.claude.com/docs/en/about-claude/pricing.md`, fetched and read
 2026-12-10) lists Claude Opus 5.5 at $4 input, $5 5-minute cache write, $8 1-hour cache write, $0.20 cache hit and $20 output
@@ -4648,3 +4648,10 @@ command, every earlier block reproduced unchanged and an `opus_5_5` block added;
   Main's README still shows the 0.1x figures; that needs a pull request, which nmayp decides.
 - **Not changed.** The theory paper's worked examples use the generic 0.1x, which is correct for most models. The
   19:14 comparison with published tools used 28.6%; its conclusion (our test is small and on our own fixtures) stands.
+
+## 2026-12-10 09:42 UTC · correction · diary times
+
+Six headings dated 2026-12-10, from 00:25 onward, carried times that did not match the clock. Five were later than the
+commit that recorded the entry, by 15 to 40 minutes. One, the closing of pull request 15, was 35 minutes earlier than the
+event. They now give the time of the commit that recorded each entry, or of the pull request event for the entry about pull
+request 15. The order of the entries and their contents are unchanged.

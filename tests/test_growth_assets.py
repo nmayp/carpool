@@ -113,3 +113,168 @@ def test_failure_control_arms_resolve_different_counts():
     svg, results = load()
     results["full_run"]["comparisons"]["on2_vs_off"]["cost"]["resolved"]["on"] = 43
     assert any("same number" in p for p in figure_problems(svg, results))
+
+
+# ---- README first screen -------------------------------------------------------------------------------------------
+
+README = ROOT / "README.md"
+PLUGIN_RESULTS = ROOT / "bench/optimizer_lab/results/public-plugin-test.json"
+INSTALL = ["claude plugin marketplace add nmayp/carpool", "claude plugin install carpool@carpool"]
+
+
+def readme_problems(readme, helper, plugin):
+    """The first screen (everything before '## start here') against the results files it quotes."""
+    exp, problems = expected(helper), []
+    top = readme.split("## start here")[0]
+    claims = [
+        f"{exp['saving'] * 100:.1f}% lower cost per resolved issue on 12 public SWE-bench Verified issues",
+        f"{exp['bars'][0][1]:.4f}", f"{exp['bars'][1][1]:.4f}", f"{exp['bars'][2][1]:.4f}",
+        f"{exp['resolved']} of {exp['attempts']}",
+        f"{plugin['full_run']['compare']['saving'] * 100:.1f}% lower, within noise",
+    ]
+    for claim in claims:
+        if claim not in top:
+            problems.append(f"first screen does not contain {claim!r}")
+    if "docs/assets/helper-v2-cost.svg" not in top:
+        problems.append("first screen does not show the figure")
+    if "Claude Code 2.1.341" not in top:
+        problems.append("first screen does not pin the Claude Code version")
+    if "not measured" in top.lower() or "guarantee" in top.lower():
+        problems.append("first screen carries a hedge the results do not need; reword or remove")
+    # Both install commands appear, in this order, before the CLI install.
+    body = readme.split("## start here")[1].split("## results")[0]
+    positions = [body.find(c) for c in INSTALL + ["uv tool install"]]
+    if -1 in positions or positions != sorted(positions):
+        problems.append("plugin install commands must come first and in order, before the CLI install")
+    return problems
+
+
+def readme_inputs():
+    return (README.read_text(encoding="utf-8"), json.loads(RESULTS.read_text(encoding="utf-8")),
+            json.loads(PLUGIN_RESULTS.read_text(encoding="utf-8")))
+
+
+def test_readme_first_screen_matches_results_files():
+    assert readme_problems(*readme_inputs()) == []
+
+
+def test_readme_install_commands_match_the_connections_guide():
+    guide = (ROOT / "docs/guides/connections.md").read_text(encoding="utf-8")
+    for command in INSTALL:
+        assert command in guide
+
+
+def test_readme_links_to_files_that_exist():
+    readme = README.read_text(encoding="utf-8")
+    top = readme.split("## results")[0]
+    for target in re.findall(r'\]\((docs/[^)#\s]+)', top) + re.findall(r'src="(docs/[^"]+)"', top):
+        assert (ROOT / target).exists(), target
+
+
+def test_failure_control_readme_headline_changed():
+    readme, helper, plugin = readme_inputs()
+    wrong = readme.replace("**54.7% lower cost per resolved issue", "**64.7% lower cost per resolved issue", 1)
+    assert wrong != readme
+    assert any("54.7%" in p for p in readme_problems(wrong, helper, plugin))
+
+
+def test_failure_control_readme_plugin_alone_caveat_dropped():
+    readme, helper, plugin = readme_inputs()
+    wrong = readme.replace("0.3% lower, within noise", "no cost")
+    assert wrong != readme
+    assert any("within noise" in p for p in readme_problems(wrong, helper, plugin))
+
+
+def test_failure_control_readme_install_order_changed():
+    readme, helper, plugin = readme_inputs()
+    wrong = readme.replace("claude plugin install carpool@carpool\n", "", 1)
+    assert wrong != readme
+    assert any("install commands" in p for p in readme_problems(wrong, helper, plugin))
+
+
+# ---- reproduction guide and replication form -----------------------------------------------------------------------
+
+GUIDE = ROOT / "docs/guides/reproduce-public-test.md"
+FORM = ROOT / ".github/ISSUE_TEMPLATE/public-test-replication.yml"
+
+
+def run_cost(results, arm):
+    full = results["full_run"]
+    return sum(r["cost"] for r in full["sessions"] if r["arm"] == arm) * full["usd_per_input_token"]
+
+
+def guide_problems(guide, helper, sources):
+    """The guide's published numbers against the results file, and its commands against the driver source."""
+    exp, problems = expected(helper), []
+    off, on2 = run_cost(helper, "off"), run_cost(helper, "on2")
+    claims = [f"${off:.2f} and ${on2:.2f}", f"${off + on2:.2f} in all", f"{exp['saving'] * 100:.1f}% lower",
+              f"{exp['lo'] * 100:.1f}% to {exp['hi'] * 100:.1f}%", f"{exp['resolved']} of {exp['attempts']}",
+              f"${exp['bars'][0][1]:.4f}", f"${exp['bars'][2][1]:.4f}", "Claude Code 2.1.341", "claude-opus-5-5"]
+    for claim in claims:
+        if claim not in guide:
+            problems.append(f"guide does not contain {claim!r}")
+    blocks = re.findall(r"```bash\n(.*?)```", guide, re.S)
+    for command in re.findall(r"python -m (bench\.optimizer_lab\.\w+)([^\n]*(?:\\\n[^\n]*)*)", "\n".join(blocks)):
+        module, args = command
+        source = sources.get(module)
+        if source is None:
+            problems.append(f"guide runs unknown module {module}")
+            continue
+        for flag in set(re.findall(r"(--[a-z0-9-]+)", args)):
+            if f'"{flag}"' not in source:
+                problems.append(f"{module} has no option {flag}")
+    return problems
+
+
+def guide_inputs():
+    sources = {f"bench.optimizer_lab.{name}": (ROOT / "bench/optimizer_lab" / f"{name}.py").read_text(encoding="utf-8")
+               for name in ("swebench_select", "swebench_grade", "swebench_sessions")}
+    return GUIDE.read_text(encoding="utf-8"), json.loads(RESULTS.read_text(encoding="utf-8")), sources
+
+
+def test_guide_numbers_and_commands_match_results_and_driver():
+    assert guide_problems(*guide_inputs()) == []
+
+
+def test_guide_names_the_batches_and_arms_the_driver_accepts():
+    guide = GUIDE.read_text(encoding="utf-8")
+    driver = (ROOT / "bench/optimizer_lab/swebench_sessions.py").read_text(encoding="utf-8")
+    for batch in ("django30b", "django31"):
+        assert batch in guide and f'"{batch}"' in driver
+    assert "--arms off on" in guide
+
+
+def test_readme_cost_of_reproduction_matches_the_guide():
+    helper = json.loads(RESULTS.read_text(encoding="utf-8"))
+    total = run_cost(helper, "off") + run_cost(helper, "on2")
+    assert f"Reproduce it for about ${round(total)}" in README.read_text(encoding="utf-8")
+
+
+def test_replication_form_is_valid_and_points_at_the_guide():
+    text = FORM.read_text(encoding="utf-8")
+    assert "docs/guides/reproduce-public-test.md" in text
+    assert "template=public-test-replication.yml" in GUIDE.read_text(encoding="utf-8")
+    for field in ("claude-code", "commit", "resolved", "cost", "saving", "gate"):
+        assert f"id: {field}" in text
+    assert "required: true" in text and "transcripts" in text
+
+
+def test_failure_control_guide_number_changed():
+    guide, helper, sources = guide_inputs()
+    wrong = guide.replace("54.7% lower", "64.7% lower")
+    assert wrong != guide
+    assert any("54.7% lower" in p for p in guide_problems(wrong, helper, sources))
+
+
+def test_failure_control_guide_uses_a_flag_the_driver_lacks():
+    guide, helper, sources = guide_inputs()
+    wrong = guide.replace("--design helper", "--design-helper")
+    assert wrong != guide
+    assert any("--design-helper" in p for p in guide_problems(wrong, helper, sources))
+
+
+def test_failure_control_guide_cost_total_changed():
+    guide, helper, sources = guide_inputs()
+    wrong = guide.replace("in all", "in total")
+    assert wrong != guide
+    assert any("in all" in p for p in guide_problems(wrong, helper, sources))

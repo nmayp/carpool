@@ -2,30 +2,44 @@
 
 # carpool
 
-**trying to make LLM calls cheaper while preserving quality (especially in Claude Code) :)**
+**Give several related coding tasks to one helper instead of one helper each.**
+<br>**54.7% lower cost per resolved issue on 12 public SWE-bench Verified issues, with the same fixes.**
 
 [![PyPI version](https://img.shields.io/pypi/v/carpool-agents?label=PyPI&labelColor=202020&color=1840FF)](https://pypi.org/project/carpool-agents/)
 [![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-1840FF?labelColor=202020)](LICENSE)
 
-**[start here](#start-here)** · [Claude Code results](#results) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [docs](docs/README.md)
+**[start here](#start-here)** · [results](#results) · [reproduce it](docs/guides/reproduce-public-test.md) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [docs](docs/README.md)
+
+<img src="docs/assets/helper-v2-cost.svg" alt="Bar chart of cost per resolved issue on 12 held-out SWE-bench Verified issues. One subagent per issue: $0.1443. /carpool:helper with tasks sent one at a time: $0.1267. /carpool:helper with every task at launch: $0.0654, which is 54.7% lower than one subagent per issue. All arms resolved 44 of 48 issues." width="760">
 
 </div>
 
-Carpool gives coding agents (especially Claude Code) tools to group independent requests, run exact lookups locally, and check answers. See your token use in the status line where supported, then compare the same task with and without Carpool. [See what we measured](#results)
+Measured with Claude Code 2.1.341 and Claude Opus 5.5: 8 sessions per arm, six issues per session, every fix graded with the issue's tests, every call counted at list price with cache reads. The saving is against asking Claude Code for one subagent per issue. Where Claude Code would not have launched helpers anyway, the plugin on its own made no measurable difference (0.3% lower, within noise, on 12 other issues). [What was measured and what was not](#public-benchmark-checks) · [Reproduce it for about $9](docs/guides/reproduce-public-test.md)
 
 ## start here
 
-With [uv](https://docs.astral.sh/uv/) installed on macOS or Linux, install the CLI and enable Carpool.
+Install the Claude Code plugin from a terminal, with Claude Code available.
+
+```bash
+claude plugin marketplace add nmayp/carpool
+claude plugin install carpool@carpool
+```
+
+Then, in Claude Code, hand `/carpool:helper` the tasks, for example `/carpool:helper make the failing tests pass in parser.py, lexer.py and cli.py`. It gives all of them to one low-effort helper in a single launch, then runs every task's tests when the helper replies. The skill also suggests this on its own when a request looks like a fit.
+
+To see your recorded tokens in the status line, install the CLI as well. With [uv](https://docs.astral.sh/uv/) on macOS or Linux:
 
 ```bash
 uv tool install git+https://github.com/nmayp/carpool.git
 carpool setup --agent claude --status-line
 ```
 
-Start a new Claude Code session to see your recorded tokens. Try an exact lookup or give the agent several independent questions and ask it to group and verify them. For several related coding tasks, the skill has Claude give them all to one low-effort helper at launch instead of one helper each; with the plugin, `/carpool:helper` asks for it directly. You don't add a flag per call or per session.
+Start a new Claude Code session. Try an exact lookup, or give the agent several independent questions and ask it to group and verify them. You don't add a flag per call or per session.
 
-[Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Install the plugin](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)
+Want to look before installing? `uvx --from carpool-agents carpool bench` runs a mock benchmark offline with no API calls. Its token counts are estimates, so it shows the mechanism, not Claude Code savings.
+
+[Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Plugin details](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)
 
 ## results
 

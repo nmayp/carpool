@@ -2398,3 +2398,22 @@ def test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_sa
         t.pop("claude_code_versions", None)
         t.pop("models", None)
     assert saved == json.loads(json.dumps(cs.scorecard()))
+
+
+def test_swebench_select_takes_the_lowest_easy_ids_of_each_version_and_refuses_a_short_pool():
+    import json
+
+    import pytest
+
+    from bench.optimizer_lab import swebench_select as ss
+
+    def row(i, repo="r/x", version="1.0", difficulty=ss.EASY):
+        return {"repo": repo, "version": version, "difficulty": difficulty, "instance_id": f"x-{i:03d}",
+                "base_commit": "b", "environment_setup_commit": "e", "FAIL_TO_PASS": json.dumps([f"t{i}"]),
+                "PASS_TO_PASS": "[]"}
+    rows = [row(i) for i in (9, 3, 7, 1, 5)] + [row(0, difficulty="15 min - 1 hour"), row(2, version="2.0")]
+    got = ss.select(rows, rule=[("r/x", "1.0")], size=3)["batches"][0]["tasks"]
+    assert [t["instance_id"] for t in got] == ["x-001", "x-003", "x-005"] and got[0]["FAIL_TO_PASS"] == ["t1"]
+    # failure control: a pool smaller than the batch is refused rather than padded from another version or difficulty
+    with pytest.raises(ValueError):
+        ss.select(rows, rule=[("r/x", "1.0")], size=6)

@@ -94,6 +94,50 @@ Repeat on representative tasks with a different task ID for each pair. Pass `--b
 include checks for the behavior you want to preserve and keep differences in model or cache setup
 in mind when interpreting savings.
 
+## see what your helpers cost
+
+Claude Code records each session in `~/.claude/projects/<project>/<session>.jsonl`, and each subagent it launched in
+`<session>/subagents/agent-*.jsonl`. `carpool session delegation` reads them and splits the bill of every session into
+the main conversation and its helpers:
+
+```bash
+carpool session delegation                  # every session under ~/.claude/projects
+carpool session delegation --since-days 14  # recent sessions only
+carpool session delegation --sessions       # also the sessions where helpers cost the most
+carpool session delegation --json           # aggregate JSON
+```
+
+This is the layout, for three synthetic transcripts:
+
+```text
+Claude Code sessions read: 3; 1 used helpers (3 launches, 3 helper transcripts), 2 did not.
+Bill in weighted input tokens (uncached input 1, cache write 1.25 or 2, cache read 0.05, output 5; every call once):
+
+                           sessions   main conversation     helpers  helpers share
+sessions with helpers             1              191.6k      252.5k            57%
+sessions without helpers          2              176.6k           0             0%
+
+Average bill per helper launch: 84.2k.
+Average session without helpers: 88.3k. These are different tasks, so this is a scale, not a saving.
+```
+
+How it counts:
+
+- Each model call once. A streamed response repeats its message ID with growing counters, so the largest is kept. A call
+  that is in both the main transcript and a subagent transcript is counted in the main one.
+- Subagent transcripts, and events marked as sidechain, are helpers. A session counts as using helpers if it launched
+  one (`Agent` or `Task` in the main conversation) or has helper calls.
+- Weighted input tokens use the list multipliers of Claude Opus 5.5 and Sonnet 5.5. Other models differ, and helpers
+  are often on a cheaper model, so with more than one model in the logs pass dollars instead:
+  `--prices FILE` (a [price file](../../carpool/pricing.py) in USD per million tokens, one entry per model) prices each
+  model apart (a 1-hour cache write is priced at twice the model's input price), and models missing from it are listed as not priced rather than guessed. `--usd-per-mtok-input RATE`
+  shows dollars at one rate for every model.
+
+What it does not tell you: whether a task would have been cheaper without the helpers. One log cannot show that. It
+shows what the helpers cost. For a paired comparison, see [the public test](reproduce-public-test.md), where small
+fixes cost 1.5 to 3.3 times as much with helpers as without. The command reads transcripts locally, prints no prompt,
+reply, command or path text, hashes session names when you ask for `--sessions`, and makes no network call.
+
 ## show Carpool in your terminal
 
 ### Claude Code status line

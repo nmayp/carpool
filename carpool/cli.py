@@ -157,6 +157,26 @@ def cmd_session(a):
     print(json.dumps(report, indent=2))
 
 
+def cmd_session_delegation(a):
+    from . import delegation
+    from .pricing import PriceTable
+
+    try:
+        paths = list(a.log) or delegation.sessions_under(a.root or delegation.default_root(), a.since_days)
+        if not paths:
+            sys.exit("carpool session delegation: no Claude Code transcripts found; pass --root or transcript paths")
+        prices = PriceTable.load(str(a.prices)) if a.prices else None
+        result = delegation.report(paths, prices=prices, usd_per_mtok_input=a.usd_per_mtok_input,
+                                   per_session=a.sessions)
+    except (OSError, UnicodeError, ValueError) as exc:
+        sys.exit(f"carpool session delegation: {exc}")
+    print(json.dumps(result, indent=2) if a.json else delegation.render(result))
+    if a.sessions and not a.json:
+        for row in result["sessions"][:10]:
+            share = f"{row['helper_share'] * 100:.0f}%" if row["helper_share"] is not None else "-"
+            print(f"  {row['session']}  helpers {share} of its bill, {row['helper_launches']} launches")
+
+
 def cmd_session_status(a):
     from .session_status import run
 
@@ -976,6 +996,14 @@ def main(argv=None):
     comparison.add_argument("--baseline", type=Path, required=True, action="append", help="baseline measurement JSON (repeatable)")
     comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
     comparison.add_argument("--share", action="store_true", help="write aggregate-only Markdown for matched, checked runs")
+    delegation = actions.add_parser("delegation", help="split your Claude Code bill into the main conversation and its helpers")
+    delegation.add_argument("log", nargs="*", type=Path, help="Claude Code session transcripts (default: every session under --root)")
+    delegation.add_argument("--root", type=Path, help="folder of Claude Code projects (default: ~/.claude/projects)")
+    delegation.add_argument("--since-days", type=float, help="only sessions changed in the last N days")
+    delegation.add_argument("--prices", type=Path, help="price file in USD per million tokens, to price each model apart")
+    delegation.add_argument("--usd-per-mtok-input", type=float, help="one input price for every model, to show dollars")
+    delegation.add_argument("--sessions", action="store_true", help="also list the sessions where helpers cost the most (hashed IDs)")
+    delegation.add_argument("--json", action="store_true", help="aggregate JSON instead of text")
     status = actions.add_parser("status", help="show local token usage or a completed comparison")
     source = status.add_mutually_exclusive_group(required=True)
     source.add_argument("--claude-statusline", action="store_true", help="read Claude Code status-line JSON on stdin")
@@ -986,6 +1014,7 @@ def main(argv=None):
     status.add_argument("--baseline", type=Path, help="finished baseline measurement JSON, with --candidate")
     status.add_argument("--client", choices=("codex", "claude-code"), help="client for --log (default: codex)")
     s.set_defaults(fn=cmd_session)
+    delegation.set_defaults(fn=cmd_session_delegation)
     status.set_defaults(fn=cmd_session_status)
 
     s = sub.add_parser("compile", help="turn logged model calls into a plain function, behind a gate")

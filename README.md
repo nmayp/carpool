@@ -37,6 +37,8 @@ carpool setup --agent claude --status-line
 
 Start a new Claude Code session. Try an exact lookup, or give the agent several independent questions and ask it to group and verify them. You don't add a flag per call or per session.
 
+To see what helpers cost you, run `carpool session delegation`. It reads your local Claude Code transcripts and prints how much of your bill went to the main conversation and how much to subagents, with every call counted once. It prints aggregates only and makes no network call. [How to read it](docs/guides/session-measurement.md#see-what-your-helpers-cost)
+
 Want to look before installing? `uvx --from carpool-agents carpool bench` runs a mock benchmark offline with no API calls. Its token counts are estimates, so it shows the mechanism, not Claude Code savings.
 
 [Try a tool](docs/guides/connections.md#try-an-mcp-tool) · [Plugin details](docs/guides/connections.md#claude-code-plugin) · [Windows and custom status lines](docs/guides/connections.md#claude-code-quick-start) · [Compare a task and share the result](docs/guides/session-measurement.md#share-a-comparison)

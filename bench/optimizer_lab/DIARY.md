@@ -4565,3 +4565,20 @@ Pull request 14 had already made the cover, the README screenshot and the Claude
 nmayp chose to close pull request 15 without merging. The scorecard (`claude_code_scorecard.py`, its JSON and its test),
 the version pin (Claude Code 2.1.340, `claude-opus-5-5`) and the pilots' cost figures stay on this branch only. Main's
 README still says the live CLI version was not recorded.
+
+## 2026-12-10 08:59 UTC · started · plugin-schedule: the measured one-helper schedule goes into the Claude Code plugin
+
+nmayp approved step 1 of the plan: offline work only, local commits. The 28.6% billed saving was measured with a schedule
+set up by hand (seq-sessions): one general-purpose helper at `effort: low`, opened with the same launch text every time,
+then sent related tasks one at a time with SendMessage, with at most 2 "continue" messages if a task's tests still fail.
+Installing Carpool does not do this today. The skill groups independent questions and advises against grouping long
+coding work.
+- **Change.** A skill section and a `/carpool:helper` command that describe exactly that schedule, with one launch text
+  shared byte for byte (so a second helper within the cache lifetime reuses the cached prefix). The two hook notes gain a
+  line pointing to it. The README says what the plugin now does and that its effect in the plugin is not measured.
+- **Offline checks (what would show the change wrong).** The skill and the command must carry the same launch text,
+  with no placeholder, date or other per-run text; the schedule must name every part of the measured protocol
+  (general-purpose helper, low effort, same launch text, SendMessage, at most 2 continues, at most 6 tasks); a mutated
+  copy must fail those checks. Existing hook, setup and packaging tests must still pass.
+- **Not claimed.** Whether Claude follows the skill unprompted, and what the plugin saves when it does, stays unmeasured
+  until a live paired test (step 2, waiting for nmayp's go-ahead). Bug-fix batching was never measured.

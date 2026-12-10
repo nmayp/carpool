@@ -19,27 +19,27 @@ body:
     validations: {required: true}
   - type: input
     id: resolved
-    attributes: {label: "Issues resolved, off / on", description: "Published run: 44/48 and 44/48", placeholder: "44/48 and 44/48"}
+    attributes: {label: "Issues resolved, own / off / on", description: "Published run: 44/48, 44/48 and 44/48", placeholder: "44/48, 44/48 and 44/48"}
     validations: {required: true}
   - type: input
     id: cost
-    attributes: {label: "Cost per resolved issue, off / on", description: "From report.json: per_resolved times usd_per_input_token. Published run: $0.1443 and $0.0654.", placeholder: "$0.1443 and $0.0654"}
+    attributes: {label: "Cost per resolved issue, own / off / on", description: "From report.json: per_resolved times usd_per_input_token. Published run: $0.0435, $0.1443 and $0.0654.", placeholder: "$0.0435, $0.1443 and $0.0654"}
     validations: {required: true}
   - type: input
     id: saving
-    attributes: {label: "Saving, with its 10th–90th percentile", description: "saving, saving_lower_90 and saving_upper_90 from the report. Published run: 54.7% (51.8% to 57.6%).", placeholder: "54.7% (51.8% to 57.6%)"}
+    attributes: {label: "Saving of on against off and against own, with the 10th–90th percentile", description: "saving, saving_lower_90 and saving_upper_90 from the report. Published run: 54.7% (51.8% to 57.6%) against off, −50.2% (−59.2% to −41.8%) against own.", placeholder: "54.7% (51.8% to 57.6%); −50.2% (−59.2% to −41.8%)"}
     validations: {required: true}
   - type: dropdown
     id: gate
     attributes:
-      label: gate_passed in the report
+      label: gate_passed in the report (on against off)
       options: ["true", "false"]
     validations: {required: true}
   - type: dropdown
     id: complete
     attributes:
       label: Sessions
-      options: ["All 16 completed", "Some were left out as incomplete (say how many below)"]
+      options: ["All 24 completed", "Some were left out as incomplete (say how many below)"]
     validations: {required: true}
   - type: textarea
     id: notes

@@ -2,8 +2,8 @@
 
 # carpool
 
-**Give several related coding tasks to one helper instead of one helper each.**
-<br>**54.7% lower cost per resolved issue on 12 public SWE-bench Verified issues, with the same fixes.**
+**One subagent per fix cost 3.3× as much as Claude Code doing the fixes itself.**
+<br>**One helper given every task cost 1.5×. Measured on 12 public SWE-bench Verified issues, with the same fixes resolved.**
 
 [![PyPI version](https://img.shields.io/pypi/v/carpool-agents?label=PyPI&labelColor=202020&color=1840FF)](https://pypi.org/project/carpool-agents/)
 [![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
@@ -11,11 +11,11 @@
 
 **[start here](#start-here)** · [results](#results) · [reproduce it](docs/guides/reproduce-public-test.md) · [theory](#the-theory-behind-carpool) · [connections](#agent-compatibility) · [docs](docs/README.md)
 
-<img src="docs/assets/helper-v2-cost.svg" alt="Bar chart of cost per resolved issue on 12 held-out SWE-bench Verified issues. One subagent per issue: $0.1443. /carpool:helper with tasks sent one at a time: $0.1267. /carpool:helper with every task at launch: $0.0654, which is 54.7% lower than one subagent per issue. All arms resolved 44 of 48 issues." width="760">
+<img src="docs/assets/helper-v2-cost.svg" alt="Bar chart of cost per resolved issue on 12 SWE-bench Verified issues. Claude Code on its own, no helpers: $0.0435. Carpool helper with every task at launch: $0.0654, 1.5 times as much. Carpool helper with tasks sent one at a time: $0.1267, 2.9 times. One subagent per issue: $0.1443, 3.3 times. 44 of 48 issues resolved in every arm." width="820">
 
 </div>
 
-Measured with Claude Code 2.1.341 and Claude Opus 5.5: 8 sessions per arm, six issues per session, every fix graded with the issue's tests, every call counted at list price with cache reads. The saving is against asking Claude Code for one subagent per issue. Where Claude Code would not have launched helpers anyway, the plugin on its own made no measurable difference (0.3% lower, within noise, on 12 other issues). [What was measured and what was not](#public-benchmark-checks) · [Reproduce it for about $9](docs/guides/reproduce-public-test.md)
+Measured with Claude Code 2.1.341 and Claude Opus 5.5: 8 sessions per arm, six small Django issues per session, every fix graded with the issue's tests, every call counted at list price with cache reads. Doing the issues in the main conversation was the cheapest option, so hand work to helpers when you have a reason to, such as long or parallel work or keeping your own context small. `/carpool:helper` is the cheapest way we found to delegate: one helper given every task cost 54.7% less than one subagent per issue, and still 50.2% more than not delegating. [What was measured and what was not](#public-benchmark-checks) · [Reproduce it for about $11](docs/guides/reproduce-public-test.md)
 
 ## start here
 
@@ -26,7 +26,7 @@ claude plugin marketplace add nmayp/carpool
 claude plugin install carpool@carpool
 ```
 
-Then, in Claude Code, hand `/carpool:helper` the tasks, for example `/carpool:helper make the failing tests pass in parser.py, lexer.py and cli.py`. It gives all of them to one low-effort helper in a single launch, then runs every task's tests when the helper replies. The skill also suggests this on its own when a request looks like a fit.
+Then, in Claude Code, when you do want to hand several related coding tasks to helpers, give them to `/carpool:helper`, for example `/carpool:helper make the failing tests pass in parser.py, lexer.py and cli.py`. It gives all of them to one low-effort helper in a single launch, then runs every task's tests when the helper replies. For small fixes you can also just ask Claude Code to do them itself; that was cheaper in our test.
 
 To see your recorded tokens in the status line, install the CLI as well. With [uv](https://docs.astral.sh/uv/) on macOS or Linux:
 
@@ -47,17 +47,18 @@ Want to look before installing? `uvx --from carpool-agents carpool bench` runs a
 
 We ran real Claude Code sessions (`claude -p`, Claude Code 2.1.341, Claude Opus 5.5) on public [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) issues and graded every fix with the issue's official tests. Each session got six issues of one project. Costs count every call of the session, its helpers included, at list price with cache reads.
 
-**`/carpool:helper` against one subagent per issue.** Without the plugin, the prompt asked for one subagent per issue. With it, the same prompt went to `/carpool:helper`, which gives all six issues to one low-effort helper in a single launch. The 12 issues were picked by a fixed rule and were not used to design the command: Django 3.0 issues 7–12 and the first six Django 3.1 issues rated "<15 min fix". Each arm had 8 sessions.
+**Delegating, and not delegating.** One arm let Claude Code fix the issues itself: no plugin and no request for helpers. In another the prompt asked for one subagent per issue. In the third the same prompt went to `/carpool:helper`, which gives all six issues to one low-effort helper in a single launch. The 12 issues were picked by a fixed rule and were not used to design the command: Django 3.0 issues 7–12 and the first six Django 3.1 issues rated "<15 min fix". Each arm had 8 sessions.
 
-| | One subagent per issue | `/carpool:helper` |
-| --- | ---: | ---: |
-| Issues resolved | 44/48 | 44/48 |
-| Cost per resolved issue, at list price | $0.1443 | $0.0654 |
-| Helpers launched per session | 6 | 1 |
+| | On its own | One subagent per issue | `/carpool:helper` |
+| --- | ---: | ---: | ---: |
+| Issues resolved | 44/48 | 44/48 | 44/48 |
+| Cost per resolved issue, at list price | $0.0435 | $0.1443 | $0.0654 |
+| Against on its own | 1.0× | 3.3× | 1.5× |
+| Helpers launched per session | 0 | 6 | 1 |
 
-Cost per resolved issue was **54.7% lower** with `/carpool:helper` (10th–90th percentile: 51.8% to 57.6%), with the same issues resolved. That passes the gate we set before the run: no issue lost and a saving of at least 25% at the lower bound. Uncached + output tokens fell 55.8%. Helper cost fell 70.1% and the main conversation's cost 33.8%. The one issue no session fixed (Django 11820) failed in every arm alike. [Results](bench/optimizer_lab/results/public-helper-v2.json) · [Research diary](bench/optimizer_lab/DIARY.md)
+Against one subagent per issue, cost per resolved issue was **54.7% lower** with `/carpool:helper` (10th–90th percentile: 51.8% to 57.6%), with the same issues resolved. That passes the gate we set before the run. But against Claude Code doing the issues itself it was **50.2% higher** (41.8% to 59.2%). We first published only the first comparison; the third arm was added after it, with its hypothesis written down before any session ran, and its sessions ran about 1.5 hours after the others, not at the same time. The one issue no session fixed (Django 11820) failed in every arm alike. These are small fixes: delegating may pay off on long or parallel work, which this does not test. [Results](bench/optimizer_lab/results/public-own-arm.json) · [Helper test alone](bench/optimizer_lab/results/public-helper-v2.json) · [Research diary](bench/optimizer_lab/DIARY.md)
 
-The first version of the command sent the issues to the helper one at a time. It saved 22.5% on the six SymPy 1.5 and six Django 3.0 issues we used to find the problem, and 12.2% on the 12 issues above, both below the gate. Each message cost the main conversation a round trip, so the main conversation made about twice as many calls as without the plugin. [First version's results](bench/optimizer_lab/results/public-helper-schedule.json)
+The first version of the command sent the issues to the helper one at a time. Against one subagent per issue it saved 22.5% on the six SymPy 1.5 and six Django 3.0 issues we used to find the problem, and 12.2% on the 12 issues above, both below the gate. Each message cost the main conversation a round trip, so the main conversation made about twice as many calls as without the plugin. [First version's results](bench/optimizer_lab/results/public-helper-schedule.json)
 
 **The plugin alone, with no request for helpers.** On those first 12 issues, with the same prompt in both arms, no session launched a helper with or without the plugin. Claude Code fixed all six issues in its main conversation, so the plugin had nothing to replace.
 
@@ -67,11 +68,11 @@ The first version of the command sent the issues to the helper one at a time. It
 | Cost per resolved issue, at list price | $0.0527 | $0.0525 |
 | Helpers launched | 0 | 0 |
 
-Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So the savings apply when coding tasks would otherwise go to one helper each. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json) · [Plan and gate](bench/optimizer_lab/PLAN-public-plugin-test.md)
+Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So the plugin changes nothing unless helpers are in play, and when they are, the 54.7% above is a saving against one helper per task, not against doing the tasks yourself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json) · [Plan and gate](bench/optimizer_lab/PLAN-public-plugin-test.md)
 
 ### live Claude Code subagent tests
 
-These are paired research runs on a Claude Code subscription. **Estimated cost** prices every token, including cache reads. **Uncached + output** counts new input, cache writes, and output tokens. Both columns are per accepted task.
+These are paired research runs on a Claude Code subscription. Every row compares ways of handing tasks to helpers; none includes Claude Code doing the tasks itself, which the public check above found cheaper on small fixes. **Estimated cost** prices every token, including cache reads. **Uncached + output** counts new input, cache writes, and output tokens. Both columns are per accepted task.
 
 | What changed | Estimated cost | Uncached + output | Accepted | Evidence |
 | --- | ---: | ---: | --- | --- |

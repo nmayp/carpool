@@ -136,7 +136,7 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert on["plugins"] == ["carpool"] and off["plugins"] == [] and on["transcripts"] == 2
     c = out["compare"]
     assert c["resolved"] == {"off": 1, "on": 2}
-    assert c["saving"] == round(1 - (on["cost"] / 2) / (off["cost"] / 1), 4) == c["saving_lower_90"]
+    assert c["saving"] == round(1 - (on["cost"] / 2) / (off["cost"] / 1), 4) == c["saving_lower_90"] == c["saving_upper_90"]
     assert json.loads((work / "runs" / "toy" / "on-1" / "tasks.json").read_text()) == ["toy-1", "toy-2"]
 
 
@@ -170,3 +170,28 @@ def test_gate_needs_quality_and_a_saving_that_holds_at_the_lower_bound():
             [_row("on", b, {b: True}, 100 if k else 10) for b in "ab" for k in range(4)]
     n = ss.compare(noisy)
     assert n["gate"]["3_saving_at_least_25"] is (n["saving"] >= 0.25) and not n["gate"]["4_lower_bound_at_least_25"]
+    assert n["saving_lower_90"] < n["saving"] < n["saving_upper_90"]
+
+
+def test_the_committed_public_result_recomputes_from_its_own_sessions():
+    data = json.loads((ss.ROOT / "bench" / "optimizer_lab" / "results" / "public-plugin-test.json").read_text())
+    full = data["full_run"]
+    sessions = full["sessions"]
+    assert ss.compare(sessions, key="cost") == full["compare"]
+    assert ss.compare(sessions, key="cost_5m") == full["compare_all_writes_5m"]
+    assert ss.compare(sessions, key="U_total") == full["compare_U"]
+    c = full["compare"]
+    assert c["sessions"] == {"off": 8, "on": 8} and c["resolved"] == {"off": 40, "on": 40}
+    assert (c["saving"], c["saving_lower_90"], c["saving_upper_90"]) == (0.003, -0.1391, 0.1356)
+    assert c["gate"] == {"1_resolved_within_2": True, "2_no_issue_lost": True, "3_saving_at_least_25": False,
+                         "4_lower_bound_at_least_25": False}
+    # Each session's bill matches the CLI's own cost figure, and no session in either arm launched a helper.
+    assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
+    assert sum(r["helpers"] for r in sessions) == 0
+    assert all(r["carpool_notes"] > 0 for r in sessions if r["arm"] == "on")
+    assert all(r["carpool_notes"] == 0 and "carpool" not in r["plugins"] for r in sessions if r["arm"] == "off")
+    assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
+    assert {m for r in sessions for m in r["usage"]["models"]} == {"claude-opus-5-5"}
+    # Control: the same sessions with the plugin arm's bills cut by a third would have passed the saving condition.
+    cheaper = [r | {"cost": r["cost"] * (2 / 3 if r["arm"] == "on" else 1)} for r in sessions]
+    assert ss.compare(cheaper, key="cost")["gate"]["3_saving_at_least_25"]

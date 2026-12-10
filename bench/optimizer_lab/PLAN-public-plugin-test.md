@@ -1,7 +1,11 @@
 # Public plugin test: Carpool on and off in Claude Code, on SWE-bench Verified
 
-**Status:** planned 2026-12-10. Nothing live has run. It waits for nmayp's go-ahead on live runs, on the account that pays,
-and on where it runs.
+**Status:** run 2026-12-10, after nmayp's go-ahead. Sessions ran in a cloud container with Claude Code 2.1.341 and
+`claude-opus-5-5`, graded in venvs. **Result:** gates 1 and 2 pass (40 of 48 resolved in each arm, no issue lost); gates 3
+and 4 fail (cost 0.3% lower per resolved issue, 10th–90th percentile −13.9% to +13.6%). No session in either arm launched
+a helper, so the plugin had nothing to replace. Evidence: `results/public-plugin-test.json`. The one change made after the
+pilot and before the full run: each cache write is priced at its own lifetime's list rate (Claude Code's writes here are
+1-hour writes, 2x input), as recorded in the diary.
 
 ## Question
 

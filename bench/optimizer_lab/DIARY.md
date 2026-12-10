@@ -4825,3 +4825,19 @@ the comparison from the stored sessions.
   than issues, the on arm does not use one helper with SendMessage, or an issue costs more than $2. Nothing is claimed
   from the pilot.
 - **Cost (estimate).** $0.5–1 per session, so about $10–15 for the full run.
+
+## 2026-12-10 10:22 UTC · result · public-helper-schedule pilot: passes its stop rules; full run started
+
+One pair on sympy 16450, 16766 and 16886. Nothing is claimed from the pilot.
+
+| arm | resolved | helpers | messages to helper | calls | cache write (1-hour) | cache read | output | bill |
+|---|---|---|---|---|---|---|---|---|
+| off: one subagent per issue | 3 of 3 | 3 | 0 | 20 | 45,190 (14,580) | 322,118 | 7,357 | $0.481 |
+| on: `/carpool:helper` | 3 of 3 | 1 | 3 | 21 | 37,586 (16,009) | 404,594 | 4,416 | $0.405 |
+
+- **Stop rules.** All pass. The off arm launched one helper per issue. The on arm used one helper and sent it the three
+  issues with SendMessage. An issue costs about $0.14–0.16, well under the $2 limit. Both bills match the CLI's own
+  cost.
+- On three issues the on arm cost 15.8% less. Six issues per helper, as in the full run, give the helper more to reuse.
+- **Full run now.** `swebench_sessions run --design helper --batch sympy|django --index 1..4 --budget 8`, then grade and
+  report. The gate is the one written at 10:18.

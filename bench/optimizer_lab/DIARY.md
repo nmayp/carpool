@@ -4550,3 +4550,11 @@ Billed saving of low effort against default effort (cache reads priced at 0.1), 
 - **Checks.** A script matched each cost and U figure in the README's live table, row by row, and each pilot's cost figure
   against its scorecard field: all 9 matched, with the sign right. pytest 455 passed, 4 skipped; `carpool board --check`
   exits 0; the privacy scan finds nothing new beyond fixtures and public hosts that were already in main.
+
+## 2026-12-10 00:55 UTC · result · claude-code-scorecard: pull request 15 is open in nmayp/carpool
+
+nmayp/carpool pull request 15 (https://github.com/nmayp/carpool/pull/15), branch `claude-code-scorecard`, sits on `main` at
+`23d7830` (after pull request 14) as 3 commits by nmayp: the scorecard with its test, the README, and this diary. Its tree
+equals this branch at `b2d94f6`. pytest after the first commit: 455 passed, 4 skipped. A replay of every CI step on the
+last commit passed on 3.10, 3.12 and 3.14 (454 passed, 5 skipped; bench, suite, bulk and board ok). This entry is not in
+the pull request.

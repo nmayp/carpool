@@ -2358,3 +2358,39 @@ def test_batch_growth_recovers_a_planted_growing_bill_and_finds_none_when_flat()
     # the averaged per-task cost has its minimum at k*
     c = [bg.per_task(8000, 30000, 250, k) for k in range(1, 20)]
     assert c.index(min(c)) + 1 == round(math.sqrt(8000 / 250))
+
+
+def test_claude_code_scorecard_prices_cache_reads_and_reproduces_the_recorded_savings():
+    import json
+    from pathlib import Path
+
+    from bench.optimizer_lab import claude_code_scorecard as cs
+
+    def rows(arm, out, read):
+        return [{"task": t, "arm": arm, "accepted": True, "input": 100, "cache_write": 0, "cache_read": read,
+                 "output": out, "U": 100 + out} for t in ("x", "y")]
+    res = {"per_arm": {"default": {"fixed_write": 400}, "low": {"fixed_write": 400}},
+           "per_task": rows("default", 100, 1000) + rows("low", 50, 1000)}
+    c = cs.single_session("t", res)["low_vs_default"]
+    assert c["U_saving_per_task"] == 0.25                          # 150 against 200 per task
+    assert c["U_saving_with_launch"] == round(1 - 350 / 400, 4)   # the 400-token launch write spread over 2 tasks
+    assert c["bill_saving_per_task"] == round(1 - 450 / 700, 4)   # 100 + 5*50 + 0.1*1000 against 100 + 5*100 + 0.1*1000
+    # failure control: more cache reads on the low arm leave the U saving alone and turn the bill saving negative
+    res["per_task"] = rows("default", 100, 1000) + rows("low", 50, 4000)
+    c = cs.single_session("t", res)["low_vs_default"]
+    assert c["U_saving_per_task"] == 0.25 and c["bill_saving_per_task"] < 0
+
+    card = {t["test"]: t for t in cs.scorecard()["tests"]}
+    assert card["live-effort-seq"]["low_vs_default"]["U_saving_per_task"] == 0.4486
+    assert card["live-effort-confirm-implement"]["low_vs_default"]["U_saving_with_launch"] == 0.3201
+    assert card["live-effort-confirm-bugfix_large"]["low_vs_default"]["U_saving_with_launch"] == 0.1678
+    assert card["seq-sessions-implement"]["low_vs_one_task_default"]["bill_saving"] == 0.2858
+    # failure control: charging the default arm its cold launch write instead of the warm one inflates the saving
+    raw = json.loads((cs.RESULTS / "live-effort-confirm-bugfix_large.json").read_text())
+    assert cs.single_session("no-warm-swap", raw)["low_vs_default"]["U_saving_with_launch"] > 0.1678
+    # the committed scorecard is what the code computes from the committed results (version pins aside)
+    saved = json.loads(Path(cs.RESULTS / "claude-code-scorecard.json").read_text())
+    for t in saved["tests"]:
+        t.pop("claude_code_versions", None)
+        t.pop("models", None)
+    assert saved == json.loads(json.dumps(cs.scorecard()))

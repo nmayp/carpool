@@ -58,7 +58,7 @@
   "reads_of_installed_original": 0,
   "stop_if_reads_more_than": 6
  },
- "price_note": "list-price equivalent (the fixture formula), the maintainer's subscription, no cash",
+ "price_note": "list-price equivalent (the fixture formula), a subscription, no cash",
  "rule": {
   "h1_cv_min": 0.4,
   "h1_p90_over_median_min": 1.8,

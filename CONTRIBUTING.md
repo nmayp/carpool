@@ -24,7 +24,7 @@ model. Results from other clients and models are the most valuable thing you can
 
 ## Report a bug or a wrong answer
 
-Use the issue forms. For a wrong answer that carpool accepted, include the task (question, sources, IDs) and the
+Use the issue forms. For a wrong answer that carpool accepted, share a public or synthetic example of the task and the
 model's reply: those cases improve the checker.
 
 ## Change code
@@ -35,3 +35,15 @@ model's reply: those cases improve the checker.
 - A change to the checker or the prompts must say how it was evaluated. If you tuned it on a task set, test it on
   a different one (`bench/make_squad.py` and `bench/make_fixtures.py` can generate fresh, disjoint sets).
 - Keep claims in the docs tied to a file in `results/`.
+
+## Keep the checkout small and safe to share
+
+Keep working notes in `.private/` and draft posts in `outreach/`. Both are ignored.
+Share public examples or synthetic reproductions with personal details removed.
+Keep aggregate results, quality checks and failed comparisons alongside the code.
+For large intermediate files, link the exact revision and checksum from the
+[archive](results/archive/) when a smaller summary replaces them.
+
+Run `python -m pytest -q tests/test_repository.py` after staging new files.
+The check looks for common credential formats, internal notes and large generated
+files. Review the staged diff for sensitive content as well.

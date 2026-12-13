@@ -6,3 +6,15 @@ dist/
 .venv/
 examples/logs/*.jsonl
 /bench/suite/data/cuad/records.jsonl
+
+# Local credentials, working notes and generated traces
+.env
+.env.*
+!.env.example
+/.agents/
+/.private/
+/docs/drafts/
+/outreach/
+/bench/optimizer_lab/results/check-reuse-*-edits.jsonl
+/bench/optimizer_lab/results/repeat-failure-dev.jsonl
+/bench/optimizer_lab/results/repeat-failure-dev-v2.jsonl

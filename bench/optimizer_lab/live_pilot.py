@@ -1,5 +1,5 @@
 """Live effort pilot with Claude Code subagents: the small bug-fix fixtures solved by fresh subagents at two effort levels.
-Live measurement on nmayp's subscription (not replay, not a local open model).
+Live measurement on a subscription (not replay, not a local open model).
 
 Each run gets its own copy of one fixture task outside the repository and the same prompt in every arm. Acceptance is
 checked afterwards against a fresh copy of the task's test file. Usage per run comes from the subagent's own transcript
@@ -133,7 +133,7 @@ def report(runs, root: Path, fixture=FIXTURE):
         rows.append({"task": r["task"], "arm": r["arm"], "accepted": accepted, "tests": summary,
                      "continues": r.get("continues", 0)} | usage(r["transcript"]))
     arms = sorted({r["arm"] for r in rows})
-    out = {"label": "live measurement (Claude Code subagents on nmayp's subscription), not replay, not a local open model",
+    out = {"label": "live measurement (Claude Code subagents on a subscription), not replay, not a local open model",
            "fixture": "bugfix", "arms": arms, "per_arm": {}, "per_task": rows}
     for arm in arms:
         rs = [r for r in rows if r["arm"] == arm]
@@ -169,7 +169,7 @@ def seq_report(runs, root: Path, order, fixture=FIXTURE, launch=False):
     subagent's first cache write (its own context) is reported apart, as `fixed_write`. With `launch` (every arm opened with
     the same launch text, tasks sent later), the launch turn's other usage is reported as `launch_U` and counted in the
     totals with the fixed write."""
-    out = {"label": "live measurement (Claude Code subagents on nmayp's subscription), not replay, not a local open model",
+    out = {"label": "live measurement (Claude Code subagents on a subscription), not replay, not a local open model",
            "fixture": fixture.name, "order": list(order), "per_arm": {}, "per_task": []}
     for arm, r in runs.items():
         seg = segments(r["transcript"], [(t, str(root / folder(t, arm))) for t in order], launch)
@@ -232,7 +232,7 @@ def session_report(runs, root: Path, fixture=FIXTURE, arms=("default", "low"), b
         acc = sum(x["accepted"] for x in rs)
         return sum(x["U"] for x in rs) / acc if acc else None
 
-    out = {"label": "live measurement (Claude Code subagents on nmayp's subscription), not replay, not a local open model",
+    out = {"label": "live measurement (Claude Code subagents on a subscription), not replay, not a local open model",
            "fixture": fixture.name, "design": "one task per session, shared launch text", "arms": list(arms), "per_arm": {},
            "per_run": rows}
     for arm in arms:
@@ -332,7 +332,7 @@ def multi_session_report(runs, root: Path, fixture=FIXTURE, arms=("default", "lo
         total = seg["launch"]["U"] + sum(seg["tasks"][t]["U"] for t in r["tasks"])
         sessions.append({"arm": r["arm"], "session": r["session"], "U": total, "fixed_write": seg["first_call_cache_write"],
                          "launch_U": seg["launch"]["U"], "accepted": acc, "stratum": r["arm"]})
-    out = {"label": "live measurement (Claude Code subagents on nmayp's subscription), not replay, not a local open model",
+    out = {"label": "live measurement (Claude Code subagents on a subscription), not replay, not a local open model",
            "fixture": fixture.name, "design": "several tasks per session, shared launch text", "arms": list(arms),
            "per_arm": {}, "per_task_run": rows}
     for arm in arms:

@@ -1,11 +1,11 @@
 # Public plugin test: Carpool on and off in Claude Code, on SWE-bench Verified
 
-**Status:** run 2026-12-10, after nmayp's go-ahead. Sessions ran in a cloud container with Claude Code 2.1.341 and
+**Status:** run 2026-12-10. Sessions ran in a cloud container with Claude Code 2.1.341 and
 `claude-opus-5-5`, graded in venvs. **Result:** gates 1 and 2 pass (40 of 48 resolved in each arm, no issue lost); gates 3
 and 4 fail (cost 0.3% lower per resolved issue, 10th–90th percentile −13.9% to +13.6%). No session in either arm launched
 a helper, so the plugin had nothing to replace. Evidence: `results/public-plugin-test.json`. The one change made after the
 pilot and before the full run: each cache write is priced at its own lifetime's list rate (Claude Code's writes here are
-1-hour writes, 2x input), as recorded in the diary.
+1-hour writes, 2x input).
 
 ## Question
 
@@ -93,13 +93,6 @@ claimed from it:
 - **On a subscription:** the cost counts against usage limits instead. The batched fixture unit was about $4 of
   list-price usage, so the full run is roughly 7 to 26 times that, which probably spans several 5-hour windows.
 - **Cap:** `--max-budget-usd` caps each session.
-
-## What nmayp decides
-
-1. Go or no-go for live runs, starting with the pilot only.
-2. Which account pays.
-3. Where it runs. Here, the `claude` CLI must be signed in to that account, and grading uses venvs. On nmayp's machine,
-   Docker would allow the official SWE-bench grader.
 
 ## Not claimed
 

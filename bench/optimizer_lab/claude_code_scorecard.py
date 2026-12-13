@@ -9,8 +9,8 @@ subagents. This module reads the saved aggregate results and puts them on two ba
          `price-weighted.json` under "base".
 
 Single-session tests (one subagent per arm, tasks in sequence) are scored per task from their saved rows. Their launch
-write is added at 1.25 for the "with launch" figure, using the warm write where an arm paid a cold launch (as the diary
-did). Launch-turn cache reads are not stored for these tests and are left out. They have one session per arm, so no
+write is added at 1.25 for the "with launch" figure, using the warm write where an arm paid a cold launch.
+Launch-turn cache reads are not stored for these tests and are left out. They have one session per arm, so no
 bootstrap bound is given. One-task and batched tests take their bounds from the saved results and `price-weighted.json`.
 
 `pins` reads the Claude Code version and model of each test from its saved transcripts (aggregates only).
@@ -28,7 +28,7 @@ from bench.optimizer_lab.price_weighted import OPUS_5_5, cost, read_share
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
-# name, results file, family, what is compared, gate verdict as recorded in the diary
+# name, results file, family, what is compared, gate verdict
 SINGLE_SESSION = [
     ("live-effort-seq", "live-effort-seq.json", "large bug fix", "exploratory: one session per arm, no gate"),
     ("live-effort-confirm-bugfix_large", "live-effort-confirm-bugfix_large.json", "large bug fix",
@@ -43,9 +43,9 @@ ONE_TASK = [
 ]
 NOT_FINISHED = [
     ("live-effort-pilot", "small bug fix", "paused after 6 of 48 runs to re-plan; no comparison"),
-    ("seq-sessions-bugfix_large3", "large bug fix", "stopped by nmayp after task 1 of 6; no comparison"),
+    ("seq-sessions-bugfix_large3", "large bug fix", "stopped after task 1 of 6; no comparison"),
 ]
-# An arm whose launch was cold is charged the warm write of another arm (diary, live-effort-confirm result).
+# An arm whose launch was cold is charged the warm write of another arm.
 WARM_WRITE_FROM = {"live-effort-confirm-bugfix_large": {"default": "repeat"}}
 
 
@@ -166,7 +166,7 @@ def scorecard(results_dir=RESULTS, pinned=None, w=OPUS_5_5, key="opus_5_5"):
     for t in tests:
         if pinned and t["test"] in pinned:
             t.update(pinned[t["test"]])
-    return {"label": "live Claude Code measurements on nmayp's subscription, re-scored from saved aggregates",
+    return {"label": "live Claude Code measurements on a subscription, re-scored from saved aggregates",
             "weights": w, "priced_block": key, "tests": tests}
 
 

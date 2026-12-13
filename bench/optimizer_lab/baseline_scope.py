@@ -1,4 +1,4 @@
-"""Does the baseline reach the acceptance gate on a family? (the scope rule of a goal claim, diary 2026-12-09 08:27 rule 4)
+"""Does the baseline reach the acceptance gate on a family? (the scope rule of a goal claim)
 
 Reads finished gpu_arms work directories (one per family) and reports, for one arm (A by default), its acceptance counted two
 ways: with episodes cut by the session deadline counted as failures, and with them left out. A family's verdict is "below"

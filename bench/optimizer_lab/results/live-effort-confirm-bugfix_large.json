@@ -1,5 +1,5 @@
 {
- "label": "live measurement (Claude Code subagents on nmayp's subscription), not replay, not a local open model",
+ "label": "live measurement (Claude Code subagents on a subscription), not replay, not a local open model",
  "fixture": "bugfix_large",
  "order": [
   "bsearch_large",

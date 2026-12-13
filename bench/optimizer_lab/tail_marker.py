@@ -1,7 +1,7 @@
 """Move a request's last cache breakpoint to the end of the last user message (prototype for a gateway; research only).
 
 The captured client places its last breakpoint on block 0 of the last user message; blocks appended after it (injected
-attachments, reminders) are then uncached and paid again at the next call (DIARY 2026-12-08 19:25 and 19:55 UTC). This
+attachments, reminders) are then uncached and paid again at the next call. This
 moves that marker to the message's last block. Content is unchanged byte for byte; only cache_control moves.
 """
 from __future__ import annotations

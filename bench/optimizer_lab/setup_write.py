@@ -1,4 +1,4 @@
-"""How much of a subagent's launch write is content every subagent shares? (diary 2026-12-09 setup-write)
+"""How much of a subagent's launch write is content every subagent shares?
 
 Reads Claude Code subagent transcripts (JSONL) launched from one parent session. For each it takes the records logged before
 the first model call (user messages and attachments, in order), hashes each one, and reads the first call's usage. A record

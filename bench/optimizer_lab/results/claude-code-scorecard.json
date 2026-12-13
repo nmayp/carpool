@@ -1,5 +1,5 @@
 {
- "label": "live Claude Code measurements on nmayp's subscription, re-scored from saved aggregates",
+ "label": "live Claude Code measurements on a subscription, re-scored from saved aggregates",
  "weights": {
   "input": 1.0,
   "cache_write": 1.25,
@@ -357,7 +357,7 @@
   {
    "test": "seq-sessions-bugfix_large3",
    "family": "large bug fix",
-   "verdict": "stopped by nmayp after task 1 of 6; no comparison",
+   "verdict": "stopped after task 1 of 6; no comparison",
    "claude_code_versions": [
     "2.1.340"
    ],

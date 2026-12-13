@@ -73,7 +73,7 @@ failing.
 | learned skipping | a classifier gives no soundness | Predictive Test Selection, Machalica et al., arXiv 1810.05286 | not implemented; listed for the next session as an edit-kind prior | would need held-out kinds |
 | equivalence of versions by symbolic summaries | needs a verifier, not available offline | Differential Symbolic Execution (Person et al.); regression verification | not attempted | n/a |
 
-Token relevance is bounded separately in the diary: `pytest -q` prints about 126 bytes
+For scale, `pytest -q` prints about 126 bytes
 for a passing run and about 2.4 KB for a failing one in these rows, while the saved
 real-provider repairs in `results/dev-workflows/` average 12k-34k input tokens over 1.8-3.0
 calls. Skipping a passing check therefore removes tens of tokens, not thousands, and hiding
@@ -122,10 +122,10 @@ re-ran the tests that enter the edited file (plus a 130-run full-suite audit).
 
 ## Related studies from the same fixture
 
-- `failure_digest.py` (DIARY, "failure-output digest"): clusters a failing check's output; results in
+- `failure_digest.py`: clusters a failing check's output; results in
   `results/failure-digest-dev.jsonl`. Failing output is about 50 times the size of a passing run, which is why
   the token question moved there.
-- `repeat_failure.py` (DIARY, "repeat-failure v3"): whether an unchanged failing check can be reported as one
+- `repeat_failure.py`: whether an unchanged failing check can be reported as one
   line after an edit. Sound on held-out (0 of 546); byte shares are an upper bound for a made-up loop and
   say nothing about real loops. Results: `results/repeat-failure-{dev,held}-v3.jsonl`; the dev/held `.jsonl`
   without a suffix and `-v2` are the registered run and an intermediate re-score, kept for the record.

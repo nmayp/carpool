@@ -5,7 +5,7 @@ Changelog started 27 November 2026.
 ## Unreleased
 
 - A summary of a 33-round study of whether Carpool can tell a developer, from one session, how much that session
-  saved (`bench/optimizer_lab/FINDINGS-session-savings.md`; the full record is on a branch linked from it). The
+  saved (`bench/optimizer_lab/FINDINGS-session-savings.md`). The
   per-session goal was not met within its USD 20 live budget. The goal was a 90% range for the saving in dollars,
   total tokens and calls, printed before the solo runs are known. On four packages never used before, the calls range
   held 7 of 8 sessions but was 21.0 points wide against a 20-point limit, and the dollars range held 4 of 8

@@ -53,5 +53,4 @@ python -m bench.optimizer_lab.evidence_transfer "$LAB/cosqa-dev.json" "$LAB/cosq
 ```
 
 Append `--rank-ceiling` to the final command to inspect the retrospective
-upper bound on threshold accuracy. Outcomes and the next open question are
-in [the research diary](DIARY.md). [Additional CoSQA data](https://huggingface.co/datasets/gonglinyuan/CoSQA/tree/a5772f61e33ef938bcd28df338f2258558d53f22)
+upper bound on threshold accuracy. See the [transfer results](results/evidence-transfer-dev.jsonl). [Additional CoSQA data](https://huggingface.co/datasets/gonglinyuan/CoSQA/tree/a5772f61e33ef938bcd28df338f2258558d53f22)

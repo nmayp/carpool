@@ -7,7 +7,7 @@ carries the change writes the whole message history again. Here a task is the ru
 messages. For a task of n calls (n >= 2) escalating at relative position r, the change lands on call s + max(1, floor(r n)),
 and the cost is that call's cache read minus the session's stable prefix (its smallest non-zero cache read, a proxy for
 system plus tools). `share_if_all_pct` is the total cost if every multi-call task escalated once, as a share of the set's
-U (uncached input plus cache writes plus output). The credit rule (diary, stack3) subtracts escalation rate x this share.
+U (uncached input plus cache writes plus output). The credit rule subtracts escalation rate x this share.
 
     python -m bench.optimizer_lab.escalation_cost --data DIR --out bench/optimizer_lab/results/escalation-cost.json
 """

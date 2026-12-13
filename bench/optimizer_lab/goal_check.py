@@ -18,7 +18,7 @@ written before the run:
                      step before escalation) / (A thinking per step), the smallest c across families; minus a step-inflation
                      penalty (1 - share_real) x max(0, s - 1), s = arm steps per episode / A's, the largest across
                      families; for X also minus the escalation rate x the set's break cost at the nearest measured
-                     position (--escalation-cost). Diary 2026-12-09 08:20.
+                     position (--escalation-cost).
 
 The byte-identical stack is credited without a quality test (it does not change what the model sees) but still needs a
 live cache check. Totals are replay estimates whose quality gates come from local-model measurements on open models; they
@@ -118,7 +118,7 @@ def check(replay, drops, arms, caps, exclude=(), stacks=None, stack_arm=None, tr
     real = realisation(caps)
     gates["R"] = {"pass": bool(caps) and all(h is False for h, _ in cap_detail) and real is not None and real >= 0.25,
                   "weak": real is not None and real < 0.5, "realisation": real, "detail": [d for _, d in cap_detail]}
-    for arm in exclude:  # withheld by a decision recorded in the diary (e.g. a failure mode the rule's margin let through)
+    for arm in exclude:  # excluded from the comparison (e.g. a failure mode the rule's margin let through)
         gates[arm]["pass"], gates[arm]["excluded"] = False, True
     cut = gates["E"]["thinking_cut"] if gates["E"]["pass"] and gates["E"]["thinking_cut"] else 0.0
     steps = {}
@@ -155,7 +155,7 @@ def check(replay, drops, arms, caps, exclude=(), stacks=None, stack_arm=None, tr
                   "thinking_drops": (c["thinking_drops"] * (1 - cut) if gates["B"]["pass"] else 0.0),
                   "stubs_first_write": c["stubs_first_write"] if gates["S"]["pass"] else 0.0,
                   "caps_first_write": c["caps_first_write"] * gates["R"]["realisation"] if gates["R"]["pass"] else 0.0,
-                  # thinking's share of U including its cache-miss rewrites (share_real; diary 2026-12-09, correction)
+                  # thinking's share of U including its cache-miss rewrites (share_real)
                   "thinking_cut": (share * gates["E"]["thinking_cut"]
                                    if gates["E"]["pass"] and gates["E"]["thinking_cut"] else 0.0)}
         if esc is not None:

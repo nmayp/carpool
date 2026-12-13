@@ -1,4 +1,4 @@
-"""How many sessions per arm does a live effort test need? (diary 2026-12-09 session-power)
+"""How many sessions per arm does a live effort test need?
 
 setup-live found that tasks inside one Claude Code session are not independent: a session keeps its own verbosity. This
 estimates the session effect and the task noise from pairs of default-effort sessions that did the same tasks in the same run

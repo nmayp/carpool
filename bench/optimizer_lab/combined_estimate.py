@@ -1,5 +1,5 @@
 """Combined replay estimate per session set: which stack of mechanisms reaches the 25% target, and how much thinking would
-still have to be cut. Replay estimate only; each component's quality evidence is tracked separately in the diary.
+still have to be cut. Replay estimate only; each component's quality evidence is evaluated separately.
 
 Components (shares of U at the generic 0.1x read price, from saved traces):
   byte_identical    keep-alive + tail marker + per-message effort where request-equivalent (stack-*.json; quality-neutral)

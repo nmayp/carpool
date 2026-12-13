@@ -1,6 +1,6 @@
 """Replay of dropping the previous step's thinking inside tool loops, always or only when the observed miss rate makes it pay.
 
-Cache mechanics assumed (see DIARY 2026-12-08 20:05 UTC): the previous assistant message's thinking must be sent once, at the
+Cache mechanics assumed: the previous assistant message's thinking must be sent once, at the
 next call, where it is written; dropping it one step later is cache-compatible only with a marker just before the last
 assistant message, which writes that step's tool call and result a second time. So dropping T(i-1) at call i+1:
   saves   |T(i-1)| for every later miss (rewrite or model-switch write) whose cache read is at or before T(i-1)'s position,
@@ -24,7 +24,7 @@ except ImportError:  # run as a script
     import session_tokens as st
 
 PRIOR_RATE, PRIOR_WEIGHT, MIN_HORIZON = 0.05, 20, 10
-CAPPED_HORIZON = 20  # variant after the lead counterexample (DIARY 2026-12-08 20:20 UTC)
+CAPPED_HORIZON = 20  # variant after the lead counterexample
 
 
 POLICIES = ("always", "miss_aware", "miss_aware_capped", "miss_aware_capped_after_keepalive")

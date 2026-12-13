@@ -8,3 +8,5 @@ Start with `carpool bench` for a quick offline demo. It uses a mock model and ma
 
 [`data/`](data/) has task fixtures. [`suite/`](suite/) has runners and larger workload definitions.
 See [`results/`](../results/) for saved runs and [dataset credits](../docs/reference/DATASETS.md) for sources.
+
+For Claude Code tests and exploratory work, see the [optimizer lab](optimizer_lab/).

@@ -144,7 +144,7 @@ of accuracy for −85% cost. Whether that trade is worth it is a product decisio
 `--max-quality-drop 0.03` would accept it, the default does not. Smaller groups did not help.
 
 **First run discarded: cross-plan cache contamination.** In the first run
-([`…-CONFOUNDED/`](../../results/suite-live/2026-11-28-claude-lean-claude-sonnet-5-5-CONFOUNDED/README.md)) plans
+([archived files](../../results/archive/)) plans
 that sent the same prompts as an earlier plan were served from that plan's cache: `direct-unchecked`
 looked 73% cheaper than `direct`. `carpool replay` now tags each plan's prompts for live backends so that
 cannot happen (`provenance.cache_isolation`); the table above is the rerun.

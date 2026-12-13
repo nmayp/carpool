@@ -83,9 +83,8 @@ a failure removes the diagnosis the agent needs.
 
 Counts are edits. *R* = the arm accepts an edit although rerunning the visible checks fails.
 *Relevant* = visible checks that entered the edited function. Dev was used to design the
-guard, held-out (16 unseen modules) to test frozen arms. Per-edit flags:
-`results/check-reuse-{dev,held}-edits.jsonl`; per arm and class totals:
-`results/check-reuse-{dev,held}-phase2.jsonl`.
+guard, held-out (16 unseen modules) to test frozen arms. The [archive](../../results/archive/) holds per-edit flags.
+See `results/check-reuse-{dev,held}-phase2.jsonl` for totals by arm and class.
 
 | arm | dev mutants (583): relevant skipped / R | held-out mutants (377): relevant skipped / R | held-out safe rewrites (166): skipped / R |
 | --- | --- | --- | --- |
@@ -127,8 +126,8 @@ re-ran the tests that enter the edited file (plus a 130-run full-suite audit).
   the token question moved there.
 - `repeat_failure.py`: whether an unchanged failing check can be reported as one
   line after an edit. Sound on held-out (0 of 546); byte shares are an upper bound for a made-up loop and
-  say nothing about real loops. Results: `results/repeat-failure-{dev,held}-v3.jsonl`; the dev/held `.jsonl`
-  without a suffix and `-v2` are the registered run and an intermediate re-score, kept for the record.
+  say nothing about real loops. Results: `results/repeat-failure-{dev,held}-v3.jsonl`. The [archive](../../results/archive/)
+  holds the original development run and intermediate re-score.
 
 ## Reference check (metadata only)
 

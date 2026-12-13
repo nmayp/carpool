@@ -1,0 +1,217 @@
+{
+ "calls": {
+  "coverage": 0.625,
+  "coverage_by_package": {
+   "glom": 1.0,
+   "pint": 0.5,
+   "simplejson": 0.0,
+   "toolz": 1.0
+  },
+  "inside": 5,
+  "median_half_width": 21.266705851766233,
+  "n_packages": 4,
+  "n_sessions": 8,
+  "rows": [
+   {
+    "half_width": 18.81541617146002,
+    "high_pct": 29.553818869045536,
+    "history": 8,
+    "inside": true,
+    "low_pct": -4.695592368196899,
+    "package": "glom",
+    "point_pct": 14.11982380326312,
+    "session": "q1a",
+    "truth_pct": 25.0,
+    "w_level": 0.37541371199062434
+   },
+   {
+    "half_width": 21.216706333206794,
+    "high_pct": 24.318060736162582,
+    "history": 8,
+    "inside": true,
+    "low_pct": -14.172650906353823,
+    "package": "glom",
+    "point_pct": 7.044055426852969,
+    "session": "q1b",
+    "truth_pct": 20.93023255813954,
+    "w_level": 0.3273431784603444
+   },
+   {
+    "half_width": 21.31670537032567,
+    "high_pct": 18.73435669042439,
+    "history": 8,
+    "inside": false,
+    "low_pct": -20.116029161566495,
+    "package": "pint",
+    "point_pct": 1.2006762087591771,
+    "session": "q2a",
+    "truth_pct": -25.0,
+    "w_level": 0.3925503531258318
+   },
+   {
+    "half_width": 22.094094683508224,
+    "high_pct": 19.141188753179616,
+    "history": 8,
+    "inside": true,
+    "low_pct": -21.013149568521982,
+    "package": "pint",
+    "point_pct": 1.0809451149862426,
+    "session": "q2b",
+    "truth_pct": 2.4390243902439046,
+    "w_level": 0.3531918066204316
+   },
+   {
+    "half_width": 21.391091669968155,
+    "high_pct": 24.816921519073386,
+    "history": 8,
+    "inside": false,
+    "low_pct": -13.94963870859347,
+    "package": "simplejson",
+    "point_pct": 7.441452961374684,
+    "session": "q3a",
+    "truth_pct": -14.28571428571428,
+    "w_level": 0.31201580720083893
+   },
+   {
+    "half_width": 22.80607053586963,
+    "high_pct": 2.1770014474782773,
+    "history": 8,
+    "inside": false,
+    "low_pct": -39.712370837434975,
+    "package": "simplejson",
+    "point_pct": -16.906300301565345,
+    "session": "q3b",
+    "truth_pct": 11.111111111111116,
+    "w_level": 0.49454208396819604
+   },
+   {
+    "half_width": 19.918586212717535,
+    "high_pct": 16.345136435358164,
+    "history": 8,
+    "inside": true,
+    "low_pct": -20.19104055068599,
+    "package": "toolz",
+    "point_pct": -0.272454337968453,
+    "session": "q4a",
+    "truth_pct": 0.0,
+    "w_level": 0.4775058716767534
+   },
+   {
+    "half_width": 21.083734192485714,
+    "high_pct": 21.696342309082816,
+    "history": 8,
+    "inside": true,
+    "low_pct": -16.660727698747667,
+    "package": "toolz",
+    "point_pct": 4.423006493738047,
+    "session": "q4b",
+    "truth_pct": 0.0,
+    "w_level": 0.3676094140601556
+   }
+  ]
+ },
+ "constants": {
+  "cap_usd": 20.0,
+  "coverage_min": 0.85,
+  "limit": 20.0,
+  "min_packages": 4,
+  "min_sessions": 8,
+  "model": "claude-sonnet-5-5",
+  "nu0": 4,
+  "s0": 0.320874,
+  "v_r": 0.02322,
+  "z": 1.645
+ },
+ "descriptive": {
+  "C": {
+   "total": {
+    "inside": 5,
+    "median_half_width": 36.2684281959862,
+    "n": 8
+   },
+   "usd": {
+    "inside": 2,
+    "median_half_width": 14.998799279677794,
+    "n": 8
+   }
+  },
+  "D": {
+   "total": {
+    "inside": 5,
+    "median_half_width": 36.86068610528367,
+    "n": 8
+   },
+   "usd": {
+    "inside": 5,
+    "median_half_width": 19.07927577295132,
+    "n": 8
+   }
+  },
+  "measured_saving_pct": {
+   "calls": {
+    "q1a": 25.0,
+    "q1b": 20.93023255813954,
+    "q2a": -25.0,
+    "q2b": 2.4390243902439046,
+    "q3a": -14.28571428571428,
+    "q3b": 11.111111111111116,
+    "q4a": 0.0,
+    "q4b": 0.0
+   },
+   "total": {
+    "q1a": -40.59242696299308,
+    "q1b": -76.12395546111985,
+    "q2a": -96.65539614365348,
+    "q2b": -67.30224678657555,
+    "q3a": -72.6963106605464,
+    "q3b": -29.21799661168809,
+    "q4a": -44.47189218387324,
+    "q4b": -50.809758655315875
+   },
+   "usd": {
+    "q1a": 27.659567043675104,
+    "q1b": 1.920927718958232,
+    "q2a": 10.977790332895932,
+    "q2b": 5.458218109189083,
+    "q3a": 10.734464082555439,
+    "q3b": 20.983147287225645,
+    "q4a": 24.47734131733337,
+    "q4b": 15.486924174543738
+   }
+  }
+ },
+ "gate": {
+  "coverage_ok": false,
+  "enough_sessions": true,
+  "go": false,
+  "valid": false,
+  "width_ok": false
+ },
+ "label": "round 31 confirmation of candidate C on calls (pkgs31)",
+ "m0": {
+  "all_ok": false,
+  "cache_identity": true,
+  "cache_miss_calls": 0,
+  "complete": true,
+  "continues": 0,
+  "continuity_min": 1.010591,
+  "fresh_complete": true,
+  "launch_comparable": false,
+  "launch_deviation_max": {
+   "ctx1": 0.000499,
+   "ctx2": 0.159273,
+   "cw1": 0.002416
+  },
+  "no_compaction": true,
+  "unaccepted_fresh": 0,
+  "unaccepted_judged": 0
+ },
+ "verdict": {
+  "calls": "NO GO",
+  "valid": false
+ },
+ "visibility": {
+  "judged_turns": 40,
+  "with_carried": 0
+ }
+}

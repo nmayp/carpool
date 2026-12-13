@@ -1,0 +1,144 @@
+{
+ "cells": {
+  "confirm3 192": {
+   "calls": {
+    "coverage": 0.9624509803921567,
+    "draws_used": 300,
+    "median_half_width": 24.5818536862489,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.9972549019607841,
+    "draws_used": 300,
+    "median_half_width": 36.28673206283845,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 1.0,
+    "draws_used": 300,
+    "median_half_width": 23.8667938960892,
+    "refused": 0
+   }
+  },
+  "confirm3 48": {
+   "calls": {
+    "coverage": 0.9650980392156862,
+    "draws_used": 300,
+    "median_half_width": 26.80666871611458,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.9972549019607844,
+    "draws_used": 300,
+    "median_half_width": 39.002479738729285,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 1.0,
+    "draws_used": 300,
+    "median_half_width": 24.66241341528446,
+    "refused": 0
+   }
+  },
+  "packages 192": {
+   "calls": {
+    "coverage": 0.8190476190476189,
+    "draws_used": 300,
+    "median_half_width": 24.8598898273657,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.9085714285714285,
+    "draws_used": 300,
+    "median_half_width": 34.07427020347299,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 1.0,
+    "draws_used": 300,
+    "median_half_width": 27.956948949851594,
+    "refused": 0
+   }
+  },
+  "packages 48": {
+   "calls": {
+    "coverage": 0.9171428571428573,
+    "draws_used": 300,
+    "median_half_width": 28.30331411363771,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.962857142857143,
+    "draws_used": 300,
+    "median_half_width": 38.59411211874921,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 0.9995238095238096,
+    "draws_used": 300,
+    "median_half_width": 30.092854249922016,
+    "refused": 0
+   }
+  },
+  "spread20 192": {
+   "calls": {
+    "coverage": 0.9808333333333333,
+    "draws_used": 300,
+    "median_half_width": 24.029699215306948,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.8530555555555557,
+    "draws_used": 300,
+    "median_half_width": 35.754343773973766,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 0.5358333333333334,
+    "draws_used": 300,
+    "median_half_width": 15.095966325736985,
+    "refused": 0
+   }
+  },
+  "spread20 48": {
+   "calls": {
+    "coverage": 0.979722222222222,
+    "draws_used": 300,
+    "median_half_width": 31.84610248142248,
+    "refused": 0
+   },
+   "total": {
+    "coverage": 0.8852777777777777,
+    "draws_used": 300,
+    "median_half_width": 48.36203581200533,
+    "refused": 0
+   },
+   "usd": {
+    "coverage": 0.6830555555555556,
+    "draws_used": 300,
+    "median_half_width": 20.36797440170099,
+    "refused": 0
+   }
+  }
+ },
+ "draws": 300,
+ "level": 0.9,
+ "permutations": 99,
+ "seed": 30001,
+ "verdict": {
+  "failed_cells": [
+   "width confirm3 192 calls",
+   "width confirm3 192 total",
+   "width confirm3 192 usd",
+   "width spread20 192 calls",
+   "width spread20 192 total",
+   "coverage spread20 192 usd",
+   "width spread20 192 usd",
+   "coverage packages 192 calls",
+   "width packages 192 calls",
+   "width packages 192 total",
+   "width packages 192 usd"
+  ],
+  "verdict": "REJECTED"
+ }
+}

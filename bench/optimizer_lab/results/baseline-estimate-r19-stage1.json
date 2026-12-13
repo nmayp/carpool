@@ -1,0 +1,93 @@
+{
+ "calls": {
+  "all": {
+   "max": 7.0,
+   "mean": 4.5417,
+   "median": 4.0,
+   "min": 3.0,
+   "n": 24
+  },
+  "by_variant": {
+   "fix1": {
+    "max": 6.0,
+    "mean": 3.875,
+    "median": 3.5,
+    "min": 3.0,
+    "n": 8
+   },
+   "fix2": {
+    "max": 6.0,
+    "mean": 4.875,
+    "median": 4.5,
+    "min": 4.0,
+    "n": 8
+   },
+   "fix3": {
+    "max": 7.0,
+    "mean": 5.25,
+    "median": 5.0,
+    "min": 4.0,
+    "n": 4
+   },
+   "implement": {
+    "max": 6.0,
+    "mean": 4.5,
+    "median": 4.0,
+    "min": 4.0,
+    "n": 4
+   }
+  },
+  "corr_with_failing_tests_at_start": -0.084,
+  "corr_with_module_lines": 0.526,
+  "cv": 0.2595,
+  "mean_against_k_history": {
+   "k": 4.625,
+   "k_over_mean": 1.0183,
+   "mean": 4.5417
+  },
+  "sd_log": 0.2564
+ },
+ "go": false,
+ "integrity": {
+  "cache_misses": 0,
+  "continue_messages": 0,
+  "largest_cache_gap_tokens": 2.0,
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "reads_of_installed_original": 0,
+  "stop_if_reads_more_than": 6
+ },
+ "price_note": "list-price equivalent (the fixture formula), the maintainer's subscription, no cash",
+ "rule": {
+  "h1_cv_min": 0.4,
+  "h1_p90_over_median_min": 1.8,
+  "max_unaccepted": 6
+ },
+ "spend_usd_scored_runs": 7.56,
+ "stage": "stage 1 of addendum T: one fresh run per task, 24 tasks",
+ "stage1": {
+  "complete": true,
+  "fresh_runs": 24,
+  "go": false,
+  "h1": {
+   "cv": 0.259545,
+   "max_calls": 7.0,
+   "median_calls": 4.0,
+   "min_calls": 3.0,
+   "n_tasks": 24,
+   "ok": false,
+   "p90_over_median": 1.5
+  },
+  "unaccepted": 0
+ },
+ "tokens_per_run": {
+  "cv": 0.271,
+  "max": 610988.0,
+  "mean": 390179.9167,
+  "median": 348827.0,
+  "min": 251072.0,
+  "n": 24
+ },
+ "verdict": "NOT INFORMATIVE (H1 failed): the registered stop rule ended the batch after stage 1; nothing was scored"
+}

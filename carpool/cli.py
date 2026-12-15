@@ -5,6 +5,7 @@
   carpool run    tasks.jsonl --backend anthropic | cmd:"claude -p"
   carpool bench  [tasks.jsonl]          # offline: 24 calls vs 1 carpool, mock model
   carpool stats  results/run.json       # summarise a saved benchmark (bench/real.py output)
+  carpool savings agent-1.jsonl         # how much one grouped Claude Code session saved, from its own log
   carpool compile calls.jsonl --task "..." --out compiled/solve.py   # logged model calls -> a plain function
   carpool extract workload.json --backend mock --out results.jsonl   # bulk structured extraction
   carpool audit usage.jsonl --prices prices.json --json audit.json    # read-only spend audit
@@ -111,6 +112,17 @@ def cmd_setup(a):
         return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup, status_line=a.status_line)
     except (OSError, ValueError) as exc:
         sys.exit(f"carpool setup: {exc}")
+
+
+def cmd_savings(a):
+    from . import savings
+
+    try:
+        result = savings.estimate_transcript(a.log)
+    except (OSError, ValueError) as e:
+        sys.exit(f"carpool savings: {e}")
+    print(json.dumps(result, indent=1) if a.json else savings.render(result))
+    return 0
 
 
 def cmd_session(a):
@@ -948,6 +960,12 @@ def main(argv=None):
     s.add_argument("results")
     s.add_argument("--card", type=Path, help="write a 1200 × 630 PNG share card")
     s.set_defaults(fn=cmd_stats)
+
+    s = sub.add_parser("savings", help="how much one grouped session saved, from its own log (no second run)")
+    s.add_argument("log", type=Path, help="Claude Code transcript (JSONL) of the conversation that ran the tasks; "
+                                          "for a subagent, its subagents/agent-*.jsonl")
+    s.add_argument("--json", action="store_true", help="print the result as JSON")
+    s.set_defaults(fn=cmd_savings)
 
     s = sub.add_parser("setup", help="register carpool with installed agents")
     s.add_argument("--agent", action="append", choices=["claude", "codex", "cursor", "gemini", "opencode"],

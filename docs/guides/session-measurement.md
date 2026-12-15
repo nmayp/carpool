@@ -60,6 +60,20 @@ carpool session compare --baseline "$report_dir/baseline.json" \
   --candidate "$report_dir/candidate.json"
 ```
 
+## estimate one session's saving without a second run
+
+`carpool savings` reads the transcript of one conversation that ran several tasks, sent one message at a time, and
+estimates what that saved against one fresh conversation per task: a 90% range in API dollars and in plan usage, with
+no model call and no baseline run. For a Claude Code helper, pass its `subagents/agent-*.jsonl` log.
+
+```bash
+carpool savings ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl
+```
+
+It is tested only on Claude Sonnet 5.5 helpers doing 6 to 12 small bug fixes, and it cannot split a helper that got
+every task in its launch prompt. The output adds a note when a log is outside the tested setup.
+[What was tested](../../results/savings/README.md)
+
 ## share a comparison
 
 Use the two [measurements above](#measure-usage-and-quality) to write a Markdown report you can paste

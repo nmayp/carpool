@@ -8,4 +8,5 @@ Each guide explains the baseline, the quality checks, and how to reproduce the r
 | Extraction and other workload plans | [Benchmark suite](../docs/reference/BENCHMARKS.md) | [Public data](real-api/) · [Simulated fixtures](suite-fixture/) |
 | Proxy savings on developer tasks | [Developer workflow results](../docs/guides/DEV-TRAFFIC.md#run-repairs-and-local-verification) | [Developer workflows](dev-workflows/) |
 | Paired accuracy checks | [Replay guide](../docs/guides/REPLAY.md) | [Certification studies](theory-checks/README.md) |
+| How much one session saved, from its own log | [Savings estimate](savings/README.md) | [Held-out test](savings/r54-held-out.json) · [Shipped convention](savings/r55-deploy-check.json) |
 | Runs contributed by other users | [Results board](../docs/BOARD.md) | [Submitted reports](community/) |

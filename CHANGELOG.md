@@ -4,6 +4,11 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- New `carpool savings LOG`: estimates, from one Claude Code transcript and with no second run, what giving a
+  helper its tasks in one conversation saved against one fresh helper per task, with a 90% range in API dollars and
+  plan usage. Held-out live test: 8 of 8 sessions on 4 new packages inside the range, ±5.5 points for dollars and
+  ±10.4 for plan usage. Tested only on Claude Sonnet 5.5 helpers doing 6 to 12 small bug fixes sent one at a time;
+  the plan weights were fit after the fact (`results/savings/README.md`).
 - The README opens with a measured result and its scope, a figure built from `public-own-arm.json`, and the two
   plugin install commands. A new guide, `docs/guides/reproduce-public-test.md`, reruns the public test (three arms,
   about $11 at list price), and an issue form collects the results of reruns. The social preview card is rebuilt from

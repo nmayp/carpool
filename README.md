@@ -195,6 +195,10 @@ The separate Anthropic SDK benchmark used list-price cost per completed task.
 
 </details>
 
+### how much one session saved
+
+`carpool savings LOG` reads one Claude Code subagent transcript and estimates what giving the helper all its tasks in one conversation saved against one fresh helper per task, with a 90% range, in API dollars and in plan usage. Nothing runs again. In a held-out live test on 4 packages the calibration had not seen, the range held in 8 of 8 sessions: ±5.5 points for dollars (mean saving 59.8%) and ±10.4 for plan usage (65.7%). Eight sessions cannot prove 90%, the plan weights were fit after the fact, and only Claude Sonnet 5.5 helpers doing 6 to 12 small bug fixes sent one message at a time were tested. It is not a saving against doing the tasks yourself, which the public check above found cheaper. [What was tested and what failed](results/savings/README.md)
+
 ## docs
 
 [All guides and repo map](docs/README.md) · [Benchmark suite and datasets](docs/reference/BENCHMARKS.md) · [Changelog](CHANGELOG.md)

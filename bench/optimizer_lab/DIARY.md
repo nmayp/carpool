@@ -5148,3 +5148,42 @@ a test recomputes every comparison from its sessions).
   `tests/test_swebench_sessions.py` recomputes every comparison in the file from its 32 sessions and asserts the earlier
   ones equal `public-helper-v2.json`. Full suite: 513 passed, 4 skipped.
 - **Resume.** Nothing is running. To rerun the three arms, follow `docs/guides/reproduce-public-test.md` (about $11).
+
+## 2026-12-15 17:20 UTC · result · savings-estimate: one session's dollar and plan saving, from its own log, held in 8 of 8 held-out sessions
+
+This entry is written after the work. The plans, predictions and scoring code were registered and hashed in local
+notes before each run (R54 at 14:07 UTC, before any session; R55 at 16:46 UTC, before scoring), so this records them
+after the fact.
+
+- **Question.** From one grouped session's own transcript, can we give a 90% range for what it saved against one
+  fresh helper per task, in API dollars and in plan usage, with a median half-width of at most 15 points and coverage
+  of at least 85%?
+- **R54, live, held out.** The rule was fixed beforehand: replay each task's calls as in a fresh conversation, then a
+  split-conformal factor by package, calibrated on 14 earlier subagent sessions in 7 packages. 8 Claude Code subagent
+  sessions (Claude Sonnet 5.5) each fixed 12 small bugs in one conversation on 4 new packages (glom, pint, simplejson,
+  toolz). Every task was also run alone twice: 96 solo runs, all accepted, and all 96 grouped turns accepted. Dollars:
+  8/8 covered, median ±5.5 (max 5.9), mean saving 59.8%. Plan usage, as the union over the 90% weight set: 8/8 at every
+  weight, median ±10.4 (max 10.9). Both passed. `results/savings/r54-held-out.json`.
+- **Against the predictions.** 10 of 14 right. Wrong: the solo first-call context (72.5k, predicted 76k to 79k), the
+  gap between the plan and dollar half-widths, the cost of the session that handed out the tasks, and the meter
+  check. The meter check needed a quiet account, and none of its 35 readings was clean because other sessions on the
+  account used the same 5-hour window. The plan weights (fit after the fact in R52) stay unconfirmed, not contradicted.
+- **R55, offline, free.** A user has no solo runs, so the command takes the two setup constants from the session's own
+  first task instead, with a fallback (0.369 × context) when that first call read nothing from cache. Leave-one-package-out
+  on all 22 sessions: dollars 21/22 at median ±5.3, plan 20/22 at ±10.2. With the R54 constants it was 21/22 at ±5.5 and
+  20/22 at ±10.2. All three predictions held. This is a cross-validation on data R54 already used, not a fresh test.
+  `results/savings/r55-deploy-check.json`.
+- **Shipped.** `carpool savings LOG` (`carpool/savings.py`, calibration `carpool/data/savings_calibration.json`).
+  `tests/test_savings.py` recomputes the R55 row from the shipped file. Its transcript reader matched the study's own
+  per-task counts on all 96 grouped turns of the R54 logs (checked locally; the logs stay private). Three planted
+  faults (replay sign, half-width rule, task splitting) each failed the tests.
+- **Limits.** Only one setup is tested: Sonnet 5.5 helpers, 6 to 12 small bug fixes sent one message at a time, Python
+  packages. A helper given every task at launch (today's `/carpool:helper`) has no task boundaries and cannot be
+  measured yet. The baseline is one helper per task, not doing the tasks yourself, which `public-own-arm.json` found
+  cheaper. With 8 of 8 covered, the 95% lower bound on coverage is about 69%. There is no range for calls or total
+  tokens: no method reached those targets in the form a user has.
+- **Cost.** R54 cost about $48 at list price: $21.31 for the helper sessions and $26.82 for the session that handed
+  out the tasks. The plan had predicted $8 to $15 for that session, and the total passed the $42 stop line before
+  scoring; the maintainer approved finishing. R55 cost nothing.
+- **Resume.** Nothing is running. The next useful unit would be a test of a helper given every task at launch. It needs
+  a task splitter checked against solo runs, and live runs need the maintainer's approval.

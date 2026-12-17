@@ -505,7 +505,11 @@ def report(path: Path | str, sent_tasks: Optional[int] = None) -> dict:
     price = per_million.get(models[0]) if len(models) == 1 else None
     result["cache_scenario"] = None
     if price and totals["cw5m"]:
+        measured_mix = (totals["inp"] + USD["cache_read"] * totals["cr"] + USD["output"] * totals["out"]
+                        + USD["cache_write"] * totals["cw5m"] + USD_WRITE_1H * totals["cw1h"])
+        delta = totals["cw5m"] * (USD_WRITE_1H - USD["cache_write"])
         result["cache_scenario"] = {
+            "modeled_reduction_pct": None if unknown else round(100 * delta / (measured_mix + delta), 2),
             "baseline": "Same cache hits, confirmed five-minute writes repriced at one hour",
             "usd_per_million_input": price,
             "extra_usd_at_1h": round(totals["cw5m"] * (USD_WRITE_1H - USD["cache_write"]) * price / 1e6, 8),
@@ -537,7 +541,11 @@ def render(result: dict) -> str:
                   f"Cache writes · {u['write_5m']:,} at 5m · {u['write_1h']:,} at 1h · {u['write_unknown']:,} unknown TTL"]
         if result.get("cache_scenario"):
             extra = result["cache_scenario"]["extra_usd_at_1h"]
+            pct = result["cache_scenario"].get("modeled_reduction_pct")
             lines.append(f"Repricing only · 5m writes would cost ${extra:.5f} more at 1h with identical cache hits.")
+            if pct is not None:
+                lines.append(f"Modeled list cost {pct:.1f}% below that 1h scenario. "
+                             "Extra misses or a client already using 5m can erase this difference.")
         lines.append("Startup and cache effects are unmeasured. Keep these comparisons separate.")
     if "requested" in result:
         settings, outcome = result["requested"], result["outcome"]

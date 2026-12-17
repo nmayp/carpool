@@ -347,7 +347,8 @@ def _settings(args):
 def test_the_start_up_trim_is_passed_to_every_task_unless_turned_off_or_given_by_you(box, capsys):
     assert main(["code", "a", "b", "--claude", box["claude"]]) == 0
     c = calls(box)
-    assert [_settings(x["args"]) for x in c] == [[json.dumps(code.TRIM_SETTINGS, separators=(",", ":"))]] * 2
+    assert _settings(c[0]["args"]) == _settings(c[1]["args"])
+    assert "PostToolUse" in json.loads(_settings(c[0]["args"])[0])["hooks"]
     trim = json.loads(_settings(c[0]["args"])[0])
     assert sorted(trim["permissions"]["deny"]) == ["ListAgents", "ReportFindings", "ScheduleWakeup", "Workflow"]
     assert trim["skillListingMaxDescChars"] == 150
@@ -364,3 +365,21 @@ def test_the_start_up_trim_is_passed_to_every_task_unless_turned_off_or_given_by
 def test_trim_args_keeps_your_own_settings():
     assert code.trim_args(["--settings=x.json"]) == ["--settings=x.json"]
     assert code.trim_args([])[0] == "--settings" and json.loads(code.trim_args([])[1]) == code.TRIM_SETTINGS
+
+
+def test_compact_output_is_explicit_and_never_blends_into_trial(box):
+    from carpool import experiment
+    experiment.start(30)
+    assert main(["code", "--compact-output", "--no-trim", "--claude", box["claude"], "task"]) == 0
+    call = json.loads((box["config"] / "calls.jsonl").read_text())
+    settings = json.loads(call["args"][call["args"].index("--settings") + 1])
+    assert list(settings) == ["hooks"]
+    assert code.last_run()["compact"] and not code.last_run()["trim"]
+    # Exercise the otherwise eligible path with the standard executable name.
+    def runner(cmd, prompt):
+        assert json.loads(cmd[cmd.index("--settings") + 1])["hooks"]
+        return subprocess.CompletedProcess(cmd, 0, '{"type":"result","total_cost_usd":0.1}')
+
+    record = code.run(["test"], runner=runner, compact=True, enroll=True)
+    assert "unmeasured" in code.summary(record)
+    assert not experiment.snapshot()["sessions"]

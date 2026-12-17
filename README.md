@@ -2,11 +2,16 @@
 
 **See what a coding session cost. Run related tasks in one chat. Check each change.**
 
-Carpool can trim startup context and request shorter cache writes, even for one task. For a queue of fixes, tests or documentation updates, it sends each task after the previous one finishes. The default keeps your model, effort and prompt text.
+With Claude Code installed and signed in, start a session in your project with one command.
 
-- **Already use Claude Code?** Run `carpool savings --latest` inside a project. It reads a local transcript without making a model call.
-- **Starting new work?** Run `carpool code "explain how this project handles retries"`. Live work uses your Claude Code account and can edit files.
-- **No logs yet?** Try `carpool savings --demo` with bundled synthetic data.
+```bash
+carpool code
+```
+
+Carpool keeps your model, effort and interactive tools. It requests shorter cache writes for active sessions, groups repeated labels in tests and searches, flags Python and JSON syntax errors during edits and reports local usage when you exit. Live work can change files and consume quota.
+
+- **Queue related work** with `carpool code "add a parser test" "document the parser options"`.
+- **Inspect an earlier session** with `carpool savings --latest`. Try `carpool savings --demo` for a synthetic example.
 
 The estimate compares later tasks with **one fresh chat per task**. If you already work in one chat, you already get that reuse. A [local randomized experiment](docs/guides/session-measurement.md#local-experiment) tests what Carpool's settings add to that workflow.
 
@@ -18,11 +23,12 @@ The estimate compares later tasks with **one fresh chat per task**. If you alrea
 
 ## start here
 
-Install from this checkout for the new commands. Python 3.10+ and [uv](https://docs.astral.sh/uv/) are enough for the offline example.
+The standalone launcher needs Python 3.10+ and Claude Code. Run `python3 carpool.pyz` from your project. It needs no package install, plugin, proxy or background service. The source build is in [scripts/build_launcher.py](scripts/build_launcher.py).
+
+For a development checkout with [uv](https://docs.astral.sh/uv/), the offline demo needs no Claude Code account.
 
 ```bash
 uv tool install .
-carpool doctor
 carpool savings --demo
 ```
 
@@ -42,7 +48,6 @@ In a Python project with passing tests, try the following. Substitute the projec
 
 ```bash
 carpool code --check "python -m pytest -q" "add a parser edge case test" "document the parser options"
-carpool savings
 ```
 
 Claude Code gets edit permissions by default. Carpool runs your check before starting and after each task. A failure sends the command and the tail of its output back to Claude for one repair attempt. Use checks whose output is safe to send. Review the diff separately.
@@ -50,12 +55,16 @@ Claude Code gets edit permissions by default. Carpool runs your check before sta
 | Queued profile | Startup tools | Cache requested | Effort |
 | --- | --- | --- | --- |
 | `--profile safe` | Keep all | 5 minutes | Yours |
-| `--profile balanced` (default settings) | Trim four tools and shorten skill listings | 5 minutes | Yours |
+| `--profile balanced` | Trim four tools and shorten skill listings | 5 minutes | Yours |
 | `--profile aggressive` | Same trim | 5 minutes | Low first, requires `--check` |
 
 Use `--no-trim --long-cache` without a profile to leave both decisions to the client. Choose this when you need workflows, timers, review findings or the session list and expect long pauses. [Settings and limitations](docs/guides/session-measurement.md#the-5-minute-cache)
 
-**Interactive mode has different costs.** With no tasks, `carpool code` opens Claude Code through a local relay. While idle it can resend the last request, including conversation content, to the provider every 55 minutes for up to four hours. Those requests can cost money even if you never return. Use `carpool code --no-resends` to disable them, or `claude` to bypass the relay. [Relay privacy and controls](docs/guides/session-measurement.md#the-interactive-chat)
+**Automatic settings.** The default queue keeps the full tool list when a prompt mentions workflows, timers or other trimmed capabilities. Explicit profiles use their fixed settings. The optional local experiment keeps its original two configurations. Use `--raw-output` when formatting matters. Syntax checks do not prove behavioral correctness.
+
+**Idle time.** Only `--keepalive` opts into paid background resends in interactive mode. [Cache policy and privacy](docs/guides/session-measurement.md#the-interactive-chat)
+
+**Paid screening.** `--verify-usd USD` replaces normal work with a 32-session paired pilot. It uses synthetic file tasks, takes a list-price target and can overshoot by a final model call. It cannot certify savings or quality across real projects.
 
 ### Optional Claude Code integration
 

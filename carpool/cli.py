@@ -184,43 +184,74 @@ def cmd_experiment(a):
 
 
 def cmd_code(a):
-    import shlex
+    import tempfile
 
-    from . import code, keepalive
-
-    tasks = list(a.tasks)
-    if not tasks and not a.file:
-        # No tasks: the usual interactive Claude Code, through the keepalive relay.
-        batch_only = [f for f, on in (("--profile", a.profile), ("--check", a.check), ("--cheap", a.cheap), ("--first-model", a.first_model),
-                                      ("--no-trim", a.no_trim), ("--long-cache", a.long_cache)) if on]
-        if batch_only:
-            sys.exit(f"carpool code: {', '.join(batch_only)} only apply when tasks are given")
-        extra = code.trim_args(a.claude_args) if a.trim else list(a.claude_args)
-        if a.no_resends:
-            return keepalive.run(shlex.split(a.claude), extra, drop_thinking=not a.keep_thinking,
-                                 stop_after_s=0, keep_ttl=True)
-        return keepalive.run(shlex.split(a.claude), extra, drop_thinking=not a.keep_thinking)
-    if a.no_resends:
-        sys.exit("carpool code: --no-resends applies only to interactive chats")
-    if a.trim or a.keep_thinking:
-        sys.exit("carpool code: --trim and --keep-thinking only apply to the interactive chat (no tasks); "
-                 "with tasks the trim is on unless --no-trim")
     try:
-        if a.file:
-            tasks += code.read_tasks_file(Path(a.file).read_text(encoding="utf-8"))
-        if a.profile and (a.no_trim or a.cheap or a.first_model or a.long_cache):
-            raise ValueError("choose a profile or individual tuning flags")
-        if a.profile == "aggressive" and not a.check:
-            raise ValueError("the aggressive profile requires --check")
-        overrides = any(k in os.environ for k in (code.CACHE_5M, keepalive.TTL_ENV, "DISABLE_PROMPT_CACHING"))
-        record = code.run(tasks, claude=shlex.split(a.claude), extra=a.claude_args, per_chat=a.max_per_chat,
-                          check=a.check, cheap=a.cheap or a.profile == "aggressive", first_model=a.first_model,
-                          long_cache=a.long_cache, trim=not a.no_trim and a.profile != "safe",
-                          enroll=not a.profile and not overrides)
+        with tempfile.TemporaryDirectory(prefix="carpool-") as directory:
+            meter = Path(directory).resolve() / "counts"
+            meter.touch(mode=0o600)
+            return _code_session(a, meter)
+    except FileNotFoundError as e:
+        if e.filename == "claude":
+            sys.exit("Carpool needs Claude Code installed and signed in on this computer.")
+        sys.exit(f"carpool code: {e}")
     except (OSError, ValueError) as e:
         sys.exit(f"carpool code: {e}")
+
+
+def _code_session(a, meter):
+    import shlex
+
+    from . import automatic, code, keepalive
+
+    claude = shlex.split(a.claude)
+    if not claude:
+        raise ValueError("missing Claude Code executable")
+    tasks = list(a.tasks)
+    if a.verify_usd is not None:
+        if (tasks or a.file or a.claude_args or a.profile or a.check or a.cheap or a.first_model or a.no_trim
+                or a.long_cache or a.trim or a.no_resends or a.keep_thinking or a.keepalive or a.no_savings
+                or a.compact_output or a.raw_output):
+            raise ValueError("--verify-usd runs the fixed paired pilot on its own")
+        from . import code_pilot
+        return code_pilot.run(claude, a.verify_usd)
+    if not tasks and not a.file:
+        batch_only = [f for f, on in (("--profile", a.profile), ("--check", a.check), ("--cheap", a.cheap),
+                                      ("--first-model", a.first_model), ("--no-trim", a.no_trim)) if on]
+        if batch_only:
+            raise ValueError(f"{', '.join(batch_only)} only apply when tasks are given")
+        if a.keepalive or a.no_resends or a.keep_thinking:
+            # Explicit relay options preserve the original behavior.
+            extra = code.trim_args(a.claude_args, trim=a.trim, compact=a.compact_output)
+            return keepalive.run(claude, extra, drop_thinking=not a.keep_thinking,
+                                 stop_after_s=0 if a.no_resends or not a.keepalive else keepalive.STOP_AFTER_S,
+                                 keep_ttl=a.no_resends or not a.keepalive)
+        custom = code.flag_value(a.claude_args, "--settings") is not None
+        return automatic.interactive(claude, a.claude_args, meter, trim=a.trim, show=not a.no_savings,
+                                     compact=a.compact_output or not (a.raw_output or custom),
+                                     use_short=not a.long_cache)
+    if a.no_resends:
+        raise ValueError("--no-resends applies only to interactive chats")
+    if a.trim or a.keep_thinking or a.keepalive:
+        raise ValueError("--trim and --keep-thinking only apply to the interactive chat, as does --keepalive")
+    if a.file:
+        tasks += code.read_tasks_file(Path(a.file).read_text(encoding="utf-8"))
+    if a.profile and (a.no_trim or a.cheap or a.first_model or a.long_cache):
+        raise ValueError("choose a profile or individual tuning flags")
+    if a.profile == "aggressive" and not a.check:
+        raise ValueError("the aggressive profile requires --check")
+    overrides = any(k in os.environ for k in automatic.CACHE_KEYS)
+    auto = not (a.profile or a.raw_output or a.no_trim or a.cheap or a.first_model or a.long_cache)
+    record = code.run(tasks, claude=claude, extra=a.claude_args, per_chat=a.max_per_chat,
+                      check=a.check, cheap=a.cheap or a.profile == "aggressive", first_model=a.first_model,
+                      long_cache=a.long_cache, trim=not a.no_trim and a.profile != "safe",
+                      enroll=not a.profile and not overrides and not a.raw_output,
+                      compact=a.compact_output, auto_meter=meter if auto or a.compact_output else None)
     print("\n" + code.summary(record))
     if not a.no_savings:
+        note = automatic.usage_note(meter)
+        if note:
+            print(note)
         print("\n" + code.savings_report(record))
     if record.get("interrupted"):
         return 130
@@ -1118,12 +1149,14 @@ def main(argv=None):
     s.add_argument("--json", action="store_true", help="print the result as JSON")
     s.set_defaults(fn=cmd_savings)
 
-    s = sub.add_parser("code", help="queue Claude Code tasks or open an interactive session",
-                       description="Queued tasks share a conversation. By default Carpool trims startup, requests a "
-                                   "5-minute cache and estimates reuse against fresh chats. Claude Code runs in "
-                                   "acceptEdits mode unless overridden. Without tasks the interactive relay can "
-                                   "resend the last request to the provider while idle and incur charges. Use "
-                                   "--no-resends to disable them. Anything after -- goes to claude unchanged.")
+    s = sub.add_parser("code", help="start an optimized Claude Code session with a local usage report",
+                       description="Open Claude Code or queue tasks in a shared chat. Automatically group repeated "
+                                   "tool output, check Python and JSON syntax after edits and report usage. "
+                                   "Queued tasks use acceptEdits and a smaller startup when appropriate. "
+                                   "No idle requests by default. Options after -- go to Claude Code.")
+    s.add_argument("--verify-usd", type=float, metavar="USD",
+                   help="run a separate paid, paired pilot with a target list-price budget. "
+                        "A final model call may exceed the target. No normal session is started.")
     s.add_argument("--profile", choices=["safe", "balanced", "aggressive"],
                    help="queued tasks only. Safe keeps tools, balanced trims, aggressive adds checked low effort")
     s.add_argument("tasks", nargs="*", help="one task per argument; none for the interactive chat")
@@ -1140,10 +1173,17 @@ def main(argv=None):
                    help="first try of each task at low effort (needs --check: a failed check is redone normally)")
     s.add_argument("--first-model", metavar="MODEL",
                    help="first try of each task on MODEL; the redo uses your --model after -- (needs --check)")
+    output = s.add_mutually_exclusive_group()
+    output.add_argument("--compact-output", action="store_true",
+                        help="also group test and search results when overriding the automatic settings")
+    output.add_argument("--raw-output", action="store_true", help="disable grouping and syntax hooks")
     s.add_argument("--no-trim", action="store_true",
                    help="with tasks: keep the full start-up block (by default four unused tools are left out and "
                         "skill descriptions are cut to 150 characters)")
-    s.add_argument("--no-resends", action="store_true",
+    relay = s.add_mutually_exclusive_group()
+    relay.add_argument("--keepalive", action="store_true",
+                       help="interactive only. Use the local relay and allow paid idle resends")
+    relay.add_argument("--no-resends", action="store_true",
                    help="interactive only. Disable paid idle resends and leave cache duration to Claude Code")
     s.add_argument("--trim", action="store_true",
                    help="interactive chat: also use the smaller start-up block (turns off workflows, /loop timers, "

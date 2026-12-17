@@ -525,13 +525,13 @@ with urllib.request.urlopen(req) as r:
 '''
 
 
-def test_carpool_code_with_no_tasks_is_the_interactive_chat_through_the_relay(api, tmp_path, monkeypatch, capsys):
+def test_carpool_code_explicit_keepalive_uses_the_relay(api, tmp_path, monkeypatch, capsys):
     script, out = tmp_path / "fake_claude.py", tmp_path / "args.json"
     script.write_text(ARGS_CLAUDE)
     monkeypatch.setenv("ANTHROPIC_BASE_URL", api.url)
     monkeypatch.setenv("ARGS_OUT", str(out))
     monkeypatch.delenv(ka.TTL_ENV, raising=False)
-    assert cli.main(["code", "--claude", f"{sys.executable} {script}", "--", "--model", "opus"]) == 0
+    assert cli.main(["code", "--keepalive", "--claude", f"{sys.executable} {script}", "--", "--model", "opus"]) == 0
     assert json.loads(out.read_text()) == ["--model", "opus"] and len(api.seen) == 1
     err = capsys.readouterr().err
     assert "keepalive:" in err and "thinking: 0 restart(s)" in err

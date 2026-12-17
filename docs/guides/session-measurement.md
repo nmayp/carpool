@@ -138,8 +138,19 @@ own `--settings` after `--`, the trim is left out and yours is used. `--no-trim`
 
 ### the interactive chat
 
-`carpool code` with no tasks starts your usual interactive Claude Code, with any options after `--`, through a
-relay on `127.0.0.1` (the same as `carpool keepalive`). The relay forwards every request unchanged except in the
+`carpool code` opens Claude Code directly with all interactive tools. It reports usage for the new chat on exit.
+Without an explicit cache setting, it initially asks for five-minute writes. A local heuristic estimates the
+write benefit and possible reload cost of pauses between five minutes and an hour. It keeps six aggregate
+scores per project under the Carpool state folder. A negative total leaves the next duration to Claude Code.
+This is a routing heuristic. The report prices cache writes separately, holding cache hits fixed.
+
+The per-session hook groups repeated test labels and numbered search paths only when the text shrinks by
+at least 20%. It preserves test names and matches. Use `--raw-output` for tasks requiring the original layout.
+Python and JSON syntax checks cover files up to 1 MiB written through Edit and Write in the project.
+The client's hook input limit, disabled hooks or custom settings may prevent checks or grouping.
+
+`carpool code --keepalive` enables a relay on `127.0.0.1` (the same as `carpool keepalive`).
+The relay forwards every request unchanged except in the
 two cases below, writes nothing to disk, and prints what it did when the chat ends.
 
 - **A warm cache through breaks.** It asks Claude Code for the 1-hour cache, which an API key does not get by

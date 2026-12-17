@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import random
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from carpool.session import label
 
 FORMAT = "carpool-claude-pilot/1"
-ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk")
+ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk", "compact")
 MATCH = ("revision", "model", "effort", "permissions", "client", "cache", "schedule", "rubric")
 COUNTS = ("calls", "retries", "resends", "input", "cache_read", "cache_write", "output")
 # Each block is a queue. Split the repair, refactor and test blocks from the documentation queue.
@@ -18,7 +21,7 @@ BLOCKS = (("repair", 1), ("refactor", 1), ("tests", 2), ("docs", 2))
 
 
 def template(baseline="shared", candidate="balanced"):
-    blocks = []
+    blocks, projects = [], {}
     for project in PROJECTS:
         for family, n in BLOCKS:
             block = {"id": f"{project}-{family}", "family": family}
@@ -26,8 +29,9 @@ def template(baseline="shared", candidate="balanced"):
                 block[arm] = {**dict.fromkeys(MATCH + COUNTS + ("usd", "seconds")),
                               "checks": {f"{family}-{i + 1}": None for i in range(n)}}
             blocks.append(block)
+            projects[block["id"]] = project
     return {"format": FORMAT, "synthetic": False, "baseline": baseline, "candidate": candidate,
-            "versions": {baseline: None, candidate: None}, "blocks": blocks}
+            "versions": {baseline: None, candidate: None}, "blocks": blocks, "projects": projects}
 
 
 def fixture():
@@ -85,6 +89,12 @@ def _validate(data):
                     raise ValueError("task decisions must be true or false")
         if block[arms[0]]["checks"].keys() != block[arms[1]]["checks"].keys():
             raise ValueError("different tasks or checks")
+    if "projects" in data:
+        projects = data["projects"]
+        if not isinstance(projects, dict) or set(projects) != seen:
+            raise ValueError("assign every queue to exactly one project")
+        for project in projects.values():
+            label(project)
     return arms
 
 
@@ -99,43 +109,124 @@ def _arm(blocks, arm):
                 uncached_plus_output_per_accepted=uncached / accepted if accepted else None)
 
 
-def _cost_change(blocks, a, b):
-    def per(arm):
-        accepted = sum(sum(x[arm]["checks"].values()) for x in blocks)
-        return sum(x[arm]["usd"] for x in blocks) / accepted if accepted else None
-    left, right = per(a), per(b)
-    return 100 * (1 - right / left) if left and right is not None else None
+def _savings(pairs):
+    """Fixed-work spend and cost per passing check have different denominators."""
+    left, right, passed_left, passed_right = map(sum, zip(*pairs))
+    spend = 100 * (1 - right / left) if left else None
+    per_pass = None
+    if left and passed_left and passed_right:
+        per_pass = 100 * (1 - (right / passed_right) / (left / passed_left))
+    return spend, per_pass
 
 
-def _compare(blocks, a, b):
+def _compare(blocks, a, b, projects):
     changes = {"regressions": [], "improvements": []}
     for x in blocks:
         for task, before in x[a]["checks"].items():
             if before != x[b]["checks"][task]:
                 changes["regressions" if before else "improvements"].append([x["id"], task])
-    interval = None
-    if len(blocks) >= 10:
+    # Keep every queue and every repeat from one project together, including both arms.
+    groups = defaultdict(list)
+    for x in blocks:
+        groups[projects[x["id"]] if projects else x["id"]].append(x)
+    pairs = []
+    for group in groups.values():
+        left, right = _arm(group, a), _arm(group, b)
+        pairs.append((left["usd"], right["usd"], left["accepted"], right["accepted"]))
+    spend, per_pass = _savings(pairs)
+    interval = lower = spend_lower = None
+    if len(pairs) >= 10:
         rng = random.Random(0)
-        reps = [_cost_change(rng.choices(blocks, k=len(blocks)), a, b) for _ in range(2000)]
+        costs, reps = zip(*(_savings(rng.choices(pairs, k=len(pairs))) for _ in range(2000)))
+        if None not in costs:
+            spend_lower = sorted(costs)[99]
         if None not in reps:
-            reps.sort()
-            interval = [reps[49], reps[1950]]
+            ordered = sorted(reps)
+            interval, lower = [ordered[49], ordered[1950]], ordered[99]
     return {"queues": len(blocks), a: _arm(blocks, a), b: _arm(blocks, b), **changes,
-            "usd_per_accepted_savings_pct": _cost_change(blocks, a, b),
-            "exploratory_paired_95_pct": interval,
+            "spend_savings_pct": spend, "spend_lower_95_pct": spend_lower,
+            "usd_per_accepted_savings_pct": per_pass,
+            "resampling_unit": "project" if projects else "queue",
+            "exploratory_paired_95_pct": interval, "savings_lower_95_pct": lower,
             "more_expensive": [x["id"] for x in blocks if x[b]["usd"] > x[a]["usd"]],
             "slower": [x["id"] for x in blocks if x[b]["seconds"] > x[a]["seconds"]]}
 
 
-def score(data):
+def _design(data):
+    """The pre-run manifest fixes projects, schedules, versions, checks and matched conditions."""
+    planned = json.loads(json.dumps(data))
+    for block in planned["blocks"]:
+        for arm in (planned["baseline"], planned["candidate"]):
+            run = block[arm]
+            run.update(dict.fromkeys((*COUNTS, "seconds", "usd")))
+            run["checks"] = dict.fromkeys(run["checks"])
+    return planned
+
+
+def _criteria(data, design, overall, families):
+    """Conservative screening rule for a fixed sample of independent projects with equal task mix.
+
+    One project fails if ANY previously passing task is lost. For zero losses the exact
+    binomial upper limit is 1 - alpha ** (1/n). This also bounds average pass-rate loss
+    for the same mix. Gains never cancel losses. Nothing here verifies sampling or grading.
+    """
+    projects = data.get("projects", {})
+    baseline, candidate = data["baseline"], data["candidate"]
+    problems = []
+    if data["synthetic"]:
+        problems.append("synthetic data")
+    if baseline != "shared" or candidate not in ("balanced", "compact"):
+        problems.append("requires shared Claude Code vs balanced or compact")
+    digest = None
+    if design is not None:
+        if design != _design(data):
+            raise ValueError("results differ from the pre-run design or its planned checks")
+        digest = hashlib.sha256(json.dumps(design, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    else:
+        problems.append("missing pre-run design")
+    if not {f for f, _ in BLOCKS}.issubset(families):
+        problems.append("missing workload family")
+    mix = defaultdict(Counter)
+    if projects:
+        for x in data["blocks"]:
+            mix[projects[x["id"]]][x["family"]] += len(x[baseline]["checks"])
+    balanced = bool(mix) and len({tuple(sorted(v.items())) for v in mix.values()}) == 1
+    if not balanced:
+        problems.append("requires the same planned task counts by family in each project")
+    if any(not (x[arm]["usd"] and x[arm]["calls"] and x[arm]["seconds"])
+           for x in data["blocks"] for arm in (baseline, candidate)):
+        problems.append("empty run or unpriced usage")
+    upper = None
+    if overall["regressions"]:
+        problems.append("lost at least one baseline pass")
+    elif balanced:
+        upper = -100 * math.expm1(math.log(.05) / len(mix))
+        if upper > 2:
+            problems.append("insufficient independent projects for the 2% risk limit")
+    for family, report in [("pooled", overall), *families.items()]:
+        for key, metric in (("spend_lower_95_pct", "total spend"), ("savings_lower_95_pct", "cost per pass")):
+            if report[key] is None or report[key] < 15 - 1e-10:
+                problems.append(f"{family} lacks a 95% lower savings bound of at least 15% on {metric}")
+    return {"design_sha256": digest, "projects": len(mix), "any_loss_upper_95_pct_if_zero": upper,
+            "minimum_savings_pct": 15, "max_loss_risk_pct": 2, "reasons": problems,
+            "scope": "Fixed sample of independent comparable projects. Paired bootstrap cost bounds. "
+                     "Exact one-sided zero-loss limit on any lost pass per project. "
+                     "Check outcomes only. Sampling and pre-registration require external verification."}
+
+
+def score(data, design=None):
     a, b = _validate(data)
-    blocks = data["blocks"]
+    blocks, projects = data["blocks"], data.get("projects")
+    overall = _compare(blocks, a, b, projects)
+    families = {f: _compare([x for x in blocks if x["family"] == f], a, b, projects)
+                for f in sorted({x["family"] for x in blocks})}
+    criteria = _criteria(data, design, overall, families)
+    decision = "fixture only" if data["synthetic"] else "inconclusive pilot"
+    if not criteria["reasons"]:
+        decision = "meets cost and checked-quality criteria for this design"
     return {"synthetic": data["synthetic"], "baseline": a, "candidate": b,
             "versions": {k: data["versions"][k] for k in (a, b)},
-            "decision": "fixture only" if data["synthetic"] else "inconclusive pilot",
-            "overall": _compare(blocks, a, b),
-            "families": {f: _compare([x for x in blocks if x["family"] == f], a, b)
-                         for f in sorted({x["family"] for x in blocks})}}
+            "decision": decision, "criteria": criteria, "overall": overall, "families": families}
 
 
 def main():
@@ -144,16 +235,21 @@ def main():
     source.add_argument("--fixture", action="store_true", help="score synthetic inputs")
     source.add_argument("--template", action="store_true", help="emit an unfilled 24-task design")
     source.add_argument("--score", type=Path, help="score paired aggregate JSON")
+    parser.add_argument("--design", type=Path, help="frozen template with versions and matching conditions filled, "
+                        "usage, costs, seconds and pass/fail values left null. Use with --score.")
     parser.add_argument("--baseline", choices=ARMS, default="shared")
     parser.add_argument("--candidate", choices=ARMS, default="balanced")
     args = parser.parse_args()
     try:
+        if args.design and not args.score:
+            parser.error("--design requires --score")
         if args.template:
             if args.baseline == args.candidate:
                 parser.error("choose two distinct arms")
             result = template(args.baseline, args.candidate)
         else:
-            result = score(fixture() if args.fixture else json.loads(args.score.read_text(encoding="utf-8")))
+            design = json.loads(args.design.read_text(encoding="utf-8")) if args.design else None
+            result = score(fixture() if args.fixture else json.loads(args.score.read_text(encoding="utf-8")), design)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))

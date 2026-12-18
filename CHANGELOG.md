@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Usage band: the Claude Code plugin now draws a band above the prompt (`hooks/register.tsx`) with 5-hour and
+  weekly plan usage, this session's context and cost, and the project's plan: levers, trial, this session's arm and
+  both realized arms of the current plan version (`holdout_arm.status`). Hide or `/carpool-band` toggles it.
 - `carpool plan`: one pipeline for every setup. It reads Claude Code transcripts (subagents included) and the usage,
   proxy and trace logs `carpool audit` reads into one call log (`carpool/calllog.py`), and labels the work by shape:
   conversation, queue, fan-out, lookup and record pipeline, each with its share of spend. It then replays every lever

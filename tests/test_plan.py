@@ -389,3 +389,20 @@ def test_a_withdrawn_plan_restores_the_startup_audit(home, tmp_path, monkeypatch
     events = plan.review(home)
     assert any(e["event"] == "start-up audit restored" for e in events)
     assert "WebFetch" not in settings.read_text()
+
+
+def test_the_band_reads_the_arm_the_plan_and_both_realized_arms(home):
+    assert holdout_arm.status("sid", "/work/alpha", home)["arm"] == "none"
+    pol = plan.apply(decided(["cache-5m", "trim"], trial=["fanout"]), home)[0]
+    rows = [{"workflow": pol.workflow, "policy_version": pol.version, "arm": a, "sessions": 1, "tasks": 2,
+             "checked": 1, "checks_passed": 1, "cost_usd": usd}
+            for a, usd in [("policy", 0.6), ("policy", 0.6), ("control", 0.8), ("control", 0.8)]]
+    rows.append({**rows[0], "policy_version": "old", "cost_usd": 99})
+    (holdout_arm.folder(home) / "plan-realized.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    out = subprocess.run([sys.executable, "-I", str(Path(holdout_arm.__file__)), "sid", "/work/alpha"],
+                         env=home, capture_output=True, text=True, check=True)
+    st = json.loads(out.stdout)
+    assert st["format"] == "carpool-band/1" and st["arm"] in ("policy", "control")
+    assert st["plan"] == ["cache-5m", "trim", "fanout"] and st["trial"] == ["fanout"] and st["share_pct"] == 50.0
+    assert st["arms"]["policy"] == {"sessions": 2, "tasks": 4, "checked": 2, "passed": 2, "usd": 1.2}
+    assert st["saving"] == 0.25

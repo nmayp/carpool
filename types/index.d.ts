@@ -1,0 +1,26 @@
+/** What the Carpool band keeps in `$.state` (hooks/register.tsx). */
+export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
+
+export type Arm = { sessions: number; tasks: number; checked: number; passed: number; usd: number }
+
+/** carpool/holdout_arm.py's `status()`: this session's arm and the plan, counts and dollars only. */
+export type Plan = {
+  project: string
+  arm: 'policy' | 'control' | 'none'
+  plan: string[]
+  trial: string[]
+  enabled: boolean
+  share_pct: number | null
+  reason: string
+  arms: { policy?: Arm; control?: Arm }
+  saving: number | null
+  kill_switch: boolean
+}
+
+export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null }
+
+declare module 'claude-code' {
+  interface PluginState {
+    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean }
+  }
+}

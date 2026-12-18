@@ -53,6 +53,16 @@ In Claude Code, run `/carpool:carpool` with a task that has several independent 
 `/carpool:carpool find which heading mentions the deadline in each of these three docs`. The plugin
 also loads the carpool skill and suggests it when a request looks like a fit for grouping.
 
+The plugin also runs the hook `carpool code` uses after Bash, Grep, Edit and Write calls, in the main conversation
+and in its subagents. It groups repetitive passing-test and numbered search lines, leaves every other output as it
+was, and warns when an edited Python or JSON file no longer parses. It keeps counts only, no text, in
+`~/.carpool/plugin/`. `/carpool:savings` and the MCP `carpool_savings` tool show them beside the conversation's
+report. In a session started by `carpool code`, the plugin's copy stays out, because that session already has the hook.
+
+Two `carpool code` settings take effect only when Claude Code starts, so the plugin cannot apply them: the
+5-minute prompt cache and the shorter startup tool list. Claude Code 2.1.352 ignores the `env` and `permissions`
+in a plugin's settings. Sessions signed in with an API key, and subagents, already write 5-minute cache entries.
+
 For several related coding tasks, run `/carpool:helper` with the tasks, for example `/carpool:helper make
 the failing tests pass in parser.py, lexer.py and cli.py`. Claude gives them all to one low-effort helper at
 launch instead of starting a helper for each one, then runs every task's tests once the helper replies.

@@ -6,7 +6,7 @@ Changelog started 27 November 2026.
 
 - The plugin's mod applies trim and the start-up audit itself, in the plan's policy arm, in any Claude Code
   session (one the Claude app started too). Trim hides the four rarely used tools (`tool.offer`) and cuts skill
-  descriptions to 150 characters (`settings.read`); the launcher reads the same list from `holdout_arm.TRIM_TOOLS`.
+  descriptions to 150 characters in the listing the model is sent (`prompt.attachment`, `skill_listing`); the launcher reads the same list from `holdout_arm.TRIM_TOOLS`.
   The start-up audit moves every MCP tool your last 30 days never called behind ToolSearch (`tool.describe`), per tool
   rather than per server, since deferred tools stay usable. `carpool plan --apply` records the called tools in
   `startup-used.json`. Sessions not deferring measure the deferrable MCP tool tokens in `app-startup.json`, which

@@ -116,7 +116,7 @@ function levers(on: any, writes: { path: string; text: string }[]) {
   on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
   on('tool.offer', () => ({ isOffered: true }))
   on('tool.describe', (_: unknown, e: { description: string }) => ({ description: e.description }))
-  on('settings.read', () => ({ value: { skillListingMaxDescChars: 400, model: 'opus' } }))
+  on('prompt.attachment', (_: unknown, e: { text: string }) => ({ text: e.text }))
   on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
   on('turn.complete', () => ({ text: '' }))
 }
@@ -137,6 +137,9 @@ test('the policy arm gets trim and the start-up deferral from its first request,
   expect(await describe('mcp__remote__create_session')).toEqual({ description: 'd', isDeferred: true })
   expect(await describe('mcp__remote__get_environment')).toEqual({ description: 'd' })
   expect(await describe('Bash')).toEqual({ description: 'd' })
+  const listing = `- short: fine\n- long: ${'x'.repeat(400)}\nfooter`
+  const cut = (await $.prompt.attachment({ type: 'skill_listing', text: listing } as any)).text
+  expect(cut).toBe(`- short: fine\n- long: ${'x'.repeat(149)}…\nfooter`)
 })
 
 test('a session that began before waits for its cache to expire, then sends the levers with that rewrite', async ($, on) => {

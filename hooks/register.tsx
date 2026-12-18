@@ -131,12 +131,12 @@ export const register: Register = on => {
     return { ...r, isDeferred: true, ...(breakCache ? { breakPromptCache: true } : {}) } // still found by ToolSearch
   })
 
-  on('settings.read', async ($, e, next) => {
+  // `$.settings.read` is a plugin's own read: the engine's skillListingMaxDescChars never passes through it, so trim
+  // cuts the listing the model is sent instead, each description to the same length the setting gives.
+  on('prompt.attachment', { type: 'skill_listing' }, async ($, e, next) => {
     const r = await next(e)
-    const t = e.source === undefined ? (await read($, plan))?.deliver?.trim : undefined // never waits: no spawn here
-    if (!t || r.deny !== undefined) return r
-    const cur = r.value.skillListingMaxDescChars
-    return { value: { ...r.value, skillListingMaxDescChars: typeof cur === 'number' ? Math.min(cur, t.skill_chars) : t.skill_chars } }
+    const t = (await delivery($))?.trim
+    return t && typeof r.text === 'string' ? { ...r, text: cutSkills(r.text, t.skill_chars) } : r
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -211,6 +211,15 @@ let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
+
+/** A skill listing with each `- name: description` line's description cut to `chars` characters. */
+export function cutSkills(text: string, chars: number): string {
+  return text.split('\n').map(line => {
+    const m = /^(\s*- [^:\n]+: )(.*)$/.exec(line)
+    const [, head = '', desc = ''] = m ?? []
+    return m && desc.length > chars ? head + desc.slice(0, chars - 1).trimEnd() + '…' : line
+  }).join('\n')
+}
 
 /** The plan's levers as the plugin applies them: trim, and startup-audit when it has tools to keep loaded. */
 export function applies(d: Deliver | undefined): string[] {

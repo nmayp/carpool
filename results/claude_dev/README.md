@@ -18,7 +18,7 @@ but only 5–7% after the first task, and it cost 7.5% more once a 400 s pause w
 on this evidence. The quality goal is **inconclusive**, because 6 projects cannot bound the loss rate. No paired
 run of the real launcher exists yet.
 
-Reproduce (Linux, `claude` signed in or `ANTHROPIC_API_KEY` set, from this commit):
+Reproduce (Linux, `claude` signed in or `ANTHROPIC_API_KEY` or `CARPOOL_ANTHROPIC_API_KEY` set, from this commit):
 
 ```
 python3 bench/claude_pilot.py run --dry-run           # free; prints design 4cc00646671b… on Claude Code 2.1.352

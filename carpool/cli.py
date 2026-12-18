@@ -284,6 +284,13 @@ def cmd_session(a):
     from . import session
 
     try:
+        if a.action == "simulate":
+            from . import code, session_sim
+
+            logs = a.logs or [code.config_dir() / "projects"]
+            rep = session_sim.report(logs, subagents=not a.no_subagents, trim=a.trim_tokens)
+            print(json.dumps(rep, indent=1) if a.json else session_sim.render(rep))
+            return 0
         if a.action == "check":
             import subprocess
 
@@ -1261,6 +1268,12 @@ def main(argv=None):
     comparison.add_argument("--baseline", type=Path, required=True, action="append", help="baseline measurement JSON (repeatable)")
     comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
     comparison.add_argument("--share", action="store_true", help="write aggregate-only Markdown for matched, checked runs")
+    simulate = actions.add_parser("simulate", help="replay recorded Claude Code conversations under each cost lever, "
+                                  "offline (no model calls, cost only)")
+    simulate.add_argument("logs", nargs="*", type=Path, help="conversation logs or folders (default ~/.claude/projects)")
+    simulate.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
+    simulate.add_argument("--trim-tokens", type=int, default=3900, help="tokens the startup trim removes per call")
+    simulate.add_argument("--json", action="store_true", help="print the aggregate report as JSON")
     status = actions.add_parser("status", help="show local token usage or a completed comparison")
     source = status.add_mutually_exclusive_group(required=True)
     source.add_argument("--claude-statusline", action="store_true", help="read Claude Code status-line JSON on stdin")

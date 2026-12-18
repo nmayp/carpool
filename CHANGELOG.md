@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool session simulate`: replay your own recorded Claude Code conversations (default `~/.claude/projects`,
+  subagents included) under each cost lever, offline: cache lifetime rules, keep-warm resends, startup trim,
+  output grouping and clearing old tool results (always, or only when the cache has expired anyway). Cost only,
+  no model calls; the report shows how closely the replay matches each log's own list price.
 - One cache-pace store: `carpool code` and the end-of-session hook of `carpool install` now learn into the same
   file (`cache-policy/history.json`); a project with at least two sessions follows its own pace, others follow all
   sessions. Older score files are read until the store exists.

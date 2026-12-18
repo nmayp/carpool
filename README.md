@@ -61,7 +61,7 @@ may have cost more.
 The clip uses simulated Claude Code sessions. It shows a successful repair, a stopped queue and two usage reports.
 Select the animation for the 1080p video.
 
-[![Queue three CSV tasks, run pytest after each change and inspect the session report](docs/assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/carpool/7c707c2bff09cd87ee5066b20b193e3446a49aa7/docs/assets/carpool.mp4)
+[![Queue three CSV tasks, run pytest after each change and inspect the session report](docs/assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/carpool/7fffec734cf7c7ff6ee4e5cded323276fbf55dc4/docs/assets/carpool.mp4)
 
 ## How it works
 
@@ -69,7 +69,7 @@ The coding queue sends tasks one at a time and starts a fresh chat every 12 task
 For [independent questions](docs/guides/get-started.md#use-it-from-python),
 Carpool can send a batch in one request, check each answer against its source and retry failed items individually.
 
-![Agents and apps use Carpool to queue code changes or group questions. Model access can use a CLI, provider API or local model.](docs/assets/architecture.svg)
+![Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path](docs/assets/architecture.svg)
 
 ## Results
 

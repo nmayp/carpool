@@ -45,9 +45,23 @@ class Policy:
     disabled_reason: str = ""
     updated_at: str = ""
     version: str = ""  # new on every change; the guard and `report(..., version=)` count only runs under it
+    trial: str = ""  # session plans: levers still on trial ("+"-joined), kept only once certified (carpool plan)
 
     def plan_obj(self) -> Plan:
         return parse_plan(self.plan)
+
+
+def _check_plan(plan: str) -> None:
+    """A replay plan (`grouped:k=8+cache`) or a Claude Code session plan (`session:cache-5m+trim`, carpool plan)."""
+    if plan.startswith("session:"):
+        from .levers import REGISTRY, builtins
+
+        builtins()
+        unknown = [n for n in plan[len("session:"):].split("+") if n and ("session", n) not in REGISTRY]
+        if unknown:
+            raise ValueError(f"unknown session levers {unknown}")
+        return
+    parse_plan(plan)
 
 
 class PolicyStore:
@@ -73,7 +87,7 @@ class PolicyStore:
         return self.all().get(workflow)
 
     def set(self, policy: Policy) -> Policy:
-        parse_plan(policy.plan)  # fail early on a bad plan
+        _check_plan(policy.plan)  # fail early on a bad plan
         if not 0 <= policy.rollout_pct <= 100:
             raise ValueError("rollout_pct must be between 0 and 100")
         pol = self._load()

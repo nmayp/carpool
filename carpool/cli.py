@@ -305,6 +305,45 @@ def cmd_startup(a):
         sys.exit(f"carpool startup: {exc}")
 
 
+def cmd_plan(a):
+    from . import code, plan
+
+    try:
+        if a.status:
+            if a.review:
+                for ev in plan.review():
+                    print(f"{ev['workflow']}: {ev['event']}")
+            st = plan.status()
+            print(json.dumps(st, indent=1) if a.json else plan.render_status(st))
+            return 0
+        prices = None
+        if a.prices:
+            from .pricing import PriceTable
+
+            prices = PriceTable.load(a.prices)
+        logs = a.logs or [code.config_dir() / "projects"]
+        rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices)
+        print(json.dumps(rep, indent=1) if a.json else plan.render(rep))
+        if a.apply:
+            written = plan.apply(rep, holdout=a.holdout)
+            for pol in written:
+                share = f"{pol.rollout_pct:.0f}% of sessions"
+                names = pol.plan[len("session:"):].split("+")
+                print(f"applied {pol.workflow}: {'+'.join(names)} for {share}"
+                      + (f"; on trial: {pol.trial}" if pol.trial else ""))
+                setup = "carpool install" if pol.workflow.endswith(":*") else "carpool code (chat)"
+                for title, how in plan.needs_you(names, setup):
+                    print(f"   {setup} does not turn on {title} by itself: {how if how != '-' else 'not available'}")
+            if not written:
+                print("Nothing applied: plain Claude Code is the plan everywhere.")
+            else:
+                print("`carpool plan --status` shows the realized arms; CARPOOL_KILL_SWITCH=1 or "
+                      "`carpool policy disable <workflow> --store ~/.carpool/plan-policies.json` turns a plan off.")
+        return 0
+    except (OSError, ValueError) as exc:
+        sys.exit(f"carpool plan: {exc}")
+
+
 def cmd_keepalive(a):
     import shlex
 
@@ -957,12 +996,13 @@ def cmd_levers(a):
 
         print(document() if a.markdown else render(), end="" if a.markdown else "\n")
         return 0
-    from . import convo  # noqa: F401 - register the conversation levers
     from .levers import available, load_plugins
 
     load_plugins(a.levers)
     for lv in available():
-        print(f"{lv.kind:12s} {lv.name:14s} {'built-in' if lv.builtin else 'plugin  '}  {lv.help}")
+        shapes = "/".join(lv.shapes) or "-"
+        print(f"{lv.kind:12s} {lv.name:16s} {'built-in' if lv.builtin else 'plugin  '}  {lv.quality:13s} "
+              f"{shapes:28s} {lv.help}")
     print("proxy        tool-context   built-in  keep query-relevant excerpts from native Python file reads")
 
 
@@ -1514,6 +1554,20 @@ def main(argv=None):
     s.add_argument("--claude", default="claude", help="Claude Code command")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_startup)
+
+    s = sub.add_parser("plan", help="replay every lever on your own Claude Code and usage logs, by shape of work, "
+                       "and deliver one plan per project")
+    s.add_argument("logs", nargs="*", type=Path, help="transcripts, usage logs or folders (default: Claude Code's)")
+    s.add_argument("--project", help="only this project (the last folder of its working directory)")
+    s.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
+    s.add_argument("--prices", help="price table JSON for usage logs without costs")
+    s.add_argument("--apply", action="store_true", help="deliver the plan: rollout policies and a per-session holdout")
+    s.add_argument("--holdout", type=float, default=10.0,
+                   help="percent of sessions kept plain once certified, to keep measuring (default 10)")
+    s.add_argument("--status", action="store_true", help="realized cost and quality per arm of an applied plan")
+    s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_plan)
 
     s = sub.add_parser("levers", help="list the levers plans can use, built-in and plugins")
     s.add_argument("--levers", help="plugin modules to load first")

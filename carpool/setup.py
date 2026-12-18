@@ -267,12 +267,26 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
             failed = True
         else:
             print(f"{name}: {'removed carpool' if remove else 'configured carpool'}")
+            if session and remove:
+                from . import plan
+
+                if plan.remove():
+                    print("claude: removed the plan from carpool plan --apply (its realized log is kept)")
             if session and record is not None:
                 added = ", ".join(record["hooks"]) or "none (the plugin has them)"
                 cache = "5-minute cache while recent sessions favour it" if record["cache_managed"] else \
                     "cache left to your own setting"
                 print(f"claude: hooks {added}; {cache}" + ("; shorter startup tool list" if trim else "") +
                       ". Restart Claude Code to use them.")
+                try:  # the plan from your own history: per project for `carpool code`, all projects for this
+                    from . import plan
+
+                    for pol in plan.auto(force=True):
+                        print(f"claude: plan for {pol.workflow.split(':', 1)[1]}: "
+                              f"{pol.plan[len('session:'):].replace('+', ', ')} in {pol.rollout_pct:.0f}% of sessions"
+                              + (f" ({pol.trial} on trial)" if pol.trial else ""))
+                except (OSError, ValueError) as exc:
+                    print(f"claude: no plan from history ({exc})", file=sys.stderr)
                 note = cloud_note()
                 if note:
                     print(note)

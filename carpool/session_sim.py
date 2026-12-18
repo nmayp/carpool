@@ -59,6 +59,7 @@ class Call:
     items: list = field(default_factory=list)
     end_turn: bool = False
     new_segment: bool = False
+    uses: list = field(default_factory=list)  # (tool name, short target) of the tool calls this call made
 
 
 @dataclass
@@ -79,6 +80,7 @@ def load(path: Path) -> Optional[dict]:
     """The calls of one conversation's main thread, or None when the log has fewer than two."""
     sidechain = "subagents" in Path(path).parts  # a subagent's own log is all sidechain
     uses, calls, seen, pending, used = {}, [], {}, [], set()
+    issued, agents, prompts, meta, index = {}, [], [], {}, {}
     compacted = False
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
         try:
@@ -88,33 +90,49 @@ def load(path: Path) -> Optional[dict]:
         if not isinstance(e, dict) or (e.get("isSidechain") and not sidechain):
             continue
         m = e.get("message") if isinstance(e.get("message"), dict) else {}
+        for k in ("entrypoint", "cwd", "sessionId", "agentId"):
+            if isinstance(e.get(k), str) and k not in meta:
+                meta[k] = e[k]
         if e.get("type") == "system" and e.get("subtype") == "compact_boundary":
             compacted = True
         if e.get("type") == "assistant":
             content = m.get("content") if isinstance(m.get("content"), list) else []
-            for b in content:
-                if isinstance(b, dict) and b.get("type") == "tool_use":
-                    uses[b.get("id")] = b
-                    used.add(b.get("name"))
+            tool_uses = [b for b in content if isinstance(b, dict) and b.get("type") == "tool_use"]
+            for b in tool_uses:
+                uses[b.get("id")] = b
+                used.add(b.get("name"))
             ident = m.get("id")
             if ident in seen:
                 call = seen[ident]
                 call.end_turn = m.get("stop_reason") == "end_turn" or call.end_turn
-                continue
-            if not isinstance(m.get("usage"), dict) or m.get("model") == savings.SYNTHETIC or "timestamp" not in e:
-                continue
-            try:
-                u = savings._usage(m["usage"])
-            except ValueError:
-                continue
-            call = Call(t=_time(e["timestamp"]), context=u["inp"] + u["cr"] + u["cw"], out=u["out"],
-                        written_1h=u["cw1h"], written=u["cw"], cr=u["cr"], items=pending,
-                        end_turn=m.get("stop_reason") == "end_turn", new_segment=compacted)
-            seen[ident] = call
-            calls.append(call)
-            pending, compacted = [], False
+            else:
+                if not isinstance(m.get("usage"), dict) or m.get("model") == savings.SYNTHETIC or "timestamp" not in e:
+                    continue
+                try:
+                    u = savings._usage(m["usage"])
+                except ValueError:
+                    continue
+                call = Call(t=_time(e["timestamp"]), context=u["inp"] + u["cr"] + u["cw"], out=u["out"],
+                            written_1h=u["cw1h"], written=u["cw"], cr=u["cr"], items=pending,
+                            end_turn=m.get("stop_reason") == "end_turn", new_segment=compacted)
+                seen[ident], index[ident] = call, len(calls)
+                calls.append(call)
+                pending, compacted = [], False
+            for b in tool_uses:
+                call.uses.append((str(b.get("name")), target(b.get("input"))))
+                issued[b.get("id")] = index[ident]
+        elif e.get("type") == "user" and isinstance(m.get("content"), str):
+            if "timestamp" in e and not e.get("isMeta") and not m["content"].startswith("<"):
+                prompts.append(_time(e["timestamp"]))  # a typed prompt (tags mark commands and their output)
         elif e.get("type") == "user" and isinstance(m.get("content"), list):
+            if not any(isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"]) \
+                    and "timestamp" in e and not e.get("isMeta"):
+                prompts.append(_time(e["timestamp"]))
             result = e.get("toolUseResult")
+            for b in m["content"]:
+                if isinstance(b, dict) and b.get("type") == "tool_result" and isinstance(result, dict) \
+                        and result.get("agentId") and b.get("tool_use_id") in issued:
+                    agents.append((issued[b.get("tool_use_id")], str(result["agentId"])))
             for b in m["content"]:
                 if not (isinstance(b, dict) and b.get("type") == "tool_result"):
                     continue
@@ -147,7 +165,23 @@ def load(path: Path) -> Optional[dict]:
         prev = c.context
     total_1h = sum(c.written_1h for c in calls)
     return {"calls": calls, "base_ttl": "1h" if total_1h * 2 > sum(c.written for c in calls) else "5m",
-            "trimmed_tools_used": bool(used & TRIMMED)}
+            "trimmed_tools_used": bool(used & TRIMMED), "agents": agents, "prompts": prompts, "meta": meta}
+
+
+DATA = (".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".parquet", ".xlsx", ".xls", ".xml", ".sqlite", ".db", ".log")
+
+
+def target(inp) -> str:
+    """A short key for what a tool call worked on (a file, a pattern, the head of a command), kept in memory only."""
+    if not isinstance(inp, dict):
+        return ""
+    for k in ("file_path", "path", "notebook_path", "pattern", "url", "subagent_type"):
+        if isinstance(inp.get(k), str):
+            return inp[k][:200]
+    cmd = inp.get("command")
+    if isinstance(cmd, str):
+        return " ".join(cmd.split()[:6])[:200]
+    return ""
 
 
 def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_pause: float) -> str:

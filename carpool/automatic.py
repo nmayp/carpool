@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from . import code, savings
+from . import code, holdout_arm, savings
 
 CACHE_KEYS = (code.CACHE_5M, "CLAUDE_CODE_PROMPT_CACHE_TTL", "DISABLE_PROMPT_CACHING")
 # Prefer the full tool list when a queued request may need the tools omitted by startup trim.
@@ -176,6 +176,14 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     sid = None if flags & existing else str(uuid.uuid4())
     env = dict(os.environ if env is None else env)
     short = use_short and short_cache(env)
+    arm, levers = holdout_arm.levers(sid, Path.cwd(), env) if sid else ("none", ())
+    if arm == "policy":  # `carpool plan --apply`: this session gets the project's plan
+        short = short_cache(env) if code.CACHE_5M in env else "cache-5m" in levers
+        trim = trim or "trim" in levers
+    elif arm == "control":  # the plan's holdout: plain Claude Code, Carpool's hooks silent
+        short = trim = compact = False
+    if arm != "none":
+        env["CARPOOL_ARM"] = arm
     pin = cache_pin(env, short)
     env["CARPOOL_SESSION"] = "1"  # the plugin's tool-output hook stays out: this session has its own settings
     if short:
@@ -202,6 +210,12 @@ def interactive(claude, extra, meter, *, compact=True, trim=False, show=True, us
         path = code.transcript_path(sid, Path.cwd()) if sid else None
         if path is not None:
             learn(path)
+            try:
+                from . import plan
+
+                plan.record_session(path, sid, Path.cwd(), env)
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
             try:
                 report = savings.report(path)
                 if status:

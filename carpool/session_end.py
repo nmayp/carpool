@@ -1,5 +1,8 @@
 """Claude Code SessionEnd hook added by `carpool install`.
 
+Under `carpool plan --apply` it first logs the session's outcome (cost, tasks, whether its last test run passed) for
+the plan's holdout, and the plan's cache choice wins over the learned pace below.
+
 From the finished conversation's own log it scores whether a 5-minute prompt cache would have cost less than the
 1-hour one (pauses of 5 to 60 minutes count against it). Scores, numbers only, go to the one store that
 `carpool code` also learns into (`automatic.record`), and the last six of all sessions turn
@@ -28,14 +31,21 @@ def _write(path, data):
 
 
 def run(event, env):
-    from carpool import automatic, claude_settings, setup
+    from carpool import automatic, claude_settings, plan, setup
 
     if env.get("CARPOOL_SESSION") or env.get("CARPOOL_CODE") or not isinstance(event, dict):
         return
     log = event.get("transcript_path")
     if not isinstance(log, str) or not log.endswith(".jsonl") or not Path(log).is_file():
         return
+    try:  # a session under `carpool plan --apply`: log its outcome, then guard, drift and certify; re-plan daily
+        plan.record_session(Path(log), event.get("session_id"), event.get("cwd"), env)
+        plan.auto(env)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     record_file = claude_settings.record_path(env)
+    if not record_file.is_file():
+        return
     record = json.loads(record_file.read_text(encoding="utf-8"))
     if not record.get("cache_managed"):
         return
@@ -43,10 +53,11 @@ def run(event, env):
     if score is not None:
         cwd = event.get("cwd")
         automatic.record(score, automatic.project_key(cwd) if isinstance(cwd, str) and cwd else "", env)
-    hist = automatic.history(env=env)
+    planned = plan.install_cache(env)  # the all-projects plan decides when there is one; else the learned pace
+    short = planned if planned is not None else sum(automatic.history(env=env)) >= 0
     settings = Path(record["settings"])
     before = setup.read_config(settings)
-    after, new = claude_settings.set_cache(before, record, sum(hist) >= 0)
+    after, new = claude_settings.set_cache(before, record, short)
     if after != before:
         setup.change_file(settings, before, after, backup=False)
     if new != record:

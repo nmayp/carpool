@@ -4,6 +4,23 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool plan`: one pipeline for every setup. It reads Claude Code transcripts (subagents included) and the usage,
+  proxy and trace logs `carpool audit` reads into one call log (`carpool/calllog.py`), and labels the work by shape:
+  conversation, queue, fan-out, lookup and record pipeline, each with its share of spend. It then replays every lever
+  of one registry on the shapes it applies to and prints one plan per project and one for all projects. Session
+  levers are now registered beside the record and conversation levers, each with its shapes and quality class, and
+  the Claude Code lever table is generated from them. Levers that cannot change answers are decided from the
+  replay. Levers that can change answers go on trial. Plain Claude Code is the fallback.
+- `carpool plan --apply` (also run by `carpool install`, then again at most daily from the session-end hook)
+  writes the plan as rollout policies, with a per-session holdout: 10% of sessions stay plain, or 50% while a
+  trial runs. `carpool code` chats apply the project's plan and `carpool install` applies the all-projects plan.
+  Carpool's hooks stay silent in holdout sessions. Each finished session is logged with counts only: cost, tasks,
+  and whether its last test run passed. A trial lever is kept once the pass-rate difference is certified within
+  2 points (`certify.newcombe_unpaired`). The rollout guard and the drift check turn a plan off when its pass rate
+  drops. A re-plan rewrites a policy only when its levers change, so evidence and guard decisions are kept.
+  `carpool plan --status` shows both arms and the saving with its range. `carpool uninstall` removes the plan.
+- Clearing old tool results (always, or only on a cold cache) is in the lever table as replay-only: Claude Code
+  has no switch for it.
 - `carpool startup`: measures the start-up block every Claude Code call reads again (system prompt, each tool,
   MCP server, agent, skill and plugin) by running `claude -p` once against a local stand-in for the API, so
   nothing is sent or charged. It compares it with what your last 30 days of conversations used and prices each

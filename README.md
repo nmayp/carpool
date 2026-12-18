@@ -150,7 +150,19 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 | [Grouping estimate](results/savings/README.md) | The nominal 90% API range covered 14 of 16 held-out helper chats and 3 of 3 additional main chats. | The main-chat sample is small. A hard first task or dependent follow-ups can inflate the estimate. |
 | [Idle resends](results/savings/r68-keepalive.json) | Part of the cache survived one 70-minute break. The registered check failed. | Resends cost money and there was no control session. |
 
-Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md). `carpool startup` shows what every call of yours reads at start-up and switches off what your history never uses; `carpool session simulate` replays your own conversations under each lever, offline.
+Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md).
+
+### One plan from your own history
+
+`carpool plan` reads every source of calls you have: Claude Code transcripts with their subagents, and usage, proxy or trace logs. It labels the work by shape (conversation, queue, fan-out, lookup, record pipeline) and shows each shape's share of your spend. Then it replays every lever that applies to each shape on your own calls, offline and free, and prints one plan per project:
+
+- levers that cannot change answers are turned on when the replay shows a saving;
+- levers that can change answers go on trial;
+- plain Claude Code stays the fallback.
+
+`carpool plan --apply` (also run by `carpool install`) delivers the plan. `carpool code` sessions get the project's plan, and `carpool install` sessions get the all-projects plan. A random 10% of sessions (50% while a trial runs) stay plain, so the saving and the check pass rate are measured, not assumed. A trial lever is kept only after the pass rate of sessions that ran tests is certified within 2 points of plain. With a 2-point margin that takes about 135 such sessions per arm. The rollout guard and drift check turn a plan off when its pass rate drops. `carpool plan --status` shows both arms. `carpool startup` and `carpool session simulate` show the start-up block and the per-lever replay in more detail.
+
+On this repository's own cloud session (one long chat and 15 subagents, $87 at list price): 72% conversation, 28% fan-out, 0.2% lookup. The plan was startup trim only, at 1.9% replayed. The 5-minute cache cost 8.5% more, because the chat's pauses outlast five minutes. Merging the subagents into one helper cost more too, because each task then carried all the earlier ones.
 
 These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](docs/BOARD.md)
 

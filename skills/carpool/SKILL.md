@@ -123,11 +123,15 @@ When asked to set up Carpool, do all of it yourself:
 3. If it prints a `cloud session` line, this container's settings will not last. Propose that setup-script line for the
    environment with your environment tool, if you have one. The user approves it in a prompt; never change an
    environment any other way. If the line says the copy is local, tell the user it has to be pushed or published first.
-4. Run `carpool startup` and show the user its summary: what every model call reads at start-up and what their
+4. `carpool install` also prints the plan from the user's history (`carpool plan`): the shapes of their work, every
+   lever replayed on it, what was turned on and what is on trial. Show the user that summary. `carpool plan --status`
+   later shows what the plan saved and whether sessions with tests passed as often as the plain holdout.
+5. Run `carpool startup` and show the user its summary: what every model call reads at start-up and what their
    history never uses. Run `carpool startup --apply` only if the user agrees; it switches those parts off.
-5. Tell the user to start a new session: the hooks, the cache setting and the tool list apply from there.
+6. Tell the user to start a new session: the hooks, the cache setting and the tool list apply from there.
 
-`carpool uninstall` takes back exactly what `carpool install` added; `carpool startup --restore` what `--apply` added.
+`carpool uninstall` takes back exactly what `carpool install` added, the plan included; `carpool startup --restore`
+what `--apply` added. `CARPOOL_KILL_SWITCH=1` runs every session as plain Claude Code.
 
 ## When not to carpool
 

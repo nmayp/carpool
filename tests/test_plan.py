@@ -1,0 +1,328 @@
+"""One pipeline for every setup: CallLog shapes, the lever registry, the plan, its delivery and its quality loop."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from carpool import automatic, calllog, certify, code, holdout_arm, levers, plan, rollout
+from carpool.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Log:
+    """A Claude Code transcript built call by call: each call reads the previous context from the cache."""
+
+    def __init__(self, session="s1", cwd="/work/alpha", entry="cli", agent=None, ttl="5m"):
+        self.lines, self.prev, self.n, self.t = [], 0, 0, 0.0
+        self.base = {"sessionId": session, "cwd": cwd, "entrypoint": entry}
+        if agent:
+            self.base.update(agentId=agent, isSidechain=True)
+        self.ttl = ttl
+
+    def stamp(self):
+        return f"2026-01-01T{10 + int(self.t // 3600):02}:{int(self.t // 60) % 60:02}:{int(self.t % 60):02}Z"
+
+    def prompt(self, text="do it", gap=0.0):
+        self.t += gap
+        self.lines.append({**self.base, "type": "user", "timestamp": self.stamp(), "message": {"content": text}})
+
+    def call(self, context, *, gap=30.0, uses=(), results=(), end=False, out=100):
+        self.t += gap
+        self.n += 1
+        read = min(self.prev, context)
+        w = context - read
+        usage = {"input_tokens": 0, "output_tokens": out, "cache_read_input_tokens": read,
+                 "cache_creation_input_tokens": w,
+                 "cache_creation": {"ephemeral_1h_input_tokens": w if self.ttl == "1h" else 0,
+                                    "ephemeral_5m_input_tokens": w if self.ttl == "5m" else 0}}
+        content = [{"type": "tool_use", "id": f"{self.base['sessionId']}-{self.n}-{i}", "name": name, "input": inp}
+                   for i, (name, inp) in enumerate(uses)]
+        self.lines.append({**self.base, "type": "assistant", "timestamp": self.stamp(),
+                           "message": {"id": f"{self.base['sessionId']}-m{self.n}", "model": "claude-opus-5-5",
+                                       "usage": usage, "stop_reason": "end_turn" if end else "tool_use",
+                                       "content": content}})
+        for i, extra in enumerate(results):
+            block = {"type": "tool_result", "tool_use_id": f"{self.base['sessionId']}-{self.n}-{i}", "content": "ok",
+                     **({"is_error": True} if extra == "fail" else {})}
+            self.lines.append({**self.base, "type": "user", "timestamp": self.stamp(),
+                               "toolUseResult": extra if isinstance(extra, dict) else {"stdout": "ok"},
+                               "message": {"content": [block]}})
+        self.prev = context
+
+    def write(self, path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(json.dumps(l) for l in self.lines))
+        return path
+
+
+def fanout_session(root: Path, session="s1"):
+    main = Log(session)
+    main.prompt()
+    agents = [f"a{i}" for i in range(4)]
+    main.call(20000, uses=[("Agent", {"subagent_type": "general-purpose", "prompt": "x"})] * 4,
+              results=[{"agentId": a} for a in agents])
+    main.call(24000, end=True)
+    folder = root / "proj" / session
+    main.write(root / "proj" / f"{session}.jsonl")
+    for k, a in enumerate(agents):
+        sub = Log(session, agent=a)
+        for i in range(4):
+            sub.call(15000 + 2000 * i, gap=5 + k)
+        sub.write(folder / "subagents" / f"agent-{a}.jsonl")
+    return root
+
+
+# ------------------------------------------------------------------------------------------------ phase 1
+def test_shapes_fan_out_loops_lookups_and_queues(tmp_path):
+    fanout_session(tmp_path)
+    loop = Log("s2", cwd="/work/beta")
+    loop.prompt()
+    for i in range(6):
+        loop.call(20000 + 1000 * i, uses=[("Bash", {"command": f"python3 run.py case{i}"})], results=[None])
+    loop.call(26500)  # reads the loop's last result
+    loop.call(28000, uses=[("Bash", {"command": "jq .total data/orders.json"})], results=[None])
+    loop.call(29000, end=True)
+    loop.write(tmp_path / "beta" / "s2.jsonl")
+    queued = Log("s3", cwd="/work/beta", entry="sdk-cli")
+    queued.prompt()
+    queued.call(20000)
+    queued.call(21000, end=True)
+    queued.write(tmp_path / "beta" / "s3.jsonl")
+
+    log = calllog.load([tmp_path])
+    by = {c.key: c for c in log.conversations}
+    assert set(by["agent-a0"].shapes) == {"fan-out"} and by["agent-a0"].project == "alpha"
+    assert by["s1"].shapes == ["conversation", "conversation"]
+    assert by["s2"].shapes[:7] == ["fan-out"] * 7 and by["s2"].shapes[7:] == ["lookup", "lookup"]
+    assert set(by["s3"].shapes) == {"queue"}
+    rep = calllog.shapes(log)
+    assert {r["shape"] for r in rep["shapes"]} == {"conversation", "fan-out", "lookup", "queue"}
+    assert sum(r["share"] for r in rep["shapes"]) == pytest.approx(1, abs=1e-3)
+    assert "fan-out" in calllog.render_shapes(rep)
+
+
+def test_usage_logs_are_a_source_too(tmp_path):
+    rows = [{"workflow": "invoices", "model": "m", "input_tokens": 500, "output_tokens": 20, "cost_usd": 0.01,
+             "item_id": f"i{i}", "ts": 1000 + i} for i in range(5)]
+    rows += [{"workflow": "chat", "model": "m", "input_tokens": 100 * (i + 1), "output_tokens": 20, "cost_usd": 0.02,
+              "trace_id": "t1", "ts": 2000 + 60 * i} for i in range(3)]
+    path = tmp_path / "usage.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows))
+    log = calllog.load([path])
+    assert len(log.records) == 8 and not log.conversations
+    shapes = dict(zip((c.workflow for c in log.records), log.record_shapes))
+    assert shapes == {"invoices": "records", "chat": "conversation"}
+    rep = calllog.shapes(log)
+    assert {r["shape"]: r["usd_list"] for r in rep["shapes"]} == {"conversation": 0.06, "records": 0.05}
+
+
+# ------------------------------------------------------------------------------------------------ phase 2
+def test_one_registry_for_every_kind_and_the_table_comes_from_it():
+    kinds = {lv.kind for lv in levers.available()}
+    assert kinds == {"records", "conversation", "session"}
+    for lv in levers.available():
+        assert lv.quality in levers.QUALITY and lv.shapes and set(lv.shapes) <= set(calllog.SHAPES)
+    from carpool import claude_levers
+
+    assert [r[0] for r in claude_levers.LEVERS] == [lv.title for lv in plan.session_levers()]
+    with pytest.raises(ValueError):
+        levers.lever("x", kind="nope")
+
+
+def test_merge_pays_the_startup_block_once(tmp_path):
+    a, b = Log("m1", agent="x"), Log("m1", agent="y")
+    for log in (a, b):
+        log.call(20000)
+        log.call(22000)
+    convs = [plan.session_sim.load(a.write(tmp_path / "subagents" / "a.jsonl")),
+             plan.session_sim.load(b.write(tmp_path / "subagents" / "b.jsonl"))]
+    merged = plan.merge(convs)
+    assert [c.context for c in merged["calls"]] == [20000, 22000, 22100, 24100]
+
+
+def test_plan_keeps_what_the_replay_supports_and_falls_back_to_direct(tmp_path):
+    busy = Log("s1", ttl="1h")  # quick turns at a 1-hour cache: 5-minute writes save
+    busy.prompt()
+    for i in range(8):
+        busy.call(30000 + 2000 * i, gap=40, end=True)
+    busy.write(tmp_path / "p" / "s1.jsonl")
+    rep = plan.report([tmp_path])
+    d = rep["projects"]["alpha"]
+    rows = {r["lever"]: r for r in d["rows"]}
+    assert set(rows) == {lv.name for lv in plan.session_levers()}
+    assert rows["cache-5m"]["state"] == "on" and rows["cache-5m"]["saving_of_applied"] > 0.2
+    assert rows["trim"]["state"] == "on"
+    assert rows["clear"]["state"].startswith(("off", "not deliverable"))
+    assert d["plan"]["on"] == ["cache-5m", "trim"] and d["plan"]["replayed_saving"] > 0.2
+    assert "plan: cache-5m + trim" in plan.render(rep)
+
+    slow = Log("s2", cwd="/work/slow", ttl="1h")  # 30-minute pauses: 5-minute writes cost more
+    slow.prompt()
+    for i in range(4):
+        slow.call(30000 + 100 * i, gap=1800, end=True)
+    slow.write(tmp_path / "q" / "s2.jsonl")
+    d = plan.report([tmp_path], project="slow")["projects"]["slow"]
+    assert "cache-5m" not in d["plan"]["on"]
+
+
+# ------------------------------------------------------------------------------------------------ phase 3
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    env = {"CARPOOL_HOME": str(tmp_path / "carpool"), "HOME": str(tmp_path), "PATH": os.environ.get("PATH", "")}
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    for k in ("CARPOOL_ARM", "CARPOOL_KILL_SWITCH", code.CACHE_5M, "CARPOOL_SESSION", "CARPOOL_CODE"):
+        monkeypatch.delenv(k, raising=False)
+    return env
+
+
+def decided(on, trial=(), project="alpha"):
+    return {"projects": {project: {"plan": {"on": list(on), "trial": list(trial), "replayed_saving": 0.2}}},
+            "all_projects": None}
+
+
+def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, monkeypatch):
+    written = plan.apply(decided(["cache-5m", "trim"]), home)
+    assert [p.workflow for p in written] == ["claude-code:alpha"] and written[0].rollout_pct == 90.0
+    with pytest.raises(ValueError):
+        rollout.PolicyStore(str(holdout_arm.store_path(home))).set(rollout.Policy("x", "session:nope"))
+    arms = [holdout_arm.arm(f"sid{i}", "/work/alpha", home) for i in range(200)]
+    assert 160 < arms.count("policy") < 196 and set(arms) == {"policy", "control"}
+    assert holdout_arm.arm("sid", "/work/other", home) == "none"
+    assert holdout_arm.arm("sid", "/work/alpha", {**home, "CARPOOL_KILL_SWITCH": "1"}) == "control"
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "alpha").mkdir()
+    monkeypatch.chdir(tmp_path / "alpha")
+    seen = {}
+    for i in range(40):
+        monkeypatch.setattr(automatic.uuid, "uuid4", lambda i=i: f"00000000-0000-0000-0000-{i:012}")
+        args, env, sid = automatic.launch([], None, compact=True, env=home)
+        seen.setdefault(env["CARPOOL_ARM"], (args, env))
+    args, env = seen["policy"]
+    settings = [json.loads(args[i + 1]) for i, a in enumerate(args) if a == "--settings"]
+    assert env[code.CACHE_5M] == "1" and any("permissions" in s or "disallowedTools" in json.dumps(s)
+                                             or "env" in s for s in settings)
+    assert "hooks" in json.dumps(settings)
+    args, env = seen["control"]
+    settings = json.dumps([json.loads(args[i + 1]) for i, a in enumerate(args) if a == "--settings"])
+    assert code.CACHE_5M not in env and '"FORCE_PROMPT_CACHING_5M": "0"' in settings.replace('":"', '": "')
+    assert "hooks" not in settings
+
+    st = plan.apply(decided([]), home)
+    assert st == [] and rollout.PolicyStore(str(holdout_arm.store_path(home))).get("claude-code:alpha").enabled is False
+
+
+def test_hooks_stay_silent_in_the_control_arm(home):
+    event = {"session_id": "abc", "cwd": "/work/alpha", "prompt": "Summarize each of these 12 files:\n" +
+             "\n".join(f"- f{i}.py" for i in range(12)), "hook_event_name": "UserPromptSubmit"}
+    run = lambda env: subprocess.run([sys.executable, str(ROOT / "hooks/prompt_hint.py")], input=json.dumps(event),
+                                     capture_output=True, text=True, env={**home, **env}).stdout
+    assert "carpool" in run({})
+    assert run({"CARPOOL_ARM": "control"}) == ""
+    plan.apply(decided(["trim"], trial=["fanout"]), home)  # a 50% trial: some sessions are control
+    for sid in (f"x{i}" for i in range(20)):
+        if holdout_arm.arm(sid, "/work/alpha", home) == "control":
+            event["session_id"] = sid
+            assert run({}) == ""
+            break
+    else:
+        pytest.fail("no control session in 20")
+    from carpool import tool_output
+
+    assert tool_output.plugin_meter({"session_id": event["session_id"], "cwd": "/work/alpha"}, home) is False
+
+
+# ------------------------------------------------------------------------------------------------ phase 4
+def session_log(tmp_path, sid, passed, cwd="/work/alpha"):
+    log = Log(sid, cwd=cwd)
+    log.prompt()
+    log.call(20000, uses=[("Bash", {"command": "python -m pytest -q"})], results=[None if passed else "fail"])
+    log.call(21000, end=True)
+    return log.write(tmp_path / "logs" / f"{sid}.jsonl")
+
+
+def test_outcomes_certify_a_trial_and_the_guard_withdraws_a_bad_plan(home, tmp_path):
+    assert plan.last_check(session_log(tmp_path, "z0", False)) is False
+    assert plan.last_check(session_log(tmp_path, "z1", True)) is True
+    plan.apply(decided(["trim"], trial=["fanout"]), home)
+    store = plan.store(home)
+    assert store.get("claude-code:alpha").trial == "fanout" and store.get("claude-code:alpha").rollout_pct == 50
+    n = 0
+    while store.get("claude-code:alpha").trial and n < 400:  # a 2% margin needs ~135 sessions with tests per arm
+        plan.record_session(session_log(tmp_path, f"ok{n}", True), f"ok{n}", "/work/alpha", home)
+        n += 1
+    pol = store.get("claude-code:alpha")
+    assert pol.enabled and pol.trial == "" and pol.rollout_pct == 90 and "certified" in pol.source
+    assert 200 < n < 400
+    st = plan.status(home)["workflows"]["claude-code:alpha"]
+    assert st["arms"]["policy"]["sessions"] + st["arms"]["control"]["sessions"] == 0  # a new version starts clean
+    for i in range(80):  # the plan arm now fails its tests: the guard switches the plan off
+        sid = f"bad{i}"
+        arm = holdout_arm.arm(sid, "/work/alpha", home)
+        plan.record_session(session_log(tmp_path, sid, arm != "policy"), sid, "/work/alpha", home)
+        if not store.get("claude-code:alpha").enabled:
+            break
+    pol = store.get("claude-code:alpha")
+    assert not pol.enabled and "check pass rate" in pol.disabled_reason
+    assert holdout_arm.arm("any", "/work/alpha", home) == "none"
+    assert "off (" in plan.render_status(plan.status(home))  # the guard or drift, whichever sees it first
+
+
+def test_unpaired_bounds():
+    lo, hi = certify.newcombe_unpaired(45, 50, 45, 50)
+    assert lo < 0 < hi and lo == pytest.approx(-hi, abs=1e-9)
+    assert certify.newcombe_unpaired(50, 50, 25, 50)[0] > 0.3
+    with pytest.raises(ValueError):
+        certify.newcombe_unpaired(3, 2, 1, 1)
+
+
+def test_cli_plan_apply_and_status(home, tmp_path, capsys):
+    fanout_session(tmp_path / "cc")
+    assert main(["plan", str(tmp_path / "cc"), "--json"]) == 0
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["format"] == "carpool-plan/1" and "alpha" in rep["projects"]
+    assert main(["plan", str(tmp_path / "cc"), "--apply"]) == 0
+    out = capsys.readouterr().out
+    assert "applied claude-code:alpha" in out or "Nothing applied" in out
+    assert main(["plan", "--status", "--review"]) == 0
+    capsys.readouterr()
+
+
+def test_replanning_keeps_evidence_and_uninstall_takes_the_plan_away(home, tmp_path):
+    logs = tmp_path / "claude" / "projects"
+    busy = Log("s1", ttl="1h")
+    busy.prompt()
+    for i in range(8):
+        busy.call(30000 + 2000 * i, gap=40, end=True)
+    busy.write(logs / "p" / "s1.jsonl")
+    assert plan.auto(home, logs=[logs]) == []  # nothing applied yet: the hook does not start a plan on its own
+    first = plan.auto(home, force=True, logs=[logs])
+    assert {p.workflow for p in first} == {"claude-code:alpha", "claude-code:*"}
+    version = plan.store(home).get("claude-code:alpha").version
+    assert plan.auto(home, logs=[logs]) == []  # within a day: no re-plan
+    assert plan.auto(home, force=True, logs=[logs]) == []  # same levers: policies and their evidence untouched
+    assert plan.store(home).get("claude-code:alpha").version == version
+    plan.store(home).disable("claude-code:alpha", "guard: test")
+    plan.auto(home, force=True, logs=[logs])
+    assert not plan.store(home).get("claude-code:alpha").enabled  # a guard decision is not undone by a re-plan
+    assert set(plan.remove(home)) == {"plan-policies.json", "plan-salt", "plan-replanned"}
+    assert holdout_arm.arm("x", "/work/alpha", home) == "none"
+
+
+def test_session_end_logs_the_outcome_under_a_plan(home, tmp_path):
+    from carpool import session_end
+
+    plan.apply(decided(["trim"]), home)
+    sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
+    log = session_log(tmp_path, sid, True)
+    session_end.run({"transcript_path": str(log), "session_id": sid, "cwd": "/work/alpha"}, home)
+    rows = [json.loads(l) for l in plan.log_path(home).read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["arm"] == "policy" and rows[0]["checks_passed"] == 1
+    assert set(rows[0]) >= {"cost_usd", "tasks", "checked"} and sid not in json.dumps(rows[0])

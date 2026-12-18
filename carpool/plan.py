@@ -1,0 +1,726 @@
+"""One plan for every setup: replay every lever on your own calls, decide, deliver, and keep checking.
+
+    carpool plan                         # the shapes of your work, every lever replayed on it, one plan per project
+    carpool plan LOGS... --json          # Claude Code transcripts, usage/proxy logs or trace exports
+    carpool plan --apply                 # deliver the plan (rollout policies + a per-session holdout)
+    carpool plan status                  # realized cost and quality per arm; certify, guard and drift
+
+Pipeline: any source -> CallLog (carpool/calllog.py) -> shapes -> levers (one registry, carpool/levers.py) ->
+decision -> delivery -> meter and guard. Every setup is only a source of calls and a way to deliver:
+
+* Cost-only levers are decided from the offline replay of your own conversations (carpool/session_sim.py).
+* Levers that can change answers ("needs-certify") go on trial: with `--apply` they run in a randomized half of your
+  sessions and are kept only once the realized check pass rate is certified non-inferior to plain Claude Code
+  (`certify.newcombe_unpaired`). The rollout guard and `drift` switch the plan off when quality drops.
+* Plain Claude Code (`direct`) is always the fallback: a project whose replay saves nothing gets no plan.
+
+The session levers are registered here, in the same registry as the record and conversation levers. The lever table
+(`carpool levers --claude`, docs/reference/CLAUDE-CODE-LEVERS.md) is generated from these registrations.
+"""
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import time
+import uuid
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+from . import calllog, holdout_arm, session_sim
+from .levers import REGISTRY, lever
+from .session_sim import USD_PER_UNIT, Policy, simulate
+
+SETUPS = ("carpool code TASKS", "carpool code (chat)", "carpool install", "plugin")
+MIN_SAVING = 0.005          # a cost-only lever must save at least this share of the spend it applies to
+MARGIN = 0.02               # a trial lever may lose at most this much check pass rate, certified
+MIN_ARM_SESSIONS = 10
+CHUNK = 12                  # tasks per chat, as `carpool code`
+DEFAULT_HOLDOUT = 10.0      # percent of sessions kept plain after a plan is certified, so the meter stays honest
+TRIAL_SHARE = 50.0
+LOG_NAME = "plan-realized.jsonl"
+TEST_CMD = re.compile(r"\b(pytest|py\.test|tox|nox|jest|vitest|mocha|rspec|phpunit|ctest|"
+                      r"(npm|pnpm|yarn|bun) (run )?test|cargo (nextest|test)|go test|mvn( -\S+)* (test|verify)|"
+                      r"gradlew? test|dotnet test|make (test|check)|python3? -m (pytest|unittest))\b")
+
+
+@dataclass
+class PlanContext:
+    trim_tokens: int = session_sim.TRIM_TOKENS
+    startup_tokens: Optional[int] = None   # what `carpool startup --apply` removes, when it has run
+    trim_used: bool = False                # some conversation of the project used a trimmed tool
+
+
+@dataclass
+class Delivery:
+    """What a launcher applies for one session; session levers' deploy functions fill it in."""
+    setup: str
+    cache_5m: Optional[bool] = None
+    trim: Optional[bool] = None
+    keepalive: bool = False
+    notes: list = field(default_factory=list)
+
+
+# ------------------------------------------------------------------------------------------------ replays
+def _dominant(c: calllog.Conversation) -> str:
+    return Counter(c.shapes).most_common(1)[0][0] if c.shapes else "conversation"
+
+
+def _applies(lv, convs):
+    return [c for c in convs if _dominant(c) in lv.shapes]
+
+
+def _policy_replay(**kw):
+    def replay(convs, ctx):
+        res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0}
+        for c in convs:
+            if kw.get("trim") == "startup" and not ctx.startup_tokens:
+                return None
+            args = dict(kw)
+            if args.get("trim") == "startup":
+                args["trim"] = ctx.startup_tokens
+            elif args.get("trim") == "default":
+                args["trim"] = ctx.trim_tokens
+            base = simulate(c.conv, Policy("client default"))["units"]
+            after = simulate(c.conv, Policy("lever", **args))["units"]
+            res["before"] += base
+            res["after"] += after
+            res["n"] += 1
+            res["worse"] += after > base * 1.001
+        return res
+    return replay
+
+
+def _best_of(policies):
+    """The best rule of a family, chosen on the same conversations (an optimistic pick: said in the report)."""
+    def replay(convs, ctx):
+        best = None
+        for name, pol in policies:
+            res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0, "rule": name}
+            for c in convs:
+                base = simulate(c.conv, Policy("client default"))["units"]
+                after = simulate(c.conv, pol)["units"]
+                res["before"] += base
+                res["after"] += after
+                res["n"] += 1
+                res["worse"] += after > base * 1.001
+            if best is None or res["after"] < best["after"]:
+                best = res
+        return best
+    return replay
+
+
+def merge(convs: list) -> dict:
+    """One sequential conversation doing the work of several: the start-up block is paid once and every task runs
+    on top of everything before it (nothing is dropped between tasks, so this overstates the context a helper that
+    summarizes would carry). Calls keep their own gaps; tasks follow each other at once."""
+    out, acc, t = [], 0, None
+    first = convs[0]["calls"][0]
+    base = first.context
+    for conv in convs:
+        calls = conv["calls"]
+        start = calls[0].context
+        t0 = calls[0].t
+        t = (t + 1.0) if t is not None else t0
+        offset = t - t0
+        for c in calls:
+            ctx_tokens = base + acc + max(c.context - start, 0)
+            out.append(session_sim.Call(t=c.t + offset, context=ctx_tokens, out=c.out, written_1h=0,
+                                        written=ctx_tokens, cr=first.cr if not out else 0, end_turn=c.end_turn))
+        t = calls[-1].t + offset
+        acc += max(calls[-1].context - start, 0) + calls[-1].out
+    return {"calls": out, "base_ttl": convs[0]["base_ttl"], "trimmed_tools_used": False}
+
+
+def _merge_replay(groups):
+    def replay(convs, ctx):
+        res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0, "groups": 0, "max_context": 0}
+        for group in groups(convs):
+            if len(group) < 2:
+                continue
+            before = sum(simulate(c.conv, Policy("client default"))["units"] for c in group)
+            merged = merge([c.conv for c in group])
+            after = simulate(merged, Policy("client default"))["units"]
+            res["before"] += before
+            res["after"] += after
+            res["n"] += len(group)
+            res["groups"] += 1
+            res["worse"] += after > before * 1.001
+            res["max_context"] = max(res["max_context"], max(c.context for c in merged["calls"]))
+        return res if res["groups"] else None
+    return replay
+
+
+def _fanout_groups(convs):
+    """Subagent conversations launched together (within the fan-out window) in the same session."""
+    subs = sorted((c for c in convs if c.source == "subagent" and _dominant(c) == "fan-out"),
+                  key=lambda c: (c.session, c.calls[0].t))
+    groups, cur = [], []
+    for c in subs:
+        if cur and (c.session != cur[-1].session or c.calls[0].t - cur[-1].calls[0].t > calllog.FANOUT_WINDOW):
+            groups.append(cur)
+            cur = []
+        cur.append(c)
+    return groups + ([cur] if cur else [])
+
+
+def _queue_groups(convs):
+    """Queued single-task conversations of one project, in order, CHUNK to a chat."""
+    q = sorted((c for c in convs if c.source == "claude-code" and _dominant(c) == "queue"
+                and len(c.conv.get("prompts", [])) <= 1), key=lambda c: c.calls[0].t)
+    return [q[i:i + CHUNK] for i in range(0, len(q), CHUNK)]
+
+
+# ------------------------------------------------------------------------------------------------ levers
+ALL = ("conversation", "queue", "fan-out")
+CLEAR = [(f"clear >{t // 1000}k, min {m // 1000}k", Policy("clear", clear=(t, 3, m, False)))
+         for t in (60_000, 100_000, 150_000) for m in (20_000, 50_000)]
+CLEAR_COLD = [(f"clear on a cold cache >{t // 1000}k", Policy("clear", clear=(t, 3, 1, True)))
+              for t in (30_000, 60_000)]
+
+
+def _session(name, title, help, *, shapes, quality, states, evidence, replay=None):  # noqa: A002
+    def deploy(d: Delivery, arg: str = "") -> None:
+        d.notes.append(title)
+    return lever(name, kind="session", help=help, builtin=True, shapes=shapes, quality=quality, replay=replay,
+                 states=states, evidence=evidence, title=title)(deploy)
+
+
+def _register() -> None:
+    if ("session", "cache-5m") in REGISTRY:
+        return
+
+    def set_cache(d, arg=""):
+        d.cache_5m = True
+
+    def set_trim(d, arg=""):
+        d.trim = True
+
+    def set_keep(d, arg=""):
+        d.keepalive = True
+
+    lever("cache-5m", kind="session", builtin=True, shapes=ALL, quality="cost-only",
+          help="1.25x instead of 2x input price per cache write; pauses over 5 minutes rewrite",
+          replay=_policy_replay(ttl="5m"), title="5-minute cache writes",
+          states=("on", "plan, else learned pace", "plan, else learned pace", "-"),
+          evidence="repriced only: R59 21-26% one-task chats; R63 18.6% four-task chats, 5-7% per later task"
+          )(set_cache)
+    lever("trim", kind="session", builtin=True, shapes=ALL, quality="cost-only",
+          help="4 rarely used tools left out, skill descriptions cut to 150 characters",
+          replay=_policy_replay(trim="default"), title="startup trim",
+          states=("on, off when a task names a removed tool", "opt-in --trim, or plan", "opt-in --trim", "-"),
+          evidence="R62 19.8% (90% range 9.4-32.5%) per resolved issue, with a short-reply request that does not ship"
+          )(set_trim)
+    _session("group-output", "tool-output grouping and syntax check",
+             "groups repeated pytest/cargo/grep lines; parses edited .py/.json", shapes=ALL, quality="cost-only",
+             states=("on", "on", "on", "on"), evidence="no dollar estimate yet", replay=_policy_replay(group=True))
+    _session("startup-audit", "start-up audit",
+             "switches off MCP servers, tools, agents, skills and plugins your history never uses", shapes=ALL,
+             quality="cost-only", states=("opt-in carpool startup --apply",) * 4,
+             evidence="measured in one cloud container: 22.7k to 16.4k tokens per call; replayed 2.3% of one long "
+                      "session, 5.0% of subagents", replay=_policy_replay(trim="startup"))
+    _session("queue", "same-chat queue", "later tasks reuse what earlier ones read instead of a new chat each",
+             shapes=("queue",), quality="needs-certify", states=("on, 12 tasks per chat", "-", "-", "-"),
+             evidence="savings meter v4: range held in 14 of 16 held-out chats", replay=_merge_replay(_queue_groups))
+    _session("checked", "checked redo and cheaper first try",
+             "--check reruns your check; --cheap/--first-model try cheaper first", shapes=("queue",),
+             quality="needs-certify", states=("opt-in", "-", "-", "-"), evidence="none")
+    lever("keepalive", kind="session", builtin=True, shapes=("conversation",), quality="cost-only",
+          help="a no-output request every 55 minutes keeps the 1-hour cache through a break",
+          replay=_policy_replay(ttl="1h", keepalive=True), title="idle keep-warm resends",
+          states=("-", "opt-in --keepalive", "-", "-"),
+          evidence="R68 registered check failed; about $0.10 kept, estimated")(set_keep)
+    _session("thinking", "old thinking left out after a cold cache",
+             "after a break past the cache, old thinking is not rewritten", shapes=("conversation",),
+             quality="cost-only", states=("-", "opt-in --keepalive or --no-resends", "-", "-"),
+             evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
+    _session("clear-cold", "clear old tool results on a cold cache",
+             "once the cache has expired anyway, old tool results are dropped before the rewrite",
+             shapes=("conversation",), quality="needs-certify", states=("-",) * 4,
+             evidence="replay only; Claude Code has no switch for it and the proxy does not serve Claude Code",
+             replay=_best_of(CLEAR_COLD))
+    _session("clear", "clear old tool results always",
+             "old tool results are dropped once the context passes a size; breaks the cache from there",
+             shapes=("conversation",), quality="needs-certify", states=("-",) * 4,
+             evidence="replay only; costs more than it saves on the logs replayed so far",
+             replay=_best_of(CLEAR))
+    _session("fanout", "grouping and fan-out hints",
+             "prompt and subagent hooks suggest one grouped pass over many small tasks", shapes=("fan-out",),
+             quality="needs-certify", states=("silent (tasks already split)", "with install or plugin", "on", "on"),
+             evidence="plugin alone: -0.3% (CI +-14%) on 12 SWE-bench issues; replayed here as one sequential helper",
+             replay=_merge_replay(_fanout_groups))
+    _session("mcp", "MCP grouping, verify and exact lookup",
+             "one verified request for many items; lookups without a model call", shapes=("lookup", "records"),
+             quality="needs-certify", states=("-", "with install", "on", "-"),
+             evidence="explicit fan-out: about -80% vs lean calls (ops24, SQuAD48)")
+    _session("helper", "skill and /carpool:helper",
+             "when to group, verify, and hand small tasks to one low-effort helper", shapes=("fan-out",),
+             quality="needs-certify", states=("-", "with install or plugin", "on", "on"),
+             evidence="helper -54.7% vs one subagent per issue, but +50.2% vs doing the work yourself")
+
+
+_register()
+
+
+def session_levers() -> list:
+    return [lv for (k, _), lv in REGISTRY.items() if k == "session"]
+
+
+def deliver(names, setup: str) -> Delivery:
+    """The Delivery for a plan's lever names (unknown names are ignored: a plan written by a newer version)."""
+    d = Delivery(setup)
+    for n in names:
+        lv = REGISTRY.get(("session", n))
+        if lv is not None:
+            lv.fn(d, "")
+    return d
+
+
+# ------------------------------------------------------------------------------------------------ decide
+def _startup_tokens(env=None) -> Optional[int]:
+    from . import startup_audit
+
+    try:
+        rec = json.loads(startup_audit.record_path(env).read_text(encoding="utf-8"))
+    except (OSError, ValueError, AttributeError):
+        return None
+    changes = rec.get("changes", []) if isinstance(rec, dict) else []
+    tokens = sum(c.get("tokens_removed", 0) for c in changes if isinstance(c, dict))
+    return int(tokens) if tokens > 0 else None
+
+
+def _deliverable(lv) -> bool:
+    return any(s != "-" for s in lv.states)
+
+
+def _row(lv, convs, ctx, spend_units) -> dict:
+    applied = _applies(lv, convs) if lv.shapes else []
+    res = lv.replay(applied, ctx) if (lv.replay and applied) else None
+    row = {"lever": lv.name, "title": lv.title, "shapes": list(lv.shapes), "quality": lv.quality,
+           "conversations": len(applied), "evidence": lv.evidence}
+    if res is None:
+        row["state"] = ("run carpool startup first" if lv.name == "startup-audit" and applied
+                        else "no offline replay" if applied else "no matching work")
+        row["applies_usd"] = round(sum(sum(calllog.call_units(k) for k in c.calls) for c in applied) * USD_PER_UNIT, 4)
+        return row
+    saving = res["before"] - res["after"]
+    row.update(applies_usd=round(res["before"] * USD_PER_UNIT, 4), saving_usd=round(saving * USD_PER_UNIT, 4),
+               saving_of_applied=round(saving / res["before"], 4) if res["before"] else 0.0,
+               saving_of_total=round(saving / spend_units, 4) if spend_units else 0.0, worse=res["worse"])
+    for k in ("rule", "groups", "max_context"):
+        if k in res:
+            row[k] = res[k]
+    if lv.name == "trim" and ctx.trim_used:
+        row["state"] = "off: this work used a removed tool"
+    elif row["saving_of_applied"] < MIN_SAVING:
+        row["state"] = "off: saves nothing here"
+    elif not _deliverable(lv):
+        row["state"] = "not deliverable in Claude Code"
+    else:
+        row["state"] = "on" if lv.quality == "cost-only" else "trial"
+    return row
+
+
+def _combined(on: list, convs, ctx) -> tuple:
+    """One policy with every chosen cost-only lever, replayed together; levers that do not combine are resolved
+    by keeping the one that saved more."""
+    names = {r["lever"]: r for r in on}
+    if "keepalive" in names and "cache-5m" in names:
+        drop = "keepalive" if names["cache-5m"]["saving_usd"] >= names["keepalive"]["saving_usd"] else "cache-5m"
+        names.pop(drop)
+    trim = 0
+    if "trim" in names:
+        trim = ctx.trim_tokens
+    if "startup-audit" in names and ctx.startup_tokens:
+        trim = max(trim, ctx.startup_tokens)  # the two remove overlapping parts: count the larger once
+    pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
+                 keepalive="keepalive" in names, trim=trim, group="group-output" in names)
+    before = sum(simulate(c.conv, Policy("client default"))["units"] for c in convs)
+    after = sum(simulate(c.conv, pol)["units"] for c in convs)
+    return sorted(names), before, after
+
+
+def decide_project(convs: list, ctx: PlanContext) -> dict:
+    spend = sum(simulate(c.conv, Policy("client default"))["units"] for c in convs)
+    ctx = PlanContext(ctx.trim_tokens, ctx.startup_tokens, any(c.conv.get("trimmed_tools_used") for c in convs))
+    rows = [_row(lv, convs, ctx, spend) for lv in session_levers()]
+    on = [r for r in rows if r["state"] == "on"]
+    trial = [r["lever"] for r in rows if r["state"] == "trial"]
+    names, before, after = _combined(on, convs, ctx) if on else ([], spend, spend)
+    if on and after >= before:
+        names, after = [], before
+    shapes = Counter()
+    for c in convs:
+        for k, s in zip(c.calls, c.shapes):
+            shapes[s] += calllog.call_units(k)
+    return {"conversations": len(convs), "usd_list": round(spend * USD_PER_UNIT, 4),
+            "shapes": {s: round(v / sum(shapes.values()), 4) for s, v in shapes.most_common()} if shapes else {},
+            "rows": rows,
+            "plan": {"on": names, "trial": trial, "fallback": "direct",
+                     "replayed_saving": round(1 - after / before, 4) if before else 0.0,
+                     "trial_saving_bound": round(sum(r.get("saving_usd", 0) for r in rows if r["state"] == "trial")
+                                                 / (spend * USD_PER_UNIT), 4) if spend else 0.0}}
+
+
+RECORD_KIND = {"exact duplicates": "dedup", "uncached repeated prefix": "cache", "per-item fan-out": "grouped",
+               "model routing": "routed", "costly retries": "retries"}
+
+
+def decide_records(log: calllog.CallLog, prices=None) -> list:
+    """Usage-log workflows: the record levers' own estimates (carpool audit), to certify with `carpool replay`."""
+    from . import audit
+
+    if not log.records:
+        return []
+    rep = audit.audit(log.records, prices)
+    out = []
+    for c in rep["candidates"]:
+        name = RECORD_KIND.get(c["kind"], c["kind"])
+        lv = REGISTRY.get(("records", name))
+        out.append({"workflow": c["workflow"], "lever": name, "saving_usd": c["usd"], "tokens": c["tokens"],
+                    "quality": lv.quality if lv else "needs-certify", "confidence": c["confidence"],
+                    "next": c.get("command") or "carpool replay"})
+    return out
+
+
+def report(paths, *, project: Optional[str] = None, subagents: bool = True, prices=None, env=None) -> dict:
+    log = calllog.load(paths, subagents=subagents, prices=prices)
+    if not log.conversations and not log.records:
+        raise ValueError("no Claude Code conversation or usage log with calls found")
+    ctx = PlanContext(startup_tokens=_startup_tokens(env))
+    by: dict = {}
+    for c in log.conversations:
+        by.setdefault(c.project, []).append(c)
+    projects = {}
+    for p, convs in sorted(by.items()):
+        if project and p != project:
+            continue
+        projects[p] = decide_project(convs, ctx)
+    everything = decide_project(log.conversations, ctx) if log.conversations and not project else None
+    return {"format": "carpool-plan/1", "shapes": calllog.shapes(log), "projects": projects,
+            "all_projects": everything, "records": decide_records(log, prices),
+            "limits": ("Replayed on your own logs at Claude Opus 5.5 list-price ratios, cost only. 'on' levers cannot "
+                       "change answers and were decided from the replay; 'trial' levers can, and are kept only once "
+                       "a randomized half of your sessions certifies their check pass rate (carpool plan status). "
+                       "Clearing rules are the best of their family on the same logs: an optimistic pick. "
+                       "A merged helper keeps every task's full context, so its replay overstates the context.")}
+
+
+def render(rep: dict) -> str:
+    out = [calllog.render_shapes(rep["shapes"]), ""]
+    items = list(rep["projects"].items())
+    if rep.get("all_projects") and len(items) > 1:
+        items.append(("all projects (used by carpool install)", rep["all_projects"]))
+    for name, d in items:
+        p = d["plan"]
+        out.append(f"== {name}: {d['conversations']} conversations, ${d['usd_list']:.2f} list")
+        out.append(f"   {'lever':42} {'shape':22} {'saving':>8} {'of all':>7}  state")
+        for r in d["rows"]:
+            sav = f"{r['saving_of_applied']:.1%}" if "saving_of_applied" in r else "-"
+            tot = f"{r['saving_of_total']:.1%}" if "saving_of_total" in r else "-"
+            extra = f" ({r['rule']})" if r.get("rule") else ""
+            shapes = "/".join(r["shapes"])[:22]
+            out.append(f"   {r['title'][:42]:42} {shapes:22} {sav:>8} {tot:>7}  {r['state']}{extra}")
+        plan = " + ".join(p["on"]) if p["on"] else "direct (plain Claude Code)"
+        out.append(f"   plan: {plan}; replayed saving {p['replayed_saving']:.1%}"
+                   + (f"; on trial: {', '.join(p['trial'])} (up to {p['trial_saving_bound']:.1%} more, "
+                      "if certified)" if p["trial"] else ""))
+        out.append("")
+    if rep["records"]:
+        out.append("== usage-log workflows (certify with carpool replay)")
+        for r in rep["records"]:
+            usd = f"${r['saving_usd']:.2f}" if r["saving_usd"] is not None else "?"
+            out.append(f"   {r['workflow'][:30]:30} {r['lever']:10} {usd:>9}  {r['quality']}, {r['confidence']}")
+        out.append("")
+    out.append(rep["limits"])
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ deliver
+def store(env=None):
+    from .rollout import PolicyStore
+
+    path = holdout_arm.store_path(env)
+    path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    return PolicyStore(str(path))
+
+
+def log_path(env=None) -> Path:
+    return holdout_arm.folder(env) / LOG_NAME
+
+
+def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
+    """Write each project's plan (and the all-projects plan) as a rollout policy. Returns the policies written."""
+    from .rollout import Policy as RolloutPolicy
+
+    if not 0.0 <= holdout < 100.0:
+        raise ValueError("holdout must be at least 0 and below 100 percent")
+    salt = holdout_arm.salt_path(env)
+    if not salt.is_file():
+        salt.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        salt.write_text(secrets.token_hex(24))
+        salt.chmod(0o600)
+    st, written = store(env), []
+    items = list(rep["projects"].items())
+    if rep.get("all_projects"):
+        items.append((holdout_arm.ALL, rep["all_projects"]))
+    for name, d in items:
+        p = d["plan"]
+        wf = holdout_arm.workflow(name)
+        old = st.get(wf)
+        if not p["on"] and not p["trial"]:
+            if old and old.enabled:
+                st.disable(wf, "carpool plan: the replay saves nothing; plain Claude Code")
+            continue
+        if old and old.plan == "session:" + "+".join(p["on"] + p["trial"]):
+            continue  # unchanged: keep its evidence, its certification and any guard decision
+        pol = RolloutPolicy(workflow=wf, plan="session:" + "+".join(p["on"] + p["trial"]),
+                            rollout_pct=TRIAL_SHARE if p["trial"] else 100.0 - holdout,
+                            max_unresolved_rate=1.0, max_check_pass_drop=MARGIN, min_records_for_guard=20,
+                            source=f"carpool plan {time.strftime('%Y-%m-%d')}: replayed {p['replayed_saving']:.1%}",
+                            trial="+".join(p["trial"]))
+        written.append(st.set(pol))
+    return written
+
+
+REPLAN_EVERY = 24 * 3600.0
+
+
+def auto(env=None, *, force: bool = False, logs=None) -> list:
+    """Re-plan from the Claude Code history and apply what changed: at `carpool install`, then at most daily from the
+    session-end hook, and only once a plan has been applied (or with `force`). Returns the policies written."""
+    import os
+
+    from . import code
+
+    env = os.environ if env is None else env
+    stamp = holdout_arm.folder(env) / "plan-replanned"
+    if not force:
+        if not holdout_arm.store_path(env).is_file():
+            return []
+        try:
+            if time.time() - stamp.stat().st_mtime < REPLAN_EVERY:
+                return []
+        except OSError:
+            pass
+    stamp.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    stamp.touch()
+    try:
+        rep = report(logs or [code.config_dir(env) / "projects"], env=env)
+    except ValueError:  # no history yet
+        return []
+    return apply(rep, env)
+
+
+def remove(env=None) -> list:
+    """`carpool uninstall`: take the plan away (its policies, salt and stamp); the realized log stays yours."""
+    gone = []
+    for path in (holdout_arm.store_path(env), holdout_arm.salt_path(env), holdout_arm.folder(env) / "plan-replanned"):
+        if path.is_file():
+            path.unlink()
+            gone.append(path.name)
+    return gone
+
+
+def needs_you(names, setup: str) -> list:
+    """The plan's levers this setup does not deliver by itself, with what turns each on (an opt-in, or nothing)."""
+    i = SETUPS.index(setup)
+    out = []
+    for n in names:
+        lv = REGISTRY.get(("session", n))
+        if lv is not None and lv.states and not (lv.states[i] == "on" or "plan" in lv.states[i]):
+            out.append((lv.title, lv.states[i]))
+    return out
+
+
+def install_cache(env=None) -> Optional[bool]:
+    """For settings shared by every session (carpool install): the all-projects plan's cache choice, or None."""
+    from .rollout import KILL_SWITCH
+
+    env = env if env is not None else __import__("os").environ
+    pol = store(env).get(holdout_arm.workflow(holdout_arm.ALL)) if holdout_arm.store_path(env).is_file() else None
+    if pol is None or not pol.enabled or env.get(KILL_SWITCH) == "1":
+        return None
+    return "cache-5m" in pol.plan[len("session:"):].split("+")
+
+
+# ------------------------------------------------------------------------------------------------ measure
+def last_check(path: Path) -> Optional[bool]:
+    """Whether the session's last test run passed (its exit status), or None when it ran no tests."""
+    tests, result = {}, None
+    for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        m = e.get("message") if isinstance(e, dict) and isinstance(e.get("message"), dict) else {}
+        content = m.get("content") if isinstance(m.get("content"), list) else []
+        if e.get("isSidechain"):
+            continue
+        for b in content:
+            if not isinstance(b, dict):
+                continue
+            if b.get("type") == "tool_use" and b.get("name") == "Bash":
+                cmd = (b.get("input") or {}).get("command")
+                if isinstance(cmd, str) and TEST_CMD.search(cmd):
+                    tests[b.get("id")] = True
+            elif b.get("type") == "tool_result" and b.get("tool_use_id") in tests:
+                result = not b.get("is_error", False)
+    return result
+
+
+def outcome(path: Path, arm: str, cwd, env=None) -> Optional[dict]:
+    """One realized session in the rollout log's format: counts and dollars only, no text, path or id."""
+    if arm not in ("policy", "control"):
+        return None
+    conv = session_sim.load(path)
+    if not conv:
+        return None
+    units = session_sim.observed(path)
+    check = last_check(path)
+    wf, pol = holdout_arm.policy_for(cwd, env)
+    if pol is None:
+        return None
+    return {"type": "run", "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "run_id": uuid.uuid4().hex[:12],
+            "policy_version": pol.get("version", ""), "workflow": wf, "arm": arm, "plan": pol.get("plan", ""),
+            "sessions": 1, "tasks": max(len(conv.get("prompts", [])), 1), "checked": int(check is not None),
+            "records": int(check is not None), "ok": int(check is not None), "unresolved": 0,
+            "checks_passed": int(bool(check)), "requests": len(conv["calls"]),
+            "cost_usd": round(units * USD_PER_UNIT, 6), "cost_reported": False}
+
+
+def record_session(path: Path, session_id, cwd, env=None) -> Optional[dict]:
+    """Log a finished session under the plan, then let the guard, certify and drift act on the new evidence."""
+    row = outcome(path, holdout_arm.arm(session_id, cwd, env), cwd, env)
+    if row is None:
+        return None
+    lp = log_path(env)
+    lp.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with lp.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+    review(env)
+    return row
+
+
+def _rows(env=None) -> list:
+    lp = log_path(env)
+    if not lp.is_file():
+        return []
+    out = []
+    for line in lp.read_text(encoding="utf-8").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
+
+
+def _arms(rows, wf, version) -> dict:
+    arms = {"policy": {"sessions": 0, "tasks": 0, "checked": 0, "passed": 0, "usd": 0.0, "recs": []},
+            "control": {"sessions": 0, "tasks": 0, "checked": 0, "passed": 0, "usd": 0.0, "recs": []}}
+    for r in rows:
+        if r.get("type") != "run" or r.get("workflow") != wf or r.get("policy_version") != version:
+            continue
+        a = arms.get(r.get("arm"))
+        if a is None:
+            continue
+        a["sessions"] += r.get("sessions", 1)
+        a["tasks"] += r.get("tasks", 1)
+        a["checked"] += r.get("checked", 0)
+        a["passed"] += r.get("checks_passed", 0)
+        a["usd"] += r.get("cost_usd", 0.0)
+        a["recs"].append(r)
+    return arms
+
+
+def review(env=None, *, now=None) -> list:
+    """Guard, certify and drift on the realized sessions. Returns what changed."""
+    from . import certify, drift, rollout
+
+    if not holdout_arm.store_path(env).is_file():
+        return []
+    st, lp, events = store(env), str(log_path(env)), []
+    rows = _rows(env)
+    for wf, pol in st.all().items():
+        if not pol.plan.startswith("session:") or not pol.enabled:
+            continue
+        ev = rollout.guard(wf, st, lp)
+        if ev:
+            events.append(ev)
+            continue
+        found = drift.check(lp, st, min_records=20, now=now).get("workflows", {}).get(wf, {})
+        if found.get("findings"):
+            st.disable(wf, "drift: " + "; ".join(found["findings"]))
+            events.append({"workflow": wf, "event": "disabled on drift", "reason": found["findings"]})
+            continue
+        if pol.trial:
+            arms = _arms(rows, wf, pol.version)
+            p, c = arms["policy"], arms["control"]
+            if p["checked"] >= MIN_ARM_SESSIONS and c["checked"] >= MIN_ARM_SESSIONS:
+                lo, _ = certify.newcombe_unpaired(p["passed"], p["checked"], c["passed"], c["checked"])
+                if lo > -MARGIN:
+                    pol.trial, pol.rollout_pct = "", 100.0 - DEFAULT_HOLDOUT
+                    pol.source += f"; trial certified (pass-rate difference lower bound {lo:+.3f})"
+                    st.set(pol)
+                    events.append({"workflow": wf, "event": "trial levers certified", "lower_bound": round(lo, 4)})
+    return events
+
+
+def status(env=None) -> dict:
+    from . import certify, saving_holdout
+
+    if not holdout_arm.store_path(env).is_file():
+        return {"format": "carpool-plan-status/1", "workflows": {}, "note": "no plan applied (carpool plan --apply)"}
+    rows, out = _rows(env), {}
+    for wf, pol in store(env).all().items():
+        if not pol.plan.startswith("session:"):
+            continue
+        arms = _arms(rows, wf, pol.version)
+        p, c = arms["policy"], arms["control"]
+        d = {"plan": pol.plan[len("session:"):].split("+"), "trial": [t for t in pol.trial.split("+") if t],
+             "enabled": pol.enabled, "disabled_reason": pol.disabled_reason, "policy_share_pct": pol.rollout_pct,
+             "arms": {k: {x: v[x] for x in ("sessions", "tasks", "checked", "passed")} | {"usd": round(v["usd"], 4)}
+                      for k, v in arms.items()}}
+        if p["checked"] and c["checked"]:
+            lo, hi = certify.newcombe_unpaired(p["passed"], p["checked"], c["passed"], c["checked"])
+            enough = min(p["checked"], c["checked"]) >= MIN_ARM_SESSIONS
+            d["pass_rate_difference"] = {"low": round(lo, 4), "high": round(hi, 4), "margin": -MARGIN,
+                                         "certified": lo > -MARGIN and enough}
+        recs = [saving_holdout.record("carpool" if r["arm"] == "policy" else "solo", r.get("tasks", 1),
+                                      calls=r.get("requests", 0), usd=r.get("cost_usd", 0.0))
+                for a in arms.values() for r in a["recs"]]
+        try:
+            d["saving"] = saving_holdout.estimate_saving(recs, currency="usd")
+        except (ValueError, ImportError):
+            d["saving"] = None
+        out[wf] = d
+    return {"format": "carpool-plan-status/1", "workflows": out}
+
+
+def render_status(st: dict) -> str:
+    from . import saving_holdout
+
+    if not st["workflows"]:
+        return st.get("note", "no plan applied")
+    out = []
+    for wf, d in st["workflows"].items():
+        state = "on" if d["enabled"] else f"off ({d['disabled_reason']})"
+        out.append(f"{wf}: {state}; levers {' + '.join(d['plan']) or '-'}"
+                   + (f"; on trial: {', '.join(d['trial'])}" if d["trial"] else "")
+                   + f"; {d['policy_share_pct']:.0f}% of sessions get the plan")
+        for arm, a in d["arms"].items():
+            out.append(f"   {arm:8} {a['sessions']:>4} sessions  {a['checked']:>4} with tests, {a['passed']:>4} passed"
+                       f"  ${a['usd']:.2f}")
+        if "pass_rate_difference" in d:
+            q = d["pass_rate_difference"]
+            out.append(f"   pass rate, plan minus plain: {q['low']:+.1%} to {q['high']:+.1%} (95% one-sided ends); "
+                       + ("certified" if q["certified"] else
+                          f"not certified yet (needs the low end above {q['margin']:+.0%} and "
+                          f"{MIN_ARM_SESSIONS} sessions with tests per arm)"))
+        if d.get("saving"):
+            out.append(f"   saving per task: {saving_holdout.format_saving(d['saving'])}")
+        else:
+            out.append("   saving per task: needs two sessions in each arm")
+    return "\n".join(out)

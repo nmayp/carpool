@@ -165,6 +165,8 @@ def plugin_meter(event, environ):
     sid = event.get("session_id") if isinstance(event, dict) else None
     if not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", sid):
         return None
+    if _arm(sid, event.get("cwd"), environ) == "control":
+        return False  # the plan's holdout: this session runs plain Claude Code
     home = environ.get("CARPOOL_HOME") or os.path.join(os.path.expanduser("~"), ".carpool")
     folder = os.path.join(home, "plugin")
     try:
@@ -172,6 +174,21 @@ def plugin_meter(event, environ):
     except OSError:
         return None
     return os.path.join(folder, sid + ".plugin.meter")
+
+
+def _arm(sid, cwd, environ):
+    """The session's holdout arm (carpool/holdout_arm.py, loaded by path: this hook runs isolated)."""
+    import importlib.util
+    import os
+
+    try:
+        spec = importlib.util.spec_from_file_location("_carpool_arm", os.path.join(os.path.dirname(__file__),
+                                                                                    "holdout_arm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.arm(sid, cwd, environ)
+    except (OSError, ImportError, AttributeError, ValueError):
+        return "none"
 
 
 def main():
@@ -182,6 +199,8 @@ def main():
         if len(data) <= MAX_EVENT:
             event = json.loads(data)
             meter = sys.argv[1] if len(sys.argv) == 2 else None
+            if os.environ.get("CARPOOL_ARM") == "control":
+                return
             if meter == "--plugin":
                 meter = plugin_meter(event, os.environ)
                 if meter is False:

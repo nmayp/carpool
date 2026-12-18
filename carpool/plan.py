@@ -338,9 +338,29 @@ def _combined(on: list, convs, ctx) -> tuple:
         trim = max(trim, ctx.startup_tokens)  # the two remove overlapping parts: count the larger once
     pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
                  keepalive="keepalive" in names, trim=trim, group="group-output" in names)
-    before = sum(simulate(c.conv, Policy("client default"))["units"] for c in convs)
-    after = sum(simulate(c.conv, pol)["units"] for c in convs)
-    return sorted(names), before, after
+    pairs = [(simulate(c.conv, Policy("client default"))["units"], simulate(c.conv, pol)["units"]) for c in convs]
+    return sorted(names), sum(b for b, _ in pairs), sum(a for _, a in pairs), pairs
+
+
+def replay_range(pairs: list, level: float = 0.90, draws: int = 1000, seed: int = 0) -> Optional[list]:
+    """The range of a replayed saving (1 - after / before, summed over conversations): a percentile bootstrap over
+    the conversations, so a saving that rests on one or two chats gets a wide range. None for fewer than two."""
+    import random
+
+    if len(pairs) < 2:
+        return None
+    rng = random.Random(seed)
+    out = []
+    for _ in range(draws):
+        pick = [pairs[rng.randrange(len(pairs))] for _ in pairs]
+        b = sum(x for x, _ in pick)
+        if b > 0:
+            out.append(1 - sum(y for _, y in pick) / b)
+    if not out:
+        return None
+    out.sort()
+    cut = (1 - level) / 2
+    return [round(out[int(cut * (len(out) - 1))], 4), round(out[int((1 - cut) * (len(out) - 1))], 4)]
 
 
 def decide_project(convs: list, ctx: PlanContext) -> dict:
@@ -349,9 +369,9 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
     rows = [_row(lv, convs, ctx, spend) for lv in session_levers()]
     on = [r for r in rows if r["state"] == "on"]
     trial = [r["lever"] for r in rows if r["state"] == "trial"]
-    names, before, after = _combined(on, convs, ctx) if on else ([], spend, spend)
+    names, before, after, pairs = _combined(on, convs, ctx) if on else ([], spend, spend, [])
     if on and after >= before:
-        names, after = [], before
+        names, after, pairs = [], before, []
     shapes = Counter()
     for c in convs:
         for k, s in zip(c.calls, c.shapes):
@@ -361,6 +381,7 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
             "rows": rows,
             "plan": {"on": names, "trial": trial, "fallback": "direct",
                      "replayed_saving": round(1 - after / before, 4) if before else 0.0,
+                     "replayed_range": replay_range(pairs) if names else None,
                      "trial_saving_bound": round(sum(r.get("saving_usd", 0) for r in rows if r["state"] == "trial")
                                                  / (spend * USD_PER_UNIT), 4) if spend else 0.0}}
 
@@ -470,7 +491,7 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
         salt.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         salt.write_text(secrets.token_hex(24))
         salt.chmod(0o600)
-    st, written = store(env), []
+    st, written, replays = store(env), [], {}
     items = [(holdout_arm.workflow(name), d) for name, d in rep["projects"].items()]
     items += [(holdout_arm.workflow(name, "queue"), d["queue"]) for name, d in rep["projects"].items() if d.get("queue")]
     if rep.get("all_projects"):
@@ -483,6 +504,7 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
                 st.disable(wf, "carpool plan: the replay saves nothing; plain Claude Code")
             continue
         if old and old.plan == "session:" + "+".join(p["on"] + p["trial"]):
+            replays[wf] = _replay_entry(old.version, d)
             continue  # unchanged: keep its evidence, its certification and any guard decision
         pol = RolloutPolicy(workflow=wf, plan="session:" + "+".join(p["on"] + p["trial"]),
                             rollout_pct=TRIAL_SHARE if p["trial"] else 100.0 - holdout,
@@ -490,7 +512,18 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
                             source=f"carpool plan {time.strftime('%Y-%m-%d')}: replayed {p['replayed_saving']:.1%}",
                             trial="+".join(p["trial"]))
         written.append(st.set(pol))
+        replays[wf] = _replay_entry(written[-1].version, d)
+    path = holdout_arm.replay_path(env)
+    path.write_text(json.dumps(replays, indent=1) + "\n", encoding="utf-8")
     return written
+
+
+def _replay_entry(version: str, d: dict) -> dict:
+    """What /carpool:status shows as the saving until both arms have measured sessions: the replay on your own
+    past conversations, with its range."""
+    p = d["plan"]
+    return {"version": version, "saving": p["replayed_saving"], "range": p.get("replayed_range"),
+            "conversations": d.get("conversations")}
 
 
 REPLAN_EVERY = 24 * 3600.0
@@ -601,6 +634,8 @@ def outcome(path: Path, arm: str, cwd, env=None) -> Optional[dict]:
 
 def record_session(path: Path, session_id, cwd, env=None) -> Optional[dict]:
     """Log a finished session under the plan, then let the guard, certify and drift act on the new evidence."""
+    if holdout_arm.missing(session_id, cwd, env):
+        return None  # started without the launcher the plan needs: it got neither arm's treatment for sure
     row = outcome(path, holdout_arm.arm(session_id, cwd, env), cwd, env)
     if row is None:
         return None
@@ -777,40 +812,47 @@ def render_status(st: dict) -> str:
     return "\n".join(out)
 
 
-def _bar(percent: float, width: int = 10) -> str:
-    full = max(0, min(width, round(percent / 100 * width)))
-    return "▰" * full + "▱" * (width - full)
+SIGN = "𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟"
 
 
-def plan_lines(st: dict) -> list[str]:
-    """The plan half of /carpool:status, the same words as the band mod's planLines (hooks/register.tsx)."""
-    if not st["plan"]:
-        return ["plan      none yet: carpool plan --apply"]
-    if st["kill_switch"]:
-        return ["plan      kill switch on: plain Claude Code"]
-    if not st["enabled"]:
-        return [f"plan      off ({st['reason'] or 'disabled'})"]
-    on = [n for n in st["plan"] if n not in st["trial"]]
-    share = st["share_pct"] if st["share_pct"] is not None else 100
-    arm = {"policy": "plan", "control": "plain (the measured holdout)"}.get(st["arm"], "not covered by the plan")
-    out = [f"plan      {' + '.join(on) or '-'}" + (f" · on trial: {' + '.join(st['trial'])}" if st["trial"] else ""),
-           f"          {_bar(share)} {share:.0f}% of sessions; {100 - share:.0f}% stay plain to measure it",
-           f"session   {arm}"]
-    pa, ca = st["arms"].get("policy"), st["arms"].get("control")
-    if not pa or not ca or pa["sessions"] + ca["sessions"] == 0:
-        return out + ["so far    no finished sessions yet"]
-    out.append(f"so far    {pa['sessions']} plan / {ca['sessions']} plain sessions")
-    if pa["checked"] and ca["checked"]:
-        out.append(f"tests     {pa['passed'] / pa['checked']:.0%} passed with the plan, "
-                   f"{ca['passed'] / ca['checked']:.0%} plain")
-    out.append(f"saving    {st['saving']:.0%} per task (point estimate; carpool plan --status has the range)"
-               if st["saving"] is not None else "saving    shown once each side has 2 sessions")
-    return out
+def _share(x: float) -> str:
+    return f"{x:.1%}" if abs(x) < 0.1 else f"{x:.0%}"
+
+
+def status_text(usd: Optional[float], st: Optional[dict], priced: str) -> str:
+    """/carpool:status, the same words as the band mod's statusText (hooks/register.tsx): what this session cost with
+    Carpool's plan and what it would have cost without, the saving always with its 90% range."""
+    out = [SIGN]
+    if usd is None:
+        return "\n".join(out + ["no cost reported for this session yet"])
+    e = (st or {}).get("estimate")
+    live = bool(st and st["plan"] and not st["kill_switch"] and st["enabled"])
+    if not live or not e or e.get("saving") is None:
+        why = ("no saving found here yet: carpool plan --apply looks for one" if not st or not st["plan"]
+               else "kill switch on: plain Claude Code" if st["kill_switch"]
+               else f"plan off: {st['reason'] or 'disabled'}" if not st["enabled"] else "no estimate for this plan yet")
+        return "\n".join(out + [f"without   ${usd:.2f}", f"with      ${usd:.2f}   {why}", f"this session so far, {priced}"])
+    s = e["saving"]
+    rng = (f"likely {_share(e['range'][0])} to {_share(e['range'][1])}" if e.get("range")
+           else f"range unknown: only {e.get('n') or 0} past chat")
+    if st["arm"] == "policy" and st.get("missing"):
+        return "\n".join(out + [f"without   ${usd:.2f}", f"with      ${usd:.2f}   same: this session did not start through Carpool "
+                                f"(carpool code applies {' + '.join(st['missing'])})",
+                                f"this session so far, {priced} · the plan would save {_share(s)} ({rng})"])
+    ran = st["arm"] == "policy"
+    without, with_plan = (usd / (1 - s), usd) if ran else (usd, usd * (1 - s))
+    basis = (f"measured on {e['n']} of your sessions, half with Carpool and half without" if e["source"] == "measured"
+             else f"replayed on {e['n']} of your past chats")
+    whose = ("this session so far" if ran else
+             'this session ran plain (the comparison), so "with" is an estimate' if st["arm"] == "control" else
+             'this folder has no plan, so "with" is an estimate')
+    return "\n".join(out + [f"without   ${without:.2f}", f"with      ${with_plan:.2f}   saves {_share(s)} ({rng})",
+                            f"{whose}, {priced} · saving {basis}"])
 
 
 def now(session_id: str = "", cwd=None, env=None) -> str:
-    """/carpool:status where the band mod does not answer it (no mod loaded): this session's spend at list price from
-    its own transcript and subagents, its context, and the plan. Plan usage only Claude Code knows: /usage."""
+    """/carpool:status where the band mod does not answer it: this session's spend at list price from its own
+    transcript and subagents, with and without Carpool's plan."""
     from . import code
 
     env = os.environ if env is None else env
@@ -823,18 +865,9 @@ def now(session_id: str = "", cwd=None, env=None) -> str:
         except ValueError:
             path = None
         session_id = path.stem if path else session_id
-    lines = ["carpool status", "5-hour and weekly limits: /usage"]
+    usd = None
     if path is not None:
         sub = path.with_suffix("") / "subagents"
         log = calllog.load([path] + ([sub] if sub.is_dir() else []))
-        main = [c for c in log.conversations if c.source == "claude-code"]
-        calls = [k for c in log.conversations for k in c.calls]
-        usd = sum(calllog.call_units(k) for k in calls) * session_sim.USD_PER_UNIT
-        ctx = main[0].calls[-1].context if main and main[0].calls else 0
-        agents = len(log.conversations) - len(main)
-        lines += [f"context   {ctx / 1000:.0f}k tokens",
-                  f"${usd:.2f} this session at list price · {len(calls)} calls"
-                  + (f" · {agents} subagents" if agents else "")]
-    else:
-        lines.append("no transcript found for this session")
-    return "\n".join(lines + [""] + plan_lines(holdout_arm.status(session_id, cwd, env)))
+        usd = sum(calllog.call_units(k) for c in log.conversations for k in c.calls) * session_sim.USD_PER_UNIT
+    return status_text(usd, holdout_arm.status(session_id, cwd, env), "at list price")

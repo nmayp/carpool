@@ -15,6 +15,10 @@ export type Plan = {
   arms: { policy?: Arm; control?: Arm }
   saving: number | null
   kill_switch: boolean
+  /** The plan's saving with its 90% range: measured on both arms, or replayed on past chats until then. */
+  /** The plan's levers this session cannot get: it was not started by Carpool's launcher. */
+  missing?: string[]
+  estimate?: { saving: number | null; range: [number, number] | null; source: 'measured' | 'replay'; n: number | null } | null
 }
 
 export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null }

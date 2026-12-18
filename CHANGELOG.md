@@ -4,9 +4,13 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
-- `/carpool:status` is answered by the band mod when it is loaded: bars for the 5-hour and weekly limits (with
-  their resets) and context, the prompt cache, the session's cost and the plan with both arms, with no model turn.
-  `carpool plan --now`, its fallback, uses the same layout.
+- `/carpool:status` is answered by the band mod when it is loaded, with no model turn: this session's cost without
+  and with Carpool, the saving always with its 90% range (measured from 10 sessions per arm, else a bootstrap of
+  the replay over your past conversations, kept in `plan-replay.json`). `carpool plan --now`, its fallback, prints
+  the same.
+- Fix: a session the plan could not reach (started without the launcher, for levers only `carpool code` applies)
+  was logged as the plan arm by its coin. It is now logged as neither arm, and `/carpool:status` claims no saving
+  for it.
 - `/carpool:status` and `carpool plan --now`: the band as text, for cloud sessions where no screen draws it:
   this session's spend at list price (subagents included), its context and the plan line. `carpool install` adds the
   command when the plugin is not enabled, and uninstall removes it. Tests no longer read the real `~/.carpool`.

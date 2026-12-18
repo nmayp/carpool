@@ -90,6 +90,7 @@ def _policy_replay(**kw):
             res["after"] += after
             res["n"] += 1
             res["worse"] += after > base * 1.001
+            res.setdefault("pairs", []).append((base, after))
         return res
     return replay
 
@@ -107,6 +108,7 @@ def _best_of(policies):
                 res["after"] += after
                 res["n"] += 1
                 res["worse"] += after > base * 1.001
+                res.setdefault("pairs", []).append((base, after))
             if best is None or res["after"] < best["after"]:
                 best = res
         return best
@@ -313,6 +315,10 @@ def _row(lv, convs, ctx, spend_units) -> dict:
     for k in ("rule", "groups", "max_context"):
         if k in res:
             row[k] = res[k]
+    if res.get("pairs"):
+        rest = [c for c in convs if c not in applied]
+        same = [(u, u) for u in (simulate(c.conv, Policy("client default"))["units"] for c in rest)]
+        row["saving_range"] = replay_range(res["pairs"] + same)
     if lv.name == "trim" and ctx.trim_used:
         row["state"] = "off: this work used a removed tool"
     elif row["saving_of_applied"] < MIN_SAVING:
@@ -522,8 +528,10 @@ def _replay_entry(version: str, d: dict) -> dict:
     """What /carpool:status shows as the saving until both arms have measured sessions: the replay on your own
     past conversations, with its range."""
     p = d["plan"]
+    levers = [{"lever": r["lever"], "title": r["title"], "saving": r["saving_of_total"], "range": r.get("saving_range"),
+               "state": r["state"]} for r in d.get("rows", []) if r.get("saving_usd", 0) > 0]
     return {"version": version, "saving": p["replayed_saving"], "range": p.get("replayed_range"),
-            "conversations": d.get("conversations")}
+            "conversations": d.get("conversations"), "levers": levers}
 
 
 REPLAN_EVERY = 24 * 3600.0
@@ -815,39 +823,54 @@ def render_status(st: dict) -> str:
 SIGN = "𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟"
 
 
+def bold(text: str) -> str:
+    """Letters and digits in Unicode's bold sans-serif, the look of the Carpool sign; other characters as they are."""
+    out = []
+    for ch in text:
+        o = ord(ch)
+        out.append(chr(0x1D5D4 + o - 65) if 65 <= o <= 90 else chr(0x1D5EE + o - 97) if 97 <= o <= 122
+                   else chr(0x1D7EC + o - 48) if 48 <= o <= 57 else ch)
+    return "".join(out)
+
+
 def _share(x: float) -> str:
     return f"{x:.1%}" if abs(x) < 0.1 else f"{x:.0%}"
 
 
-def status_text(usd: Optional[float], st: Optional[dict], priced: str) -> str:
+def _likely(r) -> str:
+    return f"likely {_share(r[0])} to {_share(r[1])}" if r else "range unknown"
+
+
+def status_text(usd: Optional[float], st: Optional[dict]) -> str:
     """/carpool:status, the same words as the band mod's statusText (hooks/register.tsx): what this session cost with
-    Carpool's plan and what it would have cost without, the saving always with its 90% range."""
+    Carpool's plan and without it, the saving always with its 90% range, and what could not be applied here."""
     out = [SIGN]
     if usd is None:
-        return "\n".join(out + ["no cost reported for this session yet"])
-    e = (st or {}).get("estimate")
-    live = bool(st and st["plan"] and not st["kill_switch"] and st["enabled"])
-    if not live or not e or e.get("saving") is None:
-        why = ("no saving found here yet: carpool plan --apply looks for one" if not st or not st["plan"]
-               else "kill switch on: plain Claude Code" if st["kill_switch"]
-               else f"plan off: {st['reason'] or 'disabled'}" if not st["enabled"] else "no estimate for this plan yet")
-        return "\n".join(out + [f"without   ${usd:.2f}", f"with      ${usd:.2f}   {why}", f"this session so far, {priced}"])
-    s = e["saving"]
-    rng = (f"likely {_share(e['range'][0])} to {_share(e['range'][1])}" if e.get("range")
-           else f"range unknown: only {e.get('n') or 0} past chat")
-    if st["arm"] == "policy" and st.get("missing"):
-        return "\n".join(out + [f"without   ${usd:.2f}", f"with      ${usd:.2f}   same: this session did not start through Carpool "
-                                f"(carpool code applies {' + '.join(st['missing'])})",
-                                f"this session so far, {priced} · the plan would save {_share(s)} ({rng})"])
-    ran = st["arm"] == "policy"
-    without, with_plan = (usd / (1 - s), usd) if ran else (usd, usd * (1 - s))
-    basis = (f"measured on {e['n']} of your sessions, half with Carpool and half without" if e["source"] == "measured"
-             else f"replayed on {e['n']} of your past chats")
-    whose = ("this session so far" if ran else
-             'this session ran plain (the comparison), so "with" is an estimate' if st["arm"] == "control" else
-             'this folder has no plan, so "with" is an estimate')
-    return "\n".join(out + [f"without   ${without:.2f}", f"with      ${with_plan:.2f}   saves {_share(s)} ({rng})",
-                            f"{whose}, {priced} · saving {basis}"])
+        return "\n".join(out + [bold("no cost reported for this session yet")])
+    st = st or {}
+    e = st.get("estimate") or {}
+    live = bool(st.get("plan") and not st.get("kill_switch") and st.get("enabled"))
+    without = with_plan = usd
+    if not live or e.get("saving") is None:
+        note = ("no saving found here yet: carpool plan --apply looks for one" if not st.get("plan")
+                else "kill switch on: plain Claude Code" if st.get("kill_switch")
+                else f"plan off: {st.get('reason') or 'disabled'}" if not st.get("enabled")
+                else "no estimate for this plan yet")
+    elif st.get("arm") == "policy" and st.get("missing"):
+        note = ("saves 0%: the plan did not reach this session" if set(st["missing"]) >= set(st["plan"])
+                else "part of the plan did not reach this session; its saving here is not estimated")
+    elif st.get("arm") == "policy":
+        without = usd / (1 - e["saving"])
+        note = f"saves {_share(e['saving'])} ({_likely(e.get('range'))})"
+    else:
+        with_plan = usd * (1 - e["saving"])
+        note = f"would save {_share(e['saving'])} ({_likely(e.get('range'))})"
+    out += [bold(f"without   ${without:.2f}"), bold(f"with      ${with_plan:.2f}   {note}")]
+    gone = st.get("not_applied") or []
+    if gone:
+        out += ["", bold("not applied here, so not saved:")]
+        out += [bold(f"· {g['title']}: {_share(g['saving'])} ({_likely(g.get('range'))}), {g['why']}") for g in gone]
+    return "\n".join(out)
 
 
 def now(session_id: str = "", cwd=None, env=None) -> str:
@@ -870,4 +893,4 @@ def now(session_id: str = "", cwd=None, env=None) -> str:
         sub = path.with_suffix("") / "subagents"
         log = calllog.load([path] + ([sub] if sub.is_dir() else []))
         usd = sum(calllog.call_units(k) for c in log.conversations for k in c.calls) * session_sim.USD_PER_UNIT
-    return status_text(usd, holdout_arm.status(session_id, cwd, env), "at list price")
+    return status_text(usd, holdout_arm.status(session_id, cwd, env))

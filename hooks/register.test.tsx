@@ -68,23 +68,29 @@ const RUN = { command: 'carpool:status', args: '', origin: { kind: 'composer' },
 
 const USAGE = { startedAt: 0, context: { window: 200000, percent: 38 }, rateLimits: [], cost: { usd: 9.0 } }
 
-test('/carpool:status: a big Carpool sign, without and with, the saving always with its range', async ($, on) => {
-  engine(on, { ...PLAN, missing: [], estimate: { saving: 0.1, range: [0.04, 0.15], source: 'replay', n: 18 } }, USAGE)
+const EST = { saving: 0.1, range: [0.04, 0.15], source: 'replay', n: 18 }
+const GONE = [{ lever: 'clear-cold', title: 'clear old tool results on a cold cache', saving: 0.05, range: [0, 0.07],
+  why: 'Claude Code has no setting for it' }]
+
+test('/carpool:status: the Carpool sign, without and with, the saving with its range, all in bold', async ($, on) => {
+  engine(on, { ...PLAN, missing: [], estimate: EST, not_applied: GONE }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const r = await $.command.run(RUN)
   expect(r.isTextDisplayOnly).toBe(true)
   expect(r.text).toBe([
     '𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟',
-    'without   $10.00',
-    'with      $9.00   saves 10% (likely 4.0% to 15%)',
-    "this session so far, at API prices (Claude Code's estimate, not your bill) · saving replayed on 18 of your past chats",
+    '𝘄𝗶𝘁𝗵𝗼𝘂𝘁   $𝟭𝟬.𝟬𝟬',
+    '𝘄𝗶𝘁𝗵      $𝟵.𝟬𝟬   𝘀𝗮𝘃𝗲𝘀 𝟭𝟬% (𝗹𝗶𝗸𝗲𝗹𝘆 𝟰.𝟬% 𝘁𝗼 𝟭𝟱%)',
+    '',
+    '𝗻𝗼𝘁 𝗮𝗽𝗽𝗹𝗶𝗲𝗱 𝗵𝗲𝗿𝗲, 𝘀𝗼 𝗻𝗼𝘁 𝘀𝗮𝘃𝗲𝗱:',
+    '· 𝗰𝗹𝗲𝗮𝗿 𝗼𝗹𝗱 𝘁𝗼𝗼𝗹 𝗿𝗲𝘀𝘂𝗹𝘁𝘀 𝗼𝗻 𝗮 𝗰𝗼𝗹𝗱 𝗰𝗮𝗰𝗵𝗲: 𝟱.𝟬% (𝗹𝗶𝗸𝗲𝗹𝘆 𝟬.𝟬% 𝘁𝗼 𝟳.𝟬%), 𝗖𝗹𝗮𝘂𝗱𝗲 𝗖𝗼𝗱𝗲 𝗵𝗮𝘀 𝗻𝗼 𝘀𝗲𝘁𝘁𝗶𝗻𝗴 𝗳𝗼𝗿 𝗶𝘁',
   ].join('\n'))
 })
 
 test('/carpool:status claims nothing for a session the plan did not reach', async ($, on) => {
-  engine(on, { ...PLAN, missing: ['trim'], estimate: { saving: 0.1, range: [0.04, 0.15], source: 'replay', n: 18 } }, USAGE)
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], missing: ['trim'], estimate: EST }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const lines = (await $.command.run(RUN)).text?.split('\n') ?? []
-  expect(lines[1]).toBe('without   $9.00')
-  expect(lines[2]).toBe('with      $9.00   same: this session did not start through Carpool (carpool code applies trim)')
+  expect(lines[1]).toBe('𝘄𝗶𝘁𝗵𝗼𝘂𝘁   $𝟵.𝟬𝟬')
+  expect(lines[2]).toBe('𝘄𝗶𝘁𝗵      $𝟵.𝟬𝟬   𝘀𝗮𝘃𝗲𝘀 𝟬%: 𝘁𝗵𝗲 𝗽𝗹𝗮𝗻 𝗱𝗶𝗱 𝗻𝗼𝘁 𝗿𝗲𝗮𝗰𝗵 𝘁𝗵𝗶𝘀 𝘀𝗲𝘀𝘀𝗶𝗼𝗻')
 })

@@ -33,6 +33,28 @@ def replay_path(env=None) -> Path:
     return folder(env) / "plan-replay.json"
 
 
+def _replay(wf, version, env=None) -> Optional[dict]:
+    try:
+        r = json.loads(replay_path(env).read_text(encoding="utf-8")).get(wf)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return r if isinstance(r, dict) and r.get("version") == version else None
+
+
+def not_applied(st: dict) -> list:
+    """The levers that saved in the replay but did not reach this session, each with why: a plan lever this
+    session's start cannot carry, or one Claude Code has no setting for. They are why the saving here is smaller."""
+    out = []
+    for lv in (st.get("estimate") or {}).get("levers") or []:
+        if st.get("arm") == "policy" and lv["lever"] in st.get("missing", []):
+            out.append({**lv, "why": "needs carpool code to start the session"})
+        elif st.get("arm") != "policy" and lv["lever"] in st.get("plan", []):
+            out.append({**lv, "why": "this session ran plain, as the comparison"})
+        elif lv.get("state") == "not deliverable in Claude Code":
+            out.append({**lv, "why": "Claude Code has no setting for it"})
+    return out
+
+
 def estimate(wf, version, env=None) -> Optional[dict]:
     """The saving of this workflow's plan with its 90% range: measured on both arms once each has
     MEASURED_MIN sessions (carpool plan --status, the same numbers), else the replay on past conversations."""
@@ -43,16 +65,15 @@ def estimate(wf, version, env=None) -> Optional[dict]:
         m = d.get("saving")
         if m and min(m["sessions"].values()) >= MEASURED_MIN:
             return {"saving": m["saving_pct"] / 100, "range": [m["low_pct"] / 100, m["high_pct"] / 100],
-                    "source": "measured", "n": m["sessions"]["carpool"] + m["sessions"]["solo"]}
+                    "source": "measured", "n": m["sessions"]["carpool"] + m["sessions"]["solo"],
+                    "levers": (_replay(wf, version, env) or {}).get("levers") or []}
     except Exception:  # noqa: BLE001 - the replay below still answers
         pass
-    try:
-        r = json.loads(replay_path(env).read_text(encoding="utf-8")).get(wf)
-    except (OSError, ValueError, AttributeError):
+    r = _replay(wf, version, env)
+    if r is None:
         return None
-    if not isinstance(r, dict) or r.get("version") != version:
-        return None
-    return {"saving": r.get("saving"), "range": r.get("range"), "source": "replay", "n": r.get("conversations")}
+    return {"saving": r.get("saving"), "range": r.get("range"), "source": "replay", "n": r.get("conversations"),
+            "levers": r.get("levers") or []}
 
 
 def salt_path(env=None) -> Path:
@@ -119,10 +140,10 @@ def levers(session_id, cwd, env=None, shape: str = "") -> tuple:
     return a, tuple(n for n in names.split("+") if n)
 
 
-# Levers a session started without Carpool's launcher still gets from carpool install or the plugin: hooks, MCP and
-# skill (the "carpool install" column of `carpool levers`), and the shorter tool list after `carpool install --trim`.
-# The rest, cache-5m included (install sets it for every session, both arms), only `carpool code` applies per session.
-WITHOUT_LAUNCHER = ("group-output", "fanout", "mcp", "helper")
+# Levers a session started without Carpool's launcher still gets in one arm only: the hooks of carpool install or the
+# plugin, which stay silent in the holdout. Settings (the shorter tool list of `carpool install --trim`, the cache),
+# the MCP tools and the skill reach every session, both arms alike, so only `carpool code` applies those per session.
+WITHOUT_LAUNCHER = ("group-output", "fanout")
 
 
 def missing(session_id, cwd, env=None, shape: str = "") -> list:
@@ -134,14 +155,7 @@ def missing(session_id, cwd, env=None, shape: str = "") -> list:
         return []
     _, pol = policy_for(cwd, env, shape)
     names = [n for n in str((pol or {}).get("plan", "session:"))[len("session:"):].split("+") if n]
-    have = set(WITHOUT_LAUNCHER)
-    try:
-        record = json.loads((folder(env) / "claude-setup.json").read_text(encoding="utf-8"))
-        if record.get("deny"):
-            have.add("trim")
-    except (OSError, ValueError, AttributeError):
-        pass
-    return [n for n in names if n not in have]
+    return [n for n in names if n not in WITHOUT_LAUNCHER]
 
 
 def status(session_id, cwd, env=None) -> dict:
@@ -180,6 +194,7 @@ def status(session_id, cwd, env=None) -> dict:
     out["arms"] = arms
     out["missing"] = missing(session_id, cwd, env)
     out["estimate"] = estimate(wf, pol.get("version"), env)
+    out["not_applied"] = not_applied(out)
     p, c = arms["policy"], arms["control"]
     if p["sessions"] >= 2 and c["sessions"] >= 2 and c["usd"] > 0:  # a point estimate; the range is in plan --status
         out["saving"] = round(1 - (p["usd"] / p["tasks"]) / (c["usd"] / c["tasks"]), 4)

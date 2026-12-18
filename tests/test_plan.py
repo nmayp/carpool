@@ -188,13 +188,6 @@ def decided(on, trial=(), project="alpha"):
             "all_projects": None}
 
 
-def trim_installed(home):
-    """`carpool install --trim`: sessions started without the launcher get the shorter tool list too."""
-    folder = holdout_arm.folder(home)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "claude-setup.json").write_text(json.dumps({"hooks": {}, "deny": ["Workflow"]}))
-
-
 def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, monkeypatch):
     written = plan.apply(decided(["cache-5m", "trim"]), home)
     assert [p.workflow for p in written] == ["claude-code:alpha"] and written[0].rollout_pct == 90.0
@@ -259,8 +252,7 @@ def session_log(tmp_path, sid, passed, cwd="/work/alpha"):
 def test_outcomes_certify_a_trial_and_the_guard_withdraws_a_bad_plan(home, tmp_path):
     assert plan.last_check(session_log(tmp_path, "z0", False)) is False
     assert plan.last_check(session_log(tmp_path, "z1", True)) is True
-    plan.apply(decided(["trim"], trial=["fanout"]), home)
-    trim_installed(home)
+    plan.apply(decided(["group-output"], trial=["fanout"]), home)  # hook levers: silent in the holdout itself
     store = plan.store(home)
     assert store.get("claude-code:alpha").trial == "fanout" and store.get("claude-code:alpha").rollout_pct == 50
     n = 0
@@ -332,8 +324,9 @@ def test_session_end_logs_the_outcome_under_a_plan(home, tmp_path):
     sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
     log = session_log(tmp_path, sid, True)
     session_end.run({"transcript_path": str(log), "session_id": sid, "cwd": "/work/alpha"}, home)
-    assert not plan.log_path(home).exists()  # started without the launcher and without --trim: no arm's evidence
-    trim_installed(home)
+    assert not plan.log_path(home).exists()  # trim needs the launcher: this session got neither arm for sure
+    plan.apply(decided(["group-output"]), home)  # a hook lever reaches one arm only, launcher or not
+    sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
     session_end.run({"transcript_path": str(log), "session_id": sid, "cwd": "/work/alpha"}, home)
     rows = [json.loads(l) for l in plan.log_path(home).read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["arm"] == "policy" and rows[0]["checks_passed"] == 1
@@ -421,32 +414,38 @@ def test_the_band_reads_the_arm_the_plan_and_both_realized_arms(home):
 
 
 def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
+    b = plan.bold
+    assert b("with $1.50 saves 2%") == "𝘄𝗶𝘁𝗵 $𝟭.𝟱𝟬 𝘀𝗮𝘃𝗲𝘀 𝟮%" and plan.SIGN == "𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟"
     sid = "now1"
     folder = Path(home["HOME"]) / ".claude" / "projects" / "-work-alpha"
     session_log(tmp_path, sid, True)
     folder.mkdir(parents=True)
     (folder / f"{sid}.jsonl").write_text((tmp_path / "logs" / f"{sid}.jsonl").read_text())
-    assert plan.now(sid, "/work/alpha", home).splitlines()[1:3] == [
-        "without   $" + plan.now(sid, "/work/alpha", home).splitlines()[1].split("$")[1],
-        "with      $" + plan.now(sid, "/work/alpha", home).splitlines()[1].split("$")[1]
-        + "   no saving found here yet: carpool plan --apply looks for one"]
-    plan.apply(decided(["trim"]), home)
-    sign, without, with_, note = plan.now(sid, "/work/alpha", {**home, "CARPOOL_ARM": "policy"}).splitlines()
-    usd = float(with_.split("$")[1].split()[0])
-    assert sign == plan.SIGN == "𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟"
-    assert without == f"without   ${usd / 0.8:.2f}"
-    assert with_ == f"with      ${usd:.2f}   saves 20% (likely 10% to 30%)"
-    assert note == "this session so far, at list price · saving replayed on 5 of your past chats"
-    control = {**home, "CARPOOL_ARM": "control"}
-    lines = plan.status_text(10.0, holdout_arm.status(sid, "/work/alpha", control), "at list price").splitlines()
-    assert lines[1:3] == ["without   $10.00", "with      $8.00   saves 20% (likely 10% to 30%)"]
-    assert lines[3].startswith('this session ran plain (the comparison), so "with" is an estimate')
+    lines = plan.now(sid, "/work/alpha", home).splitlines()
+    assert lines[0] == plan.SIGN and lines[2].endswith(b("no saving found here yet: carpool plan --apply looks for one"))
+    rep = decided(["trim"])
+    rep["projects"]["alpha"]["rows"] = [
+        {"lever": "trim", "title": "startup trim", "saving_usd": 2.0, "saving_of_total": 0.2, "saving_range": [0.1, 0.3],
+         "state": "on"},
+        {"lever": "clear-cold", "title": "clear old tool results on a cold cache", "saving_usd": 0.5,
+         "saving_of_total": 0.05, "saving_range": [0.0, 0.07], "state": "not deliverable in Claude Code"},
+        {"lever": "cache-5m", "title": "5-minute cache writes", "saving_usd": -1.0, "saving_of_total": -0.1,
+         "state": "off: saves nothing here"}]
+    plan.apply(rep, home)
+    cell = lambda arm: holdout_arm.status(sid, "/work/alpha", {**home, "CARPOOL_ARM": arm})  # noqa: E731
+    assert plan.status_text(10.0, cell("policy")).splitlines() == [
+        plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
+        b("not applied here, so not saved:"),
+        b("· clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it")]
+    lines = plan.status_text(10.0, cell("control")).splitlines()
+    assert lines[1:3] == [b("without   $10.00"), b("with      $8.00   would save 20% (likely 10% to 30%)")]
+    assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), this session ran plain, as the comparison")
     policy_sid = next(f"p{i}" for i in range(50) if holdout_arm.arm(f"p{i}", "/work/alpha", home) == "policy")
     st = holdout_arm.status(policy_sid, "/work/alpha", home)
-    assert st["missing"] == ["trim"]  # started without the launcher: the status claims no saving for it
-    lines = plan.status_text(usd, st, "at list price").splitlines()
-    assert lines[2] == f"with      ${usd:.2f}   same: this session did not start through Carpool (carpool code applies trim)"
-    assert lines[3].endswith("the plan would save 20% (likely 10% to 30%)")
-    assert plan.now("missing", "/work/none", home).splitlines()[1] == "no cost reported for this session yet"
+    assert st["missing"] == ["trim"]  # started without the launcher: no saving is claimed for it
+    lines = plan.status_text(10.0, st).splitlines()
+    assert lines[2] == b("with      $10.00   saves 0%: the plan did not reach this session")
+    assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), needs carpool code to start the session")
+    assert plan.now("missing", "/work/none", home).splitlines()[1] == b("no cost reported for this session yet")
     md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
     assert "!`carpool plan --now`" in md and "Bash(carpool plan --now)" in md

@@ -40,42 +40,57 @@ export function planLine(p: Plan | null): string {
 
 export const SIGN = '𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟'
 
+/** Letters and digits in Unicode's bold sans-serif, the look of the Carpool sign; other characters as they are. */
+export function bold(text: string): string {
+  let out = ''
+  for (const ch of text) {
+    const o = ch.codePointAt(0) ?? 0
+    out += o >= 65 && o <= 90 ? String.fromCodePoint(0x1d5d4 + o - 65)
+      : o >= 97 && o <= 122 ? String.fromCodePoint(0x1d5ee + o - 97)
+        : o >= 48 && o <= 57 ? String.fromCodePoint(0x1d7ec + o - 48) : ch
+  }
+  return out
+}
+
 function share(x: number): string {
   return Math.abs(x) < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%` // as Python's .1% and .0%
 }
 
-/** `/carpool:status`, the same words as `carpool plan --now`: what this session cost with Carpool's plan and what
- * it would have cost without, the saving always with its 90% range. `priced` says what the dollars are. */
-export function statusText(usd: number | null, p: Plan | null, priced: string): string {
+function likely(r: [number, number] | null | undefined): string {
+  return r ? `likely ${share(r[0])} to ${share(r[1])}` : 'range unknown'
+}
+
+/** `/carpool:status`, the same words as `carpool plan --now`: what this session cost with Carpool's plan and
+ * without it, the saving always with its 90% range, and what could not be applied here. */
+export function statusText(usd: number | null, p: Plan | null): string {
   const out = [SIGN]
-  if (usd === null) return [...out, 'no cost reported for this session yet'].join('\n')
-  const money = (x: number) => `$${x.toFixed(2)}`
+  if (usd === null) return [...out, bold('no cost reported for this session yet')].join('\n')
   const e = p?.estimate ?? null
   const live = p !== null && p.plan.length > 0 && !p.kill_switch && p.enabled
+  let without = usd
+  let withPlan = usd
+  let note: string
   if (!live || e === null || e.saving === null) {
-    const why = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
+    note = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
       : p.kill_switch ? 'kill switch on: plain Claude Code'
         : !p.enabled ? `plan off: ${p.reason || 'disabled'}` : 'no estimate for this plan yet'
-    return [...out, `without   ${money(usd)}`, `with      ${money(usd)}   ${why}`, `this session so far, ${priced}`].join('\n')
+  } else if (p.arm === 'policy' && p.missing?.length) {
+    note = p.plan.every(n => p.missing?.includes(n)) ? 'saves 0%: the plan did not reach this session'
+      : 'part of the plan did not reach this session; its saving here is not estimated'
+  } else if (p.arm === 'policy') {
+    without = usd / (1 - e.saving)
+    note = `saves ${share(e.saving)} (${likely(e.range)})`
+  } else {
+    withPlan = usd * (1 - e.saving)
+    note = `would save ${share(e.saving)} (${likely(e.range)})`
   }
-  const s = e.saving
-  const range = e.range ? `likely ${share(e.range[0])} to ${share(e.range[1])}` : `range unknown: only ${e.n ?? 0} past chat`
-  if (p.arm === 'policy' && p.missing?.length) {
-    return [...out, `without   ${money(usd)}`,
-      `with      ${money(usd)}   same: this session did not start through Carpool (carpool code applies ${p.missing.join(' + ')})`,
-      `this session so far, ${priced} · the plan would save ${share(s)} (${range})`].join('\n')
+  out.push(bold(`without   $${without.toFixed(2)}`), bold(`with      $${withPlan.toFixed(2)}   ${note}`))
+  const gone = p?.not_applied ?? []
+  if (gone.length) {
+    out.push('', bold('not applied here, so not saved:'))
+    for (const g of gone) out.push(bold(`· ${g.title}: ${share(g.saving)} (${likely(g.range)}), ${g.why}`))
   }
-  const ran = p.arm === 'policy'
-  const without = ran ? usd / (1 - s) : usd
-  const withPlan = ran ? usd : usd * (1 - s)
-  const basis = e.source === 'measured' ? `measured on ${e.n} of your sessions, half with Carpool and half without`
-    : `replayed on ${e.n} of your past chats`
-  const whose = ran ? 'this session so far' : p.arm === 'control' ? 'this session ran plain (the comparison), so "with" is an estimate'
-    : 'this folder has no plan, so "with" is an estimate'
-  return [...out,
-    `without   ${money(without)}`,
-    `with      ${money(withPlan)}   saves ${share(s)} (${range})`,
-    `${whose}, ${priced} · saving ${basis}`].join('\n')
+  return out.join('\n')
 }
 
 export const register: Register = on => {
@@ -103,7 +118,7 @@ export const register: Register = on => {
 
   on('command.run', { command: 'carpool:status' }, async ($, e, next) => {
     const [u] = await Promise.all([$.session.usage(), planState($)])
-    const text = statusText(u.cost?.usd ?? null, await read($, plan), 'at API prices (Claude Code\'s estimate, not your bill)')
+    const text = statusText(u.cost?.usd ?? null, await read($, plan))
     return { text, isTextDisplayOnly: true }
   }).catch(($, e, next) => next(e)) // a failure here runs the command's text version instead
 

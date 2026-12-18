@@ -179,6 +179,12 @@ def plan_weights() -> list:
     return list(cal.get("plan_point") or [0.03, 4])
 
 
+def plan_weight_set() -> list:
+    """Every (cache read, output) weight pair the plan-meter readings fit: the band's range over how the plan counts."""
+    cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
+    return [list(w) for w in cal.get("plan_weights") or [[0.03, 4]]]
+
+
 def salt_path(env=None) -> Path:
     return folder(env) / "plan-salt"
 
@@ -271,6 +277,7 @@ def status(session_id, cwd, env=None) -> dict:
            "levers": list(names), "plan": [], "trial": [], "enabled": False, "share_pct": None, "reason": "",
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
            "deliver": deliver(names, env), "startup_used": used_tools(env), "plan_weights": plan_weights(),
+           "plan_weight_set": plan_weight_set(),
            "trim_tool_tokens": TRIM_TOOL_TOKENS,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder

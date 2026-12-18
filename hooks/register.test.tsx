@@ -76,8 +76,8 @@ test("on a subscription the band shows this session's share of each limit in pla
     expect((await ui.find({ type: 'Text', text: /5-HOUR/ }))?.text).toBe('THIS CHAT, 5-HOUR LIMIT')
     // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
     const texts = (await ui.findAll({ type: 'Text', text: /^(WITH|SAVED)/ })).map(x => x.text)
-    expect(texts).toEqual(['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ ≈4.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▱▱▱ ≈3.0%', 'SAVED ≈1.0%',
-      'WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ ≈1.3%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▱▱▱ ≈1.0%', 'SAVED ≈0.33%'])
+    expect(texts).toEqual(['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ ≈4.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▱▱▱ ≈3.0%', 'SAVED ≈1.0% (LIKELY 0.33% TO 2.0%)',
+      'WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ ≈1.3%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▱▱▱ ≈1.0%', 'SAVED ≈0.33% (LIKELY 0.11% TO 0.67%)'])
     await ui.unmount()
   }
 })
@@ -245,10 +245,11 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   await step($, 1)
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
-  expect((await ui.find({ type: 'Text', text: /^SAVED 14%/ }))?.text).toBe('SAVED 14% IN THIS CHAT')
+  // the text taken out is counted at 3.5 to 4.5 characters a token: 12% to 15%
+  expect((await ui.find({ type: 'Text', text: /^SAVED 14%/ }))?.text).toBe('SAVED 14% IN THIS CHAT (LIKELY 12% TO 15%)')
   expect((await ui.find({ type: 'Text', text: /^COUNTED/ }))?.text)
     .toBe("COUNTED ON THIS CHAT'S 2 REQUESTS TO CLAUDE, THE WAY YOUR PLAN COUNTS")
   expect((await ui.findAll({ type: 'Text', text: /^(WITH|SAVED \d+\.)/ })).map(x => x.text)).toEqual(
-    ['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ 100.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▰▱▱ 86.2%', 'SAVED 13.8%'])
+    ['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ 100.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▰▱▱ 86.2%', 'SAVED 13.8% (LIKELY 12.4% TO 15.4%)'])
   await ui.unmount()
 })

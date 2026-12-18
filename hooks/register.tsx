@@ -202,24 +202,35 @@ export const register: Register = on => {
     // claude.ai plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before
     // that, the replay on your past chats.
     const isPlanMeter = u.limits.length > 0
-    const k = counted(u.meas, p?.arm, isPlanMeter)
-    const head = k ? { note: `${k.isSaved ? 'saved' : 'would save'} ${share(k.share)} in this chat` } : compare(1, p, isPlanMeter)
+    const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+    const head = k ? { note: `${k.isSaved ? 'saved' : 'would save'} ${share(k.share)} in this chat (${likely(k.range)})` }
+      : compare(1, p, isPlanMeter)
     const from = k ? `counted on this chat's ${k.n} requests to Claude, ${isPlanMeter ? 'the way your plan counts' : 'at list price'}`
       : source(p, isPlanMeter)
-    type Row = { key: string; label: string; without: number; withPlan: number; text: (x: number) => string }
+    type Row = { key: string; label: string; without: number; withPlan: number; text: (x: number) => string; saved?: [number, number] }
+    // the saved amount at each end of the share's range, for a chat that used `used`
+    // (before a counted request, the replay's range)
+    const est = p?.estimate
+    const rg = k?.range ?? (isPlanMeter && est?.plan_range ? est.plan_range : est?.range) ?? undefined
+    const savedRange = (used: number): [number, number] | undefined => rg ? (p?.arm === 'policy'
+      ? [used * rg[0] / (1 - rg[0]), used * rg[1] / (1 - rg[1])]
+      : [used * rg[0], used * rg[1]]) : undefined
     const rows: Row[] = []
     if (k && isPlanMeter) {
-      rows.push({ key: 'chat', label: 'this chat', without: 100, withPlan: 100 * (1 - k.share), text: x => `${x.toFixed(1)}%` })
+      rows.push({ key: 'chat', label: 'this chat', without: 100, withPlan: 100 * (1 - k.share), text: x => `${x.toFixed(1)}%`,
+        saved: [100 * k.range[0], 100 * k.range[1]] })
     }
     for (const l of isPlanMeter ? u.limits : []) {
       const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
       if (x === null) continue
       const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
-      rows.push({ key: l.kind, label: `this chat, ${LABEL[l.kind] ?? l.kind} limit`, ...c, text: y => amount(y, '%') })
+      rows.push({ key: l.kind, label: `this chat, ${LABEL[l.kind] ?? l.kind} limit`, ...c, text: y => amount(y, '%'),
+        saved: savedRange(p?.arm === 'policy' ? c.withPlan : c.without) })
     }
     if (!isPlanMeter) {
       const c = k ? { without: u.usd * k.without, withPlan: u.usd * k.withPlan } : compare(u.usd, p)
-      rows.push({ key: 'usd', label: "this chat's cost", ...c, text: y => amount(y, '$') })
+      rows.push({ key: 'usd', label: "this chat's cost", ...c, text: y => amount(y, '$'),
+        saved: savedRange(p?.arm === 'policy' ? c.withPlan : c.without) })
     }
     const isSaved = p?.arm === 'policy'
     return (
@@ -240,7 +251,8 @@ export const register: Register = on => {
             </Text>
             <Text bold color="success">{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text>
             {r.without > r.withPlan
-              ? <Text bold color="success">{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}`}</Text> : null}
+              ? <Text bold color="success">{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}${
+                r.saved ? ` (LIKELY ${r.text(r.saved[0]).replace('≈', '')} TO ${r.text(r.saved[1]).replace('≈', '')})` : ''}`}</Text> : null}
           </Box>
         ))}
       </Box>
@@ -290,13 +302,13 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
   const c = on ? chunk : 0
   const isRead = t.cache_read_input_tokens > 0
-  const w = planUnits(t, rw, ow)
   await update($, usage, old => {
     if (!old) return old
-    const m: Meas = old.meas ?? { w: 0, s: 0, wu: 0, su: 0, n: 0 }
-    const meas = { w: m.w + w, s: m.s + c * (isRead ? rw : 1), wu: m.wu + listUnits(t),
+    const m: Meas = old.meas?.a !== undefined ? old.meas : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0 }
+    const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + t.cache_read_input_tokens,
+      o: m.o + t.output_tokens, cw: m.cw + (isRead ? 0 : c), cr2: m.cr2 + (isRead ? c : 0), wu: m.wu + listUnits(t),
       su: m.su + c * (isRead ? 0.1 : (t.ephemeral_1h_input_tokens ?? 0) > 0 ? 2 : 1.25), n: m.n + (on ? 1 : 0) }
-    return { ...old, units: (old.units ?? 0) + w, meas }
+    return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
 }
 
@@ -309,15 +321,28 @@ export function listUnits(t: TurnTokens): number {
   return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
 }
 
-/** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm), and the
- * factors that turn what was used into without and with. Null before a counted request. */
-export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean) {
-  if (!m || m.n === 0) return null
-  const [w, s] = isPlanMeter ? [m.w, m.s] : [m.wu, m.su]
-  if (w <= 0) return null
-  return arm === 'policy'
-    ? { share: s / (w + s), without: (w + s) / w, withPlan: 1, isSaved: true, n: m.n }
-    : { share: s / w, without: 1, withPlan: (w - s) / w, isSaved: false, n: m.n }
+/** The size of the text Carpool takes out, in tokens, is a count of characters at 4 a token (Claude Code's own
+ * estimate for MCP tools): 3.5 to 4.5 characters a token puts it between these factors of the count. */
+const SIZE = [4 / 4.5, 4 / 3.5]
+
+/** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm) with its range,
+ * and the factors that turn what was used into without and with. The range runs over every weight pair the plan-meter
+ * readings fit (on a claude.ai plan) and over the size of the text taken out. Null before a counted request. */
+export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean,
+  point: [number, number] = [0.03, 4], set: [number, number][] = [point]) {
+  if (!m || m.n === 0 || m.a === undefined) return null
+  const isPolicy = arm === 'policy'
+  const at = (r: number, o: number, f: number) => {
+    const [w, s] = isPlanMeter ? [m.a + r * m.cr + o * m.o, f * (m.cw + r * m.cr2)] : [m.wu, f * m.su]
+    return w > 0 ? (isPolicy ? s / (w + s) : s / w) : null
+  }
+  const share = at(point[0], point[1], 1)
+  if (share === null) return null
+  const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
+  const range: [number, number] = [Math.min(share, ...all), Math.max(share, ...all)]
+  return isPolicy
+    ? { share, range, without: 1 / (1 - share), withPlan: 1, isSaved: true, n: m.n }
+    : { share, range, without: 1, withPlan: 1 - share, isSaved: false, n: m.n }
 }
 
 /** A skill listing with each `- name: description` line's description cut to `chars` characters. */

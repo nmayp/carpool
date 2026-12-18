@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The tool-output hook now also groups commands written as `cd DIR && …` and commands ending in `2>&1` or
+  `| tail -N` / `| head -N`, the forms Claude usually writes. Every other compound command is still left as it is.
 - `carpool install` sets Carpool up for plain `claude` sessions. It adds the tool-output, syntax and hint hooks,
   the MCP tools, the skill and the status line, and an end-of-session hook that keeps the 5-minute cache on for
   the next sessions only while recent pauses favour it. `--trim` adds the shorter startup tool list, `--minimal`

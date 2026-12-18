@@ -68,7 +68,8 @@ also loads the carpool skill and suggests it when a request looks like a fit for
 
 The plugin also runs the hook `carpool code` uses after Bash, Grep, Edit and Write calls, in the main conversation
 and in its subagents. It groups repetitive passing-test and numbered search lines, leaves every other output as it
-was, and warns when an edited Python or JSON file no longer parses. It keeps counts only, no text, in
+was, and warns when an edited Python or JSON file no longer parses. It understands a leading `cd DIR &&` and a
+trailing `2>&1` or `| tail -N` / `| head -N`. It leaves every other compound command alone. It keeps counts only, no text, in
 `~/.carpool/plugin/`. `/carpool:savings` and the MCP `carpool_savings` tool show them beside the conversation's
 report. In a session started by `carpool code`, the plugin's copy stays out, because that session already has the hook.
 

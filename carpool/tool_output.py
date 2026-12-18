@@ -18,6 +18,9 @@ _PYTEST = re.compile(rf"({_PATH}\.py)::(.+?) PASSED +\[ *(\d{{1,3}}%)\]")
 _SEARCH = re.compile(rf"({_PATH}):([0-9]+:.*)")
 _RUST = re.compile(r"test ([A-Za-z0-9_:]+::)([A-Za-z0-9_]+) \.\.\. ok")
 _PREFIX = "[carpool "
+_CD = r"cd (?:[A-Za-z0-9_./~@+\-]+|'[^'\n\r]*'|\"[^\"\n\r$`\\]*\") && "
+_LIMIT = r"(?: 2>&1)?(?: \| (?:tail|head) (?:-n ?[0-9]{1,6}|-[0-9]{1,6}))?"
+_SHAPE = re.compile(rf"(?:{_CD})?(?P<core>.*?){_LIMIT}")
 
 
 def _format(event):
@@ -31,10 +34,14 @@ def _format(event):
     cmd = args.get("command")
     if event.get("tool_name") != "Bash" or not isinstance(cmd, str) or args.get("run_in_background"):
         return None
-    # A wrapper, pipeline, command substitution, redirection or leading assignment opts out.
-    if any(c in cmd for c in "\n\r|&;<>$`"):
+    # Two everyday shapes are understood: a leading `cd DIR && ` and a trailing `2>&1` and/or `| tail -N` or
+    # `| head -N`, which only choose which lines come back. Any other wrapper, pipeline, command substitution,
+    # redirection or leading assignment opts out.
+    shape = _SHAPE.fullmatch(cmd)
+    core = shape["core"] if shape else cmd
+    if any(c in core for c in "\n\r|&;<>$`"):
         return None
-    words = cmd.split()
+    words = core.split()
     if words[:1] == ["pytest"] or words[:3] in (["python", "-m", "pytest"], ["python3", "-m", "pytest"]):
         return _PYTEST, "stdout", "PASSED"
     if words[:2] == ["cargo", "test"]:

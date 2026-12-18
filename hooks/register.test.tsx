@@ -76,11 +76,13 @@ const VIEW = [
     why: 'only for queued tasks: carpool code TASKS' }] },
 ]
 
-test('/carpool:status: the Carpool sign, without and with, the saving with its range, all in bold', async ($, on) => {
+test('/carpool:status: the sign, without and with, the saving with its range; --levers adds every lever', async ($, on) => {
   engine(on, { ...PLAN, missing: [], estimate: EST, view: VIEW }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const r = await $.command.run(RUN)
-  expect(r.isTextDisplayOnly).toBe(true)
+  const short = await $.command.run(RUN)
+  expect(short.isTextDisplayOnly).toBe(true)
+  expect(short.text?.split('\n').slice(-2)).toEqual(['', '𝗲𝘃𝗲𝗿𝘆 𝗹𝗲𝘃𝗲𝗿 𝗮𝗻𝗱 𝘄𝗵𝘆: /𝗰𝗮𝗿𝗽𝗼𝗼𝗹:𝘀𝘁𝗮𝘁𝘂𝘀 --𝗹𝗲𝘃𝗲𝗿𝘀'])
+  const r = await $.command.run({ ...RUN, args: '--levers' })
   expect(r.text).toBe([
     '𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟',
     '𝘄𝗶𝘁𝗵𝗼𝘂𝘁   $𝟭𝟬.𝟬𝟬',

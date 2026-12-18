@@ -308,7 +308,7 @@ def cmd_plan(a):
 
     try:
         if a.now:
-            print(plan.now())
+            print(plan.now(levers=a.levers))
             return 0
         if a.status:
             if a.review:
@@ -1575,7 +1575,9 @@ def main(argv=None):
                    help="percent of sessions kept plain once certified, to keep measuring (default 10)")
     s.add_argument("--detail", action="store_true", help="every replayed policy variant (as carpool session simulate)")
     s.add_argument("--status", action="store_true", help="realized cost and quality per arm of an applied plan")
-    s.add_argument("--now", action="store_true", help="this session's list-price spend, context and plan line (what /carpool:status and the band show)")
+    s.add_argument("--now", action="store_true", help="this session's cost without and with Carpool's plan, as "
+                   "/carpool:status shows it")
+    s.add_argument("--levers", action="store_true", help="with --now: every lever, its saving, range and why")
     s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_plan)

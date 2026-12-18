@@ -6,7 +6,7 @@ Changelog started 27 November 2026.
 
 - `/carpool:status` is answered by the band mod when it is loaded, with no model turn: this session's cost without
   and with Carpool, the saving always with its 90% range (measured from 10 sessions per arm, else a bootstrap of
-  the replay over your past conversations, kept in `plan-replay.json`), all in bold. It then lists every lever with
+  the replay over your past conversations, kept in `plan-replay.json`), all in bold. `--levers` adds every lever with
   its share, range and why: applied here, not applied here, off, not measured. Not applied includes the start-up
   the app running Claude Code adds beyond the block `carpool startup` measured (kept in `startup-block.json`),
   replayed per conversation as an upper bound. `carpool plan --now`, its fallback, prints the same.

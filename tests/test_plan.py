@@ -437,6 +437,9 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     cell = lambda arm: holdout_arm.status(sid, "/work/alpha", {**home, "CARPOOL_ARM": arm})  # noqa: E731
     assert plan.status_text(10.0, cell("policy")).splitlines() == [
         plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
+        b("every lever and why: /carpool:status --levers")]
+    assert plan.status_text(10.0, cell("policy"), levers=True).splitlines() == [
+        plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
         b("applied here:"), b("· startup trim: 20% (likely 10% to 30%), in the plan"), "",
         b("not applied here, so not saved:"),
         b("· clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it"),
@@ -446,13 +449,13 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
         b("· 5-minute cache writes: -10% (range unknown), your pauses outlast 5 minutes, so the cache is written again"),
         "", b("not measured on your history:"),
         b("· same-chat queue: not measured, only for queued tasks: carpool code TASKS")]
-    lines = plan.status_text(10.0, cell("control")).splitlines()
+    lines = plan.status_text(10.0, cell("control"), levers=True).splitlines()
     assert lines[1:3] == [b("without   $10.00"), b("with      $8.00   would save 20% (likely 10% to 30%)")]
     assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), this session ran plain, as the comparison")
     policy_sid = next(f"p{i}" for i in range(50) if holdout_arm.arm(f"p{i}", "/work/alpha", home) == "policy")
     st = holdout_arm.status(policy_sid, "/work/alpha", home)
     assert st["missing"] == ["trim"]  # started without the launcher: no saving is claimed for it
-    lines = plan.status_text(10.0, st).splitlines()
+    lines = plan.status_text(10.0, st, levers=True).splitlines()
     assert lines[2] == b("with      $10.00   saves 0%: the plan did not reach this session")
     assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), needs carpool code to start the session")
     pol = plan.store(home).get("claude-code:alpha")
@@ -461,7 +464,8 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     assert plan.store(home).get("claude-code:alpha").enabled
     assert plan.now("missing", "/work/none", home).splitlines()[1] == b("no cost reported for this session yet")
     md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
-    assert "!`carpool plan --now`" in md and "Bash(carpool plan --now)" in md
+    assert "!`carpool plan --now $ARGUMENTS`" in md and "Bash(carpool plan --now), Bash(carpool plan --now --levers)" in md
+    assert main(["plan", "--now", "--levers"]) == 0
 
 
 def test_app_startup_is_what_the_first_call_carries_beyond_the_measured_block(tmp_path):

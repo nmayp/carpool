@@ -62,7 +62,9 @@ function likely(r: [number, number] | null | undefined): string {
 
 /** `/carpool:status`, the same words as `carpool plan --now`: what this session cost with Carpool's plan and
  * without it, the saving always with its 90% range, and what could not be applied here. */
-export function statusText(usd: number | null, p: Plan | null): string {
+export const LEVERS_HINT = 'every lever and why: /carpool:status --levers'
+
+export function statusText(usd: number | null, p: Plan | null, levers = false): string {
   const out = [SIGN]
   if (usd === null) return [...out, bold('no cost reported for this session yet')].join('\n')
   const e = p?.estimate ?? null
@@ -85,6 +87,7 @@ export function statusText(usd: number | null, p: Plan | null): string {
     note = `would save ${share(e.saving)} (${likely(e.range)})`
   }
   out.push(bold(`without   $${without.toFixed(2)}`), bold(`with      $${withPlan.toFixed(2)}   ${note}`))
+  if (!levers) return (p?.view?.length ? [...out, '', bold(LEVERS_HINT)] : out).join('\n')
   for (const group of p?.view ?? []) {
     out.push('', bold(`${group.heading}:`))
     for (const i of group.items) {
@@ -120,7 +123,7 @@ export const register: Register = on => {
 
   on('command.run', { command: 'carpool:status' }, async ($, e, next) => {
     const [u] = await Promise.all([$.session.usage(), planState($)])
-    const text = statusText(u.cost?.usd ?? null, await read($, plan))
+    const text = statusText(u.cost?.usd ?? null, await read($, plan), /(^|\s)-*levers?\b/.test(e.args))
     return { text, isTextDisplayOnly: true }
   }).catch(($, e, next) => next(e)) // a failure here runs the command's text version instead
 

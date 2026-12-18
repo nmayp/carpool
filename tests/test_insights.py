@@ -206,7 +206,7 @@ def test_install_uninstall_and_doctor_are_local(local, capsys):
     assert insights.diagnostics()["User MCP"] == "configured"
     from carpool import code as _code
     status_md = _code.config_dir() / "commands" / "carpool" / "status.md"
-    assert "!`carpool plan --now`" in status_md.read_text()  # /carpool:status without the plugin
+    assert "!`carpool plan --now $ARGUMENTS`" in status_md.read_text()  # /carpool:status without the plugin
     assert main(["status", "--json"]) == 0
     assert main(["doctor"]) == 0
     assert "on PATH" in capsys.readouterr().out

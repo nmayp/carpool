@@ -877,7 +877,10 @@ def _likely(r) -> str:
     return f"likely {_share(r[0])} to {_share(r[1])}" if r else "range unknown"
 
 
-def status_text(usd: Optional[float], st: Optional[dict]) -> str:
+LEVERS_HINT = "every lever and why: /carpool:status --levers"
+
+
+def status_text(usd: Optional[float], st: Optional[dict], levers: bool = False) -> str:
     """/carpool:status, the same words as the band mod's statusText (hooks/register.tsx): what this session cost with
     Carpool's plan and without it, the saving always with its 90% range, and what could not be applied here."""
     out = [SIGN]
@@ -902,6 +905,8 @@ def status_text(usd: Optional[float], st: Optional[dict]) -> str:
         with_plan = usd * (1 - e["saving"])
         note = f"would save {_share(e['saving'])} ({_likely(e.get('range'))})"
     out += [bold(f"without   ${without:.2f}"), bold(f"with      ${with_plan:.2f}   {note}")]
+    if not levers:
+        return "\n".join(out + ["", bold(LEVERS_HINT)] if st.get("view") else out)
     for group in st.get("view") or []:
         out += ["", bold(group["heading"] + ":")]
         for i in group["items"]:
@@ -911,7 +916,7 @@ def status_text(usd: Optional[float], st: Optional[dict]) -> str:
     return "\n".join(out)
 
 
-def now(session_id: str = "", cwd=None, env=None) -> str:
+def now(session_id: str = "", cwd=None, env=None, levers: bool = False) -> str:
     """/carpool:status where the band mod does not answer it: this session's spend at list price from its own
     transcript and subagents, with and without Carpool's plan."""
     from . import code
@@ -931,4 +936,4 @@ def now(session_id: str = "", cwd=None, env=None) -> str:
         sub = path.with_suffix("") / "subagents"
         log = calllog.load([path] + ([sub] if sub.is_dir() else []))
         usd = sum(calllog.call_units(k) for c in log.conversations for k in c.calls) * session_sim.USD_PER_UNIT
-    return status_text(usd, holdout_arm.status(session_id, cwd, env))
+    return status_text(usd, holdout_arm.status(session_id, cwd, env), levers)

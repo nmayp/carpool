@@ -230,11 +230,11 @@ def _register() -> None:
     lever("keepalive", kind="session", builtin=True, shapes=("conversation",), quality="cost-only",
           help="a no-output request every 55 minutes keeps the 1-hour cache through a break",
           replay=_policy_replay(ttl="1h", keepalive=True), title="idle keep-warm resends",
-          states=("-", "opt-in --keepalive", "-", "-"),
+          states=("-", "opt-in --keepalive, or plan", "-", "-"),
           evidence="R68 registered check failed; about $0.10 kept, estimated")(set_keep)
     _session("thinking", "old thinking left out after a cold cache",
              "after a break past the cache, old thinking is not rewritten", shapes=("conversation",),
-             quality="cost-only", states=("-", "opt-in --keepalive or --no-resends", "-", "-"),
+             quality="cost-only", states=("-", "opt-in --keepalive or --no-resends, or plan", "-", "-"),
              evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",
@@ -398,6 +398,9 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
         if project and p != project:
             continue
         projects[p] = decide_project(convs, ctx)
+        queued = [c for c in convs if _dominant(c) == "queue"]
+        if queued:  # `carpool code TASKS` and other queued runs get their own plan: their pauses differ from chats
+            projects[p]["queue"] = decide_project(queued, ctx)
     everything = decide_project(log.conversations, ctx) if log.conversations and not project else None
     return {"format": "carpool-plan/1", "shapes": calllog.shapes(log), "projects": projects,
             "all_projects": everything, "records": decide_records(log, prices),
@@ -423,6 +426,10 @@ def render(rep: dict) -> str:
             extra = f" ({r['rule']})" if r.get("rule") else ""
             shapes = "/".join(r["shapes"])[:22]
             out.append(f"   {r['title'][:42]:42} {shapes:22} {sav:>8} {tot:>7}  {r['state']}{extra}")
+        if d.get("queue"):
+            q = d["queue"]["plan"]
+            out.append(f"   queued runs (carpool code TASKS): {' + '.join(q['on']) or 'its own defaults'}; "
+                       f"replayed saving {q['replayed_saving']:.1%} on {d['queue']['conversations']} conversations")
         plan = " + ".join(p["on"]) if p["on"] else "direct (plain Claude Code)"
         out.append(f"   plan: {plan}; replayed saving {p['replayed_saving']:.1%}"
                    + (f"; on trial: {', '.join(p['trial'])} (up to {p['trial_saving_bound']:.1%} more, "
@@ -463,12 +470,12 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
         salt.write_text(secrets.token_hex(24))
         salt.chmod(0o600)
     st, written = store(env), []
-    items = list(rep["projects"].items())
+    items = [(holdout_arm.workflow(name), d) for name, d in rep["projects"].items()]
+    items += [(holdout_arm.workflow(name, "queue"), d["queue"]) for name, d in rep["projects"].items() if d.get("queue")]
     if rep.get("all_projects"):
-        items.append((holdout_arm.ALL, rep["all_projects"]))
-    for name, d in items:
+        items.append((holdout_arm.workflow(holdout_arm.ALL), rep["all_projects"]))
+    for wf, d in items:
         p = d["plan"]
-        wf = holdout_arm.workflow(name)
         old = st.get(wf)
         if not p["on"] and not p["trial"]:
             if old and old.enabled:
@@ -604,6 +611,47 @@ def record_session(path: Path, session_id, cwd, env=None) -> Optional[dict]:
     return row
 
 
+def record_run(record: dict, arm: str, cwd, env=None, version: str = "") -> list:
+    """Log a `carpool code TASKS` run, one row per chat, under its queue plan (or the experiment that assigned it):
+    the cost Claude Code reported, the tasks, and how many passed --check. Then guard, drift and certify act."""
+    if arm not in ("policy", "control"):
+        return []
+    wf, pol = holdout_arm.policy_for(cwd, env, "queue")
+    wf = wf or holdout_arm.workflow(holdout_arm.project_of(cwd), "queue")
+    rows = []
+    for chat in record.get("chats", []):
+        if not chat.get("tasks"):
+            continue
+        checked = chat["tasks"] if record.get("check") else 0
+        passed = chat.get("checks_passed", 0) + chat.get("redone", 0) if checked else 0
+        rows.append({"type": "run", "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                     "run_id": uuid.uuid4().hex[:12], "policy_version": version or (pol or {}).get("version", ""),
+                     "workflow": wf, "arm": arm, "plan": (pol or {}).get("plan", ""), "sessions": 1,
+                     "tasks": chat["tasks"], "checked": checked, "records": checked, "ok": checked,
+                     "unresolved": 0, "checks_passed": passed, "requests": chat["tasks"] + chat.get("retries", 0),
+                     "cost_usd": None if chat.get("cost_missing") else round(chat.get("cli_usd", 0.0), 6),
+                     "cost_reported": not chat.get("cost_missing")})
+    if rows:
+        lp = log_path(env)
+        lp.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        with lp.open("a", encoding="utf-8") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in rows))
+        review(env)
+    return rows
+
+
+def _restore_startup(env, events, wf) -> None:
+    """A plan withdrawn for quality takes its start-up audit with it: the parts switched off come back."""
+    from . import startup_audit
+
+    try:
+        done = startup_audit.restore(env)
+    except (OSError, ValueError):
+        return
+    if done:
+        events.append({"workflow": wf, "event": "start-up audit restored", "settings": len(done)})
+
+
 def _rows(env=None) -> list:
     lp = log_path(env)
     if not lp.is_file():
@@ -630,7 +678,7 @@ def _arms(rows, wf, version) -> dict:
         a["tasks"] += r.get("tasks", 1)
         a["checked"] += r.get("checked", 0)
         a["passed"] += r.get("checks_passed", 0)
-        a["usd"] += r.get("cost_usd", 0.0)
+        a["usd"] += r.get("cost_usd") or 0.0
         a["recs"].append(r)
     return arms
 
@@ -647,13 +695,15 @@ def review(env=None, *, now=None) -> list:
         if not pol.plan.startswith("session:") or not pol.enabled:
             continue
         ev = rollout.guard(wf, st, lp)
+        if not ev:
+            found = drift.check(lp, st, min_records=20, now=now).get("workflows", {}).get(wf, {})
+            if found.get("findings"):
+                st.disable(wf, "drift: " + "; ".join(found["findings"]))
+                ev = {"workflow": wf, "event": "disabled on drift", "reason": found["findings"]}
         if ev:
             events.append(ev)
-            continue
-        found = drift.check(lp, st, min_records=20, now=now).get("workflows", {}).get(wf, {})
-        if found.get("findings"):
-            st.disable(wf, "drift: " + "; ".join(found["findings"]))
-            events.append({"workflow": wf, "event": "disabled on drift", "reason": found["findings"]})
+            if "startup-audit" in pol.plan[len("session:"):].split("+"):
+                _restore_startup(env, events, wf)
             continue
         if pol.trial:
             arms = _arms(rows, wf, pol.version)
@@ -689,7 +739,7 @@ def status(env=None) -> dict:
             d["pass_rate_difference"] = {"low": round(lo, 4), "high": round(hi, 4), "margin": -MARGIN,
                                          "certified": lo > -MARGIN and enough}
         recs = [saving_holdout.record("carpool" if r["arm"] == "policy" else "solo", r.get("tasks", 1),
-                                      calls=r.get("requests", 0), usd=r.get("cost_usd", 0.0))
+                                      calls=r.get("requests", 0), usd=r.get("cost_usd") or 0.0)
                 for a in arms.values() for r in a["recs"]]
         try:
             d["saving"] = saving_holdout.estimate_saving(recs, currency="usd")

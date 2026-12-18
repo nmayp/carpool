@@ -14,6 +14,7 @@ from pathlib import Path
 from . import code, holdout_arm, savings
 
 CACHE_KEYS = (code.CACHE_5M, "CLAUDE_CODE_PROMPT_CACHE_TTL", "DISABLE_PROMPT_CACHING")
+RELAY = "CARPOOL_RELAY"  # set by launch when the plan delivers keep-warm resends or the thinking drop
 # Prefer the full tool list when a queued request may need the tools omitted by startup trim.
 FULL_TOOLS = re.compile(r"\b(workflows?|schedule\w*|wakeup|timers?|remind\w*|loop|reportfindings|"
                         r"report findings|listagents|list agents|list sessions|skills?)\b", re.I)
@@ -167,7 +168,7 @@ def plugin_note(transcript=None, env=None):
     return f"Carpool hook\n{note}" if note else ""
 
 
-def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
+def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None, relay=None):
     """The exact arguments and environment of an interactive session. Benchmarks reuse this, so they measure
     the settings users get rather than a copy. Returns (args, env, session ID or None)."""
     flags = {arg.split("=", 1)[0] for arg in extra}
@@ -180,8 +181,16 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     if arm == "policy":  # `carpool plan --apply`: this session gets the project's plan
         short = short_cache(env) if code.CACHE_5M in env else "cache-5m" in levers
         trim = trim or "trim" in levers
+        if "keepalive" in levers:  # through the relay: idle resends keep the 1-hour cache through breaks
+            env[RELAY], short = "keepalive", False
+        elif "thinking" in levers:  # through the relay without resends: old thinking dropped after a cold cache
+            env[RELAY] = "no-resends"
     elif arm == "control":  # the plan's holdout: plain Claude Code, Carpool's hooks silent
         short = trim = compact = False
+    if relay and arm != "control":  # asked for (--keepalive / --no-resends): the same lever a plan can turn on
+        env[RELAY] = relay
+    if env.get(RELAY) == "keepalive":
+        short = False  # resends keep the 1-hour cache; a 5-minute write would defeat them
     if arm != "none":
         env["CARPOOL_ARM"] = arm
     pin = cache_pin(env, short)
@@ -194,15 +203,24 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     return args, env, sid
 
 
-def interactive(claude, extra, meter, *, compact=True, trim=False, show=True, use_short=True):
-    """Run the actual TTY directly. Give a new session its own ID so another chat is never reported."""
-    args, env, sid = launch(extra, meter, compact=compact, trim=trim, use_short=use_short)
-    print("Carpool · direct Claude Code · no idle requests · cache " +
-          ("5m requested" if env.get(code.CACHE_5M) == "1" else "client or environment"), file=sys.stderr)
-    try:
-        status = subprocess.call([*claude, *args], env=env)
-    except KeyboardInterrupt:
-        status = 130
+def interactive(claude, extra, meter, *, compact=True, trim=False, show=True, use_short=True, relay=None,
+                drop_thinking=True):
+    """Run the actual TTY directly. Give a new session its own ID so another chat is never reported. `relay`
+    ("keepalive" or "no-resends") runs it through the local relay, as the plan's keep-warm or thinking lever does."""
+    args, env, sid = launch(extra, meter, compact=compact, trim=trim, use_short=use_short, relay=relay)
+    relay = env.pop(RELAY, None)
+    if relay:  # the keep-warm or thinking lever, asked for or from the plan
+        from . import keepalive
+
+        status = keepalive.run(claude, args, keep_ttl=relay == "no-resends", env=env, drop_thinking=drop_thinking,
+                               stop_after_s=0 if relay == "no-resends" else keepalive.STOP_AFTER_S)
+    else:
+        print("Carpool · direct Claude Code · no idle requests · cache " +
+              ("5m requested" if env.get(code.CACHE_5M) == "1" else "client or environment"), file=sys.stderr)
+        try:
+            status = subprocess.call([*claude, *args], env=env)
+        except KeyboardInterrupt:
+            status = 130
     if show:
         note = usage_note(meter)
         if note:

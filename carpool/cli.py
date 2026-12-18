@@ -206,7 +206,7 @@ def cmd_code(a):
 def _code_session(a, meter):
     import shlex
 
-    from . import automatic, code, keepalive
+    from . import automatic, code
 
     claude = shlex.split(a.claude)
     if not claude:
@@ -226,19 +226,12 @@ def _code_session(a, meter):
             raise ValueError(f"{', '.join(batch_only)} only apply when tasks are given")
         custom = code.flag_value(a.claude_args, "--settings") is not None
         compact = a.compact_output or not (a.raw_output or custom)
-        if a.keepalive or a.no_resends:
-            # The relay: idle resends with --keepalive; --no-resends keeps only the cold-cache thinking drop.
-            # Without either, Claude Code keeps its thinking anyway, so --keep-thinking alone needs no relay.
-            extra = code.trim_args(a.claude_args, trim=a.trim, compact=compact, meter=meter if compact else None)
-            status = keepalive.run(claude, extra, drop_thinking=not a.keep_thinking,
-                                   stop_after_s=0 if a.no_resends else keepalive.STOP_AFTER_S,
-                                   keep_ttl=a.no_resends)
-            note = automatic.usage_note(meter)
-            if note and not a.no_savings:
-                print(note, file=sys.stderr)
-            return status
+        # The relay: idle resends with --keepalive; --no-resends keeps only the cold-cache thinking drop. A plan can
+        # turn either on too. Without them Claude Code keeps its thinking anyway, so --keep-thinking alone is direct.
+        relay = "keepalive" if a.keepalive else "no-resends" if a.no_resends else None
         return automatic.interactive(claude, a.claude_args, meter, trim=a.trim, show=not a.no_savings,
-                                     compact=compact, use_short=not a.long_cache)
+                                     compact=compact, use_short=not a.long_cache, relay=relay,
+                                     drop_thinking=not a.keep_thinking)
     if a.no_resends:
         raise ValueError("--no-resends applies only to interactive chats")
     if a.trim or a.keep_thinking or a.keepalive:
@@ -296,6 +289,11 @@ def cmd_startup(a):
             print(f"Switched off {len(done['kept'])} parts in {path}. Measured again: the start-up block went from "
                   f"about {rep['block_tokens']:,} to {done['block_tokens_after']:,} tokens. New Claude Code sessions "
                   "start without them; `carpool startup --restore` undoes it.")
+            from . import plan
+
+            for pol in plan.auto(force=True) if plan.holdout_arm.store_path().is_file() else []:
+                print(f"Plan updated for {pol.workflow}: {pol.plan[len('session:'):]} (the guard restores these "
+                      "parts if the plan is withdrawn)")
         return 0
     except subprocess.TimeoutExpired:
         sys.exit("carpool startup: Claude Code did not finish its local start-up request in time")
@@ -322,6 +320,12 @@ def cmd_plan(a):
 
             prices = PriceTable.load(a.prices)
         logs = a.logs or [code.config_dir() / "projects"]
+        if a.detail:  # every cache-lifetime and clearing variant, conversation by conversation statistics
+            from . import session_sim
+
+            rep = session_sim.report(logs, subagents=not a.no_subagents)
+            print(json.dumps(rep, indent=1) if a.json else session_sim.render(rep))
+            return 0
         rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices)
         print(json.dumps(rep, indent=1) if a.json else plan.render(rep))
         if a.apply:
@@ -1227,7 +1231,8 @@ def main(argv=None):
         s.add_argument("--json", action="store_true")
         s.set_defaults(fn=cmd_local)
 
-    s = sub.add_parser("experiment", help="opt in to a local comparison of default queues in this folder")
+    s = sub.add_parser("experiment", help="a fixed-size 50/50 trial of carpool code TASKS in this folder; its runs also feed "
+                       "carpool plan --status")
     s.set_defaults(fn=cmd_experiment)
     trials = s.add_subparsers(dest="action", required=True)
     t = trials.add_parser("start", help="randomly assign upcoming default queues to client defaults or Carpool")
@@ -1296,7 +1301,8 @@ def main(argv=None):
                    help="interactive chat: keep old thinking even after the cache has expired")
     s.set_defaults(fn=cmd_code, claude_args=[])
 
-    s = sub.add_parser("keepalive", help="run Claude Code with its prompt cache kept warm through breaks",
+    s = sub.add_parser("keepalive", help="run Claude Code with its prompt cache kept warm through breaks (the keep-warm "
+                       "lever; carpool code --keepalive, or a plan, runs it with session logging)",
                        description="Run Claude Code through a local relay that resends its last request with "
                                    "max_tokens 0 every 55 minutes while you are away, so a break of more than an "
                                    "hour does not write the whole conversation to the cache again. Anything after "
@@ -1347,7 +1353,7 @@ def main(argv=None):
     comparison.add_argument("--candidate", type=Path, required=True, action="append", help="candidate measurement JSON (repeatable)")
     comparison.add_argument("--share", action="store_true", help="write aggregate-only Markdown for matched, checked runs")
     simulate = actions.add_parser("simulate", help="replay recorded Claude Code conversations under each cost lever, "
-                                  "offline (no model calls, cost only)")
+                                  "offline (no model calls, cost only); the same as carpool plan --detail")
     simulate.add_argument("logs", nargs="*", type=Path, help="conversation logs or folders (default ~/.claude/projects)")
     simulate.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
     simulate.add_argument("--trim-tokens", type=int, default=3900, help="tokens the startup trim removes per call")
@@ -1546,7 +1552,7 @@ def main(argv=None):
     s.set_defaults(fn=cmd_board)
 
     s = sub.add_parser("startup", help="measure the start-up block every Claude Code call reads, and switch off "
-                       "what your history never uses")
+                       "what your history never uses (the start-up audit lever of carpool plan)")
     s.add_argument("--apply", action="store_true", help="switch off the unused parts (deny rules, skill overrides)")
     s.add_argument("--project", action="store_true", help="with --apply: this folder's .claude/settings.local.json")
     s.add_argument("--restore", action="store_true", help="take back exactly what --apply added")
@@ -1564,6 +1570,7 @@ def main(argv=None):
     s.add_argument("--apply", action="store_true", help="deliver the plan: rollout policies and a per-session holdout")
     s.add_argument("--holdout", type=float, default=10.0,
                    help="percent of sessions kept plain once certified, to keep measuring (default 10)")
+    s.add_argument("--detail", action="store_true", help="every replayed policy variant (as carpool session simulate)")
     s.add_argument("--status", action="store_true", help="realized cost and quality per arm of an applied plan")
     s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")
     s.add_argument("--json", action="store_true")

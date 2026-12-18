@@ -326,3 +326,66 @@ def test_session_end_logs_the_outcome_under_a_plan(home, tmp_path):
     rows = [json.loads(l) for l in plan.log_path(home).read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["arm"] == "policy" and rows[0]["checks_passed"] == 1
     assert set(rows[0]) >= {"cost_usd", "tasks", "checked"} and sid not in json.dumps(rows[0])
+
+
+# ------------------------------------------------------------------------------------------------ folded commands
+def test_tasks_follow_the_queue_plan_and_its_holdout_feeds_the_same_log(home, tmp_path, monkeypatch):
+    rep = decided(["trim"])
+    rep["projects"]["alpha"]["queue"] = {"plan": {"on": ["trim", "group-output"], "trial": [], "replayed_saving": 0.1}}
+    plan.apply(rep, home)
+    assert plan.store(home).get("claude-code:alpha/queue").plan == "session:trim+group-output"
+    (tmp_path / "alpha").mkdir()
+    monkeypatch.chdir(tmp_path / "alpha")
+    monkeypatch.setattr(code, "transcript_path", lambda sid, cwd, env=None: tmp_path / "t.jsonl")
+    seen = {}
+
+    def runner(cmd, prompt):
+        seen["args"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, '{"type":"result","total_cost_usd":0.1}')
+
+    records, i = {}, 0
+    while len(records) < 2 and i < 200:
+        i += 1
+        ids = iter([f"run{i}", f"chat{i}"])
+        rec = code.run(["one", "two"], runner=runner, enroll=True, new_id=lambda ids=ids: next(ids), out=open(os.devnull, "w"))
+        records.setdefault(rec["arm"], (rec, list(seen["args"])))
+    pol_rec, pol_args = records["policy"]
+    assert pol_rec["trim"] and pol_rec["cache"] == "client default"  # the queue plan has no 5-minute lever
+    ctl_rec, ctl_args = records["control"]
+    assert not ctl_rec["trim"] and "permissions" not in json.dumps(ctl_args)
+    rows = [json.loads(l) for l in plan.log_path(home).read_text().splitlines()]
+    assert {r["workflow"] for r in rows} == {"claude-code:alpha/queue"} and {r["arm"] for r in rows} == {"policy", "control"}
+    assert all(r["tasks"] == 2 and r["cost_usd"] == 0.1 for r in rows)
+
+
+def test_a_plan_can_start_the_chat_through_the_relay(home, tmp_path, monkeypatch):
+    plan.apply(decided(["keepalive"]), home)
+    (tmp_path / "alpha").mkdir()
+    monkeypatch.chdir(tmp_path / "alpha")
+    sid = next(f"00000000-0000-0000-0000-{i:012}" for i in range(50)
+               if holdout_arm.arm(f"00000000-0000-0000-0000-{i:012}", tmp_path / "alpha", home) == "policy")
+    monkeypatch.setattr(automatic.uuid, "uuid4", lambda: sid)
+    from carpool import keepalive
+
+    called = {}
+    monkeypatch.setattr(keepalive, "run", lambda claude, args, **kw: called.update(kw, args=args) or 0)
+    assert automatic.interactive(["claude"], [], None, show=False) == 0
+    assert not called["keep_ttl"] and called["stop_after_s"] > 0 and called["env"]["CARPOOL_ARM"] == "policy"
+    assert '"FORCE_PROMPT_CACHING_5M":"0"' in json.dumps(called["args"]).replace('\\"', '"').replace(" ", "")
+
+
+def test_a_withdrawn_plan_restores_the_startup_audit(home, tmp_path, monkeypatch):
+    from carpool import startup_audit
+
+    settings = tmp_path / "settings.json"
+    startup_audit.apply([startup_audit.Unit("tool", "WebFetch", bytes=4000, removable=True)], settings, home)
+    assert "WebFetch" in settings.read_text()
+    plan.apply(decided(["startup-audit"]), home)
+    plan.store(home)  # the guard's decision, as rollout.guard makes it
+    monkeypatch.setattr(rollout, "guard", lambda wf, st, lp: st.disable(wf, "guard: test") and
+                        {"workflow": wf, "event": "policy disabled by guard"})
+    plan.log_path(home).parent.mkdir(parents=True, exist_ok=True)
+    plan.log_path(home).write_text("")
+    events = plan.review(home)
+    assert any(e["event"] == "start-up audit restored" for e in events)
+    assert "WebFetch" not in settings.read_text()

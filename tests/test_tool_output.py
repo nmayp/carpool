@@ -114,6 +114,7 @@ def test_flag_is_optional_and_explicit_settings_safe(monkeypatch):
     stub = []
     monkeypatch.setattr(keepalive, "run", lambda claude, extra, **kw: stub.append(extra) or 0)
     assert main(["code", "--compact-output", "--no-resends"]) == 0
-    assert set(json.loads(stub[0][1])) == {"hooks"}
+    settings = json.loads(code.flag_value(stub[0], "--settings"))
+    assert "hooks" in settings and "permissions" not in settings  # grouping kept, no trim
     with pytest.raises(SystemExit, match="custom --settings"):
         main(["code", "--compact-output", "--", "--settings", "mine.json"])

@@ -21,6 +21,16 @@ Changelog started 27 November 2026.
   `carpool plan --status` shows both arms and the saving with its range. `carpool uninstall` removes the plan.
 - Clearing old tool results (always, or only on a cold cache) is in the lever table as replay-only: Claude Code
   has no switch for it.
+- The older commands are now parts of the plan, and their own commands are kept as aliases.
+  - `carpool code TASKS` follows its project's queue plan, which is decided from queued conversations only, with
+    its own holdout runs.
+  - TASKS runs and `carpool experiment` runs (a fixed-size 50/50 queue trial) log to the same realized log as
+    sessions. `carpool plan --status` and its guard see them, and checks come from `--check`.
+  - `--keepalive` and `--no-resends` go through the chat launcher, so those sessions are logged and learned from.
+    A plan can turn on keep-warm the same way.
+  - When the guard or the drift check withdraws a plan that includes the start-up audit, it restores the parts the
+    audit switched off. `carpool startup --apply` updates an applied plan.
+  - `carpool plan --detail` is `carpool session simulate`.
 - `carpool startup`: measures the start-up block every Claude Code call reads again (system prompt, each tool,
   MCP server, agent, skill and plugin) by running `claude -p` once against a local stand-in for the API, so
   nothing is sent or charged. It compares it with what your last 30 days of conversations used and prices each

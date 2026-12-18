@@ -31,8 +31,9 @@ def salt_path(env=None) -> Path:
     return folder(env) / "plan-salt"
 
 
-def workflow(project: str) -> str:
-    return f"claude-code:{project}"
+def workflow(project: str, shape: str = "") -> str:
+    """`claude-code:<project>` for sessions, `claude-code:<project>/queue` for `carpool code TASKS` runs."""
+    return f"claude-code:{project}" + (f"/{shape}" if shape else "")
 
 
 def project_of(cwd) -> str:
@@ -49,24 +50,25 @@ def coin(salt: str, key: str, share: float) -> bool:
     return int.from_bytes(h[:8], "big") / 2.0 ** 64 < share
 
 
-def policy_for(cwd, env=None) -> tuple:
-    """(workflow name, policy dict) that applies to a session in `cwd`, or (None, None)."""
+def policy_for(cwd, env=None, shape: str = "") -> tuple:
+    """(workflow name, policy dict) that applies to a session in `cwd` (a queued run with shape="queue"), or
+    (None, None)."""
     try:
         pols = json.loads(store_path(env).read_text(encoding="utf-8")).get("policies", {})
     except (OSError, ValueError, AttributeError):
         return None, None
-    for wf in (workflow(project_of(cwd)), workflow(ALL)):
+    for wf in (workflow(project_of(cwd), shape), workflow(ALL, shape)):
         p = pols.get(wf)
         if isinstance(p, dict) and str(p.get("plan", "")).startswith("session:"):
             return wf, p
     return None, None
 
 
-def arm(session_id, cwd, env=None) -> str:
+def arm(session_id, cwd, env=None, shape: str = "") -> str:
     env = os.environ if env is None else env
     if env.get("CARPOOL_ARM") in ARMS:
         return env["CARPOOL_ARM"]
-    wf, pol = policy_for(cwd, env)
+    wf, pol = policy_for(cwd, env, shape)
     if pol is None or not pol.get("enabled", True):
         return "none"
     if env.get("CARPOOL_KILL_SWITCH") == "1":
@@ -79,11 +81,11 @@ def arm(session_id, cwd, env=None) -> str:
     return "policy" if coin(salt, str(session_id or ""), share) else "control"
 
 
-def levers(session_id, cwd, env=None) -> tuple:
+def levers(session_id, cwd, env=None, shape: str = "") -> tuple:
     """(arm, the plan's lever names for this session: empty unless the session is in the policy arm)."""
-    a = arm(session_id, cwd, env)
+    a = arm(session_id, cwd, env, shape)
     if a != "policy":
         return a, ()
-    _, pol = policy_for(cwd, env)
+    _, pol = policy_for(cwd, env, shape)
     names = str((pol or {}).get("plan", "session:"))[len("session:"):]
     return a, tuple(n for n in names.split("+") if n)

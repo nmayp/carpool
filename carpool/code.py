@@ -274,9 +274,10 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
         raise ValueError("no tasks given")
     if (cheap or first_model) and not check:
         raise ValueError("--cheap and --first-model need --check, so a task the cheaper try gets wrong is redone")
-    eligible = (enroll and not compact and env is None and Path(cwd).resolve() == Path.cwd().resolve()
+    defaults = (enroll and not compact and env is None and Path(cwd).resolve() == Path.cwd().resolve()
                 and not extra and list(claude) == ["claude"] and trim and not long_cache
-                and not cheap and not first_model and len(tasks) <= min(MAX_PER_CHAT, per_chat))
+                and not cheap and not first_model)
+    eligible = defaults and len(tasks) <= min(MAX_PER_CHAT, per_chat)
     extra = claude_args(extra)
     if first_model and flag_value(extra, "--model") is None:
         raise ValueError("--first-model needs your normal model after --, for the redo (e.g. -- --model opus)")
@@ -338,7 +339,28 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
                 env.pop(CACHE_5M, None)
                 record.update(trim=False, cache="client default")
             say(f"Local experiment · session {ticket[1] + 1} · {ticket[2]} · same task schedule")
-    if (auto_meter is not None and not ticket and not compact
+    arm, plan_levers = ("policy" if ticket[2] == "carpool" else "control", None) if ticket else ("none", None)
+    if defaults and not ticket:  # `carpool plan --apply` wrote a queue plan for this project: follow it
+        from . import holdout_arm
+
+        arm, plan_levers = holdout_arm.levers(new_id(), cwd, env, "queue")
+        if arm == "control":  # the plan's holdout: plain Claude Code, same task schedule
+            extra, trimmed = claude_args([]), False
+            env.pop(CACHE_5M, None)
+            record.update(trim=False, cache="client default")
+        elif arm == "policy":
+            if "cache-5m" not in plan_levers and not any(k in os.environ for k in (CACHE_5M,
+                                                                                    "CLAUDE_CODE_PROMPT_CACHE_TTL")):
+                env.pop(CACHE_5M, None)
+                record.update(cache="client default")
+            if "trim" not in plan_levers:
+                extra, trimmed = trim_args(plain, trim=False, compact=compact, meter=auto_meter), False
+                record.update(trim=False)
+        if arm != "none":
+            say(f"Carpool plan · {'queue plan' if arm == 'policy' else 'plain holdout run'}")
+    record["arm"] = arm
+    group_output = arm != "control" and (plan_levers is None or arm != "policy" or "group-output" in plan_levers)
+    if (auto_meter is not None and not ticket and not compact and group_output
             and flag_value(plain, "--settings") is None):
         from .automatic import FULL_TOOLS, LITERAL
 
@@ -413,6 +435,13 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
     save(record, env)
     if ticket:
         experiment.finish(ticket, record, time.monotonic() - started)
+    if arm in ("policy", "control"):  # experiment and plan runs alike feed `carpool plan --status` and its guard
+        try:
+            from . import plan
+
+            plan.record_run(record, arm, cwd, env, version="experiment" if ticket else "")
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     return record
 
 

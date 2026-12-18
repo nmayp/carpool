@@ -533,7 +533,8 @@ def test_carpool_code_explicit_keepalive_uses_the_relay(api, tmp_path, monkeypat
     monkeypatch.delenv(ka.TTL_ENV, raising=False)
     assert cli.main(["code", "--keepalive", "--claude", f"{sys.executable} {script}", "--", "--model", "opus"]) == 0
     args = json.loads(out.read_text())
-    assert args[:2] == ["--model", "opus"] and len(api.seen) == 1
+    assert args[args.index("--model"):args.index("--model") + 2] == ["--model", "opus"] and len(api.seen) == 1
+    assert args[0] == "--session-id"  # through the same launcher as every chat, so it is logged and learned from
     settings = json.loads(code.flag_value(args, "--settings"))
     assert "PostToolUse" in settings["hooks"] and settings["env"] == {code.CACHE_5M: "0"}  # grouping kept, 1h pinned
     err = capsys.readouterr().err

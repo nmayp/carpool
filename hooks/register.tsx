@@ -353,10 +353,12 @@ export function listUnits(t: TurnTokens): number {
  * how that splits between tools and skill text, and Claude Code's own estimate for MCP tools, are not, so the count
  * is taken as right to within these factors. */
 const SIZE = [0.9, 1.1]
+const VARY = 0.02
 
 /** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm) with its range,
  * and the factors that turn what was used into without and with. The range runs over every weight pair the plan-meter
- * readings fit (on a claude.ai plan) and over the size of the text taken out. Null before a counted request. */
+ * readings fit (on a claude.ai plan) and the size of the text taken out, widened by Claude's own variation from one run
+ * to the next. Null before a counted request. */
 export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean,
   point: [number, number] = [0.03, 4], set: [number, number][] = [point]) {
   if (!m || m.n === 0 || m.a === undefined) return null
@@ -368,7 +370,8 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
   const share = at(point[0], point[1], 1)
   if (share === null) return null
   const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
-  const range: [number, number] = [Math.min(share, ...all), Math.max(share, ...all)]
+  // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside)
+  const range: [number, number] = [Math.max(0, Math.min(share, ...all) - VARY), Math.max(share, ...all) + VARY]
   return isPolicy
     ? { share, range, without: 1 / (1 - share), withPlan: 1, isSaved: true, n: m.n }
     : { share, range, without: 1, withPlan: 1 - share, isSaved: false, n: m.n }

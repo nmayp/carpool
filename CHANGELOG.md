@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Add a paired Claude Code benchmark behind `bench/claude_pilot.py run`: pinned public projects, hidden
+  mutation-based checks, sandboxed grading, isolated clients, a frozen design, `--dry-run`, a free `--mock` run and
+  explicit `--approve-usd` spending. Interactive launch settings are now built by `carpool.automatic.launch`.
 - Separate transcript counts, cache lifetime evidence, cost scenarios and grouping estimates. Include single tasks,
   unknowns and losses. Try `carpool savings --demo`, `--month` and `--html`.
 - Add an optional local shared-chat experiment, aggregate exports and an offline paired pilot scorer.

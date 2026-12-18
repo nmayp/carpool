@@ -502,10 +502,13 @@ def run(claude: Sequence[str], extra: Sequence[str] = (), upstream: Optional[str
     out = out or sys.stderr
     if stop_after_s > 0:
         print("Carpool relay is active. Idle resends can send the last request to the provider again "
-              "and incur charges. Use carpool code --no-resends to disable them.", file=out)
+              "and incur charges. Start without --keepalive (carpool code) to avoid them.", file=out)
     upstream = upstream or os.environ.get("ANTHROPIC_BASE_URL") or DEFAULT_UPSTREAM
     relay = Relay(upstream, every_s=every_s, stop_after_s=stop_after_s, drop_thinking=drop_thinking).start()
     try:
+        if not keep_ttl:  # user settings outrank the environment: keep an installed 5-minute setting out
+            from .code import pin_cache
+            extra = pin_cache(extra, "0")
         code = subprocess.call([*claude, *extra], env=child_env(relay.url, keep_ttl))
     except KeyboardInterrupt:
         code = 130

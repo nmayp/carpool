@@ -224,16 +224,21 @@ def _code_session(a, meter):
                                       ("--first-model", a.first_model), ("--no-trim", a.no_trim)) if on]
         if batch_only:
             raise ValueError(f"{', '.join(batch_only)} only apply when tasks are given")
-        if a.keepalive or a.no_resends or a.keep_thinking:
-            # Explicit relay options preserve the original behavior.
-            extra = code.trim_args(a.claude_args, trim=a.trim, compact=a.compact_output)
-            return keepalive.run(claude, extra, drop_thinking=not a.keep_thinking,
-                                 stop_after_s=0 if a.no_resends or not a.keepalive else keepalive.STOP_AFTER_S,
-                                 keep_ttl=a.no_resends or not a.keepalive)
         custom = code.flag_value(a.claude_args, "--settings") is not None
+        compact = a.compact_output or not (a.raw_output or custom)
+        if a.keepalive or a.no_resends:
+            # The relay: idle resends with --keepalive; --no-resends keeps only the cold-cache thinking drop.
+            # Without either, Claude Code keeps its thinking anyway, so --keep-thinking alone needs no relay.
+            extra = code.trim_args(a.claude_args, trim=a.trim, compact=compact, meter=meter if compact else None)
+            status = keepalive.run(claude, extra, drop_thinking=not a.keep_thinking,
+                                   stop_after_s=0 if a.no_resends else keepalive.STOP_AFTER_S,
+                                   keep_ttl=a.no_resends)
+            note = automatic.usage_note(meter)
+            if note and not a.no_savings:
+                print(note, file=sys.stderr)
+            return status
         return automatic.interactive(claude, a.claude_args, meter, trim=a.trim, show=not a.no_savings,
-                                     compact=a.compact_output or not (a.raw_output or custom),
-                                     use_short=not a.long_cache)
+                                     compact=compact, use_short=not a.long_cache)
     if a.no_resends:
         raise ValueError("--no-resends applies only to interactive chats")
     if a.trim or a.keep_thinking or a.keepalive:
@@ -902,6 +907,11 @@ def cmd_board(a):
 
 
 def cmd_levers(a):
+    if a.claude:
+        from .claude_levers import document, render
+
+        print(document() if a.markdown else render(), end="" if a.markdown else "\n")
+        return 0
     from . import convo  # noqa: F401 - register the conversation levers
     from .levers import available, load_plugins
 
@@ -1446,6 +1456,8 @@ def main(argv=None):
 
     s = sub.add_parser("levers", help="list the levers plans can use, built-in and plugins")
     s.add_argument("--levers", help="plugin modules to load first")
+    s.add_argument("--claude", action="store_true", help="the Claude Code levers each setup turns on")
+    s.add_argument("--markdown", action="store_true", help="with --claude: the generated reference page")
     s.set_defaults(fn=cmd_levers)
 
     s = sub.add_parser("judge-calibrate", help="measure a model judge's agreement with human labels")

@@ -34,7 +34,9 @@ def test_run_trial_no_copies_no_text_and_stop(local, capsys, monkeypatch):
         assert main(["code", "one PRIVATE", "two", "--check", check_command(local)]) == 0
     c = calls(local)
     assert len(c) == 4 and [x["cache_5m"] for x in c] == [None, None, "1", "1"]
-    assert ["--settings" in x["args"] for x in c] == [False, False, True, True]
+    settings = [json.loads(code.flag_value(x["args"], "--settings")) for x in c]
+    assert settings[0] == settings[1] == {"env": {code.CACHE_5M: "0"}}  # control: client default, pinned
+    assert all("permissions" in s for s in settings[2:])
     data = experiment.snapshot()
     assert [r["arm"] for r in data["sessions"]] == ["control", "carpool"]
     assert "PRIVATE" not in json.dumps(data) and "salt" not in data

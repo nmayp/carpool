@@ -145,10 +145,12 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 
 | Change | Evidence | Where it can fail |
 | --- | --- | --- |
-| [Startup trim](results/savings/r62-startup-trim.json) | 19.8% lower list cost per resolved issue in a 72-session experiment on 12 SWE-bench issues. The 90% range was 9.4% to 32.5%. | That run also requested short replies. Tasks that use a removed tool may suffer. |
-| [Shorter writes](results/savings/r59-cache-5m.json) | Repricing seven one-task logs at 5m reduced modeled API costs by 21–26% with identical cache hits. | Long pauses can force new writes. Your client may already use 5m. |
+| [Startup trim](results/savings/r62-startup-trim.json) | 19.8% lower list cost per resolved issue in a 72-session experiment on 12 SWE-bench issues. The 90% range was 9.4% to 32.5%. | That run also asked for short replies, which the shipped trim does not do, so part of the 19.8% may not carry over. Tasks that use a removed tool may suffer. |
+| [Shorter writes](results/savings/r59-cache-5m.json) | Repriced, not measured: seven one-task logs priced at 5m cost 21–26% less with identical cache hits. Repricing paired runs of four tasks in one chat ([R63](results/claude_dev/README.md)) gave 18.6% overall, but only 5–7% for each task after the first. | Long pauses can force new writes (+7.5% with one 400-second pause in R63). API-key sessions already use 5m, so they save nothing here. |
 | [Grouping estimate](results/savings/README.md) | The nominal 90% API range covered 14 of 16 held-out helper chats and 3 of 3 additional main chats. | The main-chat sample is small. A hard first task or dependent follow-ups can inflate the estimate. |
 | [Idle resends](results/savings/r68-keepalive.json) | Part of the cache survived one 70-minute break. The registered check failed. | Resends cost money and there was no control session. |
+
+Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md).
 
 These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](docs/BOARD.md)
 

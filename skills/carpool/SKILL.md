@@ -9,7 +9,8 @@ Why make 24 trips when one carpool do trick.
 
 Every separate model call or subagent pays for the harness again: system
 prompt, tool schemas, instructions. In Claude Code that is about 26,000 input
-tokens per call before the task itself. We measured 48 independent questions in
+tokens per call before the task itself in a plain install, and more with connectors
+and skills (about 72,000 measured in a cloud session). We measured 48 independent questions in
 a few requests instead of 48: cost per accepted answer fell about 80% against
 one lean call per task (93–96% against one full agent call per task), with 0
 regressions. Compact evidence on its own, still one call per task, did not save

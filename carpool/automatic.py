@@ -20,24 +20,66 @@ FULL_TOOLS = re.compile(r"\b(workflows?|schedule\w*|wakeup|timers?|remind\w*|loo
 LITERAL = re.compile(r"\b(verbatim|raw output|exact output|byte.for.byte|unfiltered|unaltered|literal output)\b", re.I)
 
 
-def policy_file():
-    project = hashlib.sha256(str(Path.cwd().resolve()).encode()).hexdigest()
-    return code.state_path().parent / "cache-policy" / (project + ".json")
+def project_key(cwd=None):
+    return hashlib.sha256(str(Path(cwd or Path.cwd()).resolve()).encode()).hexdigest()
 
 
-def _history():
+def store_path(env=None):
+    """The one cache-pace store, shared by `carpool code` and the SessionEnd hook of `carpool install`."""
+    return code.state_path(env).parent / "cache-policy" / "history.json"
+
+
+def _scores(env=None):
+    """[(project key, score), ...], oldest first. Older per-project files are read once if the store is new."""
+    folder = code.state_path(env).parent / "cache-policy"
     try:
-        data = json.loads(policy_file().read_text(encoding="utf-8"))
-        if isinstance(data, list) and all(type(v) is int and abs(v) < 10**13 for v in data):
-            return data[-6:]
-    except (OSError, ValueError, RecursionError):
+        data = json.loads(store_path(env).read_text(encoding="utf-8"))
+        rows = data.get("scores") if isinstance(data, dict) else None
+        return [(k, v) for k, v in rows if isinstance(k, str) and type(v) is int and abs(v) < 10**13]
+    except (OSError, ValueError, TypeError, RecursionError):
         pass
-    return []
+    rows = []
+    for old in sorted(folder.glob("*.json")) if folder.is_dir() else ():
+        name = "" if old.stem == "claude-sessions" else old.stem
+        try:
+            values = json.loads(old.read_text(encoding="utf-8"))
+            rows += [(name, v) for v in values if type(v) is int and abs(v) < 10**13][-6:]
+        except (OSError, ValueError, TypeError, RecursionError):
+            continue
+    return rows
 
 
-def short_cache():
+def history(project=None, env=None):
+    """The last six scores of this project when it has at least two, else the last six of every session."""
+    rows = _scores(env)
+    own = [v for k, v in rows if project and k == project]
+    return own[-6:] if len(own) >= 2 else [v for _, v in rows][-6:]
+
+
+def record(score, project, env=None):
+    rows = (_scores(env) + [(project or "", score)])[-60:]
+    dest = store_path(env)
+    dest.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    tmp = dest.with_name(dest.name + "." + uuid.uuid4().hex)
+    with tmp.open("x", encoding="utf-8") as f:
+        os.chmod(f.fileno(), 0o600)
+        json.dump({"v": 1, "scores": rows}, f)
+    tmp.replace(dest)
+
+
+def short_cache(env=None):
     """A slow project can revert to client defaults. Explicit environment settings always win."""
-    return not any(k in os.environ for k in CACHE_KEYS) and sum(_history()) >= 0
+    env = os.environ if env is None else env
+    return not any(k in env for k in CACHE_KEYS) and sum(history(project_key())) >= 0
+
+
+def cache_pin(env, short):
+    """The FORCE_PROMPT_CACHING_5M value to pass through --settings, or None. `carpool install` may have written
+    the 5-minute setting into your user settings, which outrank the process environment; this keeps a choice to
+    use the client default, and any cache variable you set yourself, in force for this session."""
+    if code.CACHE_5M in env:
+        return env[code.CACHE_5M]
+    return None if short else "0"
 
 
 def cache_signal(log):
@@ -78,17 +120,11 @@ def cache_signal(log):
 
 
 def learn(log):
-    """Keep only six signed, aggregate scores in a private file, never the chat or its ID."""
+    """Keep only signed, aggregate scores in a private file, never the chat or its ID."""
     try:
         score = cache_signal(log)
-        if score is None:
-            return
-        dest = policy_file()
-        dest.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-        tmp = dest.with_suffix("." + uuid.uuid4().hex)
-        with tmp.open("x", encoding="utf-8") as f:
-            json.dump((_history() + [score])[-6:], f)
-        tmp.replace(dest)
+        if score is not None:
+            record(score, project_key())
     except (ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError, RecursionError):
         pass
 
@@ -138,12 +174,13 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     existing = {"--resume", "-r", "--continue", "-c", "--session-id", "--fork-session",
                 "--no-session-persistence", "--from-pr", "--remote", "--teleport", "--worktree", "-w"}
     sid = None if flags & existing else str(uuid.uuid4())
-    short = short_cache() if env is None else not any(k in env for k in CACHE_KEYS) and sum(_history()) >= 0
     env = dict(os.environ if env is None else env)
+    short = use_short and short_cache(env)
+    pin = cache_pin(env, short)
     env["CARPOOL_SESSION"] = "1"  # the plugin's tool-output hook stays out: this session has its own settings
-    if use_short and short:
+    if short:
         env[code.CACHE_5M] = "1"
-    args = code.trim_args(extra, trim=trim, compact=compact, meter=meter)
+    args = code.pin_cache(code.trim_args(extra, trim=trim, compact=compact, meter=meter), pin)
     if sid:
         args = ["--session-id", sid, *args]
     return args, env, sid

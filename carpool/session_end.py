@@ -1,7 +1,8 @@
 """Claude Code SessionEnd hook added by `carpool install`.
 
 From the finished conversation's own log it scores whether a 5-minute prompt cache would have cost less than the
-1-hour one (pauses of 5 to 60 minutes count against it). It keeps the last six scores, numbers only, and turns
+1-hour one (pauses of 5 to 60 minutes count against it). Scores, numbers only, go to the one store that
+`carpool code` also learns into (`automatic.record`), and the last six of all sessions turn
 FORCE_PROMPT_CACHING_5M on or off in Claude Code's settings for the next sessions. A session cannot change its own
 cache lifetime, so the effect starts at the next one. Sessions started by `carpool code` learn on their own.
 Never writes text from the conversation; any failure leaves everything as it was.
@@ -15,12 +16,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the installed package, never the project's files
 
 MAX_EVENT = 1024 * 1024
-
-
-def history_path(env):
-    from carpool import code
-
-    return code.state_path(env).parent / "cache-policy" / "claude-sessions.json"
 
 
 def _write(path, data):
@@ -45,15 +40,10 @@ def run(event, env):
     if not record.get("cache_managed"):
         return
     score = automatic.cache_signal(Path(log))
-    hist_file = history_path(env)
-    try:
-        hist = json.loads(hist_file.read_text(encoding="utf-8"))
-        hist = [v for v in hist if type(v) is int and abs(v) < 10**13][-6:]
-    except (OSError, ValueError):
-        hist = []
     if score is not None:
-        hist = (hist + [score])[-6:]
-        _write(hist_file, json.dumps(hist).encode())
+        cwd = event.get("cwd")
+        automatic.record(score, automatic.project_key(cwd) if isinstance(cwd, str) and cwd else "", env)
+    hist = automatic.history(env=env)
     settings = Path(record["settings"])
     before = setup.read_config(settings)
     after, new = claude_settings.set_cache(before, record, sum(hist) >= 0)

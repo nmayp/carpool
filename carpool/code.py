@@ -160,6 +160,31 @@ def trim_args(extra: Sequence[str], *, trim: bool = True, compact: bool = False,
     return [*extra, "--settings", json.dumps(settings, separators=(",", ":"))]
 
 
+def pin_cache(extra: Sequence[str], value: Optional[str]) -> list[str]:
+    """Set FORCE_PROMPT_CACHING_5M for this session through --settings, which outranks user settings (where
+    `carpool install` may have written it) and the process environment. Inline JSON you pass keeps any value it
+    already has; a settings file you pass is left alone."""
+    extra = list(extra)
+    if value is None:
+        return extra
+    for i, arg in enumerate(extra):
+        name, eq, inline = arg.partition("=")
+        if name != "--settings":
+            continue
+        at, raw = (i, inline) if eq else (i + 1, extra[i + 1] if i + 1 < len(extra) else "")
+        try:
+            settings = json.loads(raw)
+        except ValueError:
+            return extra  # a file path: yours to decide
+        if not isinstance(settings, dict) or not isinstance(settings.setdefault("env", {}), dict):
+            return extra
+        settings["env"].setdefault(CACHE_5M, value)
+        dumped = json.dumps(settings, separators=(",", ":"))
+        extra[at] = f"--settings={dumped}" if eq else dumped
+        return extra
+    return [*extra, "--settings", json.dumps({"env": {CACHE_5M: value}}, separators=(",", ":"))]
+
+
 def task_command(claude: Sequence[str], session_id: str, first: bool, extra: Sequence[str]) -> list[str]:
     return [*claude, "-p", "--output-format", "json", "--session-id" if first else "--resume", session_id, *extra]
 
@@ -321,6 +346,9 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
         trimmed = trimmed and not any(FULL_TOOLS.search(t) for t in tasks)
         extra = trim_args(plain, trim=trimmed, compact=compact, meter=auto_meter)
         record.update(trim=trimmed, compact=compact)
+    # User settings (where `carpool install` may keep the 5-minute setting) outrank the environment: pin this
+    # run's choice, so --long-cache, the experiment's control arm and your own cache variables really apply.
+    extra = pin_cache(extra, None if env.get(CACHE_5M) == "1" else env.get(CACHE_5M, "0"))
     started = time.monotonic()
     stop = False
     try:

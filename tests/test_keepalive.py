@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from carpool import cli, keepalive as ka
+from carpool import cli, code, keepalive as ka
 
 MIN = 60.0
 
@@ -532,12 +532,18 @@ def test_carpool_code_explicit_keepalive_uses_the_relay(api, tmp_path, monkeypat
     monkeypatch.setenv("ARGS_OUT", str(out))
     monkeypatch.delenv(ka.TTL_ENV, raising=False)
     assert cli.main(["code", "--keepalive", "--claude", f"{sys.executable} {script}", "--", "--model", "opus"]) == 0
-    assert json.loads(out.read_text()) == ["--model", "opus"] and len(api.seen) == 1
+    args = json.loads(out.read_text())
+    assert args[:2] == ["--model", "opus"] and len(api.seen) == 1
+    settings = json.loads(code.flag_value(args, "--settings"))
+    assert "PostToolUse" in settings["hooks"] and settings["env"] == {code.CACHE_5M: "0"}  # grouping kept, 1h pinned
     err = capsys.readouterr().err
     assert "keepalive:" in err and "thinking: 0 restart(s)" in err
-    assert cli.main(["code", "--trim", "--keep-thinking", "--claude", f"{sys.executable} {script}"]) == 0
+    # --keep-thinking alone starts no relay: Claude Code keeps its thinking anyway.
+    assert cli.main(["code", "--trim", "--keep-thinking", "--no-savings", "--claude", f"{sys.executable} {script}"]) == 0
     args = json.loads(out.read_text())
-    assert args[0] == "--settings" and json.loads(args[1])["skillListingMaxDescChars"] == 150
+    err = capsys.readouterr().err
+    assert "direct Claude Code" in err and "keepalive:" not in err
+    assert json.loads(code.flag_value(args, "--settings"))["skillListingMaxDescChars"] == 150
     assert "thinking:" not in capsys.readouterr().err
 
 

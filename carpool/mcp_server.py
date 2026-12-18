@@ -6,6 +6,7 @@ Tools:
   carpool_run      tasks -> full pipeline through CARPOOL_BACKEND (e.g. claude-code, openai:gpt-x, ollama:qwen3)
   carpool_lookup   exact get/count over a .jsonl/.json/.csv file with a contract check — zero model calls
   carpool_savings  what one conversation saved against one fresh conversation per task (a range), from its log
+  carpool_session_status  only when CARPOOL_SESSION_REPORT_DIR is set: the recorded session reports there
 
 Register:  claude mcp add carpool -- carpool-mcp
 """

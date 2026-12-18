@@ -4,6 +4,18 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- One cache-pace store: `carpool code` and the end-of-session hook of `carpool install` now learn into the same
+  file (`cache-policy/history.json`); a project with at least two sessions follows its own pace, others follow all
+  sessions. Older score files are read until the store exists.
+- Fix: once `carpool install` had written the 5-minute setting into your user settings, it also applied to
+  `--long-cache`, `--keepalive`, the experiment's control arm and sessions where you set a cache variable yourself,
+  because user settings outrank the environment. Those sessions now pin their choice through `--settings`.
+- `carpool code --keepalive` and `--no-resends` keep the default tool-output grouping and syntax check.
+  `--keep-thinking` alone no longer starts a relay that did nothing. The 0.4.0 note below is corrected: the
+  interactive chat starts Claude Code directly; the relay is opt-in.
+- Docs: the 5-minute figures are labelled repriced, with the per-task R63 result; the R62 trim result notes the
+  short-reply request that the shipped trim does not make; the startup size depends on the setup.
+
 - The tool-output hook now also groups commands written as `cd DIR && …` and commands ending in `2>&1` or
   `| tail -N` / `| head -N`, the forms Claude usually writes. Every other compound command is still left as it is.
 - `carpool install` sets Carpool up for plain `claude` sessions. It adds the tool-output, syntax and hint hooks,

@@ -245,8 +245,8 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   await step($, 1)
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
-  // the text taken out is counted at 3.5 to 4.5 characters a token: 12% to 15%
-  expect((await ui.find({ type: 'Text', text: /^SAVED 14%/ }))?.text).toBe('SAVED 14% IN THIS CHAT (LIKELY 12% TO 15%)')
+  // the text taken out is counted at 3.5 to 4.5 characters a token: 12.4% to 15.4%
+  expect((await ui.find({ type: 'Text', text: /IN THIS CHAT/ }))?.text).toBe('SAVED 13.8% IN THIS CHAT (LIKELY 12.4% TO 15.4%)')
   expect((await ui.find({ type: 'Text', text: /^COUNTED/ }))?.text)
     .toBe("COUNTED ON THIS CHAT'S 2 REQUESTS TO CLAUDE, THE WAY YOUR PLAN COUNTS")
   expect((await ui.findAll({ type: 'Text', text: /^(WITH|SAVED \d+\.)/ })).map(x => x.text)).toEqual(

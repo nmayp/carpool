@@ -203,7 +203,8 @@ export const register: Register = on => {
     // that, the replay on your past chats.
     const isPlanMeter = u.limits.length > 0
     const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
-    const head = k ? { note: `${k.isSaved ? 'saved' : 'would save'} ${share(k.share)} in this chat (${likely(k.range)})` }
+    const one = (x: number) => `${(100 * x).toFixed(1)}%` // the same figure the chat's row shows
+    const head = k ? { note: `${k.isSaved ? 'saved' : 'would save'} ${one(k.share)} in this chat (likely ${one(k.range[0])} to ${one(k.range[1])})` }
       : compare(1, p, isPlanMeter)
     const from = k ? `counted on this chat's ${k.n} requests to Claude, ${isPlanMeter ? 'the way your plan counts' : 'at list price'}`
       : source(p, isPlanMeter)

@@ -266,3 +266,19 @@ def test_no_advice_for_low_data_or_missing_checks():
     report = experiment.results(data)
     assert report["estimate"] is None and report["cost_result"] == "inconclusive"
     assert report["arms"]["carpool"]["accepted"] is None
+
+
+def test_plugin_dir_loads_the_plugin_from_a_watched_folder(tmp_path):
+    from carpool import setup
+
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    (claude / "settings.json").write_text(json.dumps({"env": {"CLAUDE_CODE_PLUGIN_DIRS": "/other"}, "model": "opus"}))
+    setup.plugin_dir(claude, tmp_path / "carpool")
+    setup.plugin_dir(claude, tmp_path / "carpool")  # twice: named once
+    d = json.loads((claude / "settings.json").read_text())
+    assert d["env"] == {"CLAUDE_CODE_PLUGIN_DIRS": os.pathsep.join(["/other", str(tmp_path / "carpool")]),
+                        "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"} and d["model"] == "opus"
+    setup.plugin_dir(claude, tmp_path / "carpool", remove=True)
+    assert json.loads((claude / "settings.json").read_text())["env"] == {
+        "CLAUDE_CODE_PLUGIN_DIRS": "/other", "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"}

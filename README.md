@@ -171,14 +171,12 @@ A cloud container starts with no history, so `carpool plan --apply` there finds 
 ```bash
 if [ -d carpool ]; then
   pip install -q -e ./carpool
-  claude plugin marketplace add ./carpool
-  claude plugin install carpool@carpool
-  carpool install --minimal --no-skill
+  carpool install --minimal --no-skill --plugin-dir ./carpool
   carpool plan --start
 fi
 ```
 
-`--minimal` leaves the cache setting alone, since a container with no history cannot tell whether the 5-minute cache pays. The container's `~/.carpool` is wiped with it, so the plan and both arms' records start again in each cloud session.
+`--minimal` leaves the cache setting alone, since a container with no history cannot tell whether the 5-minute cache pays. `--plugin-dir` loads the plugin from the checkout itself and watches it. A container restored from a saved setup moves its checkout to the newest commit only after Claude Code has started, and the watch then reloads the mod, so every session runs the branch's current code. The container's `~/.carpool` is wiped with it, so the plan and both arms' records start again in each cloud session.
 
 On this repository's own cloud session (one long chat and 15 subagents, $87 at list price): 72% conversation, 28% fan-out, 0.2% lookup. The plan was startup trim only, at 1.9% replayed. The 5-minute cache cost 8.5% more, because the chat's pauses outlast five minutes. Merging the subagents into one helper cost more too, because each task then carried all the earlier ones.
 

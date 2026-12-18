@@ -179,6 +179,33 @@ def session_settings(path, before, remove, trim, backup):
 COMMANDS = Path(__file__).resolve().parents[1] / "commands"
 
 
+PLUGIN_DIRS, PLUGIN_WATCH = "CLAUDE_CODE_PLUGIN_DIRS", "CLAUDE_CODE_PLUGIN_DIR_WATCH"
+
+
+def plugin_dir(claude_dir: Path, folder, remove: bool = False) -> None:
+    """Load the plugin from `folder` itself in every session, watched: a change to its files reloads the hooks module
+    in a running session, with no reinstall or /reload-plugins. For a cloud container restored from a saved setup,
+    whose checkout moves to the newest commit after Claude Code has started. Written to the `env` block of
+    `~/.claude/settings.json`, beside any folders already named there."""
+    path = Path(claude_dir) / "settings.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    env = data.setdefault("env", {})
+    target = str(Path(folder).expanduser().resolve())
+    dirs = [d for d in str(env.get(PLUGIN_DIRS, "")).split(os.pathsep) if d and d != target]
+    if not remove:
+        dirs.append(target)
+        env[PLUGIN_WATCH] = "1"
+    if dirs:
+        env[PLUGIN_DIRS] = os.pathsep.join(dirs)
+    else:
+        env.pop(PLUGIN_DIRS, None)
+        env.pop(PLUGIN_WATCH, None)
+    if not env:
+        data.pop("env")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
 def status_command(claude_dir: Path, remove: bool, backup: bool) -> None:
     """/carpool:status for a `carpool install` without the plugin (the plugin brings its own): Claude Code names a
     command in commands/carpool/ carpool:<file>. Removed again by uninstall, or when the plugin takes over."""

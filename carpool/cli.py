@@ -111,9 +111,16 @@ def cmd_setup(a):
 
     try:
         session = getattr(a, "session", False) and os.name != "nt"
-        return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup,
+        done = setup_agents(a.agent, remove=a.remove, backup=not a.no_backup,
                             status_line=a.status_line or session, skill=not a.no_skill, session=session,
                             trim=getattr(a, "trim", False))
+        if getattr(a, "plugin_dir", None):
+            from . import code
+            from .setup import plugin_dir
+
+            plugin_dir(code.config_dir(), a.plugin_dir, remove=a.remove)
+            print(f"claude: plugin {'no longer ' if a.remove else ''}loaded from {Path(a.plugin_dir).resolve()}, watched")
+        return done
     except (OSError, ValueError) as exc:
         sys.exit(f"carpool setup: {exc}")
 
@@ -1231,6 +1238,8 @@ def main(argv=None):
         s = sub.add_parser(name, help=f"{name} the optional Claude Code MCP entry and skill")
         s.add_argument("--status-line", action="store_true", help="also manage the optional status line")
         s.add_argument("--no-skill", action="store_true", help="use the plugin's skill instead")
+        s.add_argument("--plugin-dir", help="load the Carpool plugin from this folder in every session, watched, so a "
+                       "change to it reloads the mod (a cloud container's checkout)")
         s.add_argument("--minimal", dest="session", action="store_false",
                        help="only the MCP entry and skill: no hooks, cache setting or status line in Claude Code")
         if name == "install":

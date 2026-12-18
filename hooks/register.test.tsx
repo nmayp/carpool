@@ -255,3 +255,22 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
     ['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ 100.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▰▱▱ 86.2%', 'SAVED 13.8% (LIKELY 12.6% TO 14.9%)'])
   await ui.unmount()
 })
+
+test("the cut skill text is counted written on the chat's first request and read once the cache reaches past it", async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000,
+    chars_per_token: 2.97 }, () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
+  levers(on, writes)
+  requests(on, [ // the first request finds the tool definitions cached from an earlier chat, not its first message
+    { input_tokens: 0, cache_creation_input_tokens: 3000, cache_read_input_tokens: 5000, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 9000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const listing = `- long: ${'x'.repeat(149 + 2970)}`
+  await $.prompt.attachment({ type: 'skill_listing', text: listing } as any) // cuts 2970 characters: 1000 tokens
+  await step($, 0)
+  await step($, 1)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  // first: tools read 30, skill text written 1000; second: both read, 60. Used 3550 + 1170: 1090 / 5810 saved
+  expect((await ui.find({ type: 'Text', text: /IN THIS CHAT/ }))?.text).toMatch(/^SAVED 18\.8% IN THIS CHAT/)
+  await ui.unmount()
+})

@@ -283,7 +283,10 @@ let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
-let chunk = 0 // tokens Carpool takes out of every main-conversation request here (or would, in the control arm)
+// tokens Carpool takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
+// part every chat starts with (tool definitions), cached across chats; the cut skill text sits in the chat's first
+// message, after the part a new chat finds cached, so each chat writes it once
+let chunk = 0
 let skillCut = 0
 const deferredHere = new Set<string>()
 const SKILL_CHARS = 150
@@ -295,11 +298,11 @@ const CHARS_PER_TOKEN = 2.97 // measured on real requests (carpool/holdout_arm.p
 async function sizeChunk($: EngineInterface): Promise<void> {
   const p = await read($, plan)
   const isPolicy = p?.arm === 'policy'
-  const levers = !p ? [] : isPolicy ? applies(p.deliver) : p.arm === 'control' ? p.plan : []
+  const names = levers(p)
   let n = 0
-  if (levers.includes('trim')) n += (p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS) + skillCut
+  if (names.includes('trim')) n += p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS
   const keep = isPolicy ? p?.deliver?.defer?.keep : p?.startup_used
-  if (levers.includes('startup-audit') && keep) {
+  if (names.includes('startup-audit') && keep) {
     const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools ?? []
     for (const t of tools) {
       if (isPolicy ? deferredHere.has(t.name) && !t.isLoaded : !keep.includes(t.name) && t.isLoaded) n += t.tokens
@@ -313,15 +316,28 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const [rw, ow] = p?.plan_weights ?? [0.03, 4]
   const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
   const c = on ? chunk : 0
-  const isRead = t.cache_read_input_tokens > 0
+  const k = on && levers(p).includes('trim') ? skillCut : 0
+  const cr = t.cache_read_input_tokens
+  const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
   await update($, usage, old => {
     if (!old) return old
     const m: Meas = old.meas?.a !== undefined ? old.meas : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0 }
-    const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + t.cache_read_input_tokens,
-      o: m.o + t.output_tokens, cw: m.cw + (isRead ? 0 : c), cr2: m.cr2 + (isRead ? c : 0), wu: m.wu + listUnits(t),
-      su: m.su + c * (isRead ? 0.1 : (t.ephemeral_1h_input_tokens ?? 0) > 0 ? 2 : 1.25), n: m.n + (on ? 1 : 0) }
+    // the tool definitions are read whenever the request read the cache; the skill text once the cache reaches past
+    // it, past what the chat's first request found cached (Test 2: the rule that matched real runs)
+    const f = isMain && m.f === undefined ? cr : m.f
+    const kRead = isMain && f !== undefined && m.f !== undefined && cr > f + k
+    const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
+    const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
+    const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
+      cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
+      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
+}
+
+/** The plan's levers in this session's requests: what the plugin applies (policy arm), or would (control arm). */
+function levers(p: Plan | null): string[] {
+  return !p ? [] : p.arm === 'policy' ? applies(p.deliver) : p.arm === 'control' ? p.plan : []
 }
 
 type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;

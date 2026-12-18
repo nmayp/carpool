@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The start-up deferral counts only MCP tools a hook can move: those a server asks Claude Code to always load. Claude Code defers every other MCP tool itself, and with tool search in auto or off it loads them all whatever a hook answers (checked with a stand-in server and API), so the control arm had counted tools no arm could move.
 - `scripts/cloud-setup.sh`: Carpool's cloud setup in the repository, so an environment's setup script is one line that never needs editing when the steps change.
 - `carpool install --plugin-dir PATH` loads the plugin from that folder in every session, watched (`CLAUDE_CODE_PLUGIN_DIRS`, `CLAUDE_CODE_PLUGIN_DIR_WATCH`), so a change to its files reloads the mod in a running session. The cloud setup script uses it in place of a marketplace install: a container restored from a saved setup kept the mod of the commit it was saved at.
 - The band's saving range adds 2 points for Claude's run-to-run variation; on 10 fresh paired real tasks 9 fell inside it (pooled: 9.5% predicted, 10.0% real).

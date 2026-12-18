@@ -207,6 +207,7 @@ test('the control arm gets nothing and measures what the deferral would move', a
   const mcpTools = [
     { name: 'mcp__remote__get_environment', serverName: 'remote', tokens: 900, isLoaded: true },
     { name: 'mcp__remote__create_session', serverName: 'remote', tokens: 4000, isLoaded: true },
+    { name: 'mcp__quant__big', serverName: 'quant', tokens: 2000, isLoaded: true }, // auto mode: in front, not movable
     { name: 'mcp__quant__run', serverName: 'quant', tokens: 300, isLoaded: false }]
   engine(on, { ...PLAN, arm: 'control', deliver: {}, files: FILES, startup_used: ['mcp__remote__get_environment'] },
     (e: { breakdown?: string }) => ({ ...USAGE, context: { ...USAGE.context, ...(e?.breakdown ? { breakdown: { mcpTools } } : {}) } }))
@@ -215,9 +216,10 @@ test('the control arm gets nothing and measures what the deferral would move', a
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual({ isOffered: true })
   expect(await $.tool.describe({ tool: 'mcp__remote__create_session', description: 'd', provider: ENGINE }))
     .toEqual({ description: 'd' })
+  await $.tool.describe({ tool: 'mcp__quant__big', description: 'd', provider: ENGINE, isDeferred: true })
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
-  expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual(
-    [[FILES.app, { mcp_tools: 4900, deferrable: 4000, at: 7 }]])
+  expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual( // only the always-load tool a hook can move counts
+    [[FILES.app, { mcp_tools: 6900, deferrable: 4000, at: 7 }]])
 })
 
 /** A model request beneath every plugin: the API's token counts for it. */

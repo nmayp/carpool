@@ -132,6 +132,7 @@ export const register: Register = on => {
   on('tool.describe', async ($, e, next) => {
     const r = await next(e)
     if (!e.tool.startsWith('mcp__') || e.isDeferred || r.isDeferred) return r
+    canDefer.add(e.tool) // one Claude Code keeps in front (a server's always-load tool): the only kind the deferral moves
     const keep = (await delivery($))?.defer?.keep
     if (!keep || keep.includes(e.tool)) return r
     deferredHere.add(e.tool) // Carpool's own deferral: one Claude Code already defers is not counted as saved
@@ -289,6 +290,9 @@ let measured = false
 let chunk = 0
 let skillCut = 0
 const deferredHere = new Set<string>()
+// Claude Code already defers an MCP tool unless its server asks to always load it, and in auto or off mode loads them
+// all whatever a hook answers: only an always-load tool can be moved, so the control arm counts only those
+const canDefer = new Set<string>()
 const SKILL_CHARS = 150
 const TRIM_TOOL_TOKENS = 5070
 const CHARS_PER_TOKEN = 2.97 // measured on real requests (carpool/holdout_arm.py)
@@ -305,7 +309,7 @@ async function sizeChunk($: EngineInterface): Promise<void> {
   if (names.includes('startup-audit') && keep) {
     const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools ?? []
     for (const t of tools) {
-      if (isPolicy ? deferredHere.has(t.name) && !t.isLoaded : !keep.includes(t.name) && t.isLoaded) n += t.tokens
+      if (isPolicy ? deferredHere.has(t.name) && !t.isLoaded : canDefer.has(t.name) && !keep.includes(t.name) && t.isLoaded) n += t.tokens
     }
   }
   chunk = n
@@ -414,7 +418,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
   for (const t of tools) {
     if (!t.isLoaded) continue
     loaded += t.tokens
-    if (!keep.has(t.name)) deferrable += t.tokens
+    if (canDefer.has(t.name) && !keep.has(t.name)) deferrable += t.tokens
   }
   await $.fs.write(p.files.app, JSON.stringify({ mcp_tools: loaded, deferrable, at: await $.clock.now() }) + '\n')
 }

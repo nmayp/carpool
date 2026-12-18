@@ -366,9 +366,15 @@ def client_env(cfg: Path, home: Path, mock: str | None = None) -> dict:
     env.update(HOME=str(home), CLAUDE_CONFIG_DIR=str(cfg), DISABLE_AUTOUPDATER="1", CARPOOL_HOME=str(home / ".carpool"))
     if mock:
         env.update(ANTHROPIC_BASE_URL=mock, ANTHROPIC_API_KEY=MOCK_KEY)
-    elif os.environ.get("ANTHROPIC_API_KEY"):
-        env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]  # passed through, never logged
+    elif api_key():
+        env["ANTHROPIC_API_KEY"] = api_key()  # passed through, never logged
     return env
+
+
+def api_key() -> str | None:
+    """An API key for the measured client: ANTHROPIC_API_KEY, or CARPOOL_ANTHROPIC_API_KEY when a host (such as a
+    cloud session that keeps its own login) reserves the first name."""
+    return os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CARPOOL_ANTHROPIC_API_KEY") or None
 
 
 def credentials() -> Path | None:
@@ -384,7 +390,7 @@ def unshare(*flags) -> list[str]:
 def isolated(cmd: list[str], arm_dir: Path, stage_dir: Path, mock: str | None = None) -> list[str]:
     """Run the client in a private mount namespace: the user's home and Carpool's benchmark code are hidden, the
     installed Carpool package and the sign-in file are mounted read-only/in place. The network stays (the API)."""
-    pkg, cred = ROOT / "carpool", None if mock or os.environ.get("ANTHROPIC_API_KEY") else credentials()
+    pkg, cred = ROOT / "carpool", None if mock or api_key() else credentials()
     stage = shlex.quote(str(stage_dir))
     q = lambda p: shlex.quote(str(p))  # noqa: E731
     setup = " && ".join([
@@ -678,7 +684,7 @@ def _main(args, work, modes, plan, version, mock) -> int:
         print("Dry run: nothing was sent. To spend, rerun with --approve-usd USD (the last call may overshoot).")
         if not auth["logged_in"]:
             print("Blocked: the isolated Claude Code client is not signed in. Sign in with `claude` (a credentials "
-                  "file) or export ANTHROPIC_API_KEY, then rerun.")
+                  "file) or export ANTHROPIC_API_KEY (or CARPOOL_ANTHROPIC_API_KEY), then rerun.")
         return 0
     if not auth["logged_in"]:
         raise SystemExit("the isolated Claude Code client is not signed in; nothing was sent")

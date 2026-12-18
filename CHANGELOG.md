@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `/carpool:status` is answered by the band mod when it is loaded: bars for the 5-hour and weekly limits (with
+  their resets) and context, the prompt cache, the session's cost and the plan with both arms, with no model turn.
+  `carpool plan --now`, its fallback, uses the same layout.
 - `/carpool:status` and `carpool plan --now`: the band as text, for cloud sessions where no screen draws it:
   this session's spend at list price (subagents included), its context and the plan line. `carpool install` adds the
   command when the plugin is not enabled, and uninstall removes it. Tests no longer read the real `~/.carpool`.

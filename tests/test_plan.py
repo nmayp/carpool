@@ -415,11 +415,17 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     folder.mkdir(parents=True)
     (folder / f"{sid}.jsonl").write_text((tmp_path / "logs" / f"{sid}.jsonl").read_text())
     plan.apply(decided(["trim"]), home)
-    text = plan.now(sid, "/work/alpha", home)
-    first, second, third = text.splitlines()
-    assert first.startswith("carpool · this session $") and "(2 calls) · context 21k tokens" in first
-    assert second.startswith("plan trim · this session: ")
-    assert third == "5-hour and weekly plan usage: /usage"
-    assert plan.now("missing", "/work/none", home).splitlines()[0] == "carpool · no transcript found for this session"
+    lines = plan.now(sid, "/work/alpha", home).splitlines()
+    assert lines[:3] == ["carpool status", "5-hour and weekly limits: /usage", "context   21k tokens"]
+    assert lines[3].startswith("$") and lines[3].endswith(" this session at list price · 2 calls")
+    assert lines[5] == "plan      trim" and lines[6].startswith("          ▰▰▰▰▰▰▰▰▰▱ 90% of sessions; 10% stay plain")
+    assert lines[7] in ("session   plan", "session   plain (the measured holdout)")
+    assert lines[8:] == ["so far    no finished sessions yet"]
+    assert plan.now("missing", "/work/none", home).splitlines()[2] == "no transcript found for this session"
+    st = holdout_arm.status(sid, "/work/alpha", home)
+    st.update(arms={"policy": {"sessions": 3, "checked": 2, "passed": 2}, "control": {"sessions": 2, "checked": 2,
+                                                                                        "passed": 1}}, saving=0.18)
+    assert plan.plan_lines(st)[-3:] == ["so far    3 plan / 2 plain sessions", "tests     100% passed with the plan, 50% plain",
+                                        "saving    18% per task (point estimate; carpool plan --status has the range)"]
     md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
     assert "!`carpool plan --now`" in md and "Bash(carpool plan --now)" in md

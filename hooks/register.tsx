@@ -4,7 +4,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Plan, Usage } from '../types'
+import type { Limit, Plan, Usage } from '../types'
 
 const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
@@ -38,6 +38,72 @@ export function planLine(p: Plan | null): string {
   return parts.filter(Boolean).join(' · ')
 }
 
+/** What `/carpool:status` reads: `$.session.usage()` as it is now. */
+export type Now = {
+  limits: Limit[]
+  context: { tokens?: number; window: number; percent?: number }
+  usd: number | null
+  cache: { isWarm: boolean; ttl: '5m' | '1h'; expiresAt?: number } | null
+}
+
+const LIMIT_NAME: Record<string, string> = { five_hour: '5-hour limit', seven_day: 'weekly limit', spend_limit: 'spend limit' }
+
+function span(ms: number): string {
+  const m = Math.max(0, Math.round(ms / 60000))
+  if (m < 60) return `${m}m`
+  const h = Math.floor(m / 60)
+  return h < 24 ? `${h}h ${m % 60}m` : `${Math.floor(h / 24)}d ${h % 24}h`
+}
+
+function k(tokens: number): string {
+  return tokens >= 1000 ? `${Math.round(tokens / 1000)}k` : `${tokens}`
+}
+
+/** The plan half of `/carpool:status`, the same words as `carpool plan --now`. */
+export function planLines(p: Plan | null): string[] {
+  if (p === null || !p.plan.length) return ['plan      none yet: carpool plan --apply']
+  if (p.kill_switch) return ['plan      kill switch on: plain Claude Code']
+  if (!p.enabled) return [`plan      off (${p.reason || 'disabled'})`]
+  const on = p.plan.filter(n => !p.trial.includes(n))
+  const share = p.share_pct ?? 100
+  const out = [
+    `plan      ${on.join(' + ') || '-'}${p.trial.length ? ` · on trial: ${p.trial.join(' + ')}` : ''}`,
+    `          ${bar(share)} ${Math.round(share)}% of sessions; ${Math.round(100 - share)}% stay plain to measure it`,
+    `session   ${p.arm === 'policy' ? 'plan' : p.arm === 'control' ? 'plain (the measured holdout)' : 'not covered by the plan'}`,
+  ]
+  const pa = p.arms.policy
+  const ca = p.arms.control
+  if (!pa || !ca || pa.sessions + ca.sessions === 0) return [...out, 'so far    no finished sessions yet']
+  out.push(`so far    ${pa.sessions} plan / ${ca.sessions} plain sessions`)
+  if (pa.checked && ca.checked) {
+    out.push(`tests     ${pct(pa.passed / pa.checked)} passed with the plan, ${pct(ca.passed / ca.checked)} plain`)
+  }
+  out.push(p.saving !== null ? `saving    ${pct(p.saving)} per task (point estimate; carpool plan --status has the range)`
+    : 'saving    shown once each side has 2 sessions')
+  return out
+}
+
+/** `/carpool:status`: the band as text, bars first so they line up in any font. */
+export function statusText(u: Now, p: Plan | null, nowMs: number): string {
+  const lines = ['status']
+  for (const l of u.limits) {
+    const reset = l.resetsAt ? ` · resets in ${span(Date.parse(l.resetsAt) - nowMs)}` : ''
+    const name = LIMIT_NAME[l.kind] ?? l.kind
+    lines.push(`${bar(l.percentUsed)}  ${String(Math.round(l.percentUsed)).padStart(3)}%  ${name}${reset}`)
+  }
+  if (!u.limits.length) lines.push('5-hour and weekly limits: not reported yet (claude.ai plans, after the first reply)')
+  if (u.context.percent !== undefined) {
+    const tokens = u.context.tokens !== undefined ? ` · ${k(u.context.tokens)} of ${k(u.context.window)} tokens` : ''
+    lines.push(`${bar(u.context.percent)}  ${String(Math.round(u.context.percent)).padStart(3)}%  context${tokens}`)
+  }
+  if (u.cache) {
+    const left = u.cache.isWarm && u.cache.expiresAt !== undefined ? ` · expires in ${span(u.cache.expiresAt - nowMs)}` : ''
+    lines.push(`prompt cache ${u.cache.isWarm ? 'warm' : 'cold'} (${u.cache.ttl})${left}`)
+  }
+  if (u.usd !== null) lines.push(`$${u.usd.toFixed(2)} this session (Claude Code's estimate, not the bill)`)
+  return [...lines, '', ...planLines(p)].join('\n')
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
@@ -60,6 +126,19 @@ export const register: Register = on => {
     const hidden = await update($, isHidden, h => !h)
     return { text: hidden ? 'Carpool band hidden; /carpool-band shows it again.' : 'Carpool band shown.' }
   })
+
+  on('command.run', { command: 'carpool:status' }, async ($, e, next) => {
+    const [u, at] = await Promise.all([$.session.usage(), $.clock.now(), planState($)])
+    const now: Now = {
+      limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
+      context: u.context,
+      usd: u.cost?.usd ?? null,
+      cache: u.promptCache
+        ? { isWarm: u.promptCache.isWarm, ttl: u.promptCache.ttl, expiresAt: u.promptCache.expiresAt }
+        : null,
+    }
+    return { text: statusText(now, await read($, plan), at), isTextDisplayOnly: true }
+  }).catch(($, e, next) => next(e)) // a failure here runs the command's text version instead
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const u = await read($, usage)

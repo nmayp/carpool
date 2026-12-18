@@ -22,7 +22,7 @@ const PLAN = {
           control: { sessions: 12, tasks: 18, checked: 8, passed: 7, usd: 4.2 } },
 }
 
-function engine(on: any, plan: unknown) {
+function engine(on: any, plan: unknown, usage?: unknown) {
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('command.register', () => ({ value: { command: 'carpool-band' } }))
   on('session.id', () => ({ value: 'abc' }))
@@ -30,7 +30,7 @@ function engine(on: any, plan: unknown) {
   on('fs.exists', () => ({ value: true }))
   on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(plan), stderr: '' } }))
   on('session.usage', () => ({
-    value: {
+    value: usage ?? {
       startedAt: 0,
       context: { window: 200000, percent: 38 },
       rateLimits: [{ kind: 'five_hour', percentUsed: 23 }, { kind: 'seven_day', percentUsed: 81 }],
@@ -62,4 +62,38 @@ test('Hide takes the band away', async ($, on) => {
   await ui.press({ key: 'hide' })
   expect(await ui.find({ type: 'Text', text: /carpool/ })).toBeUndefined()
   await ui.unmount()
+})
+
+test('/carpool:status answers with bars, without a model turn', async ($, on) => {
+  on('clock.now', () => ({ value: Date.parse('2026-12-18T12:00:00Z') }))
+  engine(on, PLAN, {
+      startedAt: 0,
+      context: { tokens: 76000, window: 200000, percent: 38 },
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 23, resetsAt: '2026-12-18T14:10:00Z' },
+        { kind: 'seven_day', percentUsed: 81 },
+      ],
+      cost: { usd: 1.24 },
+      promptCache: { isWarm: true, ttl: '1h', expiresAt: Date.parse('2026-12-18T12:42:00Z') },
+  })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const r = await $.command.run({
+    command: 'carpool:status', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 },
+  })
+  expect(r.isTextDisplayOnly).toBe(true)
+  expect(r.text).toBe([
+    'status',
+    '▰▰▱▱▱▱▱▱▱▱   23%  5-hour limit · resets in 2h 10m',
+    '▰▰▰▰▰▰▰▰▱▱   81%  weekly limit',
+    '▰▰▰▰▱▱▱▱▱▱   38%  context · 76k of 200k tokens',
+    'prompt cache warm (1h) · expires in 42m',
+    "$1.24 this session (Claude Code's estimate, not the bill)",
+    '',
+    'plan      trim + cache-5m · on trial: fanout',
+    '          ▰▰▰▰▰▱▱▱▱▱ 50% of sessions; 50% stay plain to measure it',
+    'session   plan',
+    'so far    14 plan / 12 plain sessions',
+    'tests     100% passed with the plan, 88% plain',
+    'saving    12% per task (point estimate; carpool plan --status has the range)',
+  ].join('\n'))
 })

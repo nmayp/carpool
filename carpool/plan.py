@@ -777,30 +777,40 @@ def render_status(st: dict) -> str:
     return "\n".join(out)
 
 
-def _plan_line(st: dict) -> str:
-    """The band's plan line (hooks/register.tsx planLine), from holdout_arm.status."""
+def _bar(percent: float, width: int = 10) -> str:
+    full = max(0, min(width, round(percent / 100 * width)))
+    return "▰" * full + "▱" * (width - full)
+
+
+def plan_lines(st: dict) -> list[str]:
+    """The plan half of /carpool:status, the same words as the band mod's planLines (hooks/register.tsx)."""
     if not st["plan"]:
-        return "no plan yet: carpool plan --apply"
+        return ["plan      none yet: carpool plan --apply"]
     if st["kill_switch"]:
-        return "kill switch on: plain Claude Code"
+        return ["plan      kill switch on: plain Claude Code"]
     if not st["enabled"]:
-        return f"plan off ({st['reason'] or 'disabled'})"
+        return [f"plan      off ({st['reason'] or 'disabled'})"]
     on = [n for n in st["plan"] if n not in st["trial"]]
-    arm = {"policy": "this session: plan", "control": "this session: plain (holdout)"}.get(st["arm"], "")
-    parts = ["plan " + " + ".join(on) if on else "plan", "trial " + " + ".join(st["trial"]) if st["trial"] else "", arm]
+    share = st["share_pct"] if st["share_pct"] is not None else 100
+    arm = {"policy": "plan", "control": "plain (the measured holdout)"}.get(st["arm"], "not covered by the plan")
+    out = [f"plan      {' + '.join(on) or '-'}" + (f" · on trial: {' + '.join(st['trial'])}" if st["trial"] else ""),
+           f"          {_bar(share)} {share:.0f}% of sessions; {100 - share:.0f}% stay plain to measure it",
+           f"session   {arm}"]
     pa, ca = st["arms"].get("policy"), st["arms"].get("control")
-    if pa and ca and pa["sessions"] + ca["sessions"] > 0:
-        parts.append(f"{pa['sessions']} plan / {ca['sessions']} plain sessions")
-        if pa["checked"] and ca["checked"]:
-            parts.append(f"tests passed {pa['passed'] / pa['checked']:.0%} vs {ca['passed'] / ca['checked']:.0%}")
-        if st["saving"] is not None:
-            parts.append(f"saved {st['saving']:.0%} per task (point estimate)")
-    return " · ".join(p for p in parts if p)
+    if not pa or not ca or pa["sessions"] + ca["sessions"] == 0:
+        return out + ["so far    no finished sessions yet"]
+    out.append(f"so far    {pa['sessions']} plan / {ca['sessions']} plain sessions")
+    if pa["checked"] and ca["checked"]:
+        out.append(f"tests     {pa['passed'] / pa['checked']:.0%} passed with the plan, "
+                   f"{ca['passed'] / ca['checked']:.0%} plain")
+    out.append(f"saving    {st['saving']:.0%} per task (point estimate; carpool plan --status has the range)"
+               if st["saving"] is not None else "saving    shown once each side has 2 sessions")
+    return out
 
 
 def now(session_id: str = "", cwd=None, env=None) -> str:
-    """/carpool:status: the band as text, for sessions with no screen to draw it (cloud sessions). This session's
-    spend at list price from its own transcript and subagents, its context, and the plan line."""
+    """/carpool:status where the band mod does not answer it (no mod loaded): this session's spend at list price from
+    its own transcript and subagents, its context, and the plan. Plan usage only Claude Code knows: /usage."""
     from . import code
 
     env = os.environ if env is None else env
@@ -813,7 +823,7 @@ def now(session_id: str = "", cwd=None, env=None) -> str:
         except ValueError:
             path = None
         session_id = path.stem if path else session_id
-    lines = []
+    lines = ["carpool status", "5-hour and weekly limits: /usage"]
     if path is not None:
         sub = path.with_suffix("") / "subagents"
         log = calllog.load([path] + ([sub] if sub.is_dir() else []))
@@ -822,10 +832,9 @@ def now(session_id: str = "", cwd=None, env=None) -> str:
         usd = sum(calllog.call_units(k) for k in calls) * session_sim.USD_PER_UNIT
         ctx = main[0].calls[-1].context if main and main[0].calls else 0
         agents = len(log.conversations) - len(main)
-        lines.append(f"carpool · this session ${usd:.2f} at list price ({len(calls)} calls"
-                     + (f", {agents} subagents" if agents else "") + f") · context {ctx / 1000:.0f}k tokens")
+        lines += [f"context   {ctx / 1000:.0f}k tokens",
+                  f"${usd:.2f} this session at list price · {len(calls)} calls"
+                  + (f" · {agents} subagents" if agents else "")]
     else:
-        lines.append("carpool · no transcript found for this session")
-    lines.append(_plan_line(holdout_arm.status(session_id, cwd, env)))
-    lines.append("5-hour and weekly plan usage: /usage")
-    return "\n".join(lines)
+        lines.append("no transcript found for this session")
+    return "\n".join(lines + [""] + plan_lines(holdout_arm.status(session_id, cwd, env)))

@@ -249,7 +249,7 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   expect((await ui.find({ type: 'Text', text: /IN THIS CHAT/ }))?.text).toBe('SAVED 13.8% IN THIS CHAT (LIKELY 12.4% TO 15.4%)')
   expect((await ui.find({ type: 'Text', text: /^COUNTED/ }))?.text)
     .toBe("COUNTED ON THIS CHAT'S 2 REQUESTS TO CLAUDE, THE WAY YOUR PLAN COUNTS")
-  expect((await ui.findAll({ type: 'Text', text: /^(WITH|SAVED \d+\.)/ })).map(x => x.text)).toEqual(
+  expect((await ui.findAll({ type: 'Text', text: /^(WITH|SAVED \d+\.\d%? \()/ })).map(x => x.text)).toEqual(
     ['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ 100.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▰▱▱ 86.2%', 'SAVED 13.8% (LIKELY 12.4% TO 15.4%)'])
   await ui.unmount()
 })

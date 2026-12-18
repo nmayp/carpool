@@ -269,6 +269,7 @@ def history(projects: Path, days: float = WINDOW_DAYS, now: Optional[float] = No
                 name, args = str(b.get("name", "")), b.get("input") if isinstance(b.get("input"), dict) else {}
                 if name.startswith("mcp__"):
                     seen.add(("mcp", name.split("__")[1]))
+                    seen.add(("mcp-tool", name))  # what the plugin keeps loaded when it defers the rest
                 else:
                     seen.add(("tool", name))
                 if name == "Skill" and isinstance(args.get("skill"), str):

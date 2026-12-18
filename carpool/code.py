@@ -47,6 +47,7 @@ import uuid
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
+from . import holdout_arm
 from .savings import CHECK_MARK
 
 FORMAT = "carpool-code/1"
@@ -61,8 +62,8 @@ OWN_FLAGS = ("-p", "--print", "--resume", "-r", "--continue", "-c", "--session-i
 # Without one of these, edits would be refused in a headless run; acceptEdits allows file edits and nothing else.
 PERMISSION_FLAGS = ("--permission-mode", "--dangerously-skip-permissions")
 # The start-up trim: tools coding tasks do not use, and a shorter skills list (Claude Code's own settings).
-TRIM_DENY = ("Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents")
-TRIM_SETTINGS = {"permissions": {"deny": list(TRIM_DENY)}, "skillListingMaxDescChars": 150}
+TRIM_DENY = holdout_arm.TRIM_TOOLS  # one list: the launcher's settings and the plugin's hooks hide the same tools
+TRIM_SETTINGS = {"permissions": {"deny": list(TRIM_DENY)}, "skillListingMaxDescChars": holdout_arm.SKILL_CHARS}
 
 
 # --- where Claude Code keeps its logs ------------------------------------------------------------------------------

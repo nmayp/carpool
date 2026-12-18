@@ -4,6 +4,15 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The plugin's mod applies trim and the start-up audit itself, in the plan's policy arm, in any Claude Code
+  session (one the Claude app started too). Trim hides the four rarely used tools (`tool.offer`) and cuts skill
+  descriptions to 150 characters (`settings.read`); the launcher reads the same list from `holdout_arm.TRIM_TOOLS`.
+  The start-up audit moves every MCP tool your last 30 days never called behind ToolSearch (`tool.describe`), per tool
+  rather than per server, since deferred tools stay usable. `carpool plan --apply` records the called tools in
+  `startup-used.json`. Sessions not deferring measure the deferrable MCP tool tokens in `app-startup.json`, which
+  the plan replays. Levers go out before a session's first request, or in an older session once its cache has
+  expired; the session records them in `mod-sessions/`, and only one that had them from its start counts as
+  evidence. Old thinking is not dropped: the logs keep no thinking text to replay it by.
 - `/carpool:status` is answered by the band mod when it is loaded, with no model turn: this session's cost without
   and with Carpool, the saving always with its 90% range (measured from 10 sessions per arm, else a bootstrap of
   the replay over your past conversations, kept in `plan-replay.json`), all in bold. `--levers` adds every lever with

@@ -30,12 +30,13 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from . import savings, tool_output
+from .holdout_arm import TRIM_TOOLS
 
 READ, W5, W1, OUT = 0.1, 1.25, 2.0, 5.0
 TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
 CHARS_PER_TOKEN = 3.6
-TRIMMED = {"Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents"}
+TRIMMED = set(TRIM_TOOLS)
 TRIM_TOKENS = 3900  # four tools and shorter skill descriptions, measured in bytes in a plain install
 USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
 

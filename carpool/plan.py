@@ -222,7 +222,8 @@ def _register() -> None:
              "groups repeated pytest/cargo/grep lines; parses edited .py/.json", shapes=ALL, quality="cost-only",
              states=("on", "on", "on", "on"), evidence="no dollar estimate yet", replay=_policy_replay(group=True))
     _session("startup-audit", "start-up audit",
-             "switches off MCP servers, tools, agents, skills and plugins your history never uses", shapes=ALL,
+             "switches off MCP servers, tools, agents, skills and plugins your history never uses; in a session the "
+             "app started, the plugin moves the MCP tools it never called behind ToolSearch", shapes=ALL,
              quality="cost-only", states=("opt-in carpool startup --apply",) * 4,
              evidence="measured in one cloud container: 22.7k to 16.4k tokens per call; replayed 2.3% of one long "
                       "session, 5.0% of subagents", replay=_policy_replay(trim="startup"))
@@ -296,6 +297,16 @@ def _startup_tokens(env=None) -> Optional[int]:
     return int(tokens) if tokens > 0 else None
 
 
+def _deferrable_tokens(env=None) -> Optional[int]:
+    """The MCP tool tokens the plugin measured for tools your history never called: what startup-audit moves behind
+    ToolSearch in a session the app started."""
+    try:
+        n = int(json.loads(holdout_arm.app_path(env).read_text(encoding="utf-8"))["deferrable"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return n if n > 0 else None
+
+
 def _block_tokens(env=None) -> Optional[int]:
     from . import startup_audit
 
@@ -337,7 +348,7 @@ def _row(lv, convs, ctx, spend_units) -> dict:
     row = {"lever": lv.name, "title": lv.title, "shapes": list(lv.shapes), "quality": lv.quality,
            "conversations": len(applied), "evidence": lv.evidence}
     if res is None:
-        row["state"] = ("run carpool startup first" if lv.name == "startup-audit" and applied
+        row["state"] = ("not measured yet: the plugin measures it" if lv.name == "startup-audit" and applied
                         else "no offline replay" if applied else "no matching work")
         row["applies_usd"] = round(sum(sum(calllog.call_units(k) for k in c.calls) for c in applied) * USD_PER_UNIT, 4)
         return row
@@ -451,7 +462,8 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
     log = calllog.load(paths, subagents=subagents, prices=prices)
     if not log.conversations and not log.records:
         raise ValueError("no Claude Code conversation or usage log with calls found")
-    ctx = PlanContext(startup_tokens=_startup_tokens(env), block_tokens=_block_tokens(env))
+    audit, deferrable = _startup_tokens(env), _deferrable_tokens(env)
+    ctx = PlanContext(startup_tokens=max(audit or 0, deferrable or 0) or None, block_tokens=_block_tokens(env))
     by: dict = {}
     for c in log.conversations:
         by.setdefault(c.project, []).append(c)
@@ -557,7 +569,21 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
         replays[wf] = _replay_entry(written[-1].version, d)
     path = holdout_arm.replay_path(env)
     path.write_text(json.dumps(replays, indent=1) + "\n", encoding="utf-8")
+    _write_used(env)
     return written
+
+
+def _write_used(env=None) -> None:
+    """The MCP tools your last 30 days called (the start-up audit's history): the plugin keeps them loaded and moves
+    every other MCP tool behind ToolSearch when startup-audit is in the plan. Nothing is written without history."""
+    from . import code, startup_audit
+
+    hist = startup_audit.history(code.config_dir(env) / "projects")
+    if not hist["sessions"]:
+        return
+    used = sorted(name for kind, name in hist["used"] if kind == "mcp-tool")
+    holdout_arm.used_path(env).write_text(json.dumps({"mcp_tools": used, "sessions": hist["sessions"],
+                                                      "days": startup_audit.WINDOW_DAYS}) + "\n", encoding="utf-8")
 
 
 def _replay_entry(version: str, d: dict) -> dict:

@@ -21,7 +21,15 @@ export type Plan = {
   /** Every lever of the replay, grouped (applied, not applied, off, not measured), each with its share, range and why. */
   view?: { heading: string; items: { title: string; saving: number | null; range: [number, number] | null; why: string }[] }[]
   estimate?: { saving: number | null; range: [number, number] | null; source: 'measured' | 'replay'; n: number | null } | null
+  /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
+  deliver?: Deliver
+  /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
+  startup_used?: string[] | null
+  /** Where the plugin records the levers it applied and what it measured of the app's start-up. */
+  files?: { delivered: string; app: string }
 }
+
+export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] } }
 
 export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null }
 

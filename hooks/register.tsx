@@ -4,7 +4,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Plan, Usage } from '../types'
+import type { Deliver, Plan, Usage } from '../types'
 
 const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
@@ -102,8 +102,53 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     await $.command.register({ name: 'carpool-band', description: 'Show or hide the Carpool usage band' })
-    await Promise.allSettled([measure($), planState($)])
+    ready = planState($).catch(() => undefined)
+    await Promise.allSettled([measure($), ready])
+    const p = await read($, plan)
+    const names = applies(p?.deliver)
+    if (p?.files && names.length) {
+      if ((await $.session.turns()) === 0) await record($, p.files.delivered, names, true)
+      else pending = true // began before the plugin loaded: wait for the cache to expire
+    }
     return result
+  })
+
+  // The levers the plugin applies (carpool/holdout_arm.py MOD) in the plan's policy arm: before a session's first
+  // request, or in one that began earlier once its prompt cache has expired, when the rewrite is paid anyway.
+  on('tool.offer', async ($, e, next) => {
+    if (e.for === 'list' && (await delivery($))?.trim?.tools.includes(e.tool)) {
+      return { isOffered: false, ...(breakCache ? { breakPromptCache: true } : {}) }
+    }
+    const r = await next(e) // a call the model makes anyway runs: trim only shortens the list
+    return breakCache ? { ...r, breakPromptCache: true } : r
+  })
+
+  on('tool.describe', async ($, e, next) => {
+    const r = await next(e)
+    if (!e.tool.startsWith('mcp__') || e.isDeferred || r.isDeferred) return r
+    const keep = (await delivery($))?.defer?.keep
+    if (!keep || keep.includes(e.tool)) return r
+    return { ...r, isDeferred: true, ...(breakCache ? { breakPromptCache: true } : {}) } // still found by ToolSearch
+  })
+
+  on('settings.read', async ($, e, next) => {
+    const r = await next(e)
+    const t = e.source === undefined ? (await read($, plan))?.deliver?.trim : undefined // never waits: no spawn here
+    if (!t || r.deny !== undefined) return r
+    const cur = r.value.skillListingMaxDescChars
+    return { value: { ...r.value, skillListingMaxDescChars: typeof cur === 'number' ? Math.min(cur, t.skill_chars) : t.skill_chars } }
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
+      pending = false
+      breakCache = true
+      $.ui.invalidate('tool.offer')
+      $.ui.invalidate('tool.describe')
+      const p = await read($, plan)
+      if (p?.files) await record($, p.files.delivered, applies(p.deliver), false)
+    }
+    return next(e)
   })
 
   on('session.measure', async ($, e, next) => {
@@ -112,7 +157,8 @@ export const register: Register = on => {
   })
 
   on('turn.complete', async ($, e, next) => {
-    await Promise.allSettled([measure($), planState($)])
+    if (e.agentId === undefined) breakCache = false // the main conversation's request went: the rewrite is done
+    await Promise.allSettled([measure($), planState($), measureStartup($)])
     return next(e)
   })
 
@@ -159,6 +205,44 @@ export const register: Register = on => {
       </Box>
     )
   })
+}
+
+let ready: Promise<void> | null = null
+let pending = false // the plan's levers wait for this session's cache to expire
+let breakCache = false // they go out with the next request, which rewrites the cache anyway
+let measured = false
+
+/** The plan's levers as the plugin applies them: trim, and startup-audit when it has tools to keep loaded. */
+export function applies(d: Deliver | undefined): string[] {
+  return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : ''].filter(Boolean)
+}
+
+async function delivery($: EngineInterface): Promise<Deliver | undefined> {
+  if (ready) await ready
+  return (await read($, plan))?.deliver
+}
+
+async function record($: EngineInterface, path: string, levers: string[], fromStart: boolean): Promise<void> {
+  await $.fs.write(path, JSON.stringify({ levers, from_start: fromStart, at: await $.clock.now() }) + '\n')
+}
+
+/** Once a session: the MCP tool tokens every call carries, and those of tools your history never called (what
+ * startup-audit would move behind ToolSearch), for `carpool plan --apply` to replay. Not while deferring. */
+async function measureStartup($: EngineInterface): Promise<void> {
+  const p = await read($, plan)
+  if (measured || !p?.files || !p.startup_used || p.deliver?.defer) return
+  const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools
+  if (!tools?.length) return
+  measured = true
+  const keep = new Set(p.startup_used)
+  let loaded = 0
+  let deferrable = 0
+  for (const t of tools) {
+    if (!t.isLoaded) continue
+    loaded += t.tokens
+    if (!keep.has(t.name)) deferrable += t.tokens
+  }
+  await $.fs.write(p.files.app, JSON.stringify({ mcp_tools: loaded, deferrable, at: await $.clock.now() }) + '\n')
 }
 
 async function measure($: EngineInterface): Promise<void> {

@@ -443,8 +443,8 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
         b("applied here:"), b("· startup trim: 20% (likely 10% to 30%), in the plan"), "",
         b("not applied here, so not saved:"),
         b("· clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it"),
-        b("· start-up the app adds (40k tokens per call): 18% (likely 15% to 22%), at most; only your connector "
-          "settings outside the session can shrink it"), "",
+        b("· start-up the app adds (40k tokens per call): 18% (likely 15% to 22%), at most; start-up audit moves "
+          "unused connector tools behind ToolSearch, your connector settings shrink the rest"), "",
         b("off: here they cost more or save almost nothing:"),
         b("· 5-minute cache writes: -10% (range unknown), your pauses outlast 5 minutes, so the cache is written again"),
         "", b("not measured on your history:"),
@@ -457,7 +457,8 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     assert st["missing"] == ["trim"]  # started without the launcher: no saving is claimed for it
     lines = plan.status_text(10.0, st, levers=True).splitlines()
     assert lines[2] == b("with      $10.00   saves 0%: the plan did not reach this session")
-    assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), needs carpool code to start the session")
+    assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), the plugin applies it from a session's start; "
+                         "this one began before, or its cache was warm")
     pol = plan.store(home).get("claude-code:alpha")
     plan.store(home).disable(pol.workflow, plan.NOTHING_SAVED + "; plain Claude Code")
     plan.apply(rep, home)  # the same plan saves again: back on
@@ -480,3 +481,47 @@ def test_app_startup_is_what_the_first_call_carries_beyond_the_measured_block(tm
     out = plan.app_startup(convs, plan.PlanContext(block_tokens=20000))
     assert out["tokens"] == 50000 and 0 < out["saving"] < 1 and out["range"][0] <= out["saving"] <= out["range"][1]
     assert plan.app_startup(convs, plan.PlanContext(block_tokens=78000)) is None  # under 5k: nothing worth a line
+
+
+def test_the_plugin_applies_trim_and_the_deferral_and_only_a_session_it_reached_from_the_start_counts(home, tmp_path):
+    from carpool import session_end
+
+    used = Log("h1")
+    used.prompt()
+    used.call(30000, uses=[("mcp__remote__get_environment", {})], results=["ok"])
+    used.call(31000, end=True)
+    used.write(Path(home["HOME"]) / ".claude" / "projects" / "-work-alpha" / "h1.jsonl")
+    plan.apply(decided(["trim", "startup-audit"]), home)
+    assert holdout_arm.used_tools(home) == ["mcp__remote__get_environment"]  # the start-up audit's history, per tool
+    sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
+    st = holdout_arm.status(sid, "/work/alpha", home)
+    assert st["deliver"] == {"trim": {"tools": list(holdout_arm.TRIM_TOOLS), "skill_chars": 150},
+                             "defer": {"keep": ["mcp__remote__get_environment"]}}
+    assert code.TRIM_DENY == holdout_arm.TRIM_TOOLS  # the launcher and the plugin hide the same tools
+    assert st["missing"] == ["trim", "startup-audit"]  # the plugin has not recorded applying them yet
+    path = Path(st["files"]["delivered"])
+    assert path.parent.is_dir()  # made for the plugin, which cannot make folders
+    path.write_text(json.dumps({"levers": ["trim", "startup-audit"], "from_start": False}))
+    assert holdout_arm.missing(sid, "/work/alpha", home) == ["trim", "startup-audit"]  # part-way: no arm's evidence
+    path.write_text(json.dumps({"levers": ["trim", "startup-audit"], "from_start": True}))
+    assert holdout_arm.missing(sid, "/work/alpha", home) == []
+    log = session_log(tmp_path, sid, True)
+    session_end.run({"transcript_path": str(log), "session_id": sid, "cwd": "/work/alpha"}, home)
+    assert [json.loads(l)["arm"] for l in plan.log_path(home).read_text().splitlines()] == ["policy"]
+    control = next(f"c{i}" for i in range(50) if holdout_arm.arm(f"c{i}", "/work/alpha", home) == "control")
+    assert holdout_arm.status(control, "/work/alpha", home)["deliver"] == {}
+
+
+def test_what_the_plugin_measured_of_the_app_start_up_lets_the_plan_replay_the_deferral(home, tmp_path):
+    for i in range(3):
+        log = Log(f"a{i}", cwd="/work/alpha")
+        log.prompt()
+        log.call(60000)
+        log.call(62000, end=True)
+        log.write(tmp_path / f"a{i}.jsonl")
+    row = lambda: next(r for r in plan.report([tmp_path], env=home)["projects"]["alpha"]["rows"]
+                       if r["lever"] == "startup-audit")
+    assert row()["state"] == "not measured yet: the plugin measures it"
+    holdout_arm.app_path(home).parent.mkdir(parents=True, exist_ok=True)
+    holdout_arm.app_path(home).write_text(json.dumps({"mcp_tools": 44000, "deferrable": 40000}))
+    assert row()["state"] == "on" and row()["saving_of_applied"] > 0.3

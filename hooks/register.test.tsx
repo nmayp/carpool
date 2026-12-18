@@ -22,15 +22,17 @@ const PLAN = {
           control: { sessions: 12, tasks: 18, checked: 8, passed: 7, usd: 4.2 } },
 }
 
-function engine(on: any, plan: unknown, usage?: unknown) {
+function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('session.turns', () => ({ value: turns }))
+  on('clock.now', () => ({ value: 7 }))
   on('command.register', () => ({ value: { command: 'carpool-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('fs.exists', () => ({ value: true }))
   on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(plan), stderr: '' } }))
-  on('session.usage', () => ({
-    value: usage ?? {
+  on('session.usage', (_: unknown, e: unknown) => ({
+    value: typeof usage === 'function' ? usage(e) : usage ?? {
       startedAt: 0,
       context: { window: 200000, percent: 38 },
       rateLimits: [{ kind: 'five_hour', percentUsed: 23 }, { kind: 'seven_day', percentUsed: 81 }],
@@ -102,4 +104,72 @@ test('/carpool:status claims nothing for a session the plan did not reach', asyn
   const lines = (await $.command.run(RUN)).text?.split('\n') ?? []
   expect(lines[1]).toBe('𝘄𝗶𝘁𝗵𝗼𝘂𝘁   $𝟵.𝟬𝟬')
   expect(lines[2]).toBe('𝘄𝗶𝘁𝗵      $𝟵.𝟬𝟬   𝘀𝗮𝘃𝗲𝘀 𝟬%: 𝘁𝗵𝗲 𝗽𝗹𝗮𝗻 𝗱𝗶𝗱 𝗻𝗼𝘁 𝗿𝗲𝗮𝗰𝗵 𝘁𝗵𝗶𝘀 𝘀𝗲𝘀𝘀𝗶𝗼𝗻')
+})
+
+const FILES = { delivered: '/home/u/.carpool/mod-sessions/abc.json', app: '/home/u/.carpool/app-startup.json' }
+const DELIVER = { trim: { tools: ['Workflow', 'ListAgents'], skill_chars: 150 }, defer: { keep: ['mcp__remote__get_environment'] } }
+const ENGINE = { name: 'engine', plugin: 'engine', tier: 'core' } as const
+
+const cached = (cache: { isWarm: boolean }) => () => ({ ...USAGE, promptCache: cache })
+
+function levers(on: any, writes: { path: string; text: string }[]) {
+  on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
+  on('tool.offer', () => ({ isOffered: true }))
+  on('tool.describe', (_: unknown, e: { description: string }) => ({ description: e.description }))
+  on('settings.read', () => ({ value: { skillListingMaxDescChars: 400, model: 'opus' } }))
+  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  on('turn.complete', () => ({ text: '' }))
+}
+
+test('the policy arm gets trim and the start-up deferral from its first request, and the session records it', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim', 'startup-audit'], trial: [], deliver: DELIVER, files: FILES, startup_used: [] },
+    cached({ isWarm: true }))
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual(
+    [[FILES.delivered, { levers: ['trim', 'startup-audit'], from_start: true, at: 7 }]])
+  const offer = (tool: string, kind: 'list' | 'call' = 'list') => $.tool.offer({ tool, provider: ENGINE, for: kind })
+  expect(await offer('Workflow')).toEqual({ isOffered: false })
+  expect(await offer('Workflow', 'call')).toEqual({ isOffered: true }) // called anyway: it runs
+  expect(await offer('Bash')).toEqual({ isOffered: true })
+  const describe = (tool: string) => $.tool.describe({ tool, description: 'd', provider: ENGINE })
+  expect(await describe('mcp__remote__create_session')).toEqual({ description: 'd', isDeferred: true })
+  expect(await describe('mcp__remote__get_environment')).toEqual({ description: 'd' })
+  expect(await describe('Bash')).toEqual({ description: 'd' })
+})
+
+test('a session that began before waits for its cache to expire, then sends the levers with that rewrite', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  const cache = { isWarm: true }
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES }, cached(cache), 3)
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const submit = () => $.prompt.submit({ text: 'go', origin: { kind: 'composer' } } as any)
+  await submit()
+  expect(writes).toEqual([]) // warm: nothing breaks it
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual({ isOffered: false })
+  cache.isWarm = false
+  await submit()
+  expect(JSON.parse(writes[0]?.text ?? 'null')).toEqual({ levers: ['trim'], from_start: false, at: 7 })
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual(
+    { isOffered: false, breakPromptCache: true })
+})
+
+test('the control arm gets nothing and measures what the deferral would move', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  const mcpTools = [
+    { name: 'mcp__remote__get_environment', serverName: 'remote', tokens: 900, isLoaded: true },
+    { name: 'mcp__remote__create_session', serverName: 'remote', tokens: 4000, isLoaded: true },
+    { name: 'mcp__quant__run', serverName: 'quant', tokens: 300, isLoaded: false }]
+  engine(on, { ...PLAN, arm: 'control', deliver: {}, files: FILES, startup_used: ['mcp__remote__get_environment'] },
+    (e: { breakdown?: string }) => ({ ...USAGE, context: { ...USAGE.context, ...(e?.breakdown ? { breakdown: { mcpTools } } : {}) } }))
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual({ isOffered: true })
+  expect(await $.tool.describe({ tool: 'mcp__remote__create_session', description: 'd', provider: ENGINE }))
+    .toEqual({ description: 'd' })
+  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+  expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual(
+    [[FILES.app, { mcp_tools: 4900, deferrable: 4000, at: 7 }]])
 })

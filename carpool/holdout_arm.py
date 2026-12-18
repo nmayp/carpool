@@ -11,12 +11,19 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Optional
 
 ARMS = ("policy", "control", "none")
 ALL = "*"
 MEASURED_MIN = 10  # sessions per arm before /carpool:status shows the measured saving (plan.MIN_ARM_SESSIONS)
+TRIM_TOOLS = ("Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents")  # trim: rarely used tools left out
+SKILL_CHARS = 150  # trim: skill descriptions cut to this many characters
+# Levers the plugin's hooks module applies itself, per session and arm, in any Claude Code session (one the app
+# started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
+# history never called behind ToolSearch, where they stay reachable.
+MOD = ("trim", "startup-audit")
 
 
 def folder(env=None) -> Path:
@@ -33,6 +40,54 @@ def replay_path(env=None) -> Path:
     return folder(env) / "plan-replay.json"
 
 
+def used_path(env=None) -> Path:
+    """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it)."""
+    return folder(env) / "startup-used.json"
+
+
+def app_path(env=None) -> Path:
+    """What the plugin measured of the app's start-up: the MCP tool tokens sent with every call, and how many of them
+    are tools your history never called (what startup-audit moves behind ToolSearch)."""
+    return folder(env) / "app-startup.json"
+
+
+def delivered_path(session_id, env=None) -> Path:
+    """The levers the plugin applied to one session, and whether from its start (hooks/register.tsx writes it)."""
+    return folder(env) / "mod-sessions" / (re.sub(r"[^A-Za-z0-9_.-]", "_", str(session_id or "")) + ".json")
+
+
+def _json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def delivered(session_id, env=None) -> list:
+    """The levers the plugin applied to this session from its start: a session that got them part-way is no arm's
+    evidence, so it counts none."""
+    d = _json(delivered_path(session_id, env))
+    if not isinstance(d, dict) or d.get("from_start") is not True:
+        return []
+    return [n for n in d.get("levers") or [] if n in MOD]
+
+
+def used_tools(env=None) -> Optional[list]:
+    u = _json(used_path(env))
+    return [str(x) for x in u["mcp_tools"]] if isinstance(u, dict) and isinstance(u.get("mcp_tools"), list) else None
+
+
+def deliver(names, env=None) -> dict:
+    """What the plugin applies for the plan's levers `names` (empty outside the policy arm)."""
+    out = {}
+    if "trim" in names:
+        out["trim"] = {"tools": list(TRIM_TOOLS), "skill_chars": SKILL_CHARS}
+    keep = used_tools(env) if "startup-audit" in names else None
+    if keep is not None:
+        out["defer"] = {"keep": keep}
+    return out
+
+
 def _replay(wf, version, env=None) -> Optional[dict]:
     try:
         r = json.loads(replay_path(env).read_text(encoding="utf-8")).get(wf)
@@ -46,9 +101,9 @@ APPLIED, NOT_APPLIED, OFF, UNMEASURED = ("applied here", "not applied here, so n
 COSTS_MORE = {"cache-5m": "your pauses outlast 5 minutes, so the cache is written again",
               "fanout": "tasks merged into one helper carry each other's context",
               "clear": "cleared results are needed again and paid again"}
-UNMEASURED_WHY = {"startup-audit": "needs carpool startup --apply, which needs 10 conversations of history",
+UNMEASURED_WHY = {"startup-audit": "the plugin measures it in a session without it; then carpool plan --apply",
                   "queue": "only for queued tasks: carpool code TASKS", "checked": "only for queued tasks: carpool code TASKS",
-                  "thinking": "no offline replay yet; needs carpool code to start the session",
+                  "thinking": "no offline replay: your logs keep no thinking text to size it by",
                   "helper": "no offline replay yet", "mcp": "no lookups or record work in your history"}
 
 
@@ -65,7 +120,9 @@ def view(st: dict) -> list:
             if st.get("arm") != "policy":
                 groups[NOT_APPLIED].append({**item, "why": "this session ran plain, as the comparison"})
             elif name in st.get("missing", []):
-                groups[NOT_APPLIED].append({**item, "why": "needs carpool code to start the session"})
+                why = ("the plugin applies it from a session's start; this one began before, or its cache was warm"
+                       if name in MOD else "needs carpool code to start the session")
+                groups[NOT_APPLIED].append({**item, "why": why})
             else:
                 groups[APPLIED].append({**item, "why": "in the plan"})
         elif state == "not deliverable in Claude Code":
@@ -81,7 +138,8 @@ def view(st: dict) -> list:
     if app:
         title = (f"start-up the app adds ({app['tokens'] // 1000}k tokens per call)" if app.get("tokens")
                  else "start-up the app adds")
-        why = ("at most; only your connector settings outside the session can shrink it" if app.get("tokens")
+        why = ("at most; start-up audit moves unused connector tools behind ToolSearch, your connector settings "
+               "shrink the rest" if app.get("tokens")
                else "run carpool startup to measure it")
         groups[NOT_APPLIED if app.get("tokens") else UNMEASURED].append(
             {"title": title, "saving": app.get("saving"), "range": app.get("range"), "why": why})
@@ -182,14 +240,15 @@ WITHOUT_LAUNCHER = ("group-output", "fanout")
 
 def missing(session_id, cwd, env=None, shape: str = "") -> list:
     """The plan's levers that cannot reach this session: none when Carpool's launcher started it (CARPOOL_ARM is
-    set), else those that need the launcher. A session missing any is neither arm's evidence, and /carpool:status
-    claims no saving for it."""
+    set), else those that need the launcher and that the plugin did not apply from the session's start. A session
+    missing any is neither arm's evidence, and /carpool:status claims no saving for it."""
     env = os.environ if env is None else env
     if env.get("CARPOOL_ARM") in ARMS:
         return []
     _, pol = policy_for(cwd, env, shape)
     names = [n for n in str((pol or {}).get("plan", "session:"))[len("session:"):].split("+") if n]
-    return [n for n in names if n not in WITHOUT_LAUNCHER]
+    applied = delivered(session_id, env)
+    return [n for n in names if n not in WITHOUT_LAUNCHER and n not in applied]
 
 
 def status(session_id, cwd, env=None) -> dict:
@@ -199,7 +258,11 @@ def status(session_id, cwd, env=None) -> dict:
     a, names = levers(session_id, cwd, env)
     out = {"format": "carpool-band/1", "project": project_of(cwd), "arm": a, "workflow": wf,
            "levers": list(names), "plan": [], "trial": [], "enabled": False, "share_pct": None, "reason": "",
-           "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1"}
+           "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
+           "deliver": deliver(names, env), "startup_used": used_tools(env),
+           "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
+    if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder
+        delivered_path(session_id, env).parent.mkdir(parents=True, exist_ok=True)
     if pol is None:
         return out
     out.update(plan=[n for n in str(pol.get("plan", ""))[len("session:"):].split("+") if n],

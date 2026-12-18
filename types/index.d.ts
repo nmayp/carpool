@@ -31,6 +31,8 @@ export type Plan = {
   plan_weight_set?: [number, number][]
   /** The tokens trim's hidden tools add to every request. */
   trim_tool_tokens?: number
+  /** Characters a token in the text Carpool takes out, measured on real requests. */
+  chars_per_token?: number
   /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
   deliver?: Deliver
   /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */

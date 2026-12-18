@@ -145,7 +145,8 @@ export const register: Register = on => {
     if (typeof r.text !== 'string') return r
     const t = (await delivery($))?.trim
     const cut = cutSkills(r.text, t?.skill_chars ?? SKILL_CHARS)
-    skillCut = Math.max(0, r.text.length - cut.length) / 4 // tokens, at 4 characters a token: counted, or what it would cut
+    const cpt = (await read($, plan))?.chars_per_token ?? CHARS_PER_TOKEN
+    skillCut = Math.max(0, r.text.length - cut.length) / cpt // tokens: what it cut, or what it would cut
     return t ? { ...r, text: cut } : r
   })
 
@@ -286,7 +287,8 @@ let chunk = 0 // tokens Carpool takes out of every main-conversation request her
 let skillCut = 0
 const deferredHere = new Set<string>()
 const SKILL_CHARS = 150
-const TRIM_TOOL_TOKENS = 3800
+const TRIM_TOOL_TOKENS = 5070
+const CHARS_PER_TOKEN = 2.97 // measured on real requests (carpool/holdout_arm.py)
 
 /** The tokens the plan's levers take out of each request: trim's tools and cut skill descriptions, and the MCP tools
  * the start-up audit keeps behind ToolSearch until one is searched for. The control arm counts what they would. */
@@ -331,9 +333,10 @@ export function listUnits(t: TurnTokens): number {
   return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
 }
 
-/** The size of the text Carpool takes out, in tokens, is a count of characters at 4 a token (Claude Code's own
- * estimate for MCP tools): 3.5 to 4.5 characters a token puts it between these factors of the count. */
-const SIZE = [4 / 4.5, 4 / 3.5]
+/** The size of the text Carpool takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
+ * how that splits between tools and skill text, and Claude Code's own estimate for MCP tools, are not, so the count
+ * is taken as right to within these factors. */
+const SIZE = [0.9, 1.1]
 
 /** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm) with its range,
  * and the factors that turn what was used into without and with. The range runs over every weight pair the plan-meter

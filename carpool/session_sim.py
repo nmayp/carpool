@@ -37,7 +37,7 @@ TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
 CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
-TRIM_TOKENS = 3900  # four tools and shorter skill descriptions, measured in bytes in a plain install
+TRIM_TOKENS = 6380  # four tools and shorter skill descriptions: 6,383 tokens on real Claude Code 2.1.352 requests (holdout_arm)
 USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
 # The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
 # output; input and cache writes of either lifetime count 1 (1-hour writes are not measured).

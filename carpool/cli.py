@@ -1376,7 +1376,7 @@ def main(argv=None):
                                   "offline (no model calls, cost only); the same as carpool plan --detail")
     simulate.add_argument("logs", nargs="*", type=Path, help="conversation logs or folders (default ~/.claude/projects)")
     simulate.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
-    simulate.add_argument("--trim-tokens", type=int, default=3900, help="tokens the startup trim removes per call")
+    simulate.add_argument("--trim-tokens", type=int, default=6380, help="tokens the startup trim removes per call")
     simulate.add_argument("--json", action="store_true", help="print the aggregate report as JSON")
     status = actions.add_parser("status", help="show local token usage or a completed comparison")
     source = status.add_mutually_exclusive_group(required=True)

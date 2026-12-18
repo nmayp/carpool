@@ -167,7 +167,7 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    // On a subscription the rows are shares of its limits, measured once a limit moves; otherwise dollars.
+    // On a subscription the rows are shares of its limits, a bound until a limit moves; otherwise dollars.
     const rows: { key: string; label: string; amount: number | null; unit: string }[] = u.limits.length
       ? u.limits.map(l => ({ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: sessionShare(l, u.base?.[l.kind], u.usd), unit: '%' }))
       : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
@@ -180,8 +180,9 @@ export const register: Register = on => {
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
         {rows.map(r => {
+          // Before a limit moves a point, the session used under one point of it: the bars show that bound.
           const c = compare(r.amount ?? 1, p)
-          const shown = (x: number) => (r.amount === null ? 'MEASURING' : amount(x, r.unit))
+          const shown = (x: number) => (r.amount === null ? `<${x.toFixed(1)}%` : amount(x, r.unit))
           return (
             <Box key={r.key} gap="md">
               <Text bold color={WHITE}>{`THIS SESSION'S ${r.label.toUpperCase()}`}</Text>

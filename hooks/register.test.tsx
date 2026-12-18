@@ -74,13 +74,13 @@ test("on a subscription the band shows this session's share of each limit, witho
   }
 })
 
-test('on a subscription before a limit moves the band says it is measuring, not dollars', async ($, on) => {
+test('on a subscription before a limit moves the band shows the bound, not dollars', async ($, on) => {
   engine(on, SAVES, growing(true))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect((await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)).toEqual(
-    ['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ MEASURING', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ MEASURING',
-      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ MEASURING', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ MEASURING'])
+    ['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ <1.3%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ <1.0%',
+      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ <1.3%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ <1.0%'])
   await ui.unmount()
 })
 

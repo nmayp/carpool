@@ -167,7 +167,7 @@ def flat(text):
 def readme_problems(readme, report, own_arm, plugin):
     """Check the short README and its linked benchmark details together."""
     exp, problems = expected(own_arm), []
-    opening = flat(readme.split("## Check your savings")[0])
+    opening = flat(readme.split("## Video walkthrough")[0])
     for phrase in ("one fresh chat per task", "already get that reuse"):
         if phrase not in opening:
             problems.append(f"first screen missing {phrase!r}")
@@ -202,11 +202,10 @@ def readme_problems(readme, report, own_arm, plugin):
         "uv tool install git+https://github.com/nmayp/carpool.git",
         "carpool savings --latest",
         "carpool savings --demo",
-        'carpool code --file tasks.txt --check "pytest -q"',
     ]
     positions = [readme.find(c) for c in commands]
     if -1 in positions or positions != sorted(positions):
-        problems.append("install commands should precede the latest report, demo and checked queue")
+        problems.append("install commands should precede the latest report and demo")
     rows = [f"| Issues resolved | {exp['resolved']}/{exp['attempts']} | {exp['resolved']}/{exp['attempts']} | "
             f"{exp['resolved']}/{exp['attempts']} |",
             f"| Cost per resolved issue, at list price | ${own[1]:.4f} | ${off[1]:.4f} | ${v2[1]:.4f} |",
@@ -267,6 +266,8 @@ def test_readme_savings_example_matches_cli(capsys):
 
 def test_readme_walkthrough():
     readme = README.read_text(encoding="utf-8")
+    assert readme.index("## Video walkthrough") < readme.index("docs/assets/carpool.gif") < readme.index("## Check your savings")
+    assert "## Run a checked queue" not in readme
     assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/carpool.gif"]
     assets = ROOT / "docs/assets"
     assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"

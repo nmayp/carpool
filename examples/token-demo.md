@@ -2,7 +2,7 @@
 
 The clip uses the same 24 short tasks and the same mock model each time. The mock estimates tokens and adds a fixed 1,200 tokens per request.
 
-[![Offline Carpool walkthrough showing both token counts](../docs/assets/carpool-demo.gif)](../docs/assets/carpool-demo.mp4)
+[Watch the offline comparison](../docs/assets/carpool-demo.mp4)
 
 | Time | On screen |
 | --- | --- |

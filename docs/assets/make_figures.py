@@ -1,27 +1,19 @@
-"""Build the README cost figure (SVG) from the public benchmark.
-
-    python docs/assets/make_figures.py
-
-Style: white page, black ink, greys, one accent blue (#1840ff); Latin Modern serif for text and
-Latin Modern Mono, uppercase and tracked, for labels (embedded, see fonts.py). Series are told
-apart by fill pattern as well as colour: hatched black, solid black, solid blue, and every bar
-carries its value.
-"""
+"""Generate the optional cost chart locally with python docs/assets/make_figures.py."""
 import json
 from pathlib import Path
 
-from fonts import MONO, SERIF, SERIF_BOLD, font_face_css, visible_text
+MONO = "ui-monospace, DejaVu Sans Mono, monospace"
+SANS = "Inter, Arial, Liberation Sans, sans-serif"
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 
-INK, INK2, INK3, RULE, BLUE, PAPER = "#000000", "#444444", "#666666", "#e4e4e4", "#1840ff", "#ffffff"
+INK, INK2, INK3, RULE, RED, PAPER = "#000000", "#444444", "#666666", "#e4e4e4", "#98162b", "#ffffff"
 
 
 def svg(w, h, body, title):
-    css = font_face_css(visible_text(body) + title)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'role="img" aria-label="{title}">\n<title>{title}</title>\n<style>{css}</style>\n'
+            f'role="img" aria-label="{title}">\n<title>{title}</title>\n\n'
             f'<defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" '
             f'patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="{INK}" stroke-width="1.1"/>'
             f'</pattern></defs>\n<rect width="{w}" height="{h}" fill="{PAPER}"/>\n{body}</svg>\n')
@@ -32,26 +24,26 @@ def mono(x, y, s, size=10.5, fill=INK3, anchor="start", spacing=1.4):
             f'letter-spacing="{spacing}" text-anchor="{anchor}">{s.upper()}</text>')
 
 
-def serif(x, y, s, size=14, fill=INK, anchor="start", bold=False):
-    fam = SERIF_BOLD if bold else SERIF
-    return f'<text x="{x}" y="{y}" font-family="{fam}" font-size="{size}" fill="{fill}" text-anchor="{anchor}">{s}</text>'
+def label(x, y, s, size=14, fill=INK, anchor="start", bold=False):
+    weight = 700 if bold else 400
+    return f'<text x="{x}" y="{y}" font-family="{SANS}" font-weight="{weight}" font-size="{size}" fill="{fill}" text-anchor="{anchor}">{s}</text>'
 
 
-def header(fig, label, title, sub):
-    return [mono(32, 34, f"Fig. {fig} · {label}"),
-            serif(32, 66, title, size=24, bold=True),
-            serif(32, 90, sub, size=14, fill=INK2)]
+def header(fig, section, title, sub):
+    return [mono(32, 34, f"Fig. {fig} · {section}"),
+            label(32, 66, title, size=24, bold=True),
+            label(32, 90, sub, size=14, fill=INK2)]
 
 
 def footnote(y, text):
     return [f'<line x1="32" y1="{y}" x2="128" y2="{y}" stroke="{INK}" stroke-width="0.8"/>',
-            serif(32, y + 18, text, size=12, fill=INK3)]
+            label(32, y + 18, text, size=12, fill=INK3)]
 
 
 def bar(x, y, w, h, kind):
     if kind == "hatch":
         return f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" fill="url(#hatch)" stroke="{INK}" stroke-width="0.8"/>'
-    fill = {"black": INK, "grey": INK3}.get(kind, BLUE)
+    fill = {"black": INK, "grey": INK3}.get(kind, RED)
     return f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" fill="{fill}"/>'
 
 
@@ -81,7 +73,7 @@ def fig_helper():
     b = header(4, "Public check", "Cost per resolved issue",
                "US dollars at list price, every call counted; lower is better.")
     rows = [("Claude Code on its own, no helpers", d["own"], "hatch", "1.0×"),
-            ("/carpool:helper, every task at launch", d["v2"], "blue", f"{d['x_v2']:.1f}×"),
+            ("/carpool:helper, every task at launch", d["v2"], "red", f"{d['x_v2']:.1f}×"),
             ("/carpool:helper, one task at a time", d["v1"], "grey", f"{d['x_v1']:.1f}×"),
             ("One subagent per issue", d["off"], "black", f"{d['x_off']:.1f}×")]
     top, bottom = 112, 280
@@ -93,19 +85,19 @@ def fig_helper():
     y = top + 14
     for name, v, kind, times in rows:
         w = sx(v) - x0
-        b.append(serif(x0 - 14, y + 16, name, size=14, anchor="end"))
+        b.append(label(x0 - 14, y + 16, name, size=14, anchor="end"))
         b.append(bar(x0, y, w, 22, kind))
         b.append(mono(f"{x0 + w + 8:.1f}", y + 15, f"${v:.4f} · {times}", fill=INK, spacing=0.4))
         y += 40
-    b.append(serif(32, bottom + 52, f"Doing the issues itself was cheapest, ${d['own']:.4f} per resolved issue.", size=15, bold=True))
-    b.append(serif(32, bottom + 72, f"One subagent per issue cost {d['x_off']:.1f} times as much; one helper given every task, "
+    b.append(label(32, bottom + 52, f"Doing the issues itself was cheapest, ${d['own']:.4f} per resolved issue.", size=15, bold=True))
+    b.append(label(32, bottom + 72, f"One subagent per issue cost {d['x_off']:.1f} times as much; one helper given every task, "
                    f"{d['x_v2']:.1f} times.", size=15, bold=True))
-    b.append(serif(32, bottom + 92, f"The same {d['resolved']} of {d['attempts']} issues were resolved in every arm.", size=15,
+    b.append(label(32, bottom + 92, f"The same {d['resolved']} of {d['attempts']} issues were resolved in every arm.", size=15,
                    bold=True))
     b += footnote(H - 72, f"12 SWE-bench Verified issues (Django 3.0 and 3.1, rated &lt;15 min fix), {d['sessions']} sessions per arm, "
                           f"six issues per session.")
-    b.append(serif(32, H - 34, "Multiples are against Claude Code on its own, with no helpers and no plugin.", size=12, fill=INK3))
-    b.append(serif(32, H - 14, "Claude Code 2.1.341, Claude Opus 5.5; graded in venvs, not the official Docker harness.",
+    b.append(label(32, H - 34, "Multiples are against Claude Code on its own, with no helpers and no plugin.", size=12, fill=INK3))
+    b.append(label(32, H - 14, "Claude Code 2.1.341, Claude Opus 5.5; graded in venvs, not the official Docker harness.",
                    size=12, fill=INK3))
     return svg(W, H, "\n".join(b) + "\n", "Cost per resolved issue on 12 SWE-bench Verified issues: Claude Code on its own, "
                                           "carpool helper with every task at launch, carpool helper one task at a time, "

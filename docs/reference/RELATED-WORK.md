@@ -9,4 +9,4 @@ Carpool builds on a few ideas that make model calls cheaper.
 - **Answers with citations.** Attributed-answer research informs the source checks. Carpool uses rules for exact text, units, and names. [ALCE](https://arxiv.org/abs/2305.14627)
 
 Other inspirations include [caveman](https://github.com/JuliusBrussee/caveman), Pomerado, The Token Company,
-and Confident AI. The [original write-up](PAPER.md) gives the early motivation and benchmarks.
+and Confident AI. See [measured results](../RESULTS.md) for early benchmarks.

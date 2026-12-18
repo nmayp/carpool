@@ -91,3 +91,31 @@ def test_installed_hook_scripts_exist():
     for entry in claude_settings.hook_entries().values():
         command = entry["hooks"][0]["command"].split()
         assert Path(command[2] if command[1] == "-I" and command[2] != "-S" else command[3]).is_file()
+
+
+def test_cloud_sessions_are_told_what_keeps_the_settings(monkeypatch):
+    from carpool import setup
+
+    assert setup.cloud_note({}) == ""
+    monkeypatch.setattr(setup, "install_source", lambda: "git+https://example.invalid/carpool.git@abc")
+    assert "pip install git+https://example.invalid/carpool.git@abc && carpool install" in setup.cloud_note(
+        {"CLAUDE_CODE_REMOTE": "true"})
+    monkeypatch.setattr(setup, "install_source", lambda: None)
+    assert "local checkout" in setup.cloud_note({"CLAUDE_CODE_REMOTE": "true"})
+
+
+def test_reinstall_replaces_only_a_carpool_skill(tmp_path):
+    from carpool import setup
+
+    agent = setup.Agent("claude", tmp_path / ".claude.json", tmp_path / "skills")
+    old, new = b"---\nname: carpool\nold\n", b"---\nname: carpool\nnew\n"
+    (tmp_path / "skills/carpool").mkdir(parents=True)
+    (tmp_path / "skills/carpool/SKILL.md").write_bytes(old)
+    setup.configure_agent("claude", agent, "carpool-mcp", new, False, False, upgrade=True)
+    assert (tmp_path / "skills/carpool/SKILL.md").read_bytes() == new
+    (tmp_path / "skills/carpool/SKILL.md").write_bytes(b"---\nname: mine\n")
+    try:
+        setup.configure_agent("claude", agent, "carpool-mcp", new, False, False, upgrade=True)
+        raise AssertionError("someone else's skill was replaced")
+    except ValueError:
+        pass

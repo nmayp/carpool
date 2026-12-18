@@ -8,8 +8,15 @@
   its dollars and passes are meaningless by construction.
 - `r63-offline.json`: which default settings reach the real client, startup sizes in print mode and in the TUI,
   the live-run blocker, estimates and verdicts.
+- `r63-subagent.json`: a live development comparison run with subagents of one Claude Code session instead of
+  separate clients (6 projects × 2 arms × 4 tasks, hidden checks graded in the sandbox). Per-family and overall
+  costs, passes, bounds, latency and its mismatches with real `carpool code` sessions.
 
-No live paired result exists yet. Both goals (15–25% lower cost, no meaningful quality loss) are **inconclusive**.
+The subagent comparison found 24/24 passes in both arms and no lost passes. The tool-output hook grouped no
+output. Repricing the same token flows from 1-hour to 5-minute cache writes saved 18.6% when the tasks were queued,
+but only 5–7% after the first task, and it cost 7.5% more once a 400 s pause was added. The cost goal is **missed**
+on this evidence. The quality goal is **inconclusive**, because 6 projects cannot bound the loss rate. No paired
+run of the real launcher exists yet.
 
 Reproduce (Linux, `claude` signed in or `ANTHROPIC_API_KEY` set, from this commit):
 

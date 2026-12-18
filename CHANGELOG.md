@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The band shows what this session cost without Carpool and with it, as red and green bars under a bold, colored Carpool sign with the saving and its range: on a claude.ai plan as the session's share of the 5-hour and weekly limits (estimated per dollar since the session first saw each limit), else in dollars.
 - `carpool plan --start [--estimate SAVING,LOW,HIGH]`: a starting plan for a machine with no history, such as a
   fresh cloud container. It applies trim and the start-up deferral to every project, keeps 10% of sessions plain and
   defers every MCP tool. An existing plan is left as it is. The README gives a setup script for cloud sessions.

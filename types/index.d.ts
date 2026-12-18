@@ -31,7 +31,10 @@ export type Plan = {
 
 export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] } }
 
-export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null }
+/** Where this session first saw a usage limit: its percent and the session's dollars then (a new window resets it). */
+export type Base = { p0: number; u0: number; resetsAt?: string }
+
+export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null; base?: Record<string, Base> }
 
 declare module 'claude-code' {
   interface PluginState {

@@ -4,7 +4,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Deliver, Plan, Usage } from '../types'
+import type { Base, Deliver, Limit, Plan, Usage } from '../types'
 
 const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
@@ -19,23 +19,6 @@ export function bar(percent: number, width = 10): string {
 
 function pct(x: number): string {
   return `${Math.round(x * 100)}%`
-}
-
-export function planLine(p: Plan | null): string {
-  if (p === null || !p.plan.length) return 'no plan yet: carpool plan --apply'
-  if (p.kill_switch) return 'kill switch on: plain Claude Code'
-  if (!p.enabled) return `plan off (${p.reason || 'disabled'})`
-  const on = p.plan.filter(n => !p.trial.includes(n))
-  const arm = p.arm === 'policy' ? 'this session: plan' : p.arm === 'control' ? 'this session: plain (holdout)' : ''
-  const parts = [on.length ? `plan ${on.join(' + ')}` : 'plan', p.trial.length ? `trial ${p.trial.join(' + ')}` : '', arm]
-  const pa = p.arms.policy
-  const ca = p.arms.control
-  if (pa && ca && pa.sessions + ca.sessions > 0) {
-    parts.push(`${pa.sessions} plan / ${ca.sessions} plain sessions`)
-    if (pa.checked && ca.checked) parts.push(`tests passed ${pct(pa.passed / pa.checked)} vs ${pct(ca.passed / ca.checked)}`)
-    if (p.saving !== null) parts.push(`saved ${pct(p.saving)} per task (point estimate)`)
-  }
-  return parts.filter(Boolean).join(' · ')
 }
 
 export const SIGN = '𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟'
@@ -64,28 +47,32 @@ function likely(r: [number, number] | null | undefined): string {
  * without it, the saving always with its 90% range, and what could not be applied here. */
 export const LEVERS_HINT = 'every lever and why: /carpool:status --levers'
 
+/** This session's cost without Carpool's plan and with it, in any unit (dollars, a share of a usage limit), and the
+ * note that says why: the policy arm paid `amount` with the plan, the control arm without it. */
+export function compare(amount: number, p: Plan | null): { without: number; withPlan: number; note: string; isSaving: boolean } {
+  const e = p?.estimate ?? null
+  const live = p !== null && p.plan.length > 0 && !p.kill_switch && p.enabled
+  if (!live || e === null || e.saving === null) {
+    const note = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
+      : p.kill_switch ? 'kill switch on: plain Claude Code'
+        : !p.enabled ? `plan off: ${p.reason || 'disabled'}` : 'no estimate for this plan yet'
+    return { without: amount, withPlan: amount, note, isSaving: false }
+  }
+  if (p.arm === 'policy' && p.missing?.length) {
+    const note = p.plan.every(n => p.missing?.includes(n)) ? 'saves 0%: the plan did not reach this session'
+      : 'part of the plan did not reach this session; its saving here is not estimated'
+    return { without: amount, withPlan: amount, note, isSaving: false }
+  }
+  if (p.arm === 'policy') {
+    return { without: amount / (1 - e.saving), withPlan: amount, note: `saves ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
+  }
+  return { without: amount, withPlan: amount * (1 - e.saving), note: `would save ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
+}
+
 export function statusText(usd: number | null, p: Plan | null, levers = false): string {
   const out = [SIGN]
   if (usd === null) return [...out, bold('no cost reported for this session yet')].join('\n')
-  const e = p?.estimate ?? null
-  const live = p !== null && p.plan.length > 0 && !p.kill_switch && p.enabled
-  let without = usd
-  let withPlan = usd
-  let note: string
-  if (!live || e === null || e.saving === null) {
-    note = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
-      : p.kill_switch ? 'kill switch on: plain Claude Code'
-        : !p.enabled ? `plan off: ${p.reason || 'disabled'}` : 'no estimate for this plan yet'
-  } else if (p.arm === 'policy' && p.missing?.length) {
-    note = p.plan.every(n => p.missing?.includes(n)) ? 'saves 0%: the plan did not reach this session'
-      : 'part of the plan did not reach this session; its saving here is not estimated'
-  } else if (p.arm === 'policy') {
-    without = usd / (1 - e.saving)
-    note = `saves ${share(e.saving)} (${likely(e.range)})`
-  } else {
-    withPlan = usd * (1 - e.saving)
-    note = `would save ${share(e.saving)} (${likely(e.range)})`
-  }
+  const { without, withPlan, note } = compare(usd, p)
   out.push(bold(`without   $${without.toFixed(2)}`), bold(`with      $${withPlan.toFixed(2)}   ${note}`))
   if (!levers) return (p?.view?.length ? [...out, '', bold(LEVERS_HINT)] : out).join('\n')
   for (const group of p?.view ?? []) {
@@ -176,35 +163,45 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const u = await read($, usage)
     const p = await read($, plan)
-    if (e.props.hasSurvey || (await read($, isHidden)) || (u === null && p === null)) {
+    if (e.props.hasSurvey || (await read($, isHidden)) || u === null || u.usd === null) {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    const session = [
-      u !== null && u.contextPercent !== null ? `context ${Math.round(u.contextPercent)}%` : '',
-      u !== null && u.usd !== null ? `$${u.usd.toFixed(2)} this session` : '',
-    ].filter(Boolean).join(' · ')
-
+    const shares = u.limits.flatMap(l => {
+      const x = sessionShare(l, u.base?.[l.kind], u.usd)
+      return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: x, unit: '%' }]
+    })
+    const rows = shares.length ? shares : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
+    const head = compare(u.usd, p)
     return (
-      <Box flexDirection="column">
+      <Box flexDirection="column" gap="sm">
         <Box gap="md">
-          <Text bold>carpool</Text>
-          {u !== null && u.limits.length ? (
-            u.limits.map(l => (
-              <Text key={l.kind} color={l.percentUsed >= 80 ? 'warning' : undefined}>
-                {LABEL[l.kind] ?? l.kind} {bar(l.percentUsed)} {Math.round(l.percentUsed)}%
-              </Text>
-            ))
-          ) : (
-            <Text dimColor>plan usage appears after the first reply</Text>
-          )}
-          {session ? <Text dimColor>{session}</Text> : null}
+          <Text bold color="claude">{SIGN}</Text>
+          <Text bold color={head.isSaving ? 'success' : 'warning'}>{head.note}</Text>
           <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
         </Box>
-        <Text dimColor>{planLine(p)}</Text>
+        {rows.map(r => {
+          const c = compare(r.amount, p)
+          return (
+            <Box key={r.key} gap="md">
+              <Text bold>{`this session's ${r.label}`}</Text>
+              <Text bold color="error" strikethrough={c.without > c.withPlan}>
+                {`without ${bar(100, BAR)} ${amount(c.without, r.unit)}`}
+              </Text>
+              <Text bold color="success">{`with ${bar((100 * c.withPlan) / c.without, BAR)} ${amount(c.withPlan, r.unit)}`}</Text>
+            </Box>
+          )
+        })}
       </Box>
     )
   })
+}
+
+const BAR = 12
+
+/** Dollars, or a share of a usage limit (about: other sessions in the window count too). */
+export function amount(x: number, unit: string): string {
+  return unit === '$' ? `$${x.toFixed(2)}` : `≈${x < 1 ? x.toFixed(2) : x.toFixed(1)}%`
 }
 
 let ready: Promise<void> | null = null
@@ -256,12 +253,31 @@ async function measureStartup($: EngineInterface): Promise<void> {
 
 async function measure($: EngineInterface): Promise<void> {
   const u = await $.session.usage()
-  const now: Usage = {
-    limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
-    contextPercent: u.context.percent ?? null,
-    usd: u.cost?.usd ?? null,
-  }
-  await update($, usage, () => now)
+  const usd = u.cost?.usd ?? null
+  await update($, usage, old => {
+    const base = { ...(old?.base ?? {}) }
+    for (const l of u.rateLimits) { // a new window, or the first look at this one: count from here
+      const b = base[l.kind]
+      if (usd !== null && (!b || b.resetsAt !== l.resetsAt || l.percentUsed < b.p0)) {
+        base[l.kind] = { p0: l.percentUsed, u0: usd, resetsAt: l.resetsAt }
+      }
+    }
+    return {
+      limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
+      contextPercent: u.context.percent ?? null,
+      usd,
+      base,
+    }
+  })
+}
+
+/** This session's share of a usage limit: how far the limit moved per dollar since the session first saw it, times
+ * the session's dollars. Null until it moved; other sessions running at the same time count in, so it is about. */
+export function sessionShare(l: Limit, b: Base | undefined, usd: number | null): number | null {
+  if (!b || usd === null) return null
+  const dp = l.percentUsed - b.p0
+  const du = usd - b.u0
+  return dp > 0 && du > 0 ? (dp * usd) / du : null
 }
 
 async function planState($: EngineInterface): Promise<void> {

@@ -41,28 +41,48 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   }))
 }
 
-test('the band shows plan usage, the session and the plan, on the terminal and the desktop', async ($, on) => {
-  engine(on, PLAN)
+const SAVES = { ...PLAN, plan: ['trim'], trial: [], missing: [], estimate: { saving: 0.2, range: [0.1, 0.3], source: 'replay', n: 5 } }
+
+/** The session's usage as it grows: a first look at the limits, then the same windows after a dollar more. */
+function growing(limits: boolean) {
+  let n = 0
+  return () => {
+    n += 1
+    const later = n > 1
+    return {
+      startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: later ? 2.0 : 1.0 },
+      rateLimits: limits ? [{ kind: 'five_hour', percentUsed: later ? 23 : 20, resetsAt: 'a' },
+                            { kind: 'seven_day', percentUsed: later ? 11 : 10, resetsAt: 'b' }] : [],
+    }
+  }
+}
+
+test("on a subscription the band shows this session's share of each limit, without and with Carpool", async ($, on) => {
+  engine(on, SAVES, growing(true))
+  on('turn.complete', () => ({ text: '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /^5h/ }))?.text).toBe('5h ▰▰▱▱▱▱▱▱▱▱ 23%')
-    expect((await ui.find({ type: 'Text', text: /^week/ }))?.text).toBe('week ▰▰▰▰▰▰▰▰▱▱ 81%')
-    expect((await ui.find({ type: 'Text', text: /context/ }))?.text).toBe('context 38% · $1.24 this session')
-    const line = (await ui.find({ type: 'Text', text: /plan trim/ }))?.text
-    expect(line).toBe('plan trim + cache-5m · trial fanout · this session: plan · 14 plan / 12 plain sessions · '
-      + 'tests passed 100% vs 88% · saved 12% per task (point estimate)')
+    expect((await ui.find({ type: 'Text', text: /^saves/ }))?.text).toBe('saves 20% (likely 10% to 30%)')
+    // 3 points of the 5-hour window for the dollar since the first look: 6 for the session's two dollars
+    expect((await ui.find({ type: 'Text', text: /5h limit/ }))?.text).toBe("this session's 5h limit")
+    const texts = (await ui.findAll({ type: 'Text', text: /^with(out)? / })).map(x => x.text)
+    expect(texts).toEqual(['without ▰▰▰▰▰▰▰▰▰▰▰▰ ≈7.5%', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ ≈6.0%',
+      'without ▰▰▰▰▰▰▰▰▰▰▰▰ ≈2.5%', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ ≈2.0%'])
     await ui.unmount()
   }
 })
 
-test('Hide takes the band away', async ($, on) => {
-  engine(on, { ...PLAN, plan: [], arms: {} })
+test('with no usage limits the band shows dollars, and Hide takes it away', async ($, on) => {
+  engine(on, { ...SAVES, arm: 'control' }, growing(false))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.find({ type: 'Text', text: /no plan yet/ }))?.text).toBe('no plan yet: carpool plan --apply')
+  expect((await ui.find({ type: 'Text', text: /^would/ }))?.text).toBe('would save 20% (likely 10% to 30%)')
+  expect((await ui.findAll({ type: 'Text', text: /^with(out)? / })).map(x => x.text)).toEqual(
+    ['without ▰▰▰▰▰▰▰▰▰▰▰▰ $1.00', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ $0.80'])
   await ui.press({ key: 'hide' })
-  expect(await ui.find({ type: 'Text', text: /carpool/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^with/ })).toBeUndefined()
   await ui.unmount()
 })
 

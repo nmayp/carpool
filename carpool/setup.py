@@ -135,7 +135,7 @@ def claude_status_settings(before, remove):
     return (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode(), True
 
 
-def configure_agent(name, agent, command, skill, remove, backup, with_skill=True):
+def configure_agent(name, agent, command, skill, remove, backup, with_skill=True, upgrade=False):
     path = agent.config
     if name == "opencode" and path.with_suffix(".jsonc").exists():
         raise ValueError("opencode.jsonc exists; register carpool in that file manually")
@@ -156,7 +156,8 @@ def configure_agent(name, agent, command, skill, remove, backup, with_skill=True
         if installed == skill:
             change_file(skill_path, installed, None, backup)
         return
-    if installed not in (None, skill):
+    ours = upgrade and installed is not None and installed.startswith(b"---\nname: carpool\n")
+    if installed not in (None, skill) and not ours:
         raise ValueError(f"{skill_path} already contains a different skill")
     change_file(path, before, after, backup)
     change_file(skill_path, installed, None if remove else skill, backup)
@@ -173,6 +174,39 @@ def session_settings(path, before, remove, trim, backup):
         return base, None, record_file
     after, record = claude_settings.add(base, trim=trim, environ=os.environ)
     return after, {**record, "settings": str(path)}, record_file
+
+
+def install_source():
+    """What a fresh machine would install to get this same Carpool: a pinned Git URL, the package name, or None when
+    this copy exists only on this machine (a local checkout)."""
+    from importlib import metadata
+
+    try:
+        raw = metadata.distribution("carpool-agents").read_text("direct_url.json")
+    except metadata.PackageNotFoundError:
+        return None
+    if not raw:  # installed from a package index, unless this is a source tree's own metadata
+        path = getattr(metadata.distribution("carpool-agents"), "_path", None)
+        return None if path is None or str(path).endswith(".egg-info") else "carpool-agents"
+    info = json.loads(raw)
+    vcs = info.get("vcs_info") or {}
+    if vcs.get("vcs") == "git" and vcs.get("commit_id"):
+        return f"git+{info['url']}@{vcs['commit_id']}"
+    return None
+
+
+def cloud_note(environ=None):
+    """In a Claude Code cloud session the container, and these settings, are thrown away: say what keeps them."""
+    environ = os.environ if environ is None else environ
+    if environ.get("CLAUDE_CODE_REMOTE") != "true":
+        return ""
+    source = install_source()
+    if source is None:
+        return ("claude: cloud session. These settings last only as long as this container, and this Carpool is a "
+                "local checkout a new container cannot install. Push or publish it, then add to the environment's "
+                "setup script: pip install <that source> && carpool install")
+    return ("claude: cloud session. These settings last only as long as this container. To keep Carpool in every "
+            f"session, add to the environment's setup script: pip install {shlex.quote(source)} && carpool install")
 
 
 def setup_agents(selected, remove=False, backup=True, *, status_line=False, skill=True, session=False, trim=False):
@@ -217,7 +251,10 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
                 from . import claude_settings
                 if claude_settings.plugin_enabled(json.loads(after) if after else {}):
                     skill = False  # the plugin brings the skill and its hooks
-            configure_agent(name, known[name], str(executable.absolute()), skill_bytes, remove, backup, skill)
+            from . import claude_settings
+            upgrade = name == "claude" and claude_settings.record_path().is_file()  # an earlier `carpool install`
+            configure_agent(name, known[name], str(executable.absolute()), skill_bytes, remove, backup, skill,
+                            upgrade)
             if status_line or session:
                 change_file(status_path, before, after, backup)
             if session and record is not None:
@@ -236,6 +273,9 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
                     "cache left to your own setting"
                 print(f"claude: hooks {added}; {cache}" + ("; shorter startup tool list" if trim else "") +
                       ". Restart Claude Code to use them.")
+                note = cloud_note()
+                if note:
+                    print(note)
             if status_line and not remove:
                 if status_owned:
                     print("claude: start a new session to use the Carpool tools and see live tokens")

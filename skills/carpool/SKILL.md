@@ -1,6 +1,6 @@
 ---
 name: carpool
-description: Cut agent token spend without losing quality. Use whenever a task contains several independent questions, lookups, files, records or sub-tasks that need answers — before spawning subagents, looping one model call per item, or reading a big table into context. Also use it when several related coding tasks (bug fixes, functions to implement) would each get their own helper. Run exact operations as code, carpool independent reasoning into one request with stable IDs, send compact evidence only when one source clearly wins, verify every answer, and retry only the failures.
+description: Cut agent token spend without losing quality. Use whenever a task contains several independent questions, lookups, files, records or sub-tasks that need answers — before spawning subagents, looping one model call per item, or reading a big table into context. Also use it when several related coding tasks (bug fixes, functions to implement) would each get their own helper. Run exact operations as code, carpool independent reasoning into one request with stable IDs, send compact evidence only when one source clearly wins, verify every answer, and retry only the failures. Also use it when asked to set up Carpool.
 ---
 
 # carpool: many tasks, one ride
@@ -112,6 +112,19 @@ conversation, $0.0654 with one helper given every task at launch, $0.1267 with t
 time, $0.1443 with one subagent per issue. So one helper for all the tasks cuts the cost of delegating by 54.7%, and
 still costs 50% more than not delegating on these issues. Asked only to fix the issues, Claude Code launched no
 helper, with or without this plugin.
+
+## 7. Setting Carpool up
+
+When asked to set up Carpool, do all of it yourself:
+
+1. If the `carpool` command is missing, install it: `pip install carpool-agents` (or `uv tool install carpool-agents`).
+2. Run `carpool install`. Add `--trim` only if the user asks for the shorter startup tool list: it removes tools they may use.
+3. If it prints a `cloud session` line, this container's settings will not last. Propose that setup-script line for the
+   environment with your environment tool, if you have one. The user approves it in a prompt; never change an
+   environment any other way. If the line says the copy is local, tell the user it has to be pushed or published first.
+4. Tell the user to start a new session: the hooks, the cache setting and the tool list apply from there.
+
+`carpool uninstall` takes back exactly what `carpool install` added.
 
 ## When not to carpool
 

@@ -185,6 +185,28 @@ test('the policy arm gets trim and the start-up deferral from its first request,
   expect(cut).toBe(`- short: fine\n- long: ${'x'.repeat(149)}…\nfooter`)
 })
 
+test('a new chat gets the plan from its start, so the band shows the saving, not that the plan missed it', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...SAVES, missing: ['trim'], deliver: { trim: DELIVER.trim }, files: FILES })
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /DID NOT REACH/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /SAVE/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('in the apps the band sits on a black card, so its white capitals read on a light theme', async ($, on) => {
+  engine(on, SAVES)
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect((await ui.find({ type: 'Box' }))?.props).toMatchObject({ backgroundColor: '#000000', borderStyle: 'round', padding: 'md' })
+  await ui.unmount()
+  const term = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await term.find({ type: 'Box' }))?.props.backgroundColor).toBeUndefined()
+  await term.unmount()
+})
+
 test('a session that began before waits for its cache to expire, then sends the levers with that rewrite', async ($, on) => {
   const writes: { path: string; text: string }[] = []
   const cache = { isWarm: true }

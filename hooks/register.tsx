@@ -111,6 +111,8 @@ export const register: Register = on => {
       if ((await $.session.turns()) === 0) {
         await record($, p.files.delivered, names, true)
         await update($, isApplied, () => true)
+        // the status was read before this record: these levers reach the session after all
+        await update($, plan, old => old && { ...old, missing: (old.missing ?? []).filter(n => !names.includes(n)) })
       } else if (!names.some(n => p.missing?.includes(n))) {
         await update($, isApplied, () => true) // a reload: the session has had the levers from its start
       } else pending = true // began before the plugin loaded: wait for the cache to expire
@@ -240,8 +242,10 @@ export const register: Register = on => {
         saved: savedRange(p?.arm === 'policy' ? c.withPlan : c.without) })
     }
     const isSaved = p?.arm === 'policy'
+    // in the apps a black card, Carpool's black, so the white capitals read on a light theme too
+    const card = e.surface === 'terminal' ? {} : { borderStyle: 'round', borderColor: BLACK, backgroundColor: BLACK, padding: 'md' } as const
     return (
-      <Box flexDirection="column" gap="sm">
+      <Box flexDirection="column" gap="sm" {...card}>
         <Box gap="md">
           <Text bold color={WHITE}>{SIGN}</Text>
           <Text bold color={WHITE}>{head.note.toUpperCase()}</Text>
@@ -274,6 +278,7 @@ export const register: Register = on => {
 
 const BAR = 12
 const WHITE = '#ffffff'
+const BLACK = '#000000'
 
 /** Dollars, or a share of a usage limit (about: other sessions in the window count too). */
 export function amount(x: number, unit: string): string {

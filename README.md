@@ -150,7 +150,7 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 | [Grouping estimate](results/savings/README.md) | The nominal 90% API range covered 14 of 16 held-out helper chats and 3 of 3 additional main chats. | The main-chat sample is small. A hard first task or dependent follow-ups can inflate the estimate. |
 | [Idle resends](results/savings/r68-keepalive.json) | Part of the cache survived one 70-minute break. The registered check failed. | Resends cost money and there was no control session. |
 
-Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md).
+Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md). `carpool startup` shows what every call of yours reads at start-up and switches off what your history never uses; `carpool session simulate` replays your own conversations under each lever, offline.
 
 These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](docs/BOARD.md)
 

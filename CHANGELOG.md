@@ -4,6 +4,13 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool startup`: measures the start-up block every Claude Code call reads again (system prompt, each tool,
+  MCP server, agent, skill and plugin) by running `claude -p` once against a local stand-in for the API, so
+  nothing is sent or charged. It compares it with what your last 30 days of conversations used and prices each
+  part with the session replay. `--apply` switches off what no conversation used, using only documented settings
+  (`permissions.deny`, `skillOverrides`, `enabledPlugins`), measures again, and takes back any setting that removed
+  nothing. `--restore` undoes exactly what was added. It needs at least 10 conversations, and it never touches
+  core tools or Carpool's own parts. Plugins are switched off only as a whole, and only when installed locally.
 - `carpool session simulate`: replay your own recorded Claude Code conversations (default `~/.claude/projects`,
   subagents included) under each cost lever, offline: cache lifetime rules, keep-warm resends, startup trim,
   output grouping and clearing old tool results (always, or only when the cache has expired anyway). Cost only,

@@ -267,6 +267,44 @@ def _code_session(a, meter):
     return 1 if any(c["failed"] for c in record["chats"]) else 0
 
 
+def cmd_startup(a):
+    import shlex
+    import subprocess
+
+    from . import startup_audit as sa
+
+    try:
+        if a.restore:
+            done = sa.restore()
+            if not done:
+                print("Nothing to restore: carpool startup --apply has not changed any settings.")
+            for change in done:
+                print(f"Restored {change['settings']}: {len(change['deny'])} deny rules and "
+                      f"{len(change['skills'])} skill overrides taken back.")
+            return 0
+        rep = sa.audit(shlex.split(a.claude), days=a.days)
+        print(json.dumps(sa.as_json(rep), indent=1) if a.json else sa.render(rep))
+        if a.apply:
+            if not rep["off"]:
+                print("Nothing switched off.")
+                return 0
+            path = sa.settings_path(Path.cwd() if a.project else None)
+            done = sa.apply_checked(rep["off"], path, shlex.split(a.claude))
+            if done["no_effect"]:
+                print(f"{len(done['no_effect'])} settings removed nothing in this Claude Code version and were taken "
+                      "back.")
+            print(f"Switched off {len(done['kept'])} parts in {path}. Measured again: the start-up block went from "
+                  f"about {rep['block_tokens']:,} to {done['block_tokens_after']:,} tokens. New Claude Code sessions "
+                  "start without them; `carpool startup --restore` undoes it.")
+        return 0
+    except subprocess.TimeoutExpired:
+        sys.exit("carpool startup: Claude Code did not finish its local start-up request in time")
+    except FileNotFoundError:
+        sys.exit("carpool startup: needs Claude Code installed (the `claude` command)")
+    except (OSError, ValueError) as exc:
+        sys.exit(f"carpool startup: {exc}")
+
+
 def cmd_keepalive(a):
     import shlex
 
@@ -1466,6 +1504,16 @@ def main(argv=None):
     s.add_argument("--out", default="docs/BOARD.md")
     s.add_argument("--check", action="store_true", help="validate the submissions only")
     s.set_defaults(fn=cmd_board)
+
+    s = sub.add_parser("startup", help="measure the start-up block every Claude Code call reads, and switch off "
+                       "what your history never uses")
+    s.add_argument("--apply", action="store_true", help="switch off the unused parts (deny rules, skill overrides)")
+    s.add_argument("--project", action="store_true", help="with --apply: this folder's .claude/settings.local.json")
+    s.add_argument("--restore", action="store_true", help="take back exactly what --apply added")
+    s.add_argument("--days", type=float, default=30, help="history window in days (default 30)")
+    s.add_argument("--claude", default="claude", help="Claude Code command")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_startup)
 
     s = sub.add_parser("levers", help="list the levers plans can use, built-in and plugins")
     s.add_argument("--levers", help="plugin modules to load first")

@@ -65,7 +65,9 @@ const PLAN_SAVES = { ...SAVES, estimate: { ...SAVES.estimate, plan_saving: 0.25,
 test("on a subscription the band shows this session's share of each limit in plan-meter units, labelled", async ($, on) => {
   engine(on, PLAN_SAVES, growing(true))
   on('turn.complete', () => ({ text: '' }))
+  requests(on, [TURN.usage])
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
   await $.turn.complete(TURN)
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
@@ -214,4 +216,39 @@ test('the control arm gets nothing and measures what the deferral would move', a
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual(
     [[FILES.app, { mcp_tools: 4900, deferrable: 4000, at: 7 }]])
+})
+
+/** A model request beneath every plugin: the API's token counts for it. */
+function requests(on: any, usages: object[]) {
+  let i = 0
+  on('turn.step', async function* () {
+    return { turnId: 't', index: i, answer: '', toolUses: [], stopReason: 'end_turn', usage: { model: 'm', ...usages[i++] } }
+  })
+}
+
+async function step($: any, index: number) {
+  const s = $.turn.step({ turnId: 't', index, model: 'm', messageCount: 1 })
+  for await (const _ of s) { /* the answer's chunks */ }
+  return s.result
+}
+
+test("the saving is counted on this chat's own requests: the text Carpool took out, read or written", async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000 },
+    () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
+  levers(on, writes)
+  requests(on, [ // a cold request writes the 1000 tokens trim took out; a warm one would read them at 0.03
+    { input_tokens: 0, cache_creation_input_tokens: 5000, cache_read_input_tokens: 0, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 5000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  await step($, 1)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
+  expect((await ui.find({ type: 'Text', text: /^SAVED 14%/ }))?.text).toBe('SAVED 14% IN THIS CHAT')
+  expect((await ui.find({ type: 'Text', text: /^COUNTED/ }))?.text)
+    .toBe("COUNTED ON THIS CHAT'S 2 REQUESTS TO CLAUDE, THE WAY YOUR PLAN COUNTS")
+  expect((await ui.findAll({ type: 'Text', text: /^(WITH|SAVED \d+\.)/ })).map(x => x.text)).toEqual(
+    ['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ 100.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▰▱▱ 86.2%', 'SAVED 13.8%'])
+  await ui.unmount()
 })

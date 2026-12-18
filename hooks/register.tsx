@@ -4,11 +4,13 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Base, Deliver, Limit, Plan, Usage } from '../types'
+import type { Base, Deliver, Limit, Meas, Plan, Usage } from '../types'
 
 const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
 const isHidden = atom({ plugin: 'carpool', key: 'isHidden' } as const, false)
+// the plan's levers are in this session's requests (policy arm, from its start or since its cache expired)
+const isApplied = atom({ plugin: 'carpool', key: 'isApplied' } as const, false)
 
 const LABEL: Record<string, string> = { five_hour: '5-hour', seven_day: 'weekly', spend_limit: 'spend' }
 
@@ -106,9 +108,12 @@ export const register: Register = on => {
     const p = await read($, plan)
     const names = applies(p?.deliver)
     if (p?.files && names.length) {
-      if ((await $.session.turns()) === 0) await record($, p.files.delivered, names, true)
-      else pending = true // began before the plugin loaded: wait for the cache to expire
+      if ((await $.session.turns()) === 0) {
+        await record($, p.files.delivered, names, true)
+        await update($, isApplied, () => true)
+      } else pending = true // began before the plugin loaded: wait for the cache to expire
     }
+    await sizeChunk($).catch(() => undefined)
     return result
   })
 
@@ -127,6 +132,7 @@ export const register: Register = on => {
     if (!e.tool.startsWith('mcp__') || e.isDeferred || r.isDeferred) return r
     const keep = (await delivery($))?.defer?.keep
     if (!keep || keep.includes(e.tool)) return r
+    deferredHere.add(e.tool) // Carpool's own deferral: one Claude Code already defers is not counted as saved
     return { ...r, isDeferred: true, ...(breakCache ? { breakPromptCache: true } : {}) } // still found by ToolSearch
   })
 
@@ -134,8 +140,11 @@ export const register: Register = on => {
   // cuts the listing the model is sent instead, each description to the same length the setting gives.
   on('prompt.attachment', { type: 'skill_listing' }, async ($, e, next) => {
     const r = await next(e)
+    if (typeof r.text !== 'string') return r
     const t = (await delivery($))?.trim
-    return t && typeof r.text === 'string' ? { ...r, text: cutSkills(r.text, t.skill_chars) } : r
+    const cut = cutSkills(r.text, t?.skill_chars ?? SKILL_CHARS)
+    skillCut = Math.max(0, r.text.length - cut.length) / 4 // tokens, at 4 characters a token: counted, or what it would cut
+    return t ? { ...r, text: cut } : r
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -146,6 +155,7 @@ export const register: Register = on => {
       $.ui.invalidate('tool.describe')
       const p = await read($, plan)
       if (p?.files) await record($, p.files.delivered, applies(p.deliver), false)
+      await update($, isApplied, () => true)
     }
     return next(e)
   })
@@ -155,13 +165,17 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // Every request, an agent's too, as the API counted it: what this session used, and on the main conversation's
+  // requests what the text Carpool takes out would have added (read from the cache, or written where nothing was read).
+  on('turn.step', async function* ($, e, next) {
+    const r = yield* next(e)
+    if (r.usage) await count($, r.usage, e.agentId === undefined)
+    return r
+  })
+
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) breakCache = false // the main conversation's request went: the rewrite is done
-    if (e.usage) { // every turn, an agent's too: this session's tokens in plan-meter units
-      const [r, o] = (await read($, plan))?.plan_weights ?? [0.03, 4]
-      const w = planUnits(e.usage, r, o)
-      await update($, usage, old => (old ? { ...old, units: (old.units ?? 0) + w } : old))
-    }
+    if (e.agentId === undefined) await sizeChunk($).catch(() => undefined) // a tool ToolSearch loaded is no longer saved
     await Promise.allSettled([measure($), planState($), measureStartup($)])
     return next(e)
   })
@@ -184,17 +198,30 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    // On a claude.ai plan each row is this session's share of a limit, inferred once the limit moves (0.1 point); else
-    // dollars at list price.
+    // Counted on this chat's own requests once one went: the share Carpool saved, a row for the chat, and on a
+    // claude.ai plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before
+    // that, the replay on your past chats.
     const isPlanMeter = u.limits.length > 0
-    const rows = isPlanMeter
-      ? u.limits.flatMap(l => {
-        const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
-        return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: x, unit: '%' }]
-      })
-      : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
-    const head = compare(1, p, isPlanMeter)
-    const from = source(p, isPlanMeter)
+    const k = counted(u.meas, p?.arm, isPlanMeter)
+    const head = k ? { note: `${k.isSaved ? 'saved' : 'would save'} ${share(k.share)} in this chat` } : compare(1, p, isPlanMeter)
+    const from = k ? `counted on this chat's ${k.n} requests to Claude, ${isPlanMeter ? 'the way your plan counts' : 'at list price'}`
+      : source(p, isPlanMeter)
+    type Row = { key: string; label: string; without: number; withPlan: number; text: (x: number) => string }
+    const rows: Row[] = []
+    if (k && isPlanMeter) {
+      rows.push({ key: 'chat', label: 'this chat', without: 100, withPlan: 100 * (1 - k.share), text: x => `${x.toFixed(1)}%` })
+    }
+    for (const l of isPlanMeter ? u.limits : []) {
+      const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
+      if (x === null) continue
+      const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
+      rows.push({ key: l.kind, label: `this chat, ${LABEL[l.kind] ?? l.kind} limit`, ...c, text: y => amount(y, '%') })
+    }
+    if (!isPlanMeter) {
+      const c = k ? { without: u.usd * k.without, withPlan: u.usd * k.withPlan } : compare(u.usd, p)
+      rows.push({ key: 'usd', label: "this chat's cost", ...c, text: y => amount(y, '$') })
+    }
+    const isSaved = p?.arm === 'policy'
     return (
       <Box flexDirection="column" gap="sm">
         <Box gap="md">
@@ -203,22 +230,19 @@ export const register: Register = on => {
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
         {from ? <Text bold color={WHITE}>{from.toUpperCase()}</Text> : null}
-        {isPlanMeter && rows.length < u.limits.length
+        {isPlanMeter && rows.filter(r => r.key !== 'chat').length < u.limits.length
           ? <Text bold color={WHITE}>{`YOUR LIMITS' NUMBERS SHOW AFTER YOUR NEXT MESSAGE`}</Text> : null}
-        {rows.map(r => {
-          const c = compare(r.amount, p, isPlanMeter)
-          const shown = (x: number) => amount(x, r.unit)
-          return (
-            <Box key={r.key} gap="md">
-              <Text bold color={WHITE}>{`THIS CHAT, ${r.label.toUpperCase()}`}</Text>
-              <Text bold color="error" strikethrough={c.without > c.withPlan}>
-                {`WITHOUT CARPOOL ${bar(100, BAR)} ${shown(c.without)}`}
-              </Text>
-              <Text bold color="success">{`WITH CARPOOL ${bar((100 * c.withPlan) / c.without, BAR)} ${shown(c.withPlan)}`}</Text>
-              {c.without > c.withPlan ? <Text bold color="success">{`${p?.arm === 'policy' ? 'SAVED' : 'WOULD SAVE'} ${shown(c.without - c.withPlan)}`}</Text> : null}
-            </Box>
-          )
-        })}
+        {rows.map(r => (
+          <Box key={r.key} gap="md">
+            <Text bold color={WHITE}>{r.label.toUpperCase()}</Text>
+            <Text bold color="error" strikethrough={r.without > r.withPlan}>
+              {`WITHOUT CARPOOL ${bar(100, BAR)} ${r.text(r.without)}`}
+            </Text>
+            <Text bold color="success">{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text>
+            {r.without > r.withPlan
+              ? <Text bold color="success">{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}`}</Text> : null}
+          </Box>
+        ))}
       </Box>
     )
   })
@@ -236,6 +260,65 @@ let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
+let chunk = 0 // tokens Carpool takes out of every main-conversation request here (or would, in the control arm)
+let skillCut = 0
+const deferredHere = new Set<string>()
+const SKILL_CHARS = 150
+const TRIM_TOOL_TOKENS = 3800
+
+/** The tokens the plan's levers take out of each request: trim's tools and cut skill descriptions, and the MCP tools
+ * the start-up audit keeps behind ToolSearch until one is searched for. The control arm counts what they would. */
+async function sizeChunk($: EngineInterface): Promise<void> {
+  const p = await read($, plan)
+  const isPolicy = p?.arm === 'policy'
+  const levers = !p ? [] : isPolicy ? applies(p.deliver) : p.arm === 'control' ? p.plan : []
+  let n = 0
+  if (levers.includes('trim')) n += (p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS) + skillCut
+  const keep = isPolicy ? p?.deliver?.defer?.keep : p?.startup_used
+  if (levers.includes('startup-audit') && keep) {
+    const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools ?? []
+    for (const t of tools) {
+      if (isPolicy ? deferredHere.has(t.name) && !t.isLoaded : !keep.includes(t.name) && t.isLoaded) n += t.tokens
+    }
+  }
+  chunk = n
+}
+
+async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promise<void> {
+  const p = await read($, plan)
+  const [rw, ow] = p?.plan_weights ?? [0.03, 4]
+  const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
+  const c = on ? chunk : 0
+  const isRead = t.cache_read_input_tokens > 0
+  const w = planUnits(t, rw, ow)
+  await update($, usage, old => {
+    if (!old) return old
+    const m: Meas = old.meas ?? { w: 0, s: 0, wu: 0, su: 0, n: 0 }
+    const meas = { w: m.w + w, s: m.s + c * (isRead ? rw : 1), wu: m.wu + listUnits(t),
+      su: m.su + c * (isRead ? 0.1 : (t.ephemeral_1h_input_tokens ?? 0) > 0 ? 2 : 1.25), n: m.n + (on ? 1 : 0) }
+    return { ...old, units: (old.units ?? 0) + w, meas }
+  })
+}
+
+type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }
+
+/** One request's tokens at list price, in input-price units (Claude's price ratios). */
+export function listUnits(t: TurnTokens): number {
+  const h = t.ephemeral_1h_input_tokens ?? 0
+  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
+}
+
+/** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm), and the
+ * factors that turn what was used into without and with. Null before a counted request. */
+export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean) {
+  if (!m || m.n === 0) return null
+  const [w, s] = isPlanMeter ? [m.w, m.s] : [m.wu, m.su]
+  if (w <= 0) return null
+  return arm === 'policy'
+    ? { share: s / (w + s), without: (w + s) / w, withPlan: 1, isSaved: true, n: m.n }
+    : { share: s / w, without: 1, withPlan: (w - s) / w, isSaved: false, n: m.n }
+}
 
 /** A skill listing with each `- name: description` line's description cut to `chars` characters. */
 export function cutSkills(text: string, chars: number): string {

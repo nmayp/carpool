@@ -27,6 +27,8 @@ export type Plan = {
   } | null
   /** The plan meter's weights for a cache read and an output token; input and cache writes count 1. */
   plan_weights?: [number, number]
+  /** The tokens trim's hidden tools add to every request. */
+  trim_tool_tokens?: number
   /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
   deliver?: Deliver
   /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
@@ -40,11 +42,17 @@ export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?:
 /** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
 export type Base = { p0: number; w0: number; resetsAt?: string }
 
+/** Counted on this session's own requests: what they used (`w` plan units, `wu` list-price units) and what the text
+ * Carpool takes out would have added to them (`s`, `su`), over `n` requests. */
+export type Meas = { w: number; s: number; wu: number; su: number; n: number }
+
 /** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
-export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base> }
+export type Usage = {
+  limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base>; meas?: Meas
+}
 
 declare module 'claude-code' {
   interface PluginState {
-    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean }
+    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean }
   }
 }

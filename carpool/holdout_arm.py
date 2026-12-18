@@ -20,6 +20,9 @@ ALL = "*"
 MEASURED_MIN = 10  # sessions per arm before /carpool:status shows the measured saving (plan.MIN_ARM_SESSIONS)
 TRIM_TOOLS = ("Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents")  # trim: rarely used tools left out
 SKILL_CHARS = 150  # trim: skill descriptions cut to this many characters
+# trim: the tokens TRIM_TOOLS' definitions add to every request, measured on Claude Code 2.1.352's first request
+# (15.3k characters of tool definitions, at 4 characters a token); the band counts them on each request it saves
+TRIM_TOOL_TOKENS = 3800
 # Levers the plugin's hooks module applies itself, per session and arm, in any Claude Code session (one the app
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
 # history never called behind ToolSearch, where they stay reachable.
@@ -268,6 +271,7 @@ def status(session_id, cwd, env=None) -> dict:
            "levers": list(names), "plan": [], "trial": [], "enabled": False, "share_pct": None, "reason": "",
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
            "deliver": deliver(names, env), "startup_used": used_tools(env), "plan_weights": plan_weights(),
+           "trim_tool_tokens": TRIM_TOOL_TOKENS,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder
         delivered_path(session_id, env).parent.mkdir(parents=True, exist_ok=True)

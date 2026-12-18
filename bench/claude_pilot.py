@@ -12,7 +12,7 @@ from pathlib import Path
 from carpool.session import label
 
 FORMAT = "carpool-claude-pilot/1"
-ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk", "compact")
+ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk", "compact", "carpool")
 MATCH = ("revision", "model", "effort", "permissions", "client", "cache", "schedule", "rubric")
 COUNTS = ("calls", "retries", "resends", "input", "cache_read", "cache_write", "output")
 # Each block is a queue. Split the repair, refactor and test blocks from the documentation queue.
@@ -175,8 +175,8 @@ def _criteria(data, design, overall, families):
     problems = []
     if data["synthetic"]:
         problems.append("synthetic data")
-    if baseline != "shared" or candidate not in ("balanced", "compact"):
-        problems.append("requires shared Claude Code vs balanced or compact")
+    if baseline != "shared" or candidate not in ("balanced", "compact", "carpool"):
+        problems.append("requires shared Claude Code vs balanced, compact or the default carpool workflow")
     digest = None
     if design is not None:
         if design != _design(data):
@@ -230,6 +230,18 @@ def score(data, design=None):
 
 
 def main():
+    import sys
+
+    if sys.argv[1:2] == ["run"]:
+        # One entry point: `run` prepares isolated copies, runs both arms, grades, saves aggregates and scores.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import claude_dev
+
+        parser = argparse.ArgumentParser(prog="claude_pilot.py", description=claude_dev.__doc__,
+                                         formatter_class=argparse.RawDescriptionHelpFormatter)
+        claude_dev.add_parser(parser.add_subparsers(dest="command", required=True))
+        args = parser.parse_args()
+        raise SystemExit(args.fn(args))
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--fixture", action="store_true", help="score synthetic inputs")

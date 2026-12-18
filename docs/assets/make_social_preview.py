@@ -37,7 +37,7 @@ def card():
     base, tall, bw, gap, x0 = 520, 300.0, 100, 24, 740
     scale = tall / d["off"]
     arms = [("On its own,", "no helpers", d["own"], "hatch", "1.0×"),
-            ("Helper, every", "task at launch", d["v2"], "red", x_v2),
+            ("Helper, every", "task at launch", d["v2"], "blue", x_v2),
             ("Helper, one", "task at a time", d["v1"], "grey", f"{d['x_v1']:.1f}×"),
             ("One subagent", "per issue", d["off"], "black", x_off)]
     b.append(mono(x0, 150, "Cost per resolved issue, US dollars", size=13, spacing=1.6))

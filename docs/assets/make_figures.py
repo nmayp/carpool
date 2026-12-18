@@ -8,7 +8,7 @@ SANS = "Inter, Arial, Liberation Sans, sans-serif"
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
 
-INK, INK2, INK3, RULE, RED, PAPER = "#000000", "#444444", "#666666", "#e4e4e4", "#98162b", "#ffffff"
+INK, INK2, INK3, RULE, BLUE, PAPER = "#000000", "#444444", "#666666", "#e4e4e4", "#1840ff", "#ffffff"
 
 
 def svg(w, h, body, title):
@@ -43,7 +43,7 @@ def footnote(y, text):
 def bar(x, y, w, h, kind):
     if kind == "hatch":
         return f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" fill="url(#hatch)" stroke="{INK}" stroke-width="0.8"/>'
-    fill = {"black": INK, "grey": INK3}.get(kind, RED)
+    fill = {"black": INK, "grey": INK3}.get(kind, BLUE)
     return f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" fill="{fill}"/>'
 
 
@@ -73,7 +73,7 @@ def fig_helper():
     b = header(4, "Public check", "Cost per resolved issue",
                "US dollars at list price, every call counted; lower is better.")
     rows = [("Claude Code on its own, no helpers", d["own"], "hatch", "1.0×"),
-            ("/carpool:helper, every task at launch", d["v2"], "red", f"{d['x_v2']:.1f}×"),
+            ("/carpool:helper, every task at launch", d["v2"], "blue", f"{d['x_v2']:.1f}×"),
             ("/carpool:helper, one task at a time", d["v1"], "grey", f"{d['x_v1']:.1f}×"),
             ("One subagent per issue", d["off"], "black", f"{d['x_off']:.1f}×")]
     top, bottom = 112, 280

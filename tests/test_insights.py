@@ -204,11 +204,14 @@ def test_unknown_ttl_changed_fields_and_missing_cost(tmp_path):
 def test_install_uninstall_and_doctor_are_local(local, capsys):
     assert main(["install"]) == 0
     assert insights.diagnostics()["User MCP"] == "configured"
+    from carpool import code as _code
+    status_md = _code.config_dir() / "commands" / "carpool" / "status.md"
+    assert "!`carpool plan --now`" in status_md.read_text()  # /carpool:status without the plugin
     assert main(["status", "--json"]) == 0
     assert main(["doctor"]) == 0
     assert "on PATH" in capsys.readouterr().out
     assert main(["uninstall"]) == 0
-    assert not insights.diagnostics()["User skill"]
+    assert not insights.diagnostics()["User skill"] and not status_md.exists()
     assert not (local["config"] / "calls.jsonl").exists()
 
 

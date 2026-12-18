@@ -176,6 +176,30 @@ def session_settings(path, before, remove, trim, backup):
     return after, {**record, "settings": str(path)}, record_file
 
 
+COMMANDS = Path(__file__).resolve().parents[1] / "commands"
+
+
+def status_command(claude_dir: Path, remove: bool, backup: bool) -> None:
+    """/carpool:status for a `carpool install` without the plugin (the plugin brings its own): Claude Code names a
+    command in commands/carpool/ carpool:<file>. Removed again by uninstall, or when the plugin takes over."""
+    target = claude_dir / "commands" / "carpool" / "status.md"
+    try:
+        ours = files("carpool").joinpath("_commands", "status.md").read_bytes()
+    except (FileNotFoundError, ModuleNotFoundError, OSError):
+        ours = (COMMANDS / "status.md").read_bytes()
+    if remove:
+        if target.is_file() and target.read_bytes() == ours:
+            target.unlink()
+            for d in (target.parent, target.parent.parent):
+                try:
+                    d.rmdir()
+                except OSError:
+                    break
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    change_file(target, target.read_bytes() if target.is_file() else None, ours, backup)
+
+
 def install_source():
     """What a fresh machine would install to get this same Carpool: a pinned Git URL, the package name, or None when
     this copy exists only on this machine (a local checkout)."""
@@ -257,6 +281,8 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
                             upgrade)
             if status_line or session:
                 change_file(status_path, before, after, backup)
+            if session and name == "claude":
+                status_command(known[name].skill.parent, remove or not skill, backup)
             if session and record is not None:
                 record_file.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
                 change_file(record_file, read_config(record_file), json.dumps(record, indent=1).encode(), False)

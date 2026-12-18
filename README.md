@@ -73,7 +73,7 @@ Use `--no-trim --long-cache` without a profile to leave both decisions to the cl
 - the hooks of `carpool code`: output grouping, the syntax check after edits, and the grouping hints;
 - a hook at the end of each session that keeps the 5-minute prompt cache on for the next sessions only while recent pauses favour it.
 
-`--trim` also applies the shorter startup tool list. Restart Claude Code afterwards. `carpool uninstall` removes exactly what was added, and `--minimal` installs only the MCP tools and skill. A cache setting of your own always wins. With the [plugin](docs/guides/connections.md#claude-code-plugin) enabled, its hooks and skill are not added twice; it brings slash commands including `/carpool:savings`. In a cloud session, run the install from the environment's setup script, because the container's settings do not last.
+`--trim` also applies the shorter startup tool list. Restart Claude Code afterwards. `carpool uninstall` removes exactly what was added, and `--minimal` installs only the MCP tools and skill. A cache setting of your own always wins. With the [plugin](docs/guides/connections.md#claude-code-plugin) enabled, its hooks and skill are not added twice; it brings slash commands including `/carpool:savings`. Without the plugin, the install adds `/carpool:status` on its own. In a cloud session, run the install from the environment's setup script, because the container's settings do not last.
 
 ```bash
 claude plugin marketplace add nmayp/carpool

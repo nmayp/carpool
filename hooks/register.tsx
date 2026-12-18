@@ -167,28 +167,28 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    const shares = u.limits.flatMap(l => {
-      const x = sessionShare(l, u.base?.[l.kind], u.usd)
-      return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: x, unit: '%' }]
-    })
-    const rows = shares.length ? shares : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
+    // On a subscription the rows are shares of its limits, measured once a limit moves; otherwise dollars.
+    const rows: { key: string; label: string; amount: number | null; unit: string }[] = u.limits.length
+      ? u.limits.map(l => ({ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: sessionShare(l, u.base?.[l.kind], u.usd), unit: '%' }))
+      : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
     const head = compare(u.usd, p)
     return (
       <Box flexDirection="column" gap="sm">
         <Box gap="md">
-          <Text bold color="claude">{SIGN}</Text>
-          <Text bold color={head.isSaving ? 'success' : 'warning'}>{head.note}</Text>
-          <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
+          <Text bold color={WHITE}>{SIGN}</Text>
+          <Text bold color={WHITE}>{head.note.toUpperCase()}</Text>
+          <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
         {rows.map(r => {
-          const c = compare(r.amount, p)
+          const c = compare(r.amount ?? 1, p)
+          const shown = (x: number) => (r.amount === null ? 'MEASURING' : amount(x, r.unit))
           return (
             <Box key={r.key} gap="md">
-              <Text bold>{`this session's ${r.label}`}</Text>
+              <Text bold color={WHITE}>{`THIS SESSION'S ${r.label.toUpperCase()}`}</Text>
               <Text bold color="error" strikethrough={c.without > c.withPlan}>
-                {`without ${bar(100, BAR)} ${amount(c.without, r.unit)}`}
+                {`WITHOUT ${bar(100, BAR)} ${shown(c.without)}`}
               </Text>
-              <Text bold color="success">{`with ${bar((100 * c.withPlan) / c.without, BAR)} ${amount(c.withPlan, r.unit)}`}</Text>
+              <Text bold color="success">{`WITH ${bar((100 * c.withPlan) / c.without, BAR)} ${shown(c.withPlan)}`}</Text>
             </Box>
           )
         })}
@@ -198,6 +198,7 @@ export const register: Register = on => {
 }
 
 const BAR = 12
+const WHITE = '#ffffff'
 
 /** Dollars, or a share of a usage limit (about: other sessions in the window count too). */
 export function amount(x: number, unit: string): string {

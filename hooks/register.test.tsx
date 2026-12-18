@@ -64,25 +64,35 @@ test("on a subscription the band shows this session's share of each limit, witho
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /^saves/ }))?.text).toBe('saves 20% (likely 10% to 30%)')
+    expect((await ui.find({ type: 'Text', text: /^SAVES/ }))?.text).toBe('SAVES 20% (LIKELY 10% TO 30%)')
     // 3 points of the 5-hour window for the dollar since the first look: 6 for the session's two dollars
-    expect((await ui.find({ type: 'Text', text: /5h limit/ }))?.text).toBe("this session's 5h limit")
-    const texts = (await ui.findAll({ type: 'Text', text: /^with(out)? / })).map(x => x.text)
-    expect(texts).toEqual(['without ▰▰▰▰▰▰▰▰▰▰▰▰ ≈7.5%', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ ≈6.0%',
-      'without ▰▰▰▰▰▰▰▰▰▰▰▰ ≈2.5%', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ ≈2.0%'])
+    expect((await ui.find({ type: 'Text', text: /5H LIMIT/ }))?.text).toBe("THIS SESSION'S 5H LIMIT")
+    const texts = (await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)
+    expect(texts).toEqual(['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈7.5%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ ≈6.0%',
+      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈2.5%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ ≈2.0%'])
     await ui.unmount()
   }
+})
+
+test('on a subscription before a limit moves the band says it is measuring, not dollars', async ($, on) => {
+  engine(on, SAVES, growing(true))
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)).toEqual(
+    ['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ MEASURING', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ MEASURING',
+      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ MEASURING', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ MEASURING'])
+  await ui.unmount()
 })
 
 test('with no usage limits the band shows dollars, and Hide takes it away', async ($, on) => {
   engine(on, { ...SAVES, arm: 'control' }, growing(false))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.find({ type: 'Text', text: /^would/ }))?.text).toBe('would save 20% (likely 10% to 30%)')
-  expect((await ui.findAll({ type: 'Text', text: /^with(out)? / })).map(x => x.text)).toEqual(
-    ['without ▰▰▰▰▰▰▰▰▰▰▰▰ $1.00', 'with ▰▰▰▰▰▰▰▰▰▰▱▱ $0.80'])
+  expect((await ui.find({ type: 'Text', text: /^WOULD/ }))?.text).toBe('WOULD SAVE 20% (LIKELY 10% TO 30%)')
+  expect((await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)).toEqual(
+    ['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ $1.00', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ $0.80'])
   await ui.press({ key: 'hide' })
-  expect(await ui.find({ type: 'Text', text: /^with/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^WITH/ })).toBeUndefined()
   await ui.unmount()
 })
 

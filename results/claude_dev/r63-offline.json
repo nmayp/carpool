@@ -1,0 +1,41 @@
+{
+ "about": "R63: offline audit of what the default `carpool code` settings change in the real Claude Code client, and the free end-to-end validation of the paired benchmark. No model call was made. Live runs were blocked (see blocker). Sizes are request bytes captured from Claude Code 2.1.352 talking to a local scripted API; they are not tokens or dollars.",
+ "client": "Claude Code 2.1.352",
+ "carpool_tree": "see design-*.json carpool_revision (git tree of carpool/ at commit ba846a6)",
+ "wiring": {
+  "post_tool_use_hook": "reaches the client in print mode and in the interactive TUI, also with user settings disabled; a 60-test `python3 -m pytest -v` result went from 5,197 to 1,508 bytes (print mode) and 6,088 bytes smaller in the TUI",
+  "grep_tool": "absent in this client: search goes through Bash (grep/rg), which the hook already handles; its Grep matcher is inert",
+  "hook_coverage_limit": "the hook skips any command with a pipe, redirect or `;`, and only groups pytest -v PASSED lines, cargo test ok lines and numbered search matches; `pytest -q` and `... | tail` results are unchanged",
+  "cache_ttl_api_key": "with an API key the client already sends 5-minute cache markers (ephemeral, no ttl) with or without FORCE_PROMPT_CACHING_5M, so the 5m request changes nothing for API-key users",
+  "cache_ttl_subscription": "in the one subscription session available here, 100% of cache-write tokens were 1-hour writes (2x input) with no override; FORCE_PROMPT_CACHING_5M targets exactly this",
+  "interactive_trim": "off by default in interactive use (all tools kept); on for queued tasks unless a task names one of the trimmed features",
+  "per_turn_cost_reporting": "total_cost_usd in print-mode results is cumulative across --resume; usage is per invocation"
+ },
+ "startup_block_bytes": {
+  "print_mode": {"total": 51208, "system": 7901, "tools": 32206, "tool_count": 12, "first_messages": 11101},
+  "interactive_tui": {"total": 83217, "system": 9355, "tools": 61846, "tool_count": 14, "first_messages": 12016,
+                      "largest_tools": {"Artifact": 26096, "Workflow": 5863, "Agent": 4958, "ScheduleWakeup": 4799, "AskUserQuestion": 4382, "Bash": 3776, "ReportFindings": 2630, "ListAgents": 2020}},
+  "note": "The TUI sends about 30 KB more tool schema than print mode, so print-mode benchmarks understate interactive startup cost. Built-in tools cannot be deferred behind tool search in this client (only MCP tools can), so shrinking this block means removing tools, which removes capabilities. Not shipped as a default."
+ },
+ "cost_composition_one_subscription_session": {
+  "about": "list-price shares from one long cloud session's own usage counts (27 billed calls, Claude Opus 5.5, standard ratios input 1, 1h write 2, read 0.1, output 5); a single session, not a sample",
+  "cache_read": 0.575, "cache_write_1h": 0.315, "output": 0.109, "uncached_input": 0.0,
+  "if_writes_were_5m_and_no_extra_misses": 0.118
+ },
+ "end_to_end_mock": "results/claude_dev/mock-run-*.json: 2 projects x 2 modes x 2 arms against the scripted API; every invocation logged, hidden checks graded in the sandbox, aggregates scored. Costs and passes there are meaningless by construction.",
+ "projection_not_measurement": {
+  "subscription_interactive": "5m writes: roughly 8-12% of list cost when pauses stay under 5 minutes, less or negative with longer pauses (the launcher learns per project). Trim (opt-in) would add roughly 10-13% in the TUI by removing about 41 KB of tool schema.",
+  "api_key_interactive": "near 0% from the default settings (5m is already the client default; the hook rarely applies)",
+  "queued": "5m plus the startup trim: R62 measured 19.8% per resolved one-prompt task on a different configuration; multi-task chats are unmeasured"
+ },
+ "blocker": "This cloud container has no Claude Code sign-in usable by a separate client: ~/.claude/.credentials.json holds only MCP connector logins, the API returns 401 without the host session's own credentials, and the benchmark deliberately does not borrow them. Resume on a Linux machine where `claude` is signed in (credentials file) or ANTHROPIC_API_KEY is set.",
+ "estimates": {
+  "dev_comparison": {"projects": 6, "sessions": 24, "tasks": 96, "usd_low": 14.4, "usd_central": 33.6, "usd_high": 76.8, "usd_hard_cap_at_2_per_task": 192.0},
+  "final_validation_minimum": {"independent_projects": 149, "sessions": 596, "tasks": 2384, "usd_low": 358, "usd_central": 834, "usd_high": 1907,
+                               "note": "two modes x two arms x four tasks; cost precision for a 15% lower bound in every family may need more projects; about half of candidate repositories passed their own tests out of the box, so about 300 candidates are needed"}
+ },
+ "verdicts": {
+  "goal_15_to_25_pct_lower_cost": "inconclusive: no live measurement of the default workflow was possible",
+  "goal_no_meaningful_quality_loss": "inconclusive: no live measurement; zero-loss bound needs at least 149 independent projects"
+ }
+}

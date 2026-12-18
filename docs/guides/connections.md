@@ -12,8 +12,21 @@ With uv on macOS or Linux, install Carpool, enable it, then start a new Claude C
 
 ```bash
 uv tool install git+https://github.com/nmayp/carpool.git
-carpool setup --agent claude --status-line
+carpool install            # add --trim for the shorter startup tool list
 ```
+
+`carpool install` puts all of Carpool into plain `claude` sessions and their subagents. Restart Claude Code once
+afterwards: the cache setting and the tool list are fixed when a session starts. It adds:
+
+- the MCP tools, the skill and the live usage line;
+- the tool-output and syntax hook;
+- the grouping hints;
+- an end-of-session hook. From each conversation's log, it decides whether the next sessions use the 5-minute
+  prompt cache. Pauses of 5 to 60 minutes count against it.
+
+Everything it adds is listed in `~/.carpool/claude-setup.json`, and `carpool uninstall` removes exactly that. A
+cache variable you set yourself always wins. In a cloud session, put `pip install carpool-agents && carpool install`
+in the environment's setup script, because the container's settings do not last.
 
 From a checkout, `python -m pip install .` is also supported. Use an environment you plan to keep so
 Claude Code can find the installed commands after you restart it.
@@ -61,7 +74,8 @@ report. In a session started by `carpool code`, the plugin's copy stays out, bec
 
 Two `carpool code` settings take effect only when Claude Code starts, so the plugin cannot apply them: the
 5-minute prompt cache and the shorter startup tool list. Claude Code 2.1.352 ignores the `env` and `permissions`
-in a plugin's settings. Sessions signed in with an API key, and subagents, already write 5-minute cache entries.
+in a plugin's settings. `carpool install` adds both to Claude Code's own settings. The plugin's hooks are not
+added a second time.
 
 For several related coding tasks, run `/carpool:helper` with the tasks, for example `/carpool:helper make
 the failing tests pass in parser.py, lexer.py and cli.py`. Claude gives them all to one low-effort helper at

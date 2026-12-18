@@ -1,0 +1,386 @@
+{
+ "what": "Paired development comparison run with subagents of one Claude Code session (user instruction: subagents, not API clients). 6 public dev projects x 2 arms (one shared conversation each), 4 tasks per conversation (repair, tests, refactor, docs), arm order alternated per project, graded with bench/claude_dev.py hidden checks in the sandbox.",
+ "client": "Claude Code 2.1.352, subagents of one session",
+ "model": [
+  "claude-opus-5-5"
+ ],
+ "projects": 6,
+ "tasks": 48,
+ "cost_basis": "List price from per-call usage (input $4/M, output $20/M, cache read 0.1x, 5m write 1.25x, 1h write 2x). Not a charge: the run drew on the subscription quota of the orchestrating session; quota effect not observable.",
+ "measured_list_usd_total": 16.276,
+ "passes_of_24": {
+  "shared": 24,
+  "carpool": 24
+ },
+ "lost_baseline_passes": 0,
+ "active_seconds": {
+  "shared": 577.4,
+  "carpool": 606.1
+ },
+ "api_calls": {
+  "shared": 114,
+  "carpool": 123
+ },
+ "errors_retries": 0,
+ "tool_output_hook": {
+  "sandboxed_commands": {
+   "shared": 41,
+   "carpool": 44
+  },
+  "bytes_before_after": {
+   "shared": [
+    20874,
+    20874
+   ],
+   "carpool": [
+    22831,
+    22831
+   ]
+  },
+  "finding": "zero bytes grouped: the agents ran quiet test commands, which the hook leaves untouched"
+ },
+ "cache_writes": {
+  "ephemeral_5m": 1238038,
+  "ephemeral_1h": 0
+ },
+ "rows": [
+  {
+   "family": "overall",
+   "comparison": "A/A measured (shared vs carpool hook arm, both 5m as subagents write)",
+   "n": 6,
+   "base_usd": 7.877,
+   "cand_usd": 8.399,
+   "pooled_saving": -0.0664,
+   "mean_saving": -0.0606,
+   "lb95_t": -0.1879,
+   "lb95_boot": -0.1612,
+   "min": -0.289,
+   "max": 0.1545
+  },
+  {
+   "family": "overall",
+   "comparison": "TTL queued: shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 9.716,
+   "cand_usd": 8.399,
+   "pooled_saving": 0.1356,
+   "mean_saving": 0.1423,
+   "lb95_t": 0.0341,
+   "lb95_boot": 0.0591,
+   "min": -0.0751,
+   "max": 0.3007
+  },
+  {
+   "family": "overall",
+   "comparison": "TTL interactive (30/400/90s pauses): shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 9.716,
+   "cand_usd": 11.026,
+   "pooled_saving": -0.1348,
+   "mean_saving": -0.1302,
+   "lb95_t": -0.2397,
+   "lb95_boot": -0.2164,
+   "min": -0.3312,
+   "max": 0.0538
+  },
+  {
+   "family": "overall",
+   "comparison": "TTL queued, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 19.99,
+   "cand_usd": 16.276,
+   "pooled_saving": 0.1858,
+   "mean_saving": 0.1893,
+   "lb95_t": 0.1766,
+   "lb95_boot": 0.179,
+   "min": 0.1405,
+   "max": 0.2173
+  },
+  {
+   "family": "overall",
+   "comparison": "TTL interactive, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 19.99,
+   "cand_usd": 21.499,
+   "pooled_saving": -0.0755,
+   "mean_saving": -0.0764,
+   "lb95_t": -0.0808,
+   "lb95_boot": -0.0799,
+   "min": -0.0897,
+   "max": -0.0643
+  },
+  {
+   "family": "repair",
+   "comparison": "A/A measured (shared vs carpool hook arm, both 5m as subagents write)",
+   "n": 6,
+   "base_usd": 3.709,
+   "cand_usd": 4.137,
+   "pooled_saving": -0.1153,
+   "mean_saving": -0.0865,
+   "lb95_t": -0.2637,
+   "lb95_boot": -0.2514,
+   "min": -0.5204,
+   "max": 0.0565
+  },
+  {
+   "family": "repair",
+   "comparison": "TTL queued: shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 5.29,
+   "cand_usd": 4.137,
+   "pooled_saving": 0.2179,
+   "mean_saving": 0.2372,
+   "lb95_t": 0.087,
+   "lb95_boot": 0.0941,
+   "min": -0.1326,
+   "max": 0.3351
+  },
+  {
+   "family": "repair",
+   "comparison": "TTL interactive (30/400/90s pauses): shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 5.29,
+   "cand_usd": 4.137,
+   "pooled_saving": 0.2179,
+   "mean_saving": 0.2372,
+   "lb95_t": 0.087,
+   "lb95_boot": 0.0941,
+   "min": -0.1326,
+   "max": 0.3351
+  },
+  {
+   "family": "repair",
+   "comparison": "TTL queued, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 11.027,
+   "cand_usd": 7.846,
+   "pooled_saving": 0.2884,
+   "mean_saving": 0.2966,
+   "lb95_t": 0.2748,
+   "lb95_boot": 0.2777,
+   "min": 0.194,
+   "max": 0.323
+  },
+  {
+   "family": "repair",
+   "comparison": "TTL interactive, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 11.027,
+   "cand_usd": 7.846,
+   "pooled_saving": 0.2884,
+   "mean_saving": 0.2966,
+   "lb95_t": 0.2748,
+   "lb95_boot": 0.2777,
+   "min": 0.194,
+   "max": 0.323
+  },
+  {
+   "family": "tests",
+   "comparison": "A/A measured (shared vs carpool hook arm, both 5m as subagents write)",
+   "n": 6,
+   "base_usd": 1.451,
+   "cand_usd": 1.529,
+   "pooled_saving": -0.0534,
+   "mean_saving": -0.15,
+   "lb95_t": -0.5271,
+   "lb95_boot": -0.4624,
+   "min": -1.0288,
+   "max": 0.2348
+  },
+  {
+   "family": "tests",
+   "comparison": "TTL queued: shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.565,
+   "cand_usd": 1.529,
+   "pooled_saving": 0.0229,
+   "mean_saving": -0.0614,
+   "lb95_t": -0.4054,
+   "lb95_boot": -0.3515,
+   "min": -0.869,
+   "max": 0.2808
+  },
+  {
+   "family": "tests",
+   "comparison": "TTL interactive (30/400/90s pauses): shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.565,
+   "cand_usd": 1.529,
+   "pooled_saving": 0.0229,
+   "mean_saving": -0.0614,
+   "lb95_t": -0.4054,
+   "lb95_boot": -0.3515,
+   "min": -0.869,
+   "max": 0.2808
+  },
+  {
+   "family": "tests",
+   "comparison": "TTL queued, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 3.206,
+   "cand_usd": 2.98,
+   "pooled_saving": 0.0704,
+   "mean_saving": 0.073,
+   "lb95_t": 0.0667,
+   "lb95_boot": 0.0679,
+   "min": 0.0516,
+   "max": 0.0913
+  },
+  {
+   "family": "tests",
+   "comparison": "TTL interactive, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 3.206,
+   "cand_usd": 2.98,
+   "pooled_saving": 0.0704,
+   "mean_saving": 0.073,
+   "lb95_t": 0.0667,
+   "lb95_boot": 0.0679,
+   "min": 0.0516,
+   "max": 0.0913
+  },
+  {
+   "family": "refactor",
+   "comparison": "A/A measured (shared vs carpool hook arm, both 5m as subagents write)",
+   "n": 6,
+   "base_usd": 1.578,
+   "cand_usd": 1.455,
+   "pooled_saving": 0.0779,
+   "mean_saving": 0.0458,
+   "lb95_t": -0.127,
+   "lb95_boot": -0.0932,
+   "min": -0.3018,
+   "max": 0.2725
+  },
+  {
+   "family": "refactor",
+   "comparison": "TTL queued: shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.669,
+   "cand_usd": 1.455,
+   "pooled_saving": 0.1281,
+   "mean_saving": 0.0976,
+   "lb95_t": -0.0701,
+   "lb95_boot": -0.034,
+   "min": -0.2554,
+   "max": 0.3084
+  },
+  {
+   "family": "refactor",
+   "comparison": "TTL interactive (30/400/90s pauses): shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.669,
+   "cand_usd": 4.082,
+   "pooled_saving": -1.4455,
+   "mean_saving": -1.5535,
+   "lb95_t": -2.0794,
+   "lb95_boot": -1.985,
+   "min": -2.5959,
+   "max": -0.9118
+  },
+  {
+   "family": "refactor",
+   "comparison": "TTL queued, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 3.213,
+   "cand_usd": 3.033,
+   "pooled_saving": 0.0559,
+   "mean_saving": 0.0561,
+   "lb95_t": 0.0494,
+   "lb95_boot": 0.0507,
+   "min": 0.0357,
+   "max": 0.0709
+  },
+  {
+   "family": "refactor",
+   "comparison": "TTL interactive, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 3.213,
+   "cand_usd": 8.257,
+   "pooled_saving": -1.5697,
+   "mean_saving": -1.6187,
+   "lb95_t": -1.8087,
+   "lb95_boot": -1.7724,
+   "min": -2.2002,
+   "max": -1.1421
+  },
+  {
+   "family": "docs",
+   "comparison": "A/A measured (shared vs carpool hook arm, both 5m as subagents write)",
+   "n": 6,
+   "base_usd": 1.138,
+   "cand_usd": 1.278,
+   "pooled_saving": -0.1235,
+   "mean_saving": -0.1661,
+   "lb95_t": -0.4143,
+   "lb95_boot": -0.3504,
+   "min": -0.5106,
+   "max": 0.1693
+  },
+  {
+   "family": "docs",
+   "comparison": "TTL queued: shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.193,
+   "cand_usd": 1.278,
+   "pooled_saving": -0.0713,
+   "mean_saving": -0.1081,
+   "lb95_t": -0.3373,
+   "lb95_boot": -0.2783,
+   "min": -0.3935,
+   "max": 0.1942
+  },
+  {
+   "family": "docs",
+   "comparison": "TTL interactive (30/400/90s pauses): shared@1h vs carpool@5m",
+   "n": 6,
+   "base_usd": 1.193,
+   "cand_usd": 1.278,
+   "pooled_saving": -0.0713,
+   "mean_saving": -0.1081,
+   "lb95_t": -0.3373,
+   "lb95_boot": -0.2783,
+   "min": -0.3935,
+   "max": 0.1942
+  },
+  {
+   "family": "docs",
+   "comparison": "TTL queued, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 2.544,
+   "cand_usd": 2.416,
+   "pooled_saving": 0.0503,
+   "mean_saving": 0.0515,
+   "lb95_t": 0.0408,
+   "lb95_boot": 0.0431,
+   "min": 0.0267,
+   "max": 0.0775
+  },
+  {
+   "family": "docs",
+   "comparison": "TTL interactive, same token flow (within arm)",
+   "n": 12,
+   "base_usd": 2.544,
+   "cand_usd": 2.416,
+   "pooled_saving": 0.0503,
+   "mean_saving": 0.0515,
+   "lb95_t": 0.0408,
+   "lb95_boot": 0.0431,
+   "min": 0.0267,
+   "max": 0.0775
+  }
+ ],
+ "mismatches": [
+  "Subagents are not `carpool code`: startup trim and launcher settings cannot be applied, so the carpool arm differs only by the emulated tool-output hook.",
+  "Subagents already write 5-minute cache entries, so both arms ran at 5m; the TTL lever is evaluated by repricing measured token flows against a 1h baseline (what a local subscription session writes), not measured.",
+  "Interactive pauses (30/400/90 s) are applied to the repricing, not waited for; a gap of 300 s or more is counted as a full prefix re-write.",
+  "Subagents could see their working path; projects were isolated per arm and tests ran in the sandbox.",
+  "6 projects, far below the 149 the decision rule needs; uncertainty is wide and per-family bounds are on 6 pairs."
+ ],
+ "verdicts": {
+  "15-25% lower total cost, overall and per family": "missed: queued repricing of identical flows saves 18.6% pooled (t lower bound 17.7%) but only 5-7% outside the cold first task; with a pause of 5 min or more the 5m TTL costs 7.5% more",
+  "tool-output hook saves money": "not shown: no output was grouped in these tasks",
+  "no meaningful quality loss": "inconclusive: 24/24 vs 24/24, 0 lost passes, but 6 projects cannot bound any-loss at 2%",
+  "latency": "no difference beyond noise (606 s vs 577 s active)"
+ }
+}

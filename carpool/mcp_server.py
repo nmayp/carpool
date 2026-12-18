@@ -206,17 +206,26 @@ def tool_lookup(args):
 
 
 def tool_savings(args):
-    from . import code, savings
+    from . import automatic, code, savings
 
     if args.get("log") and args.get("folder"):
         raise ValueError("give log or folder, not both")
     if not args.get("log") and not args.get("folder"):
-        record = code.last_run()
+        hooks = automatic.plugin_note()
+        try:
+            record = code.last_run()
+        except ValueError:
+            if hooks:
+                return {"text": hooks, "plugin_hooks": hooks}
+            raise
         chats = code.chat_estimates(record)
-        return {"text": code.render_chats(chats), "chats": chats}
+        text = code.render_chats(chats)
+        return {"text": text + ("\n" + hooks if hooks else ""), "chats": chats, **({"plugin_hooks": hooks} if hooks else {})}
     path = Path(args["log"]).expanduser() if args.get("log") else code.latest_transcript(Path(args["folder"]).expanduser())
     result = code.log_report(path)
-    return {"text": savings.render(result), "estimate": result}
+    hooks = automatic.plugin_note(path)
+    return {"text": savings.render(result) + ("\n" + hooks if hooks else ""), "estimate": result,
+            **({"plugin_hooks": hooks} if hooks else {})}
 
 
 HANDLERS = {"carpool_prompt": tool_prompt, "carpool_verify": tool_verify, "carpool_run": tool_run, "carpool_lookup": tool_lookup,

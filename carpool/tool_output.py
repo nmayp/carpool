@@ -18,6 +18,9 @@ _PYTEST = re.compile(rf"({_PATH}\.py)::(.+?) PASSED +\[ *(\d{{1,3}}%)\]")
 _SEARCH = re.compile(rf"({_PATH}):([0-9]+:.*)")
 _RUST = re.compile(r"test ([A-Za-z0-9_:]+::)([A-Za-z0-9_]+) \.\.\. ok")
 _PREFIX = "[carpool "
+_CD = r"cd (?:[A-Za-z0-9_./~@+\-]+|'[^'\n\r]*'|\"[^\"\n\r$`\\]*\") && "
+_LIMIT = r"(?: 2>&1)?(?: \| (?:tail|head) (?:-n ?[0-9]{1,6}|-[0-9]{1,6}))?"
+_SHAPE = re.compile(rf"(?:{_CD})?(?P<core>.*?){_LIMIT}")
 
 
 def _format(event):
@@ -31,10 +34,14 @@ def _format(event):
     cmd = args.get("command")
     if event.get("tool_name") != "Bash" or not isinstance(cmd, str) or args.get("run_in_background"):
         return None
-    # A wrapper, pipeline, command substitution, redirection or leading assignment opts out.
-    if any(c in cmd for c in "\n\r|&;<>$`"):
+    # Two everyday shapes are understood: a leading `cd DIR && ` and a trailing `2>&1` and/or `| tail -N` or
+    # `| head -N`, which only choose which lines come back. Any other wrapper, pipeline, command substitution,
+    # redirection or leading assignment opts out.
+    shape = _SHAPE.fullmatch(cmd)
+    core = shape["core"] if shape else cmd
+    if any(c in core for c in "\n\r|&;<>$`"):
         return None
-    words = cmd.split()
+    words = core.split()
     if words[:1] == ["pytest"] or words[:3] in (["python", "-m", "pytest"], ["python3", "-m", "pytest"]):
         return _PYTEST, "stdout", "PASSED"
     if words[:2] == ["cargo", "test"]:
@@ -117,8 +124,9 @@ def _syntax(event):
 def _count(path, kind, before, after):
     import os
 
+    create = os.O_CREAT if str(path).endswith(".plugin.meter") else 0
     try:
-        fd = os.open(path, os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0))
+        fd = os.open(path, os.O_APPEND | os.O_WRONLY | create | getattr(os, "O_NOFOLLOW", 0), 0o600)
         try:
             os.write(fd, f"{kind} {before} {after}\n".encode("ascii"))
         finally:
@@ -147,11 +155,38 @@ def process(event, meter):
     return answer
 
 
+def plugin_meter(event, environ):
+    """Counter file for a session the plugin's hook serves, or False when the hook must stay out: sessions started
+    by `carpool code` run this hook through their own settings (or chose not to)."""
+    import os
+
+    if environ.get("CARPOOL_SESSION") or environ.get("CARPOOL_CODE"):
+        return False
+    sid = event.get("session_id") if isinstance(event, dict) else None
+    if not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", sid):
+        return None
+    home = environ.get("CARPOOL_HOME") or os.path.join(os.path.expanduser("~"), ".carpool")
+    folder = os.path.join(home, "plugin")
+    try:
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+    except OSError:
+        return None
+    return os.path.join(folder, sid + ".plugin.meter")
+
+
 def main():
+    import os
+
     try:
         data = sys.stdin.buffer.read(MAX_EVENT + 1)
         if len(data) <= MAX_EVENT:
-            answer = process(json.loads(data), sys.argv[1] if len(sys.argv) == 2 else None)
+            event = json.loads(data)
+            meter = sys.argv[1] if len(sys.argv) == 2 else None
+            if meter == "--plugin":
+                meter = plugin_meter(event, os.environ)
+                if meter is False:
+                    return
+            answer = process(event, meter)
             if answer is not None:
                 print(json.dumps(answer, allow_nan=False, separators=(",", ":")))
     except (ValueError, RecursionError, OSError, TypeError, AttributeError, RuntimeError):

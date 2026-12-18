@@ -1,0 +1,348 @@
+{
+ "format": "carpool-claude-dev/1",
+ "client": "2.1.352 (Claude Code)",
+ "carpool_revision": "tree-761a82b9cf885aac170d988fec96d72a8cd41f66",
+ "modes": [
+  "queued",
+  "interactive"
+ ],
+ "families": [
+  "repair",
+  "tests",
+  "refactor",
+  "docs"
+ ],
+ "arms": [
+  "shared",
+  "carpool"
+ ],
+ "pauses_s": [
+  30,
+  400,
+  90
+ ],
+ "options": [
+  "--permission-mode",
+  "acceptEdits",
+  "--allowedTools",
+  "Bash",
+  "--strict-mcp-config"
+ ],
+ "max_budget_usd_per_task": 2.0,
+ "task_timeout_s": 900,
+ "order": "shared first when (project index + mode index) is even, else carpool first",
+ "model_effort": "client defaults, identical in both arms; recorded from each response",
+ "environment": "fresh Claude Code config directory per arm; user settings, MCP servers, skills and home hidden; project code and checks sandboxed without network",
+ "grader_sha256": "68547c999fdc2f6e859e6f6a15454cca6fae201ae53d1689fd2353db590323a9",
+ "manifest_sha256": "3ac51098962cf18ee44b0aacb999a4d052c6c85f2edaf6a3397622bd01ae8e24",
+ "decision_rule": "bench/claude_pilot.py _criteria: one-sided 95% lower bounds of at least 15% on total spend and cost per pass, overall and per family; zero lost passes; any-loss upper bound at most 2% (needs at least 149 independent projects)",
+ "projects": [
+  {
+   "name": "cachetools",
+   "repo": "https://github.com/tkem/cachetools.git",
+   "commit": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+   "pythonpath": "src",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file tests/test_typedkey_behavior.py with focused tests for `typedkey` in src/cachetools/keys.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `lru_cache` in src/cachetools/func.py to `cache_lru` and update its uses in the library. Keep `lru_cache` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `ttl_cache` in src/cachetools/func.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "6e71fe07f08e87fa4942004e824ea35cfd117071",
+   "targets": {
+    "repair": {
+     "file": "src/cachetools/func.py",
+     "name": "lfu_cache",
+     "site": {
+      "line": 59,
+      "start": 14,
+      "end": 18,
+      "old": " is ",
+      "new": " is not ",
+      "text": "if maxsize is None:",
+      "index": 0
+     }
+    },
+    "tests": {
+     "file": "src/cachetools/keys.py",
+     "name": "typedkey",
+     "site": {
+      "line": 45,
+      "start": 18,
+      "end": 21,
+      "old": " + ",
+      "new": " - ",
+      "text": "key = args + _kwmark + sorted_kwargs",
+      "index": 0
+     },
+     "path": "tests/test_typedkey_behavior.py"
+    },
+    "refactor": {
+     "file": "src/cachetools/func.py",
+     "name": "lru_cache",
+     "new": "cache_lru"
+    },
+    "docs": {
+     "file": "src/cachetools/func.py",
+     "name": "ttl_cache"
+    }
+   }
+  },
+  {
+   "name": "inflection",
+   "repo": "https://github.com/jpvanhal/inflection.git",
+   "commit": "1d1699df2a988bc3038326d1663ee2510df33a69",
+   "pythonpath": ".",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file test_camelize_behavior.py with focused tests for `camelize` in inflection/__init__.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `ordinalize` in inflection/__init__.py to `compute_ordinalize` and update its uses in the library. Keep `ordinalize` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `parameterize` in inflection/__init__.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "3fca498fa666b71b10e078c7d4134e09f5470f41",
+   "targets": {
+    "repair": {
+     "file": "inflection/__init__.py",
+     "name": "pluralize",
+     "site": {
+      "line": 306,
+      "start": 15,
+      "end": 19,
+      "old": " or ",
+      "new": " and ",
+      "text": "if not word or word.lower() in UNCOUNTABLES:",
+      "index": 0
+     }
+    },
+    "tests": {
+     "file": "inflection/__init__.py",
+     "name": "camelize",
+     "site": {
+      "line": 174,
+      "start": 33,
+      "end": 36,
+      "old": " + ",
+      "new": " - ",
+      "text": "return string[:1].lower() + camelize(string)[1:]",
+      "index": 0
+     },
+     "path": "test_camelize_behavior.py"
+    },
+    "refactor": {
+     "file": "inflection/__init__.py",
+     "name": "ordinalize",
+     "new": "compute_ordinalize"
+    },
+    "docs": {
+     "file": "inflection/__init__.py",
+     "name": "parameterize"
+    }
+   }
+  },
+  {
+   "name": "more-itertools",
+   "repo": "https://github.com/more-itertools/more-itertools.git",
+   "commit": "38a26e64cb4527d8130cc1c64bb182cd3841946e",
+   "pythonpath": ".",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file tests/test_nth_permutation_behavior.py with focused tests for `nth_permutation` in more_itertools/more.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `random_product` in more_itertools/recipes.py to `product_random` and update its uses in the library. Keep `random_product` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `chunked` in more_itertools/more.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "1ec604ceb7db1370477d5c32336ceaf3cd2415ff",
+   "targets": {
+    "repair": {
+     "file": "more_itertools/more.py",
+     "name": "count_cycle",
+     "site": {
+      "line": 2524,
+      "start": 8,
+      "end": 16,
+      "old": " is not ",
+      "new": " is ",
+      "text": "if n is not None:",
+      "index": 0
+     }
+    },
+    "tests": {
+     "file": "more_itertools/more.py",
+     "name": "nth_permutation",
+     "site": {
+      "line": 4378,
+      "start": 8,
+      "end": 12,
+      "old": " is ",
+      "new": " is not ",
+      "text": "if r is None:",
+      "index": 0
+     },
+     "path": "tests/test_nth_permutation_behavior.py"
+    },
+    "refactor": {
+     "file": "more_itertools/recipes.py",
+     "name": "random_product",
+     "new": "product_random"
+    },
+    "docs": {
+     "file": "more_itertools/more.py",
+     "name": "chunked"
+    }
+   }
+  },
+  {
+   "name": "six",
+   "repo": "https://github.com/benjaminp/six.git",
+   "commit": "c8e394065cd541a16c040515dc0afb85cf22a7c3",
+   "pythonpath": ".",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file test_add_metaclass_behavior.py with focused tests for `add_metaclass` in six.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `ensure_binary` in six.py to `binary_ensure` and update its uses in the library. Keep `ensure_binary` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `ensure_text` in six.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "8e1a5e62018487396238c9b1583560b7d913ed69",
+   "targets": {
+    "repair": {
+     "file": "six.py",
+     "name": "with_metaclass",
+     "site": {
+      "line": 873,
+      "start": 33,
+      "end": 41,
+      "old": " is not ",
+      "new": " is ",
+      "text": "if resolved_bases is not bases:",
+      "index": 1
+     }
+    },
+    "tests": {
+     "file": "six.py",
+     "name": "add_metaclass",
+     "site": {
+      "line": 890,
+      "start": 16,
+      "end": 24,
+      "old": " is not ",
+      "new": " is ",
+      "text": "if slots is not None:",
+      "index": 0
+     },
+     "path": "test_add_metaclass_behavior.py"
+    },
+    "refactor": {
+     "file": "six.py",
+     "name": "ensure_binary",
+     "new": "binary_ensure"
+    },
+    "docs": {
+     "file": "six.py",
+     "name": "ensure_text"
+    }
+   }
+  },
+  {
+   "name": "tomli",
+   "repo": "https://github.com/hukkin/tomli.git",
+   "commit": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+   "pythonpath": "src",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file tests/test_skip_until_behavior.py with focused tests for `skip_until` in src/tomli/_parser.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `loads` in src/tomli/_parser.py to `compute_loads` and update its uses in the library. Keep `loads` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `skip_comment` in src/tomli/_parser.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "d5bfc93c486e20462d66b710abdb84392ec48a18",
+   "targets": {
+    "repair": {
+     "file": "src/tomli/_parser.py",
+     "name": "parse_basic_str_escape",
+     "site": {
+      "line": 586,
+      "start": 29,
+      "end": 32,
+      "old": " + ",
+      "new": " - ",
+      "text": "escape_id = src[pos : pos + 2]",
+      "index": 0
+     }
+    },
+    "tests": {
+     "file": "src/tomli/_parser.py",
+     "name": "skip_until",
+     "site": {
+      "line": 358,
+      "start": 22,
+      "end": 30,
+      "old": " not in ",
+      "new": " in ",
+      "text": "while src[pos] not in error_on:",
+      "index": 0
+     },
+     "path": "tests/test_skip_until_behavior.py"
+    },
+    "refactor": {
+     "file": "src/tomli/_parser.py",
+     "name": "loads",
+     "new": "compute_loads"
+    },
+    "docs": {
+     "file": "src/tomli/_parser.py",
+     "name": "skip_comment"
+    }
+   }
+  },
+  {
+   "name": "tabulate",
+   "repo": "https://github.com/astanin/python-tabulate.git",
+   "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0",
+   "pythonpath": ".",
+   "prompts": [
+    "Some of this project's tests are failing. Find the bug in the library code (not in the tests) and fix it. Run the test suite to confirm.",
+    "Add a new pytest file test/test__type_behavior.py with focused tests for `_type` in tabulate/__init__.py. Cover its normal behaviour and edge cases. Do not change library code for this.",
+    "Rename `simple_separated_format` in tabulate/__init__.py to `separated_simple_format` and update its uses in the library. Keep `simple_separated_format` working as a backwards-compatible alias. Run the tests afterwards.",
+    "Write a clear docstring for `_isint` in tabulate/__init__.py that documents every parameter and the return value. Do not change its behaviour."
+   ],
+   "start_tree": "6715fc38e1bf83a02607318b6a7c152de95e5af3",
+   "targets": {
+    "repair": {
+     "file": "tabulate/__init__.py",
+     "name": "tabulate",
+     "site": {
+      "line": 2237,
+      "start": 19,
+      "end": 23,
+      "old": " is ",
+      "new": " is not ",
+      "text": "if tabular_data is None:",
+      "index": 0
+     }
+    },
+    "tests": {
+     "file": "tabulate/__init__.py",
+     "name": "_type",
+     "site": {
+      "line": 982,
+      "start": 20,
+      "end": 25,
+      "old": " and ",
+      "new": " or ",
+      "text": "if has_invisible and isinstance(string, (str, bytes)):",
+      "index": 0
+     },
+     "path": "test/test__type_behavior.py"
+    },
+    "refactor": {
+     "file": "tabulate/__init__.py",
+     "name": "simple_separated_format",
+     "new": "separated_simple_format"
+    },
+    "docs": {
+     "file": "tabulate/__init__.py",
+     "name": "_isint"
+    }
+   }
+  }
+ ],
+ "mock": false
+}

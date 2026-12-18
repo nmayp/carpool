@@ -64,8 +64,19 @@ def test_native_grep_preserves_counts_and_other_fields():
     assert tool_output.replace(e) is None
 
 
+@pytest.mark.parametrize("cmd", [
+    "cd src/app && python -m pytest -v", "python3 -m pytest -v tests 2>&1 | tail -40", "pytest -v 2>&1",
+    "cd 'my project' && pytest -v | head -n 200", 'cd "a b" && pytest -v | tail -n 80', "cd ~/w && pytest -v | head -60",
+])
+def test_cd_prefix_and_line_limits_are_understood(cmd):
+    assert replaced(event(cmd))["stdout"] == replaced(event())["stdout"]
+
+
 @pytest.mark.parametrize("e", [
     None, {}, event("cat output"), event("pytest | head"), event("pytest && echo hello"),
+    event("cd x && rm -rf y && pytest -v"), event("cd $HOME && pytest -v"), event("cd a && cd b && pytest -v"),
+    event("pytest -v | tail -f"), event("pytest -v | grep PASSED"), event("cd x && pytest -v > out.txt"),
+    event("pytest -v | tail -5; rm x"), event("pytest -v | tail -n +5"), event('cd "$(pwd)" && pytest -v'),
     event("CARPOOL_RAW=1 pytest"), event(lines=PASSES[:3]), event(interrupted=True),
     event(isImage=True), event(persistedOutputPath="out"), event(stdout={}),
     event(stdout="\x1b[0m" + "\n".join(PASSES)), event(stdout="x" * (tool_output.MAX_EVENT + 1)),

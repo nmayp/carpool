@@ -406,3 +406,20 @@ def test_the_band_reads_the_arm_the_plan_and_both_realized_arms(home):
     assert st["plan"] == ["cache-5m", "trim", "fanout"] and st["trial"] == ["fanout"] and st["share_pct"] == 50.0
     assert st["arms"]["policy"] == {"sessions": 2, "tasks": 4, "checked": 2, "passed": 2, "usd": 1.2}
     assert st["saving"] == 0.25
+
+
+def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
+    sid = "now1"
+    folder = Path(home["HOME"]) / ".claude" / "projects" / "-work-alpha"
+    session_log(tmp_path, sid, True)
+    folder.mkdir(parents=True)
+    (folder / f"{sid}.jsonl").write_text((tmp_path / "logs" / f"{sid}.jsonl").read_text())
+    plan.apply(decided(["trim"]), home)
+    text = plan.now(sid, "/work/alpha", home)
+    first, second, third = text.splitlines()
+    assert first.startswith("carpool · this session $") and "(2 calls) · context 21k tokens" in first
+    assert second.startswith("plan trim · this session: ")
+    assert third == "5-hour and weekly plan usage: /usage"
+    assert plan.now("missing", "/work/none", home).splitlines()[0] == "carpool · no transcript found for this session"
+    md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
+    assert "!`carpool plan --now`" in md and "Bash(carpool plan --now)" in md

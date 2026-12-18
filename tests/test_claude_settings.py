@@ -148,6 +148,7 @@ def test_long_cache_and_your_cache_variable_are_pinned_above_user_settings(tmp_p
 def test_launcher_and_session_end_share_one_store(tmp_path, monkeypatch):
     env = {"HOME": str(tmp_path)}
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("CARPOOL_HOME", raising=False)  # this test resolves the store from HOME
     old = automatic.store_path(env).parent
     old.mkdir(parents=True)
     (old / "claude-sessions.json").write_text("[-5, -7]")

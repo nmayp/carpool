@@ -20,6 +20,7 @@ The session levers are registered here, in the same registry as the record and c
 from __future__ import annotations
 
 import json
+import os
 import re
 import secrets
 import time
@@ -774,3 +775,57 @@ def render_status(st: dict) -> str:
         else:
             out.append("   saving per task: needs two sessions in each arm")
     return "\n".join(out)
+
+
+def _plan_line(st: dict) -> str:
+    """The band's plan line (hooks/register.tsx planLine), from holdout_arm.status."""
+    if not st["plan"]:
+        return "no plan yet: carpool plan --apply"
+    if st["kill_switch"]:
+        return "kill switch on: plain Claude Code"
+    if not st["enabled"]:
+        return f"plan off ({st['reason'] or 'disabled'})"
+    on = [n for n in st["plan"] if n not in st["trial"]]
+    arm = {"policy": "this session: plan", "control": "this session: plain (holdout)"}.get(st["arm"], "")
+    parts = ["plan " + " + ".join(on) if on else "plan", "trial " + " + ".join(st["trial"]) if st["trial"] else "", arm]
+    pa, ca = st["arms"].get("policy"), st["arms"].get("control")
+    if pa and ca and pa["sessions"] + ca["sessions"] > 0:
+        parts.append(f"{pa['sessions']} plan / {ca['sessions']} plain sessions")
+        if pa["checked"] and ca["checked"]:
+            parts.append(f"tests passed {pa['passed'] / pa['checked']:.0%} vs {ca['passed'] / ca['checked']:.0%}")
+        if st["saving"] is not None:
+            parts.append(f"saved {st['saving']:.0%} per task (point estimate)")
+    return " · ".join(p for p in parts if p)
+
+
+def now(session_id: str = "", cwd=None, env=None) -> str:
+    """/carpool:status: the band as text, for sessions with no screen to draw it (cloud sessions). This session's
+    spend at list price from its own transcript and subagents, its context, and the plan line."""
+    from . import code
+
+    env = os.environ if env is None else env
+    cwd = str(cwd or os.getcwd())
+    session_id = session_id or env.get("CLAUDE_CODE_SESSION_ID", "")
+    path = code.transcript_path(session_id, cwd, env) if session_id else None
+    if path is None:
+        try:
+            path = code.latest_transcript(cwd, env)
+        except ValueError:
+            path = None
+        session_id = path.stem if path else session_id
+    lines = []
+    if path is not None:
+        sub = path.with_suffix("") / "subagents"
+        log = calllog.load([path] + ([sub] if sub.is_dir() else []))
+        main = [c for c in log.conversations if c.source == "claude-code"]
+        calls = [k for c in log.conversations for k in c.calls]
+        usd = sum(calllog.call_units(k) for k in calls) * session_sim.USD_PER_UNIT
+        ctx = main[0].calls[-1].context if main and main[0].calls else 0
+        agents = len(log.conversations) - len(main)
+        lines.append(f"carpool · this session ${usd:.2f} at list price ({len(calls)} calls"
+                     + (f", {agents} subagents" if agents else "") + f") · context {ctx / 1000:.0f}k tokens")
+    else:
+        lines.append("carpool · no transcript found for this session")
+    lines.append(_plan_line(holdout_arm.status(session_id, cwd, env)))
+    lines.append("5-hour and weekly plan usage: /usage")
+    return "\n".join(lines)

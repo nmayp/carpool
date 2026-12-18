@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `/carpool:status` and `carpool plan --now`: the band as text, for cloud sessions where no screen draws it:
+  this session's spend at list price (subagents included), its context and the plan line.
 - Usage band: the Claude Code plugin now draws a band above the prompt (`hooks/register.tsx`) with 5-hour and
   weekly plan usage, this session's context and cost, and the project's plan: levers, trial, this session's arm and
   both realized arms of the current plan version (`holdout_arm.status`). Hide or `/carpool-band` toggles it.

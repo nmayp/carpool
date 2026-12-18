@@ -20,7 +20,13 @@ export type Plan = {
   missing?: string[]
   /** Every lever of the replay, grouped (applied, not applied, off, not measured), each with its share, range and why. */
   view?: { heading: string; items: { title: string; saving: number | null; range: [number, number] | null; why: string }[] }[]
-  estimate?: { saving: number | null; range: [number, number] | null; source: 'measured' | 'replay'; n: number | null } | null
+  estimate?: {
+    saving: number | null; range: [number, number] | null; source: 'measured' | 'replay'; n: number | null
+    /** The same replay in plan-meter units, what a claude.ai plan's limits count; absent once measured. */
+    plan_saving?: number | null; plan_range?: [number, number] | null
+  } | null
+  /** The plan meter's weights for a cache read and an output token; input and cache writes count 1. */
+  plan_weights?: [number, number]
   /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
   deliver?: Deliver
   /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
@@ -31,10 +37,11 @@ export type Plan = {
 
 export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] } }
 
-/** Where this session first saw a usage limit: its percent and the session's dollars then (a new window resets it). */
-export type Base = { p0: number; u0: number; resetsAt?: string }
+/** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
+export type Base = { p0: number; w0: number; resetsAt?: string }
 
-export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null; base?: Record<string, Base> }
+/** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
+export type Usage = { limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base> }
 
 declare module 'claude-code' {
   interface PluginState {

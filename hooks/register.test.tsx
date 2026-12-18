@@ -57,30 +57,39 @@ function growing(limits: boolean) {
   }
 }
 
-test("on a subscription the band shows this session's share of each limit, without and with Carpool", async ($, on) => {
-  engine(on, SAVES, growing(true))
+const TURN = { turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false,
+  // 200 + 300 + 0.03 x 10000 + 4 x 50: 1000 plan units
+  usage: { input_tokens: 200, cache_creation_input_tokens: 300, cache_read_input_tokens: 10000, output_tokens: 50, model: 'm' } } as const
+const PLAN_SAVES = { ...SAVES, estimate: { ...SAVES.estimate, plan_saving: 0.25, plan_range: [0.1, 0.4] } }
+
+test("on a subscription the band shows this session's share of each limit in plan-meter units, labelled", async ($, on) => {
+  engine(on, PLAN_SAVES, growing(true))
   on('turn.complete', () => ({ text: '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+  await $.turn.complete(TURN)
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /^SAVES/ }))?.text).toBe('SAVES 20% (LIKELY 10% TO 30%)')
-    // 3 points of the 5-hour window for the dollar since the first look: 6 for the session's two dollars
-    expect((await ui.find({ type: 'Text', text: /5H LIMIT/ }))?.text).toBe("THIS SESSION'S 5H LIMIT")
+    expect((await ui.find({ type: 'Text', text: /^SAVES/ }))?.text).toBe('SAVES 25% (LIKELY 10% TO 40%)')
+    expect((await ui.find({ type: 'Text', text: /^REPLAYED/ }))?.text).toBe('REPLAYED ON 5 CHATS, PLAN-METER WEIGHTS')
+    expect((await ui.find({ type: 'Text', text: /5H LIMIT/ }))?.text).toBe("THIS SESSION'S 5H LIMIT, INFERRED")
+    // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
     const texts = (await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)
-    expect(texts).toEqual(['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈7.5%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ ≈6.0%',
-      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈2.5%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ ≈2.0%'])
+    expect(texts).toEqual(['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈4.0%', 'WITH ▰▰▰▰▰▰▰▰▰▱▱▱ ≈3.0%',
+      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ ≈1.3%', 'WITH ▰▰▰▰▰▰▰▰▰▱▱▱ ≈1.0%'])
     await ui.unmount()
   }
 })
 
-test('on a subscription before a limit moves the band shows the bound, not dollars', async ($, on) => {
-  engine(on, SAVES, growing(true))
+test('on a subscription before a limit moves the band shows no number for it, and never dollars', async ($, on) => {
+  engine(on, SAVES, () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
+    rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
+  on('turn.complete', () => ({ text: '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.turn.complete(TURN)
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).map(x => x.text)).toEqual(
-    ['WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ <1.3%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ <1.0%',
-      'WITHOUT ▰▰▰▰▰▰▰▰▰▰▰▰ <1.3%', 'WITH ▰▰▰▰▰▰▰▰▰▰▱▱ <1.0%'])
+  expect(await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).toEqual([])
+  expect(await ui.find({ type: 'Text', text: /ONCE THE LIMIT MOVES/ })).toBeDefined()
+  expect((await ui.find({ type: 'Text', text: /^REPLAYED/ }))?.text).toBe('REPLAYED ON 5 CHATS, LIST PRICE')
   await ui.unmount()
 })
 

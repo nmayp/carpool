@@ -39,6 +39,9 @@ CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
 TRIM_TOKENS = 3900  # four tools and shorter skill descriptions, measured in bytes in a plain install
 USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
+# The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
+# output; input and cache writes of either lifetime count 1 (1-hour writes are not measured).
+PLAN_READ, PLAN_OUT = savings.load_calibration()["plan_point"]
 
 
 @dataclass
@@ -216,6 +219,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
         return it.saved if policy.group else 0
 
     units = {"read": 0.0, "write": 0.0, "out": 0.0, "keepalive": 0.0}
+    plan = 0.0  # the same calls in plan-meter units
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
     for i, c in enumerate(calls):
@@ -234,6 +238,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                 if policy.keepalive and ttl_prev == "1h" and gap <= KEEP_MAX:
                     n = int(gap // KEEP_EVERY)
                     units["keepalive"] += n * cached * READ
+                    plan += n * cached * PLAN_READ
                     resends += n
                 else:
                     avail, cold = 0, True
@@ -263,8 +268,9 @@ def simulate(conv: dict, policy: Policy) -> dict:
         units["read"] += read * READ
         units["write"] += (size - read) * (W1 if ttl == "1h" else W5)
         units["out"] += c.out * OUT
+        plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
-    return {"units": sum(units.values()), "parts": units, "resends": resends, "cleared": clearings}
+    return {"units": sum(units.values()), "plan_units": plan, "parts": units, "resends": resends, "cleared": clearings}
 
 
 def policies(trim: int = TRIM_TOKENS) -> list[Policy]:

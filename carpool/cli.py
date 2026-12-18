@@ -318,10 +318,10 @@ def cmd_plan(a):
             print(plan.now(levers=a.levers))
             return 0
         if a.start:
-            est = tuple(float(x) for x in a.estimate.split(",")) if a.estimate else None
-            if est is not None and len(est) != 3:
-                raise ValueError("--estimate takes SAVING,LOW,HIGH, e.g. 0.18,0.16,0.36")
-            written = plan.start(est, holdout=a.holdout)
+            est, plan_est = (tuple(float(x) for x in v.split(",")) if v else None for v in (a.estimate, a.plan_estimate))
+            if any(e is not None and len(e) != 3 for e in (est, plan_est)):
+                raise ValueError("--estimate and --plan-estimate take SAVING,LOW,HIGH, e.g. 0.18,0.16,0.36")
+            written = plan.start(est, holdout=a.holdout, plan_estimate=plan_est)
             print(f"started {written[0].workflow}: {'+'.join(plan.START)} for {written[0].rollout_pct:.0f}% of sessions"
                   if written else "a plan is already applied: left as it is")
             return 0
@@ -1598,6 +1598,7 @@ def main(argv=None):
     s.add_argument("--start", action="store_true", help="a starting plan for a machine with no history (a fresh cloud "
                    "container): trim and the start-up deferral, with the holdout")
     s.add_argument("--estimate", help="with --start: SAVING,LOW,HIGH replayed elsewhere, shown until both arms measure")
+    s.add_argument("--plan-estimate", help="with --start: the same replay in plan-meter units, for claude.ai plans")
     s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_plan)

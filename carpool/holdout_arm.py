@@ -165,7 +165,15 @@ def estimate(wf, version, env=None) -> Optional[dict]:
     if r is None:
         return None
     return {"saving": r.get("saving"), "range": r.get("range"), "source": "replay", "n": r.get("conversations"),
+            "plan_saving": r.get("plan_saving"), "plan_range": r.get("plan_range"),
             "levers": r.get("levers") or [], "app_startup": r.get("app_startup")}
+
+
+def plan_weights() -> list:
+    """The plan meter's weights for a cache read and an output token (input and writes count 1), fit from plan-meter
+    readings (results/savings/README.md): the band counts this session's tokens with them."""
+    cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
+    return list(cal.get("plan_point") or [0.03, 4])
 
 
 def salt_path(env=None) -> Path:
@@ -259,7 +267,7 @@ def status(session_id, cwd, env=None) -> dict:
     out = {"format": "carpool-band/1", "project": project_of(cwd), "arm": a, "workflow": wf,
            "levers": list(names), "plan": [], "trial": [], "enabled": False, "share_pct": None, "reason": "",
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
-           "deliver": deliver(names, env), "startup_used": used_tools(env),
+           "deliver": deliver(names, env), "startup_used": used_tools(env), "plan_weights": plan_weights(),
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder
         delivered_path(session_id, env).parent.mkdir(parents=True, exist_ok=True)

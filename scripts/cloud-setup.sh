@@ -7,5 +7,6 @@
 here="$(cd "$(dirname "$0")/.." && pwd)"
 pip install -q -e "$here" || echo "carpool cloud setup: pip install failed"
 carpool install --minimal --no-skill --plugin-dir "$here" || echo "carpool cloud setup: install failed"
-carpool plan --start --estimate "${CARPOOL_START_ESTIMATE:-0.181,0.159,0.357}" || echo "carpool cloud setup: plan failed"
+carpool plan --start --estimate "${CARPOOL_START_ESTIMATE:-0.159,0.151,0.210}" \
+  --plan-estimate "${CARPOOL_START_PLAN_ESTIMATE:-0.167,0.144,0.328}" || echo "carpool cloud setup: plan failed"
 exit 0

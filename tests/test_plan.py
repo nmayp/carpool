@@ -160,6 +160,7 @@ def test_plan_keeps_what_the_replay_supports_and_falls_back_to_direct(tmp_path):
     assert rows["trim"]["state"] == "on"
     assert rows["clear"]["state"].startswith(("off", "not deliverable"))
     assert d["plan"]["on"] == ["cache-5m", "trim"] and d["plan"]["replayed_saving"] > 0.2
+    assert 0 < d["plan"]["plan_saving"] < 1  # the same replay in plan-meter units
     assert "plan: cache-5m + trim" in plan.render(rep)
 
     slow = Log("s2", cwd="/work/slow", ttl="1h")  # 30-minute pauses: 5-minute writes cost more
@@ -528,10 +529,12 @@ def test_what_the_plugin_measured_of_the_app_start_up_lets_the_plan_replay_the_d
 
 
 def test_a_starting_plan_for_a_machine_with_no_history(home):
-    written = plan.start((0.18, 0.16, 0.36), home)
+    written = plan.start((0.18, 0.16, 0.36), home, plan_estimate=(0.17, 0.14, 0.33))
     assert [p.workflow for p in written] == ["claude-code:*"] and written[0].rollout_pct == 90.0
     sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/any", home) == "policy")
     st = holdout_arm.status(sid, "/work/any", home)
     assert st["deliver"]["defer"] == {"keep": []} and "trim" in st["deliver"]  # every MCP tool behind ToolSearch
     assert st["estimate"]["saving"] == 0.18 and st["estimate"]["range"] == [0.16, 0.36]
+    assert st["estimate"]["plan_saving"] == 0.17 and st["estimate"]["plan_range"] == [0.14, 0.33]
+    assert st["plan_weights"] == [0.03, 4]  # the band counts this session's tokens with them
     assert plan.start(None, home) == []  # a plan already there is left as it is

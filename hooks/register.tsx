@@ -49,8 +49,10 @@ export const LEVERS_HINT = 'every lever and why: /carpool:status --levers'
 
 /** This session's cost without Carpool's plan and with it, in any unit (dollars, a share of a usage limit), and the
  * note that says why: the policy arm paid `amount` with the plan, the control arm without it. */
-export function compare(amount: number, p: Plan | null): { without: number; withPlan: number; note: string; isSaving: boolean } {
-  const e = p?.estimate ?? null
+export function compare(amount: number, p: Plan | null, isPlanMeter = false): { without: number; withPlan: number; note: string; isSaving: boolean } {
+  const e0 = p?.estimate ?? null
+  // On a claude.ai plan the saving in plan-meter units, the units its limits count, where the replay has it
+  const e = e0 && isPlanMeter && e0.plan_saving != null ? { ...e0, saving: e0.plan_saving, range: e0.plan_range ?? null } : e0
   const live = p !== null && p.plan.length > 0 && !p.kill_switch && p.enabled
   if (!live || e === null || e.saving === null) {
     const note = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
@@ -67,6 +69,15 @@ export function compare(amount: number, p: Plan | null): { without: number; with
     return { without: amount / (1 - e.saving), withPlan: amount, note: `saves ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
   }
   return { without: amount, withPlan: amount * (1 - e.saving), note: `would save ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
+}
+
+/** Where the saving comes from: measured on both arms, or replayed on your past chats, and in which units. */
+export function source(p: Plan | null, isPlanMeter: boolean): string {
+  const e = p?.estimate
+  if (!e || e.saving === null) return ''
+  const n = e.n ? ` on ${e.n} ${e.source === 'measured' ? 'sessions' : 'chats'}` : ''
+  const units = !isPlanMeter ? 'list price' : e.plan_saving != null ? 'plan-meter weights' : 'list price'
+  return `${e.source === 'measured' ? 'measured' : 'replayed'}${n}, ${units}`
 }
 
 export function statusText(usd: number | null, p: Plan | null, levers = false): string {
@@ -145,6 +156,11 @@ export const register: Register = on => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) breakCache = false // the main conversation's request went: the rewrite is done
+    if (e.usage) { // every turn, an agent's too: this session's tokens in plan-meter units
+      const [r, o] = (await read($, plan))?.plan_weights ?? [0.03, 4]
+      const w = planUnits(e.usage, r, o)
+      await update($, usage, old => (old ? { ...old, units: (old.units ?? 0) + w } : old))
+    }
     await Promise.allSettled([measure($), planState($), measureStartup($)])
     return next(e)
   })
@@ -167,11 +183,17 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    // On a subscription the rows are shares of its limits, a bound until a limit moves; otherwise dollars.
-    const rows: { key: string; label: string; amount: number | null; unit: string }[] = u.limits.length
-      ? u.limits.map(l => ({ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: sessionShare(l, u.base?.[l.kind], u.usd), unit: '%' }))
+    // On a claude.ai plan each row is this session's share of a limit, inferred once the limit moves a point; else
+    // dollars at list price.
+    const isPlanMeter = u.limits.length > 0
+    const rows = isPlanMeter
+      ? u.limits.flatMap(l => {
+        const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
+        return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit, inferred`, amount: x, unit: '%' }]
+      })
       : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
-    const head = compare(u.usd, p)
+    const head = compare(1, p, isPlanMeter)
+    const from = source(p, isPlanMeter)
     return (
       <Box flexDirection="column" gap="sm">
         <Box gap="md">
@@ -179,10 +201,12 @@ export const register: Register = on => {
           <Text bold color={WHITE}>{head.note.toUpperCase()}</Text>
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
+        {from ? <Text bold color={WHITE}>{from.toUpperCase()}</Text> : null}
+        {isPlanMeter && rows.length < u.limits.length
+          ? <Text bold color={WHITE}>{`THIS SESSION'S SHARE OF A LIMIT SHOWS ONCE THE LIMIT MOVES A POINT`}</Text> : null}
         {rows.map(r => {
-          // Before a limit moves a point, the session used under one point of it: the bars show that bound.
-          const c = compare(r.amount ?? 1, p)
-          const shown = (x: number) => (r.amount === null ? `<${x.toFixed(1)}%` : amount(x, r.unit))
+          const c = compare(r.amount, p, isPlanMeter)
+          const shown = (x: number) => amount(x, r.unit)
           return (
             <Box key={r.key} gap="md">
               <Text bold color={WHITE}>{`THIS SESSION'S ${r.label.toUpperCase()}`}</Text>
@@ -257,29 +281,36 @@ async function measure($: EngineInterface): Promise<void> {
   const u = await $.session.usage()
   const usd = u.cost?.usd ?? null
   await update($, usage, old => {
+    const units = old?.units ?? 0
     const base = { ...(old?.base ?? {}) }
     for (const l of u.rateLimits) { // a new window, or the first look at this one: count from here
       const b = base[l.kind]
-      if (usd !== null && (!b || b.resetsAt !== l.resetsAt || l.percentUsed < b.p0)) {
-        base[l.kind] = { p0: l.percentUsed, u0: usd, resetsAt: l.resetsAt }
+      if (!b || b.w0 === undefined || b.resetsAt !== l.resetsAt || l.percentUsed < b.p0) {
+        base[l.kind] = { p0: l.percentUsed, w0: units, resetsAt: l.resetsAt }
       }
     }
     return {
       limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
       contextPercent: u.context.percent ?? null,
       usd,
+      units,
       base,
     }
   })
 }
 
-/** This session's share of a usage limit: how far the limit moved per dollar since the session first saw it, times
- * the session's dollars. Null until it moved; other sessions running at the same time count in, so it is about. */
-export function sessionShare(l: Limit, b: Base | undefined, usd: number | null): number | null {
-  if (!b || usd === null) return null
+/** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */
+export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }, r: number, o: number): number {
+  return t.input_tokens + t.cache_creation_input_tokens + r * t.cache_read_input_tokens + o * t.output_tokens
+}
+
+/** This session's share of a usage limit: how far the limit moved per plan unit since the session first saw it, times
+ * the session's plan units. Null until it moved; other sessions running at the same time count in, so it is inferred. */
+export function sessionShare(l: Limit, b: Base | undefined, units: number | null): number | null {
+  if (!b || units === null || b.w0 === undefined) return null
   const dp = l.percentUsed - b.p0
-  const du = usd - b.u0
-  return dp > 0 && du > 0 ? (dp * usd) / du : null
+  const dw = units - b.w0
+  return dp > 0 && dw > 0 ? (dp * units) / dw : null
 }
 
 async function planState($: EngineInterface): Promise<void> {

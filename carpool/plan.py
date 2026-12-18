@@ -388,8 +388,10 @@ def _combined(on: list, convs, ctx) -> tuple:
         trim = max(trim, ctx.startup_tokens)  # the two remove overlapping parts: count the larger once
     pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
                  keepalive="keepalive" in names, trim=trim, group="group-output" in names)
-    pairs = [(simulate(c.conv, Policy("client default"))["units"], simulate(c.conv, pol)["units"]) for c in convs]
-    return sorted(names), sum(b for b, _ in pairs), sum(a for _, a in pairs), pairs
+    runs = [(simulate(c.conv, Policy("client default")), simulate(c.conv, pol)) for c in convs]
+    pairs = [(b["units"], a["units"]) for b, a in runs]
+    plan_pairs = [(b["plan_units"], a["plan_units"]) for b, a in runs]
+    return sorted(names), sum(b for b, _ in pairs), sum(a for _, a in pairs), pairs, plan_pairs
 
 
 def replay_range(pairs: list, level: float = 0.90, draws: int = 1000, seed: int = 0) -> Optional[list]:
@@ -420,9 +422,10 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
     rows = [_row(lv, convs, ctx, spend) for lv in session_levers()]
     on = [r for r in rows if r["state"] == "on"]
     trial = [r["lever"] for r in rows if r["state"] == "trial"]
-    names, before, after, pairs = _combined(on, convs, ctx) if on else ([], spend, spend, [])
+    names, before, after, pairs, plan_pairs = _combined(on, convs, ctx) if on else ([], spend, spend, [], [])
     if on and after >= before:
-        names, after, pairs = [], before, []
+        names, after, pairs, plan_pairs = [], before, [], []
+    plan_before = sum(b for b, _ in plan_pairs)
     shapes = Counter()
     for c in convs:
         for k, s in zip(c.calls, c.shapes):
@@ -433,6 +436,9 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
             "plan": {"on": names, "trial": trial, "fallback": "direct",
                      "replayed_saving": round(1 - after / before, 4) if before else 0.0,
                      "replayed_range": replay_range(pairs) if names else None,
+                     # the same replay in plan-meter units: what a claude.ai plan's usage limits count
+                     "plan_saving": round(1 - sum(a for _, a in plan_pairs) / plan_before, 4) if plan_before else None,
+                     "plan_range": replay_range(plan_pairs) if names else None,
                      "trial_saving_bound": round(sum(r.get("saving_usd", 0) for r in rows if r["state"] == "trial")
                                                  / (spend * USD_PER_UNIT), 4) if spend else 0.0}}
 
@@ -576,18 +582,21 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
 START = ("startup-audit", "trim")  # cost-only levers that need no history to apply
 
 
-def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
+def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_estimate=None) -> list:
     """A starting plan for a machine with no history, such as a fresh cloud container: trim and the start-up deferral
     for every project, each session placed by the same coin (`holdout` percent run plain). With no history the
     deferral keeps no MCP tool loaded; every one stays reachable through ToolSearch. `estimate` is (saving, low, high)
-    replayed elsewhere, shown by /carpool:status as the replay; nothing is written where a plan already is."""
+    replayed elsewhere, shown by /carpool:status as the replay, and `plan_estimate` the same replay in plan-meter units;
+    nothing is written where a plan already is."""
     if store(env).get(holdout_arm.workflow(holdout_arm.ALL)) is not None:
         return []
     saving, low, high = estimate if estimate else (None, None, None)
     rows = [{"lever": lv.name, "title": lv.title, "state": "on"} for lv in session_levers() if lv.name in START]
     d = {"conversations": 0, "rows": rows, "app_startup": None,
          "plan": {"on": list(START), "trial": [], "replayed_saving": saving or 0.0,
-                  "replayed_range": [low, high] if low is not None else None}}
+                  "replayed_range": [low, high] if low is not None else None,
+                  "plan_saving": plan_estimate[0] if plan_estimate else None,
+                  "plan_range": list(plan_estimate[1:]) if plan_estimate else None}}
     written = apply({"projects": {}, "all_projects": d}, env, holdout=holdout)
     if estimate is None:  # no number to show: /carpool:status says there is no estimate yet
         path = holdout_arm.replay_path(env)
@@ -621,6 +630,7 @@ def _replay_entry(version: str, d: dict) -> dict:
     levers = [{"lever": r["lever"], "title": r["title"], "saving": r.get("saving_of_total"),
                "range": r.get("saving_range"), "state": r["state"]} for r in d.get("rows", [])]
     return {"version": version, "saving": p["replayed_saving"], "range": p.get("replayed_range"),
+            "plan_saving": p.get("plan_saving"), "plan_range": p.get("plan_range"),
             "conversations": d.get("conversations"), "levers": levers, "app_startup": d.get("app_startup")}
 
 

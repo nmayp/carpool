@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool install` sets Carpool up for plain `claude` sessions. It adds the tool-output, syntax and hint hooks,
+  the MCP tools, the skill and the status line, and an end-of-session hook that keeps the 5-minute cache on for
+  the next sessions only while recent pauses favour it. `--trim` adds the shorter startup tool list, `--minimal`
+  keeps the previous MCP-and-skill install, and `carpool uninstall` takes back exactly what was added.
 - The Claude Code plugin now runs the tool-output and syntax hook of `carpool code` in every conversation and its
   subagents, keeps per-conversation counts, and shows them in `/carpool:savings` and `carpool_savings`. It stays
   out of sessions `carpool code` starts. Plugin manifest version 0.4.0.

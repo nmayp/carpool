@@ -32,12 +32,13 @@ carpool = "carpool.cli:main"
 carpool-mcp = "carpool.mcp_server:main"
 
 [tool.setuptools]
-packages = ["carpool", "carpool._skill"]
-package-dir = {"carpool._skill" = "skills/carpool"}
+packages = ["carpool", "carpool._skill", "carpool._hooks"]
+package-dir = {"carpool._skill" = "skills/carpool", "carpool._hooks" = "hooks"}
 
 [tool.setuptools.package-data]
 carpool = ["data/*.jsonl", "data/*.json"]
 "carpool._skill" = ["SKILL.md"]
+"carpool._hooks" = ["*.py"]
 
 [tool.pytest.ini_options]
 # bench/optimizer_lab/fixtures holds task workspaces; their test files run inside each workspace, not from the root

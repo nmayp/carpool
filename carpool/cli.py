@@ -110,8 +110,10 @@ def cmd_setup(a):
     from .setup import setup_agents
 
     try:
-        return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup, status_line=a.status_line,
-                            skill=not a.no_skill)
+        session = getattr(a, "session", False) and os.name != "nt"
+        return setup_agents(a.agent, remove=a.remove, backup=not a.no_backup,
+                            status_line=a.status_line or session, skill=not a.no_skill, session=session,
+                            trim=getattr(a, "trim", False))
     except (OSError, ValueError) as exc:
         sys.exit(f"carpool setup: {exc}")
 
@@ -1119,7 +1121,12 @@ def main(argv=None):
         s = sub.add_parser(name, help=f"{name} the optional Claude Code MCP entry and skill")
         s.add_argument("--status-line", action="store_true", help="also manage the optional status line")
         s.add_argument("--no-skill", action="store_true", help="use the plugin's skill instead")
-        s.set_defaults(fn=cmd_setup, agent=["claude"], remove=name == "uninstall", no_backup=False)
+        s.add_argument("--minimal", dest="session", action="store_false",
+                       help="only the MCP entry and skill: no hooks, cache setting or status line in Claude Code")
+        if name == "install":
+            s.add_argument("--trim", action="store_true",
+                           help="also the shorter startup tool list (removes Workflow, ScheduleWakeup, ReportFindings, ListAgents)")
+        s.set_defaults(fn=cmd_setup, agent=["claude"], remove=name == "uninstall", no_backup=False, session=True)
     for name in ("doctor", "status"):
         s = sub.add_parser(name, help="check the local Claude Code setup without calling Claude")
         s.add_argument("--json", action="store_true")
@@ -1220,6 +1227,9 @@ def main(argv=None):
     s.add_argument("--status-line", action="store_true", help="enable live tokens with --agent claude if no display is configured")
     s.add_argument("--no-skill", action="store_true",
                    help="skip the user-level carpool skill (the Claude Code plugin already has it)")
+    s.add_argument("--session", action="store_true",
+                   help="with --agent claude: Carpool's hooks and adaptive cache setting in Claude Code's settings")
+    s.add_argument("--trim", action="store_true", help="with --session: the shorter startup tool list")
     s.set_defaults(fn=cmd_setup)
 
     s = sub.add_parser("session", help="measure and compare recorded subscription coding sessions")

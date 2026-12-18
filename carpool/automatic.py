@@ -128,7 +128,7 @@ def plugin_note(transcript=None, env=None):
     else:
         meters = sorted(folder.glob("*.plugin.meter"), key=lambda p: p.stat().st_mtime)[-1:] if folder.is_dir() else []
     note = usage_note(meters[0]) if meters and meters[0].is_file() else ""
-    return f"Plugin hook\n{note}" if note else ""
+    return f"Carpool hook\n{note}" if note else ""
 
 
 def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):

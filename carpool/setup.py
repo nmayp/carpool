@@ -162,11 +162,26 @@ def configure_agent(name, agent, command, skill, remove, backup, with_skill=True
     change_file(skill_path, installed, None if remove else skill, backup)
 
 
-def setup_agents(selected, remove=False, backup=True, *, status_line=False, skill=True):
-    if status_line and selected != ["claude"]:
-        raise ValueError("--status-line requires --agent claude")
-    if status_line and os.name == "nt":
-        raise ValueError("configure the Claude Code status line manually on Windows")
+def session_settings(path, before, remove, trim, backup):
+    """Claude Code settings bytes with Carpool's hooks and cache setting added (or taken back), and the record."""
+    from . import claude_settings
+
+    record_file = claude_settings.record_path()
+    old = json.loads(record_file.read_text(encoding="utf-8")) if record_file.is_file() else None
+    base = claude_settings.remove(before, old) if old and old.get("settings") == str(path) else before
+    if remove:
+        return base, None, record_file
+    after, record = claude_settings.add(base, trim=trim, environ=os.environ)
+    return after, {**record, "settings": str(path)}, record_file
+
+
+def setup_agents(selected, remove=False, backup=True, *, status_line=False, skill=True, session=False, trim=False):
+    if (status_line or session or trim) and selected != ["claude"]:
+        raise ValueError("--status-line, session settings and --trim require --agent claude")
+    if (status_line or session or trim) and os.name == "nt":
+        raise ValueError("configure the Claude Code status line and hooks manually on Windows")
+    if trim and not session and not remove:
+        raise ValueError("--trim needs the session settings")
     known = agents(Path.home())
     names = selected or [
         name for name, agent in known.items()
@@ -192,18 +207,35 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
     failed = False
     for name in dict.fromkeys(names):
         try:
-            if status_line:
-                status_path = known[name].skill.parent / "settings.json"
+            status_path = known[name].skill.parent / "settings.json"
+            record = record_file = None
+            if status_line or session:
                 before = read_config(status_path)
-                after, status_owned = claude_status_settings(before, remove)
+                after, status_owned = claude_status_settings(before, remove) if status_line else (before, True)
+            if session:
+                after, record, record_file = session_settings(status_path, after, remove, trim, backup)
+                from . import claude_settings
+                if claude_settings.plugin_enabled(json.loads(after) if after else {}):
+                    skill = False  # the plugin brings the skill and its hooks
             configure_agent(name, known[name], str(executable.absolute()), skill_bytes, remove, backup, skill)
-            if status_line:
+            if status_line or session:
                 change_file(status_path, before, after, backup)
+            if session and record is not None:
+                record_file.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+                change_file(record_file, read_config(record_file), json.dumps(record, indent=1).encode(), False)
+            elif session and record_file is not None and record_file.is_file():
+                record_file.unlink()
         except (OSError, ValueError) as exc:
             print(f"{name}: {exc}", file=sys.stderr)
             failed = True
         else:
             print(f"{name}: {'removed carpool' if remove else 'configured carpool'}")
+            if session and record is not None:
+                added = ", ".join(record["hooks"]) or "none (the plugin has them)"
+                cache = "5-minute cache while recent sessions favour it" if record["cache_managed"] else \
+                    "cache left to your own setting"
+                print(f"claude: hooks {added}; {cache}" + ("; shorter startup tool list" if trim else "") +
+                      ". Restart Claude Code to use them.")
             if status_line and not remove:
                 if status_owned:
                     print("claude: start a new session to use the Carpool tools and see live tokens")

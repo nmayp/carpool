@@ -21,7 +21,7 @@ run of the real launcher exists yet.
 Reproduce (Linux, `claude` signed in or `ANTHROPIC_API_KEY` or `CARPOOL_ANTHROPIC_API_KEY` set, from this commit):
 
 ```
-python3 bench/claude_pilot.py run --dry-run           # free; prints design 4cc00646671b… on Claude Code 2.1.352
+python3 bench/claude_pilot.py run --dry-run           # free; prints the design of this checkout (4cc00646671b… was frozen at ba846a6)
 python3 bench/claude_pilot.py run --approve-usd 40    # paid: starts no session that could pass $40; a last call may overshoot
 ```
 

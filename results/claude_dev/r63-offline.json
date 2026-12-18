@@ -22,7 +22,7 @@
   "cache_read": 0.575, "cache_write_1h": 0.315, "output": 0.109, "uncached_input": 0.0,
   "if_writes_were_5m_and_no_extra_misses": 0.118
  },
- "end_to_end_mock": "results/claude_dev/mock-run-*.json: 2 projects x 2 modes x 2 arms against the scripted API; every invocation logged, hidden checks graded in the sandbox, aggregates scored. Costs and passes there are meaningless by construction.",
+ "end_to_end_mock": "free to rerun with python3 bench/claude_pilot.py run --mock --projects 2: 2 projects x 2 modes x 2 arms against the scripted API; every invocation logged, hidden checks graded in the sandbox, aggregates scored. Costs and passes there are meaningless by construction.",
  "projection_not_measurement": {
   "subscription_interactive": "5m writes: roughly 8-12% of list cost when pauses stay under 5 minutes, less or negative with longer pauses (the launcher learns per project). Trim (opt-in) would add roughly 10-13% in the TUI by removing about 41 KB of tool schema.",
   "api_key_interactive": "near 0% from the default settings (5m is already the client default; the hook rarely applies)",

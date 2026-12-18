@@ -34,10 +34,11 @@ Run `carpool savings --latest` in an existing Claude Code project or `carpool co
 
 ## results and limits
 
+- [Claude Code results](CLAUDE-CODE-RESULTS.md) cover the queue defaults, helper comparisons and the limits of session estimates.
 - [Batching and compiled-code results](RESULTS.md), with the baselines and regressions.
 - [Developer workflow results](guides/DEV-TRAFFIC.md#run-repairs-and-local-verification), including small repairs checked by tests. [Already-cached sessions](guides/DEV-TRAFFIC.md#check-clients-that-already-cache) have their own results.
 - [Benchmark suite and datasets](reference/BENCHMARKS.md), [dataset credits](reference/DATASETS.md), and the [results board](BOARD.md).
-- [How the savings estimate works](reference/SAVINGS-MODEL.md), the [original write-up](reference/PAPER.md), and [related work](reference/RELATED-WORK.md).
+- [How the savings estimate works](reference/SAVINGS-MODEL.md) and [related work](reference/RELATED-WORK.md).
 
 Savings depend on the workload. Read the quality checks and the comparison baseline before applying a result to your app.
 

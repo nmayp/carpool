@@ -1,21 +1,23 @@
-"""The public-facing figure, card, README first screen, guide and form must say what the results file says.
+"""Check the walkthrough, benchmark guide and optional figures against their sources.
 
-`docs/assets/helper-v2-cost.svg` and `docs/assets/social-preview.svg` are committed files. These tests read their
-text and rectangles back and compare them with numbers recomputed from
-`bench/optimizer_lab/results/public-own-arm.json`. They never import `make_figures` (CI has no Latin Modern fonts), so
-a hand-edited SVG, a stale regeneration or a results file that changed all fail here. Each check also has a failure
-control: a planted fault the check must reject.
-
-Every public claim is made against the same reference as the results file: Claude Code doing the issues itself. A
-saving against one subagent per issue may only appear next to the comparison with that reference.
+The chart and social preview are generated on demand. Check the numbers and
+geometry independently of their generators, including deliberately bad inputs.
 """
+import hashlib
 import json
 import re
+import struct
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 from pathlib import Path
 
+from PIL import Image, ImageSequence
+
+from carpool.cli import main
+from docs.assets import make_figures, make_social_preview
+
 ROOT = Path(__file__).resolve().parent.parent
-SVG = ROOT / "docs/assets/helper-v2-cost.svg"
+REPORT = ROOT / "docs/CLAUDE-CODE-RESULTS.md"
 RESULTS = ROOT / "bench/optimizer_lab/results/public-own-arm.json"
 NS = {"s": "http://www.w3.org/2000/svg"}
 
@@ -87,7 +89,7 @@ def figure_problems(svg_text, results):
 
 
 def load():
-    return SVG.read_text(encoding="utf-8"), json.loads(RESULTS.read_text(encoding="utf-8"))
+    return make_figures.fig_helper(), json.loads(RESULTS.read_text(encoding="utf-8"))
 
 
 def test_figure_matches_results_file():
@@ -96,7 +98,7 @@ def test_figure_matches_results_file():
 
 
 def test_figure_numbers_are_the_documented_ones():
-    # Guards the guard: the recomputed values are the ones the README, diary and changelog quote.
+    # The recomputed values must match the benchmark guide, diary and changelog.
     exp = expected(load()[1])
     assert [f"${c:.4f}" for _, c, _ in exp["bars"]] == ["$0.0435", "$0.0654", "$0.1267", "$0.1443"]
     assert [f"{m:.1f}" for _, _, m in exp["bars"]] == ["1.0", "1.5", "2.9", "3.3"]
@@ -162,15 +164,23 @@ def flat(text):
     return " ".join(text.split())
 
 
-def readme_problems(readme, own_arm, plugin):
-    """The first screen (before '## start here') and the results section against the results files they quote."""
+def readme_problems(readme, report, own_arm, plugin):
+    """Check the short README and its linked benchmark details together."""
     exp, problems = expected(own_arm), []
-    opening = flat(readme.split("## start here")[0])
-    for phrase in ("carpool savings --demo", "carpool savings --latest", "carpool code", "one fresh chat per task",
-                   "already get that reuse", "synthetic", "local randomized experiment"):
+    opening = flat(readme.split("## Video walkthrough")[0])
+    for phrase in ("one fresh chat per task", "already get that reuse"):
         if phrase not in opening:
             problems.append(f"first screen missing {phrase!r}")
-    top = flat(readme.split("### public benchmark checks")[1].split("### live Claude Code subagent tests")[0])
+    for phrase in ("carpool savings --latest", "synthetic", "local randomized experiment",
+                   f"**{pct(exp['vs_off'])} less per resolved issue** than a separate helper",
+                   f"**{pct(exp['more_than_own'])} more** than letting Claude Code handle the fixes directly",
+                   "docs/CLAUDE-CODE-RESULTS.md#public-benchmark-checks", "public-own-arm.json",
+                   f"Each setup resolved {exp['resolved']} of {exp['attempts']} attempts"):
+        if phrase not in flat(readme):
+            problems.append(f"README missing {phrase!r}")
+    if not exp["same_resolved"]:
+        problems.append("the three comparisons no longer resolve the same number of issues")
+    results = flat(report.split("## Public benchmark checks")[1].split("## Live Claude Code subagent tests")[0])
     own, v2, v1, off = exp["bars"]
     claims = [
         f"One subagent per fix cost {off[2]:.1f}× as much as Claude Code doing the fixes itself.",
@@ -179,22 +189,23 @@ def readme_problems(readme, own_arm, plugin):
         f"and still {pct(exp['more_than_own'])} more than not delegating",
         f"{exp['resolved']} of {exp['attempts']}",
         "Doing the issues in the main conversation was the cheapest option",
-        "docs/assets/helper-v2-cost.svg",
+        f"{v1[2]:.1f}× the cost of Claude Code on its own",
         "Claude Code 2.1.341",
     ] + [f"${c:.4f}" for _, c, _ in exp["bars"]]
     for claim in claims:
-        if claim not in top:
+        if claim not in results:
             problems.append(f"benchmark section does not contain {claim!r}")
     # A saving is only ever quoted next to the comparison with Claude Code doing the issues itself.
-    if pct(exp["vs_off"]) in top and "not delegating" not in top:
+    if pct(exp["vs_off"]) in results and "not delegating" not in results:
         problems.append("benchmark section quotes the saving against one subagent per issue without the reference arm")
-    # The offline CLI works without the plugin.
-    body = readme.split("## start here")[1].split("## results")[0]
-    positions = [body.find(c) for c in ["uv tool install .", "carpool savings --demo"] + INSTALL]
+    commands = [
+        "uv tool install git+https://github.com/nmayp/carpool.git",
+        "carpool savings --latest",
+        "carpool savings --demo",
+    ]
+    positions = [readme.find(c) for c in commands]
     if -1 in positions or positions != sorted(positions):
-        problems.append("install commands must lead with the standalone CLI demo, then the optional plugin")
-    # The results section: the three-arm table, both comparisons, and the plugin-alone caveat.
-    results = flat(readme.split("### public benchmark checks")[1].split("### live Claude Code subagent tests")[0])
+        problems.append("install commands should precede the latest report and demo")
     rows = [f"| Issues resolved | {exp['resolved']}/{exp['attempts']} | {exp['resolved']}/{exp['attempts']} | "
             f"{exp['resolved']}/{exp['attempts']} |",
             f"| Cost per resolved issue, at list price | ${own[1]:.4f} | ${off[1]:.4f} | ${v2[1]:.4f} |",
@@ -211,7 +222,8 @@ def readme_problems(readme, own_arm, plugin):
 
 
 def readme_inputs():
-    return (README.read_text(encoding="utf-8"), json.loads(RESULTS.read_text(encoding="utf-8")),
+    return (README.read_text(encoding="utf-8"), REPORT.read_text(encoding="utf-8"),
+            json.loads(RESULTS.read_text(encoding="utf-8")),
             json.loads(PLUGIN_RESULTS.read_text(encoding="utf-8")))
 
 
@@ -219,58 +231,86 @@ def test_readme_matches_results_files():
     assert readme_problems(*readme_inputs()) == []
 
 
-def test_readme_helper_counts_are_the_ones_the_sessions_show():
+def test_report_helper_counts_are_the_ones_the_sessions_show():
     # The table says 0, 6 and 1 helpers per session; read them from the sessions themselves.
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
     per_arm = {}
     for r in results["full_run"]["sessions"]:
         per_arm.setdefault(r["arm"], set()).add(r["helpers"])
     assert (per_arm["own"], per_arm["off"], per_arm["on2"]) == ({0}, {6}, {1})
-    assert "| Helpers launched per session | 0 | 6 | 1 |" in flat(README.read_text(encoding="utf-8"))
+    assert "| Helpers launched per session | 0 | 6 | 1 |" in flat(REPORT.read_text(encoding="utf-8"))
 
 
 def test_readme_install_commands_match_the_connections_guide():
     guide = (ROOT / "docs/guides/connections.md").read_text(encoding="utf-8")
-    for command in INSTALL:
-        assert command in guide
+    readme = README.read_text(encoding="utf-8")
+    assert "docs/guides/connections.md#claude-code-plugin" in readme
+    assert "uv tool install git+https://github.com/nmayp/carpool.git" in guide
+    assert "\n".join(INSTALL) in guide
 
 
 def test_readme_links_to_files_that_exist():
+    for path in (README, REPORT):
+        for target in re.findall(r"\]\(([^)#\s]+)", path.read_text(encoding="utf-8")):
+            if not target.startswith("https://"):
+                assert (path.parent / target).exists(), target
+
+
+def test_readme_savings_example_matches_cli(capsys):
+    assert main(["savings", "--demo"]) == 0
+    output = capsys.readouterr().out
     readme = README.read_text(encoding="utf-8")
-    top = readme.split("## results")[0]
-    for target in re.findall(r'\]\((docs/[^)#\s]+)', top) + re.findall(r'src="(docs/[^"]+)"', top):
-        assert (ROOT / target).exists(), target
-    for target in re.findall(r'\]\((bench/[^)#\s]+)', readme):
-        assert (ROOT / target).exists(), target
+    excerpt = "\n".join(output.splitlines()[:6])
+    assert f"```text\n{excerpt}\n```" in readme
 
 
-def test_failure_control_readme_headline_changed():
-    readme, own_arm, plugin = readme_inputs()
+def test_readme_walkthrough():
+    readme = README.read_text(encoding="utf-8")
+    assert readme.index("## Video walkthrough") < readme.index("docs/assets/carpool.gif") < readme.index("## Check your savings")
+    assert "## Run a checked queue" not in readme
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/carpool.gif"]
+    assets = ROOT / "docs/assets"
+    assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"
+    assert "/docs/assets/carpool.mp4)" in readme
+    with Image.open(assets / "carpool.gif") as im:
+        assert im.is_animated and im.info["loop"] == 0
+        assert im.width * 9 == im.height * 16
+        assert sum(frame.info["duration"] for frame in ImageSequence.Iterator(im)) == 24_000
+
+
+def test_failure_control_readme_resolution_count_changed():
+    readme, report, own_arm, plugin = readme_inputs()
+    wrong = readme.replace("44 of 48", "48 of 48")
+    assert any("44 of 48" in p for p in readme_problems(wrong, report, own_arm, plugin))
+
+
+def test_failure_control_report_headline_changed():
+    readme, report, own_arm, plugin = readme_inputs()
     old = "cost 3.3× as much as Claude Code doing the fixes itself"
-    wrong = readme.replace(old, old.replace("3.3", "2.3"), 1)
-    assert wrong != readme
-    assert any("3.3×" in p for p in readme_problems(wrong, own_arm, plugin))
+    wrong = report.replace(old, old.replace("3.3", "2.3"), 1)
+    assert wrong != report
+    assert any("3.3×" in p for p in readme_problems(readme, wrong, own_arm, plugin))
 
 
-def test_failure_control_readme_reference_comparison_dropped():
-    readme, own_arm, plugin = readme_inputs()
-    wrong = readme.replace("and still 50.2% more than not delegating", "and so saves money", 1)
-    assert wrong != readme
-    assert any("more than not delegating" in p for p in readme_problems(wrong, own_arm, plugin))
+def test_failure_control_report_reference_comparison_dropped():
+    readme, report, own_arm, plugin = readme_inputs()
+    wrong = report.replace("and still 50.2% more than not delegating", "and so saves money", 1)
+    assert wrong != report
+    assert any("more than not delegating" in p for p in readme_problems(readme, wrong, own_arm, plugin))
 
 
-def test_failure_control_readme_plugin_alone_caveat_dropped():
-    readme, own_arm, plugin = readme_inputs()
-    wrong = readme.replace("Cost was 0.3% lower with the plugin", "The plugin saved money", 1)
-    assert wrong != readme
-    assert any("lower with the plugin" in p for p in readme_problems(wrong, own_arm, plugin))
+def test_failure_control_report_plugin_alone_caveat_dropped():
+    readme, report, own_arm, plugin = readme_inputs()
+    wrong = report.replace("Cost was 0.3% lower with the plugin", "The plugin saved money", 1)
+    assert wrong != report
+    assert any("lower with the plugin" in p for p in readme_problems(readme, wrong, own_arm, plugin))
 
 
 def test_failure_control_readme_install_order_changed():
-    readme, own_arm, plugin = readme_inputs()
-    wrong = readme.replace("claude plugin install carpool@carpool\n", "", 1)
+    readme, report, own_arm, plugin = readme_inputs()
+    wrong = readme.replace("carpool savings --demo", "", 1)
     assert wrong != readme
-    assert any("install commands" in p for p in readme_problems(wrong, own_arm, plugin))
+    assert any("install commands" in p for p in readme_problems(wrong, report, own_arm, plugin))
 
 
 # ---- reproduction guide and replication form -----------------------------------------------------------------------
@@ -342,10 +382,10 @@ def test_guide_names_the_batches_and_arms_the_driver_accepts():
         assert key in guide
 
 
-def test_readme_cost_of_reproduction_matches_the_guide():
+def test_report_cost_of_reproduction_matches_the_guide():
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
     total = sum(run_cost(results, arm) for arm in ("own", "off", "on2"))
-    assert f"Reproduce it for about ${round(total)}" in README.read_text(encoding="utf-8")
+    assert f"Reproduce it for about ${round(total)}" in REPORT.read_text(encoding="utf-8")
 
 
 def test_replication_form_is_valid_and_points_at_the_guide():
@@ -389,13 +429,6 @@ def test_failure_control_guide_cost_total_changed():
 
 
 # ---- social preview card -------------------------------------------------------------------------------------------
-
-import hashlib
-import struct
-
-CARD_SVG = ROOT / "docs/assets/social-preview.svg"
-CARD_PNG = ROOT / "docs/assets/social-preview.png"
-
 
 def png_facts(data):
     """(width, height, text chunks) of a PNG, with the standard library alone."""
@@ -445,8 +478,10 @@ def card_problems(svg_bytes, png_bytes, results):
     return problems
 
 
+@lru_cache(maxsize=1)
 def card_inputs():
-    return CARD_SVG.read_bytes(), CARD_PNG.read_bytes(), json.loads(RESULTS.read_text(encoding="utf-8"))
+    source = make_social_preview.card().encode("utf-8")
+    return source, make_social_preview.rasterize(source), json.loads(RESULTS.read_text(encoding="utf-8"))
 
 
 def test_social_preview_matches_results_and_its_source():

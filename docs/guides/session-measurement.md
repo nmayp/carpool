@@ -178,11 +178,10 @@ depend on how often you take long breaks; no long chat was run live.
 ### a check after every task
 
 `--check CMD` runs CMD in the project folder before the first task and after each task. If it fails before any task,
-nothing is sent: the check has to pass now and keep passing, like a test suite. If it fails after a task, Claude gets
-one message in the same conversation with the check's exit code and the last 40 lines of its output, and is asked to
-fix the cause without weakening or skipping the check. If the check still fails, the task counts as failed and the
-run stops, so later tasks do not build on broken code. The run record keeps counts only, not the command or its
-output; `carpool savings` counts the fix under its task.
+Carpool sends no tasks. If a check fails after a task, Claude receives the command, exit code and the last
+40 lines of output (up to 4,000 characters) in the same conversation. Carpool asks Claude to fix the cause
+without weakening or skipping the check. If the check still fails, the task counts as failed and the queue
+stops. Carpool keeps counts in the run record and includes the repair in the original task’s usage.
 
 ```bash
 carpool code --check "pytest -q" --file tasks.txt -- --allowedTools Bash
@@ -190,6 +189,21 @@ carpool code --check "pytest -q" --file tasks.txt -- --allowedTools Bash
 
 A check is not useful for tasks that are meant to leave tests failing until a later task, and it adds the time of
 one check run per task.
+
+### Queue settings
+
+| Profile | Startup tools | Cache requested | Effort |
+| --- | --- | --- | --- |
+| `--profile safe` | Keep all | 5 minutes | Yours |
+| `--profile balanced` | Trim four tools and shorten skill listings | 5 minutes | Yours |
+| `--profile aggressive` | Same trim | 5 minutes | Low first, requires `--check` |
+
+Without a profile, the queue keeps the full tool list when a prompt mentions workflows, timers or other
+capabilities that trimming would remove. Use `--no-trim --long-cache` to leave both choices to the client.
+Use `--raw-output` when you need the original formatting. Review the diff even when all checks pass.
+
+`--verify-usd USD` replaces normal work with a paid 32-session pilot using synthetic file tasks.
+Its list-price target can be exceeded by a final model call. The pilot cannot establish savings across projects.
 
 ### cheaper first tries
 

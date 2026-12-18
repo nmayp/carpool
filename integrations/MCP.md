@@ -12,7 +12,7 @@ pip install carpool-agents
 | `carpool_verify` | checks the grouped reply and lists which tasks to redo individually, and why | 0 |
 | `carpool_run` | full pipeline through `CARPOOL_BACKEND` (`claude-code`, `codex`, `openai:<model>`, `gemini:<model>`, `ollama:<model>`) | 1 + retries |
 | `carpool_lookup` | exact get/count over `.jsonl` / `.json` / `.csv`, with a contract check (unique keys, required fields) | 0 |
-| `carpool_savings` | what a Claude Code conversation saved against one fresh conversation per task, as a 90% range in API dollars and plan usage, from its log; no arguments: the last `carpool code` run, `log`: one transcript, `folder`: its newest conversation. Returns token-derived numbers and notes, no text from the log ([what was tested](../results/savings/README.md)) | 0 |
+| `carpool_savings` | what a Claude Code conversation saved against one fresh conversation per task, as a 90% range in API dollars and plan usage, from its log; no arguments: the last `carpool code` run, `log`: one transcript, `folder`: its newest conversation. With the Claude Code plugin installed, it adds the plugin hook's counts for that conversation. Returns token-derived numbers and notes, no text from the log ([what was tested](../results/savings/README.md)) | 0 |
 
 ## Claude Code
 

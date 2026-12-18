@@ -118,7 +118,7 @@ def cmd_setup(a):
 
 def cmd_savings(a):
     import time
-    from . import code, insights, savings
+    from . import automatic, code, insights, savings
 
     try:
         if sum((a.log is not None, a.latest, a.demo, a.month)) > 1:
@@ -132,8 +132,10 @@ def cmd_savings(a):
             result["demo"] = True
             title, text = "Synthetic example", savings.render(result)
         elif a.log is not None or a.latest:
-            result = code.log_report(code.latest_transcript(Path.cwd()) if a.latest else a.log)
-            text = savings.render(result)
+            log = code.latest_transcript(Path.cwd()) if a.latest else a.log
+            result = code.log_report(log)
+            hooks = automatic.plugin_note(log)
+            text = savings.render(result) + ("\n" + hooks if hooks else "")
         else:
             result = code.chat_estimates(code.last_run())
             text = code.render_chats(result)

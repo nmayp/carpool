@@ -117,8 +117,9 @@ def _syntax(event):
 def _count(path, kind, before, after):
     import os
 
+    create = os.O_CREAT if str(path).endswith(".plugin.meter") else 0
     try:
-        fd = os.open(path, os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0))
+        fd = os.open(path, os.O_APPEND | os.O_WRONLY | create | getattr(os, "O_NOFOLLOW", 0), 0o600)
         try:
             os.write(fd, f"{kind} {before} {after}\n".encode("ascii"))
         finally:
@@ -147,11 +148,38 @@ def process(event, meter):
     return answer
 
 
+def plugin_meter(event, environ):
+    """Counter file for a session the plugin's hook serves, or False when the hook must stay out: sessions started
+    by `carpool code` run this hook through their own settings (or chose not to)."""
+    import os
+
+    if environ.get("CARPOOL_SESSION") or environ.get("CARPOOL_CODE"):
+        return False
+    sid = event.get("session_id") if isinstance(event, dict) else None
+    if not isinstance(sid, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", sid):
+        return None
+    home = environ.get("CARPOOL_HOME") or os.path.join(os.path.expanduser("~"), ".carpool")
+    folder = os.path.join(home, "plugin")
+    try:
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+    except OSError:
+        return None
+    return os.path.join(folder, sid + ".plugin.meter")
+
+
 def main():
+    import os
+
     try:
         data = sys.stdin.buffer.read(MAX_EVENT + 1)
         if len(data) <= MAX_EVENT:
-            answer = process(json.loads(data), sys.argv[1] if len(sys.argv) == 2 else None)
+            event = json.loads(data)
+            meter = sys.argv[1] if len(sys.argv) == 2 else None
+            if meter == "--plugin":
+                meter = plugin_meter(event, os.environ)
+                if meter is False:
+                    return
+            answer = process(event, meter)
             if answer is not None:
                 print(json.dumps(answer, allow_nan=False, separators=(",", ":")))
     except (ValueError, RecursionError, OSError, TypeError, AttributeError, RuntimeError):

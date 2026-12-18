@@ -120,6 +120,17 @@ def usage_note(path):
     return "\n".join(lines)
 
 
+def plugin_note(transcript=None, env=None):
+    """Counters the plugin's tool-output hook kept for one conversation (by its log), or for the newest one."""
+    folder = code.state_path(env).parent / "plugin"
+    if transcript is not None:
+        meters = [folder / f"{Path(transcript).stem}.plugin.meter"]
+    else:
+        meters = sorted(folder.glob("*.plugin.meter"), key=lambda p: p.stat().st_mtime)[-1:] if folder.is_dir() else []
+    note = usage_note(meters[0]) if meters and meters[0].is_file() else ""
+    return f"Plugin hook\n{note}" if note else ""
+
+
 def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     """The exact arguments and environment of an interactive session. Benchmarks reuse this, so they measure
     the settings users get rather than a copy. Returns (args, env, session ID or None)."""
@@ -129,6 +140,7 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None):
     sid = None if flags & existing else str(uuid.uuid4())
     short = short_cache() if env is None else not any(k in env for k in CACHE_KEYS) and sum(_history()) >= 0
     env = dict(os.environ if env is None else env)
+    env["CARPOOL_SESSION"] = "1"  # the plugin's tool-output hook stays out: this session has its own settings
     if use_short and short:
         env[code.CACHE_5M] = "1"
     args = code.trim_args(extra, trim=trim, compact=compact, meter=meter)

@@ -1,5 +1,5 @@
 {
-  "description": "carpool: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched",
+  "description": "carpool: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched; group repetitive test and search output and check the syntax of edited Python and JSON files, in the main session and its subagents",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -20,6 +20,18 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/fanout_hint.py",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Grep|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}\"/carpool/tool_output.py --plugin",
+            "timeout": 3
           }
         ]
       }

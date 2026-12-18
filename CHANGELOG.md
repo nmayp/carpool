@@ -4,6 +4,10 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The Claude Code plugin now runs the tool-output and syntax hook of `carpool code` in every conversation and its
+  subagents, keeps per-conversation counts, and shows them in `/carpool:savings` and `carpool_savings`. It stays
+  out of sessions `carpool code` starts. Plugin manifest version 0.4.0.
+- The paired benchmark's client can use `CARPOOL_ANTHROPIC_API_KEY`.
 - Add a paired Claude Code benchmark behind `bench/claude_pilot.py run`: pinned public projects, hidden
   mutation-based checks, sandboxed grading, isolated clients, a frozen design, `--dry-run`, a free `--mock` run and
   explicit `--approve-usd` spending. Interactive launch settings are now built by `carpool.automatic.launch`.

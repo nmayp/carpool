@@ -73,7 +73,7 @@ test("on a subscription the band shows this session's share of each limit in pla
     const ui = await $.ui.mount({ ...BAND, surface })
     expect((await ui.find({ type: 'Text', text: /^SAVES/ }))?.text).toBe('SAVES 25% (LIKELY 10% TO 40%)')
     expect((await ui.find({ type: 'Text', text: /^TESTED/ }))?.text).toBe('TESTED ON YOUR LAST 5 CHATS, COUNTED THE WAY YOUR PLAN COUNTS')
-    expect((await ui.find({ type: 'Text', text: /5-HOUR/ }))?.text).toBe('THIS CHAT, 5-HOUR LIMIT')
+    expect((await ui.find({ type: 'Text', text: /^THIS CHAT, 5-HOUR/ }))?.text).toBe('THIS CHAT, 5-HOUR LIMIT')
     // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
     const texts = (await ui.findAll({ type: 'Text', text: /^(WITH|SAVED)/ })).map(x => x.text)
     expect(texts).toEqual(['WITHOUT CARPOOL ▰▰▰▰▰▰▰▰▰▰▰▰ ≈4.0%', 'WITH CARPOOL ▰▰▰▰▰▰▰▰▰▱▱▱ ≈3.0%', 'SAVED ≈1.0% (LIKELY 0.33% TO 2.0%)',
@@ -91,6 +91,8 @@ test('on a subscription before a limit moves the band shows no number for it, an
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect(await ui.findAll({ type: 'Text', text: /^WITH(OUT)? / })).toEqual([])
   expect(await ui.find({ type: 'Text', text: /AFTER YOUR NEXT MESSAGE/ })).toBeDefined()
+  // the account's own reading, every chat in it: what claude.ai's usage page shows
+  expect((await ui.find({ type: 'Text', text: /USED$/ }))?.text).toBe('▰▰' + '▱'.repeat(10) + ' 20.0% USED')
   expect((await ui.find({ type: 'Text', text: /^TESTED/ }))?.text).toBe('TESTED ON YOUR LAST 5 CHATS, AT LIST PRICE')
   await ui.unmount()
 })
@@ -186,7 +188,7 @@ test('the policy arm gets trim and the start-up deferral from its first request,
 test('a session that began before waits for its cache to expire, then sends the levers with that rewrite', async ($, on) => {
   const writes: { path: string; text: string }[] = []
   const cache = { isWarm: true }
-  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES }, cached(cache), 3)
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, missing: ['trim'] }, cached(cache), 3)
   levers(on, writes)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const submit = () => $.prompt.submit({ text: 'go', origin: { kind: 'composer' } } as any)

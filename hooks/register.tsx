@@ -111,6 +111,8 @@ export const register: Register = on => {
       if ((await $.session.turns()) === 0) {
         await record($, p.files.delivered, names, true)
         await update($, isApplied, () => true)
+      } else if (!names.some(n => p.missing?.includes(n))) {
+        await update($, isApplied, () => true) // a reload: the session has had the levers from its start
       } else pending = true // began before the plugin loaded: wait for the cache to expire
     }
     await sizeChunk($).catch(() => undefined)
@@ -221,8 +223,10 @@ export const register: Register = on => {
       rows.push({ key: 'chat', label: 'this chat', without: 100, withPlan: 100 * (1 - k.share), text: x => `${x.toFixed(1)}%`,
         saved: [100 * k.range[0], 100 * k.range[1]] })
     }
+    const totals: { key: string; label: string; percent: number; isKnown: boolean }[] = []
     for (const l of isPlanMeter ? u.limits : []) {
       const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
+      totals.push({ key: l.kind, label: `your ${LABEL[l.kind] ?? l.kind} limit, all your chats`, percent: l.percentUsed, isKnown: x !== null })
       if (x === null) continue
       const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
       rows.push({ key: l.kind, label: `this chat, ${LABEL[l.kind] ?? l.kind} limit`, ...c, text: y => amount(y, '%'),
@@ -242,8 +246,13 @@ export const register: Register = on => {
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
         {from ? <Text bold color={WHITE}>{from.toUpperCase()}</Text> : null}
-        {isPlanMeter && rows.filter(r => r.key !== 'chat').length < u.limits.length
-          ? <Text bold color={WHITE}>{`YOUR LIMITS' NUMBERS SHOW AFTER YOUR NEXT MESSAGE`}</Text> : null}
+        {totals.map(t => ( // what the account's limit reads, as claude.ai's usage page shows it: every chat counts
+          <Box key={`total-${t.key}`} gap="md">
+            <Text bold color={WHITE}>{t.label.toUpperCase()}</Text>
+            <Text bold color={WHITE}>{`${bar(t.percent, BAR)} ${t.percent.toFixed(1)}% USED`}</Text>
+            {t.isKnown ? null : <Text bold color={WHITE}>{"THIS CHAT'S PART SHOWS AFTER YOUR NEXT MESSAGE"}</Text>}
+          </Box>
+        ))}
         {rows.map(r => (
           <Box key={r.key} gap="md">
             <Text bold color={WHITE}>{r.label.toUpperCase()}</Text>

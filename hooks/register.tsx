@@ -10,7 +10,7 @@ const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
 const isHidden = atom({ plugin: 'carpool', key: 'isHidden' } as const, false)
 
-const LABEL: Record<string, string> = { five_hour: '5h', seven_day: 'week', spend_limit: 'spend' }
+const LABEL: Record<string, string> = { five_hour: '5-hour', seven_day: 'weekly', spend_limit: 'spend' }
 
 export function bar(percent: number, width = 10): string {
   const full = Math.max(0, Math.min(width, Math.round((percent / 100) * width)))
@@ -75,9 +75,10 @@ export function compare(amount: number, p: Plan | null, isPlanMeter = false): { 
 export function source(p: Plan | null, isPlanMeter: boolean): string {
   const e = p?.estimate
   if (!e || e.saving === null) return ''
-  const n = e.n ? ` on ${e.n} ${e.source === 'measured' ? 'sessions' : 'chats'}` : ''
-  const units = !isPlanMeter ? 'list price' : e.plan_saving != null ? 'plan-meter weights' : 'list price'
-  return `${e.source === 'measured' ? 'measured' : 'replayed'}${n}, ${units}`
+  const n = e.n ? ` ${e.n}` : ''
+  const units = isPlanMeter && e.plan_saving != null ? 'counted the way your plan counts' : 'at list price'
+  return e.source === 'measured' ? `measured on your last${n} chats with and without Carpool, ${units}`
+    : `tested on your last${n} chats, ${units}`
 }
 
 export function statusText(usd: number | null, p: Plan | null, levers = false): string {
@@ -183,13 +184,13 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    // On a claude.ai plan each row is this session's share of a limit, inferred once the limit moves a point; else
+    // On a claude.ai plan each row is this session's share of a limit, inferred once the limit moves (0.1 point); else
     // dollars at list price.
     const isPlanMeter = u.limits.length > 0
     const rows = isPlanMeter
       ? u.limits.flatMap(l => {
         const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
-        return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit, inferred`, amount: x, unit: '%' }]
+        return x === null ? [] : [{ key: l.kind, label: `${LABEL[l.kind] ?? l.kind} limit`, amount: x, unit: '%' }]
       })
       : [{ key: 'usd', label: 'cost', amount: u.usd, unit: '$' }]
     const head = compare(1, p, isPlanMeter)
@@ -203,17 +204,18 @@ export const register: Register = on => {
         </Box>
         {from ? <Text bold color={WHITE}>{from.toUpperCase()}</Text> : null}
         {isPlanMeter && rows.length < u.limits.length
-          ? <Text bold color={WHITE}>{`THIS SESSION'S SHARE OF A LIMIT SHOWS ONCE THE LIMIT MOVES A POINT`}</Text> : null}
+          ? <Text bold color={WHITE}>{`YOUR LIMITS' NUMBERS SHOW AFTER YOUR NEXT MESSAGE`}</Text> : null}
         {rows.map(r => {
           const c = compare(r.amount, p, isPlanMeter)
           const shown = (x: number) => amount(x, r.unit)
           return (
             <Box key={r.key} gap="md">
-              <Text bold color={WHITE}>{`THIS SESSION'S ${r.label.toUpperCase()}`}</Text>
+              <Text bold color={WHITE}>{`THIS CHAT, ${r.label.toUpperCase()}`}</Text>
               <Text bold color="error" strikethrough={c.without > c.withPlan}>
-                {`WITHOUT ${bar(100, BAR)} ${shown(c.without)}`}
+                {`WITHOUT CARPOOL ${bar(100, BAR)} ${shown(c.without)}`}
               </Text>
-              <Text bold color="success">{`WITH ${bar((100 * c.withPlan) / c.without, BAR)} ${shown(c.withPlan)}`}</Text>
+              <Text bold color="success">{`WITH CARPOOL ${bar((100 * c.withPlan) / c.without, BAR)} ${shown(c.withPlan)}`}</Text>
+              {c.without > c.withPlan ? <Text bold color="success">{`${p?.arm === 'policy' ? 'SAVED' : 'WOULD SAVE'} ${shown(c.without - c.withPlan)}`}</Text> : null}
             </Box>
           )
         })}

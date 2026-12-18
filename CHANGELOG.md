@@ -4,6 +4,11 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool plan --start [--estimate SAVING,LOW,HIGH]`: a starting plan for a machine with no history, such as a
+  fresh cloud container. It applies trim and the start-up deferral to every project, keeps 10% of sessions plain and
+  defers every MCP tool. An existing plan is left as it is. The README gives a setup script for cloud sessions.
+- Fix: trim's skill-description cut now rewrites the `skill_listing` attachment the model is sent. `settings.read`
+  only sees a plugin's own reads, so the cut never reached Claude Code.
 - The plugin's mod applies trim and the start-up audit itself, in the plan's policy arm, in any Claude Code
   session (one the Claude app started too). Trim hides the four rarely used tools (`tool.offer`) and cuts skill
   descriptions to 150 characters in the listing the model is sent (`prompt.attachment`, `skill_listing`); the launcher reads the same list from `holdout_arm.TRIM_TOOLS`.

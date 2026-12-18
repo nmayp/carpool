@@ -166,6 +166,20 @@ When Claude Code 2.1.287 or later runs on your own machine (terminal, desktop ap
 
 The plugin's mod also applies two levers itself, in any Claude Code session, including one the Claude app started, and in the plan's policy arm only. Trim leaves out four rarely used tools and cuts skill descriptions to 150 characters. The start-up audit moves every MCP tool your last 30 days never called behind ToolSearch, where it can still be found and used. `carpool plan --apply` records which tools your history called. A session in the other arm measures what the deferral would move, so the next `carpool plan --apply` can replay it. The levers go out before a session's first request. A session that began before the plugin loaded gets them only once its prompt cache has expired, so a warm cache is never broken. Only a session that had them from its start counts as plan-arm evidence. The plugin cannot drop old thinking: your logs keep no thinking text to size it by, so no replay can decide it.
 
+A cloud container starts with no history, so `carpool plan --apply` there finds nothing to replay. `carpool plan --start` writes a starting plan in its place: trim and the start-up deferral for every project, with the same 10% kept plain. With no history, every MCP tool moves behind ToolSearch. `--estimate SAVING,LOW,HIGH` carries a saving replayed on another machine, which `/carpool:status` shows until both arms have measured sessions. An existing plan is left as it is. To have Carpool in every cloud session, add the repository to the environment and put this in its setup script:
+
+```bash
+if [ -d carpool ]; then
+  pip install -q -e ./carpool
+  claude plugin marketplace add ./carpool
+  claude plugin install carpool@carpool
+  carpool install --minimal --no-skill
+  carpool plan --start
+fi
+```
+
+`--minimal` leaves the cache setting alone, since a container with no history cannot tell whether the 5-minute cache pays. The container's `~/.carpool` is wiped with it, so the plan and both arms' records start again in each cloud session.
+
 On this repository's own cloud session (one long chat and 15 subagents, $87 at list price): 72% conversation, 28% fan-out, 0.2% lookup. The plan was startup trim only, at 1.9% replayed. The 5-minute cache cost 8.5% more, because the chat's pauses outlast five minutes. Merging the subagents into one helper cost more too, because each task then carried all the earlier ones.
 
 These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](docs/BOARD.md)

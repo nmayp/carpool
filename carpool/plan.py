@@ -573,6 +573,34 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
     return written
 
 
+START = ("startup-audit", "trim")  # cost-only levers that need no history to apply
+
+
+def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
+    """A starting plan for a machine with no history, such as a fresh cloud container: trim and the start-up deferral
+    for every project, each session placed by the same coin (`holdout` percent run plain). With no history the
+    deferral keeps no MCP tool loaded; every one stays reachable through ToolSearch. `estimate` is (saving, low, high)
+    replayed elsewhere, shown by /carpool:status as the replay; nothing is written where a plan already is."""
+    if store(env).get(holdout_arm.workflow(holdout_arm.ALL)) is not None:
+        return []
+    saving, low, high = estimate if estimate else (None, None, None)
+    rows = [{"lever": lv.name, "title": lv.title, "state": "on"} for lv in session_levers() if lv.name in START]
+    d = {"conversations": 0, "rows": rows, "app_startup": None,
+         "plan": {"on": list(START), "trial": [], "replayed_saving": saving or 0.0,
+                  "replayed_range": [low, high] if low is not None else None}}
+    written = apply({"projects": {}, "all_projects": d}, env, holdout=holdout)
+    if estimate is None:  # no number to show: /carpool:status says there is no estimate yet
+        path = holdout_arm.replay_path(env)
+        r = json.loads(path.read_text(encoding="utf-8"))
+        for v in r.values():
+            v["saving"] = None
+        path.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
+    used = holdout_arm.used_path(env)
+    if not used.exists():
+        used.write_text(json.dumps({"mcp_tools": [], "sessions": 0, "days": 0}) + "\n", encoding="utf-8")
+    return written
+
+
 def _write_used(env=None) -> None:
     """The MCP tools your last 30 days called (the start-up audit's history): the plugin keeps them loaded and moves
     every other MCP tool behind ToolSearch when startup-audit is in the plan. Nothing is written without history."""

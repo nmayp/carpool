@@ -525,3 +525,13 @@ def test_what_the_plugin_measured_of_the_app_start_up_lets_the_plan_replay_the_d
     holdout_arm.app_path(home).parent.mkdir(parents=True, exist_ok=True)
     holdout_arm.app_path(home).write_text(json.dumps({"mcp_tools": 44000, "deferrable": 40000}))
     assert row()["state"] == "on" and row()["saving_of_applied"] > 0.3
+
+
+def test_a_starting_plan_for_a_machine_with_no_history(home):
+    written = plan.start((0.18, 0.16, 0.36), home)
+    assert [p.workflow for p in written] == ["claude-code:*"] and written[0].rollout_pct == 90.0
+    sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/any", home) == "policy")
+    st = holdout_arm.status(sid, "/work/any", home)
+    assert st["deliver"]["defer"] == {"keep": []} and "trim" in st["deliver"]  # every MCP tool behind ToolSearch
+    assert st["estimate"]["saving"] == 0.18 and st["estimate"]["range"] == [0.16, 0.36]
+    assert plan.start(None, home) == []  # a plan already there is left as it is

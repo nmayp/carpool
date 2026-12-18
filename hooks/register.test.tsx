@@ -69,11 +69,15 @@ const RUN = { command: 'carpool:status', args: '', origin: { kind: 'composer' },
 const USAGE = { startedAt: 0, context: { window: 200000, percent: 38 }, rateLimits: [], cost: { usd: 9.0 } }
 
 const EST = { saving: 0.1, range: [0.04, 0.15], source: 'replay', n: 18 }
-const GONE = [{ lever: 'clear-cold', title: 'clear old tool results on a cold cache', saving: 0.05, range: [0, 0.07],
-  why: 'Claude Code has no setting for it' }]
+const VIEW = [
+  { heading: 'not applied here, so not saved', items: [{ title: 'clear old tool results on a cold cache', saving: 0.05,
+    range: [0, 0.07], why: 'Claude Code has no setting for it' }] },
+  { heading: 'not measured on your history', items: [{ title: 'same-chat queue', saving: null, range: null,
+    why: 'only for queued tasks: carpool code TASKS' }] },
+]
 
 test('/carpool:status: the Carpool sign, without and with, the saving with its range, all in bold', async ($, on) => {
-  engine(on, { ...PLAN, missing: [], estimate: EST, not_applied: GONE }, USAGE)
+  engine(on, { ...PLAN, missing: [], estimate: EST, view: VIEW }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const r = await $.command.run(RUN)
   expect(r.isTextDisplayOnly).toBe(true)
@@ -84,6 +88,9 @@ test('/carpool:status: the Carpool sign, without and with, the saving with its r
     '',
     '𝗻𝗼𝘁 𝗮𝗽𝗽𝗹𝗶𝗲𝗱 𝗵𝗲𝗿𝗲, 𝘀𝗼 𝗻𝗼𝘁 𝘀𝗮𝘃𝗲𝗱:',
     '· 𝗰𝗹𝗲𝗮𝗿 𝗼𝗹𝗱 𝘁𝗼𝗼𝗹 𝗿𝗲𝘀𝘂𝗹𝘁𝘀 𝗼𝗻 𝗮 𝗰𝗼𝗹𝗱 𝗰𝗮𝗰𝗵𝗲: 𝟱.𝟬% (𝗹𝗶𝗸𝗲𝗹𝘆 𝟬.𝟬% 𝘁𝗼 𝟳.𝟬%), 𝗖𝗹𝗮𝘂𝗱𝗲 𝗖𝗼𝗱𝗲 𝗵𝗮𝘀 𝗻𝗼 𝘀𝗲𝘁𝘁𝗶𝗻𝗴 𝗳𝗼𝗿 𝗶𝘁',
+    '',
+    '𝗻𝗼𝘁 𝗺𝗲𝗮𝘀𝘂𝗿𝗲𝗱 𝗼𝗻 𝘆𝗼𝘂𝗿 𝗵𝗶𝘀𝘁𝗼𝗿𝘆:',
+    '· 𝘀𝗮𝗺𝗲-𝗰𝗵𝗮𝘁 𝗾𝘂𝗲𝘂𝗲: 𝗻𝗼𝘁 𝗺𝗲𝗮𝘀𝘂𝗿𝗲𝗱, 𝗼𝗻𝗹𝘆 𝗳𝗼𝗿 𝗾𝘂𝗲𝘂𝗲𝗱 𝘁𝗮𝘀𝗸𝘀: 𝗰𝗮𝗿𝗽𝗼𝗼𝗹 𝗰𝗼𝗱𝗲 𝗧𝗔𝗦𝗞𝗦',
   ].join('\n'))
 })
 

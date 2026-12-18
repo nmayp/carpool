@@ -38,6 +38,7 @@ SETUPS = ("carpool code TASKS", "carpool code (chat)", "carpool install", "plugi
 MIN_SAVING = 0.005          # a cost-only lever must save at least this share of the spend it applies to
 MARGIN = 0.02               # a trial lever may lose at most this much check pass rate, certified
 MIN_ARM_SESSIONS = 10
+NOTHING_SAVED = "carpool plan: the replay saves nothing"
 CHUNK = 12                  # tasks per chat, as `carpool code`
 DEFAULT_HOLDOUT = 10.0      # percent of sessions kept plain after a plan is certified, so the meter stays honest
 TRIAL_SHARE = 50.0
@@ -52,6 +53,7 @@ class PlanContext:
     trim_tokens: int = session_sim.TRIM_TOKENS
     startup_tokens: Optional[int] = None   # what `carpool startup --apply` removes, when it has run
     trim_used: bool = False                # some conversation of the project used a trimmed tool
+    block_tokens: Optional[int] = None     # Claude Code's own start-up block, as `carpool startup` measured it
 
 
 @dataclass
@@ -294,6 +296,37 @@ def _startup_tokens(env=None) -> Optional[int]:
     return int(tokens) if tokens > 0 else None
 
 
+def _block_tokens(env=None) -> Optional[int]:
+    from . import startup_audit
+
+    try:
+        return int(json.loads(startup_audit.block_path(env).read_text(encoding="utf-8"))["block_tokens"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def app_startup(convs: list, ctx) -> Optional[dict]:
+    """What the app running Claude Code adds to every call beyond Claude Code's own start-up block (the cloud app's
+    connectors, tool lists and notes): the median first call of your chats minus the measured block, and what
+    removing it would save, replayed with its range. An upper bound: part of it is the first message, and only
+    connector settings outside the session can shrink the rest."""
+    firsts = sorted(c.calls[0].context for c in convs if c.source == "claude-code" and c.calls)
+    if not firsts:
+        return None
+    if not ctx.block_tokens:
+        return {"tokens": None, "saving": None, "range": None}
+    extra = int(firsts[len(firsts) // 2] - ctx.block_tokens)
+    if extra < 5000:
+        return None
+    pairs = []
+    for c in convs:  # never more than the chat's own first call carried beyond the block
+        cut = max(0, min(extra, (c.calls[0].context if c.calls else 0) - ctx.block_tokens))
+        pairs.append((simulate(c.conv, Policy("client default"))["units"], simulate(c.conv, Policy("app", trim=cut))["units"]))
+    before = sum(b for b, _ in pairs)
+    return {"tokens": extra, "saving": round(1 - sum(a for _, a in pairs) / before, 4) if before else None,
+            "range": replay_range(pairs)}
+
+
 def _deliverable(lv) -> bool:
     return any(s != "-" for s in lv.states)
 
@@ -371,7 +404,8 @@ def replay_range(pairs: list, level: float = 0.90, draws: int = 1000, seed: int 
 
 def decide_project(convs: list, ctx: PlanContext) -> dict:
     spend = sum(simulate(c.conv, Policy("client default"))["units"] for c in convs)
-    ctx = PlanContext(ctx.trim_tokens, ctx.startup_tokens, any(c.conv.get("trimmed_tools_used") for c in convs))
+    ctx = PlanContext(ctx.trim_tokens, ctx.startup_tokens, any(c.conv.get("trimmed_tools_used") for c in convs),
+                      ctx.block_tokens)
     rows = [_row(lv, convs, ctx, spend) for lv in session_levers()]
     on = [r for r in rows if r["state"] == "on"]
     trial = [r["lever"] for r in rows if r["state"] == "trial"]
@@ -382,7 +416,7 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
     for c in convs:
         for k, s in zip(c.calls, c.shapes):
             shapes[s] += calllog.call_units(k)
-    return {"conversations": len(convs), "usd_list": round(spend * USD_PER_UNIT, 4),
+    return {"conversations": len(convs), "usd_list": round(spend * USD_PER_UNIT, 4), "app_startup": app_startup(convs, ctx),
             "shapes": {s: round(v / sum(shapes.values()), 4) for s, v in shapes.most_common()} if shapes else {},
             "rows": rows,
             "plan": {"on": names, "trial": trial, "fallback": "direct",
@@ -417,7 +451,7 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
     log = calllog.load(paths, subagents=subagents, prices=prices)
     if not log.conversations and not log.records:
         raise ValueError("no Claude Code conversation or usage log with calls found")
-    ctx = PlanContext(startup_tokens=_startup_tokens(env))
+    ctx = PlanContext(startup_tokens=_startup_tokens(env), block_tokens=_block_tokens(env))
     by: dict = {}
     for c in log.conversations:
         by.setdefault(c.project, []).append(c)
@@ -507,9 +541,11 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
         old = st.get(wf)
         if not p["on"] and not p["trial"]:
             if old and old.enabled:
-                st.disable(wf, "carpool plan: the replay saves nothing; plain Claude Code")
+                st.disable(wf, NOTHING_SAVED + "; plain Claude Code")
             continue
         if old and old.plan == "session:" + "+".join(p["on"] + p["trial"]):
+            if not old.enabled and old.disabled_reason.startswith(NOTHING_SAVED):
+                old = st.enable(wf)  # off only because an earlier replay saved nothing: this one does
             replays[wf] = _replay_entry(old.version, d)
             continue  # unchanged: keep its evidence, its certification and any guard decision
         pol = RolloutPolicy(workflow=wf, plan="session:" + "+".join(p["on"] + p["trial"]),
@@ -528,10 +564,10 @@ def _replay_entry(version: str, d: dict) -> dict:
     """What /carpool:status shows as the saving until both arms have measured sessions: the replay on your own
     past conversations, with its range."""
     p = d["plan"]
-    levers = [{"lever": r["lever"], "title": r["title"], "saving": r["saving_of_total"], "range": r.get("saving_range"),
-               "state": r["state"]} for r in d.get("rows", []) if r.get("saving_usd", 0) > 0]
+    levers = [{"lever": r["lever"], "title": r["title"], "saving": r.get("saving_of_total"),
+               "range": r.get("saving_range"), "state": r["state"]} for r in d.get("rows", [])]
     return {"version": version, "saving": p["replayed_saving"], "range": p.get("replayed_range"),
-            "conversations": d.get("conversations"), "levers": levers}
+            "conversations": d.get("conversations"), "levers": levers, "app_startup": d.get("app_startup")}
 
 
 REPLAN_EVERY = 24 * 3600.0
@@ -866,10 +902,12 @@ def status_text(usd: Optional[float], st: Optional[dict]) -> str:
         with_plan = usd * (1 - e["saving"])
         note = f"would save {_share(e['saving'])} ({_likely(e.get('range'))})"
     out += [bold(f"without   ${without:.2f}"), bold(f"with      ${with_plan:.2f}   {note}")]
-    gone = st.get("not_applied") or []
-    if gone:
-        out += ["", bold("not applied here, so not saved:")]
-        out += [bold(f"· {g['title']}: {_share(g['saving'])} ({_likely(g.get('range'))}), {g['why']}") for g in gone]
+    for group in st.get("view") or []:
+        out += ["", bold(group["heading"] + ":")]
+        for i in group["items"]:
+            amount = (f"{_share(i['saving'])} ({_likely(i.get('range'))})" if i.get("saving") is not None
+                      else "not measured")
+            out.append(bold(f"· {i['title']}: {amount}, {i['why']}"))
     return "\n".join(out)
 
 

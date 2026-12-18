@@ -370,6 +370,11 @@ def record_path(env=None) -> Path:
     return code.state_path(env).parent / "startup-audit.json"
 
 
+def block_path(env=None) -> Path:
+    """The start-up block `carpool startup` last measured here, in tokens."""
+    return code.state_path(env).parent / "startup-block.json"
+
+
 def settings_path(project: Optional[Path], env=None) -> Path:
     if project is not None:
         return Path(project) / ".claude" / "settings.local.json"
@@ -546,9 +551,18 @@ def audit(claude: Sequence[str] = ("claude",), cwd=None, env=None, days: float =
         r.removable = any(u.removable for u in r.parts)
         r.name = r.name if r.kind != "plugin" else f"{r.name} ({len(r.parts)} part{'s' * (len(r.parts) > 1)})"
         r.off = sum(1 for u in r.parts if u.key() in off_keys)
+    block = sum(u.tokens for u in units)
+    if mode != "given":  # measured here: the plan compares it with what your logged calls start at
+        try:
+            path = block_path(env)
+            path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            path.write_text(json.dumps({"block_tokens": block, "measured_at": int(time.time())}) + "\n",
+                            encoding="utf-8")
+        except OSError:
+            pass
     return {"format": "carpool-startup/1", "signed_in": mode, "window_days": days,
             "conversations": hist["sessions"], "logs": len(hist["files"]),
-            "block_tokens": sum(u.tokens for u in units), "logged_first_call": first_calls(hist["files"]),
+            "block_tokens": block, "logged_first_call": first_calls(hist["files"]),
             "units": units, "rows": rows, "off": off, "off_tokens": together, "off_saving": total.saving}
 
 

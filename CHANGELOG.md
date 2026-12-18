@@ -6,9 +6,12 @@ Changelog started 27 November 2026.
 
 - `/carpool:status` is answered by the band mod when it is loaded, with no model turn: this session's cost without
   and with Carpool, the saving always with its 90% range (measured from 10 sessions per arm, else a bootstrap of
-  the replay over your past conversations, kept in `plan-replay.json`), all in bold. It then lists each lever that
-  saved in the replay but did not reach the session, with its saving, range and why. `carpool plan --now`, its
-  fallback, prints the same.
+  the replay over your past conversations, kept in `plan-replay.json`), all in bold. It then lists every lever with
+  its share, range and why: applied here, not applied here, off, not measured. Not applied includes the start-up
+  the app running Claude Code adds beyond the block `carpool startup` measured (kept in `startup-block.json`),
+  replayed per conversation as an upper bound. `carpool plan --now`, its fallback, prints the same.
+- Fix: a plan switched off only because an earlier replay saved nothing is switched on again when the same plan
+  saves.
 - Fix: a session the plan could not reach (started without the launcher, for levers only `carpool code` applies)
   was logged as the plan arm by its coin. It is now logged as neither arm, and `/carpool:status` claims no saving
   for it.

@@ -431,12 +431,21 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
          "saving_of_total": 0.05, "saving_range": [0.0, 0.07], "state": "not deliverable in Claude Code"},
         {"lever": "cache-5m", "title": "5-minute cache writes", "saving_usd": -1.0, "saving_of_total": -0.1,
          "state": "off: saves nothing here"}]
+    rep["projects"]["alpha"]["rows"] += [{"lever": "queue", "title": "same-chat queue", "state": "no offline replay"}]
+    rep["projects"]["alpha"]["app_startup"] = {"tokens": 40000, "saving": 0.18, "range": [0.15, 0.22]}
     plan.apply(rep, home)
     cell = lambda arm: holdout_arm.status(sid, "/work/alpha", {**home, "CARPOOL_ARM": arm})  # noqa: E731
     assert plan.status_text(10.0, cell("policy")).splitlines() == [
         plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
+        b("applied here:"), b("· startup trim: 20% (likely 10% to 30%), in the plan"), "",
         b("not applied here, so not saved:"),
-        b("· clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it")]
+        b("· clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it"),
+        b("· start-up the app adds (40k tokens per call): 18% (likely 15% to 22%), at most; only your connector "
+          "settings outside the session can shrink it"), "",
+        b("off: here they cost more or save almost nothing:"),
+        b("· 5-minute cache writes: -10% (range unknown), your pauses outlast 5 minutes, so the cache is written again"),
+        "", b("not measured on your history:"),
+        b("· same-chat queue: not measured, only for queued tasks: carpool code TASKS")]
     lines = plan.status_text(10.0, cell("control")).splitlines()
     assert lines[1:3] == [b("without   $10.00"), b("with      $8.00   would save 20% (likely 10% to 30%)")]
     assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), this session ran plain, as the comparison")
@@ -446,6 +455,24 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     lines = plan.status_text(10.0, st).splitlines()
     assert lines[2] == b("with      $10.00   saves 0%: the plan did not reach this session")
     assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), needs carpool code to start the session")
+    pol = plan.store(home).get("claude-code:alpha")
+    plan.store(home).disable(pol.workflow, plan.NOTHING_SAVED + "; plain Claude Code")
+    plan.apply(rep, home)  # the same plan saves again: back on
+    assert plan.store(home).get("claude-code:alpha").enabled
     assert plan.now("missing", "/work/none", home).splitlines()[1] == b("no cost reported for this session yet")
     md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
     assert "!`carpool plan --now`" in md and "Bash(carpool plan --now)" in md
+
+
+def test_app_startup_is_what_the_first_call_carries_beyond_the_measured_block(tmp_path):
+    convs = []
+    for i, first in enumerate((60000, 70000, 80000)):
+        log = Log(f"a{i}", cwd="/work/alpha")
+        log.prompt()
+        log.call(first)
+        log.call(first + 2000, end=True)
+        convs += calllog.load([log.write(tmp_path / f"a{i}.jsonl")]).conversations
+    assert plan.app_startup(convs, plan.PlanContext())["tokens"] is None  # not measured: carpool startup first
+    out = plan.app_startup(convs, plan.PlanContext(block_tokens=20000))
+    assert out["tokens"] == 50000 and 0 < out["saving"] < 1 and out["range"][0] <= out["saving"] <= out["range"][1]
+    assert plan.app_startup(convs, plan.PlanContext(block_tokens=78000)) is None  # under 5k: nothing worth a line

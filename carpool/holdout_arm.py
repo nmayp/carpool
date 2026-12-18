@@ -41,18 +41,51 @@ def _replay(wf, version, env=None) -> Optional[dict]:
     return r if isinstance(r, dict) and r.get("version") == version else None
 
 
-def not_applied(st: dict) -> list:
-    """The levers that saved in the replay but did not reach this session, each with why: a plan lever this
-    session's start cannot carry, or one Claude Code has no setting for. They are why the saving here is smaller."""
-    out = []
-    for lv in (st.get("estimate") or {}).get("levers") or []:
-        if st.get("arm") == "policy" and lv["lever"] in st.get("missing", []):
-            out.append({**lv, "why": "needs carpool code to start the session"})
-        elif st.get("arm") != "policy" and lv["lever"] in st.get("plan", []):
-            out.append({**lv, "why": "this session ran plain, as the comparison"})
-        elif lv.get("state") == "not deliverable in Claude Code":
-            out.append({**lv, "why": "Claude Code has no setting for it"})
-    return out
+APPLIED, NOT_APPLIED, OFF, UNMEASURED = ("applied here", "not applied here, so not saved",
+                                          "off: here they cost more or save almost nothing", "not measured on your history")
+COSTS_MORE = {"cache-5m": "your pauses outlast 5 minutes, so the cache is written again",
+              "fanout": "tasks merged into one helper carry each other's context",
+              "clear": "cleared results are needed again and paid again"}
+UNMEASURED_WHY = {"startup-audit": "needs carpool startup --apply, which needs 10 conversations of history",
+                  "queue": "only for queued tasks: carpool code TASKS", "checked": "only for queued tasks: carpool code TASKS",
+                  "thinking": "no offline replay yet; needs carpool code to start the session",
+                  "helper": "no offline replay yet", "mcp": "no lookups or record work in your history"}
+
+
+def view(st: dict) -> list:
+    """Every lever of the replay for /carpool:status, grouped (applied, not applied, off, not measured), each with its
+    share of your spend, its 90% range and why, and what the app adds at start-up: why the saving here is what it is."""
+    groups = {APPLIED: [], NOT_APPLIED: [], OFF: [], UNMEASURED: []}
+    e = st.get("estimate") or {}
+    live = bool(st.get("plan") and st.get("enabled") and not st.get("kill_switch"))
+    for lv in e.get("levers") or []:
+        item = {"title": lv["title"], "saving": lv.get("saving"), "range": lv.get("range")}
+        state, name = lv.get("state", ""), lv["lever"]
+        if live and name in st.get("plan", []):
+            if st.get("arm") != "policy":
+                groups[NOT_APPLIED].append({**item, "why": "this session ran plain, as the comparison"})
+            elif name in st.get("missing", []):
+                groups[NOT_APPLIED].append({**item, "why": "needs carpool code to start the session"})
+            else:
+                groups[APPLIED].append({**item, "why": "in the plan"})
+        elif state == "not deliverable in Claude Code":
+            groups[NOT_APPLIED].append({**item, "why": "Claude Code has no setting for it"})
+        elif state.startswith("off: this work used"):
+            groups[OFF].append({**item, "why": "your work used a tool it removes"})
+        elif state.startswith("off") or state in ("on", "trial"):
+            costs = (lv.get("saving") or 0) < 0
+            groups[OFF].append({**item, "why": COSTS_MORE.get(name, "costs more here") if costs else "saves almost nothing here"})
+        else:
+            groups[UNMEASURED].append({**item, "why": UNMEASURED_WHY.get(name, state)})
+    app = e.get("app_startup")
+    if app:
+        title = (f"start-up the app adds ({app['tokens'] // 1000}k tokens per call)" if app.get("tokens")
+                 else "start-up the app adds")
+        why = ("at most; only your connector settings outside the session can shrink it" if app.get("tokens")
+               else "run carpool startup to measure it")
+        groups[NOT_APPLIED if app.get("tokens") else UNMEASURED].append(
+            {"title": title, "saving": app.get("saving"), "range": app.get("range"), "why": why})
+    return [{"heading": h, "items": items} for h, items in groups.items() if items]
 
 
 def estimate(wf, version, env=None) -> Optional[dict]:
@@ -66,14 +99,15 @@ def estimate(wf, version, env=None) -> Optional[dict]:
         if m and min(m["sessions"].values()) >= MEASURED_MIN:
             return {"saving": m["saving_pct"] / 100, "range": [m["low_pct"] / 100, m["high_pct"] / 100],
                     "source": "measured", "n": m["sessions"]["carpool"] + m["sessions"]["solo"],
-                    "levers": (_replay(wf, version, env) or {}).get("levers") or []}
+                    "levers": (_replay(wf, version, env) or {}).get("levers") or [],
+                    "app_startup": (_replay(wf, version, env) or {}).get("app_startup")}
     except Exception:  # noqa: BLE001 - the replay below still answers
         pass
     r = _replay(wf, version, env)
     if r is None:
         return None
     return {"saving": r.get("saving"), "range": r.get("range"), "source": "replay", "n": r.get("conversations"),
-            "levers": r.get("levers") or []}
+            "levers": r.get("levers") or [], "app_startup": r.get("app_startup")}
 
 
 def salt_path(env=None) -> Path:
@@ -194,7 +228,7 @@ def status(session_id, cwd, env=None) -> dict:
     out["arms"] = arms
     out["missing"] = missing(session_id, cwd, env)
     out["estimate"] = estimate(wf, pol.get("version"), env)
-    out["not_applied"] = not_applied(out)
+    out["view"] = view(out)
     p, c = arms["policy"], arms["control"]
     if p["sessions"] >= 2 and c["sessions"] >= 2 and c["usd"] > 0:  # a point estimate; the range is in plan --status
         out["saving"] = round(1 - (p["usd"] / p["tasks"]) / (c["usd"] / c["tasks"]), 4)

@@ -85,10 +85,12 @@ export function statusText(usd: number | null, p: Plan | null): string {
     note = `would save ${share(e.saving)} (${likely(e.range)})`
   }
   out.push(bold(`without   $${without.toFixed(2)}`), bold(`with      $${withPlan.toFixed(2)}   ${note}`))
-  const gone = p?.not_applied ?? []
-  if (gone.length) {
-    out.push('', bold('not applied here, so not saved:'))
-    for (const g of gone) out.push(bold(`· ${g.title}: ${share(g.saving)} (${likely(g.range)}), ${g.why}`))
+  for (const group of p?.view ?? []) {
+    out.push('', bold(`${group.heading}:`))
+    for (const i of group.items) {
+      const amount = i.saving !== null ? `${share(i.saving)} (${likely(i.range)})` : 'not measured'
+      out.push(bold(`· ${i.title}: ${amount}, ${i.why}`))
+    }
   }
   return out.join('\n')
 }

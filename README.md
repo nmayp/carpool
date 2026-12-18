@@ -166,15 +166,13 @@ When Claude Code 2.1.287 or later runs with a screen (terminal, desktop app, VS 
 
 The plugin's mod also applies two levers itself, in any Claude Code session, including one the Claude app started, and in the plan's policy arm only. Trim leaves out four rarely used tools and cuts skill descriptions to 150 characters. The start-up audit moves every MCP tool your last 30 days never called behind ToolSearch, where it can still be found and used. `carpool plan --apply` records which tools your history called. A session in the other arm measures what the deferral would move, so the next `carpool plan --apply` can replay it. The levers go out before a session's first request. A session that began before the plugin loaded gets them only once its prompt cache has expired, so a warm cache is never broken. Only a session that had them from its start counts as plan-arm evidence. The plugin cannot drop old thinking: your logs keep no thinking text to size it by, so no replay can decide it.
 
-A cloud container starts with no history, so `carpool plan --apply` there finds nothing to replay. `carpool plan --start` writes a starting plan in its place: trim and the start-up deferral for every project, with the same 10% kept plain. With no history, every MCP tool moves behind ToolSearch. `--estimate SAVING,LOW,HIGH` carries a saving replayed on another machine, which `/carpool:status` shows until both arms have measured sessions. An existing plan is left as it is. To have Carpool in every cloud session, add the repository to the environment and put this in its setup script:
+A cloud container starts with no history, so `carpool plan --apply` there finds nothing to replay. `carpool plan --start` writes a starting plan in its place: trim and the start-up deferral for every project, with the same 10% kept plain. With no history, every MCP tool moves behind ToolSearch. `--estimate SAVING,LOW,HIGH` carries a saving replayed on another machine, which `/carpool:status` shows until both arms have measured sessions. An existing plan is left as it is. To have Carpool in every cloud session, add the repository to the environment and put this line in its setup script. The steps themselves live in [scripts/cloud-setup.sh](scripts/cloud-setup.sh), so a change to them never needs the environment edited again:
 
 ```bash
-if [ -d carpool ]; then
-  pip install -q -e ./carpool
-  carpool install --minimal --no-skill --plugin-dir ./carpool
-  carpool plan --start
-fi
+if [ -d carpool ]; then bash carpool/scripts/cloud-setup.sh; fi
 ```
+
+It installs the package from the checkout, loads the plugin from the checkout (`--plugin-dir`) and writes the starting plan.
 
 `--minimal` leaves the cache setting alone, since a container with no history cannot tell whether the 5-minute cache pays. `--plugin-dir` loads the plugin from the checkout itself and watches it. A container restored from a saved setup moves its checkout to the newest commit only after Claude Code has started, and the watch then reloads the mod, so every session runs the branch's current code. The container's `~/.carpool` is wiped with it, so the plan and both arms' records start again in each cloud session.
 

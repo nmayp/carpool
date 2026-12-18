@@ -13,7 +13,8 @@ from pathlib import Path
 
 from PIL import Image, ImageSequence
 
-from docs.assets import make_architecture, make_figures, make_social_preview
+from carpool.cli import main
+from docs.assets import make_figures, make_social_preview
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "docs/CLAUDE-CODE-RESULTS.md"
@@ -166,11 +167,13 @@ def flat(text):
 def readme_problems(readme, report, own_arm, plugin):
     """Check the short README and its linked benchmark details together."""
     exp, problems = expected(own_arm), []
-    opening = flat(readme.split("## Try it")[0])
+    opening = flat(readme.split("## Check your savings")[0])
     for phrase in ("one fresh chat per task", "already get that reuse"):
         if phrase not in opening:
             problems.append(f"first screen missing {phrase!r}")
     for phrase in ("carpool savings --latest", "synthetic", "local randomized experiment",
+                   f"**{pct(exp['vs_off'])} less per resolved issue** than a separate helper",
+                   f"**{pct(exp['more_than_own'])} more** than letting Claude Code handle the fixes directly",
                    "docs/CLAUDE-CODE-RESULTS.md#public-benchmark-checks", "public-own-arm.json",
                    f"Each setup resolved {exp['resolved']} of {exp['attempts']} attempts"):
         if phrase not in flat(readme):
@@ -197,13 +200,13 @@ def readme_problems(readme, report, own_arm, plugin):
         problems.append("benchmark section quotes the saving against one subagent per issue without the reference arm")
     commands = [
         "uv tool install git+https://github.com/nmayp/carpool.git",
+        "carpool savings --latest",
         "carpool savings --demo",
         'carpool code --file tasks.txt --check "pytest -q"',
-        "carpool savings --latest",
     ]
     positions = [readme.find(c) for c in commands]
     if -1 in positions or positions != sorted(positions):
-        problems.append("install commands should precede the demo, checked queue and final report")
+        problems.append("install commands should precede the latest report, demo and checked queue")
     rows = [f"| Issues resolved | {exp['resolved']}/{exp['attempts']} | {exp['resolved']}/{exp['attempts']} | "
             f"{exp['resolved']}/{exp['attempts']} |",
             f"| Cost per resolved issue, at list price | ${own[1]:.4f} | ${off[1]:.4f} | ${v2[1]:.4f} |",
@@ -254,12 +257,17 @@ def test_readme_links_to_files_that_exist():
                 assert (path.parent / target).exists(), target
 
 
-def test_readme_diagram_and_walkthrough():
+def test_readme_savings_example_matches_cli(capsys):
+    assert main(["savings", "--demo"]) == 0
+    output = capsys.readouterr().out
     readme = README.read_text(encoding="utf-8")
-    assert set(re.findall(r"!\[.*?\]\(([^)]+)\)", readme)) == {
-        "docs/assets/architecture.svg", "docs/assets/carpool.gif"}
-    assert make_architecture.OUT.read_text(encoding="utf-8") == make_architecture.figure()
-    assert ET.parse(make_architecture.OUT).getroot().get("role") == "img"
+    excerpt = "\n".join(output.splitlines()[:6])
+    assert f"```text\n{excerpt}\n```" in readme
+
+
+def test_readme_walkthrough():
+    readme = README.read_text(encoding="utf-8")
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/carpool.gif"]
     assets = ROOT / "docs/assets"
     assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"
     assert "/docs/assets/carpool.mp4)" in readme

@@ -26,7 +26,7 @@ import secrets
 import time
 import uuid
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace, field
 from pathlib import Path
 from typing import Optional
 
@@ -54,6 +54,9 @@ class PlanContext:
     startup_tokens: Optional[int] = None   # what `carpool startup --apply` removes, when it has run
     trim_used: bool = False                # some conversation of the project used a trimmed tool
     block_tokens: Optional[int] = None     # Claude Code's own start-up block, as `carpool startup` measured it
+    # whether startup_tokens can include what trim removes: `carpool startup --apply` can deny the same tools, but the
+    # plugin's MCP deferral (app-startup.json) moves only MCP tools, which trim never touches
+    startup_overlaps_trim: bool = True
 
 
 @dataclass
@@ -385,7 +388,8 @@ def _combined(on: list, convs, ctx) -> tuple:
     if "trim" in names:
         trim = ctx.trim_tokens
     if "startup-audit" in names and ctx.startup_tokens:
-        trim = max(trim, ctx.startup_tokens)  # the two remove overlapping parts: count the larger once
+        # parts that may overlap are counted once, as the larger; the MCP deferral and trim add up
+        trim = max(trim, ctx.startup_tokens) if ctx.startup_overlaps_trim else trim + ctx.startup_tokens
     pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
                  keepalive="keepalive" in names, trim=trim, group="group-output" in names)
     runs = [(simulate(c.conv, Policy("client default")), simulate(c.conv, pol)) for c in convs]
@@ -417,8 +421,7 @@ def replay_range(pairs: list, level: float = 0.90, draws: int = 1000, seed: int 
 
 def decide_project(convs: list, ctx: PlanContext) -> dict:
     spend = sum(simulate(c.conv, Policy("client default"))["units"] for c in convs)
-    ctx = PlanContext(ctx.trim_tokens, ctx.startup_tokens, any(c.conv.get("trimmed_tools_used") for c in convs),
-                      ctx.block_tokens)
+    ctx = replace(ctx, trim_used=any(c.conv.get("trimmed_tools_used") for c in convs))
     rows = [_row(lv, convs, ctx, spend) for lv in session_levers()]
     on = [r for r in rows if r["state"] == "on"]
     trial = [r["lever"] for r in rows if r["state"] == "trial"]
@@ -469,7 +472,8 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
     if not log.conversations and not log.records:
         raise ValueError("no Claude Code conversation or usage log with calls found")
     audit, deferrable = _startup_tokens(env), _deferrable_tokens(env)
-    ctx = PlanContext(startup_tokens=max(audit or 0, deferrable or 0) or None, block_tokens=_block_tokens(env))
+    ctx = PlanContext(startup_tokens=max(audit or 0, deferrable or 0) or None, block_tokens=_block_tokens(env),
+                      startup_overlaps_trim=(audit or 0) >= (deferrable or 0))
     by: dict = {}
     for c in log.conversations:
         by.setdefault(c.project, []).append(c)

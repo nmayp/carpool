@@ -526,6 +526,11 @@ def test_what_the_plugin_measured_of_the_app_start_up_lets_the_plan_replay_the_d
     holdout_arm.app_path(home).parent.mkdir(parents=True, exist_ok=True)
     holdout_arm.app_path(home).write_text(json.dumps({"mcp_tools": 44000, "deferrable": 40000}))
     assert row()["state"] == "on" and row()["saving_of_applied"] > 0.3
+    # the MCP deferral and trim take out different parts, so the plan's replay counts both
+    p = plan.report([tmp_path], env=home)["projects"]["alpha"]
+    parts = {r["lever"]: r["saving_of_applied"] for r in p["rows"] if r["lever"] in ("trim", "startup-audit")}
+    assert p["plan"]["on"] == ["startup-audit", "trim"]
+    assert p["plan"]["replayed_saving"] > parts["startup-audit"] + 0.9 * parts["trim"]
 
 
 def test_a_starting_plan_for_a_machine_with_no_history(home):

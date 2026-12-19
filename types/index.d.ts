@@ -65,7 +65,8 @@ export type Usage = {
 
 /** The sizes, in tokens, of the text Carpool took out of this chat (or would, in the control arm), and the MCP tools it
  * could move and moved. */
-export type Cuts = { skill: number; text: { skills: number; deferred: number; instructions: number }; canDefer: string[]; deferredHere: string[] }
+export type Cuts = { skill: number; text: { skills: number; deferred: number; instructions: number }; canDefer: string[]; deferredHere: string[];
+  by?: { deferred: Record<string, number>; instructions: Record<string, number> } }
 
 declare module 'claude-code' {
   interface PluginState {

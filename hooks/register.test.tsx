@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, caps, counted } from './register'
+import { BLUE, caps, counted, deferredSizes, instructionSizes } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -442,6 +442,7 @@ test('a count that would save all the chat or more is wrong: the band shows the 
   const m = { a: 100, cr: 0, o: 0, cw: 500, cr2: 0, wu: 100, su: 500, n: 3 }
   expect(counted(m, 'control', true)).toBeNull()
   expect(counted({ ...m, cw: 50 }, 'control', true)?.share).toBe(0.5)
+  expect(counted({ ...m, cw: 95 }, 'control', true)).toBeNull() // 95%, but its range passes 100%
 })
 
 test('startup-text cuts the start-up text of connectors and skills the history never used, and counts it', async ($, on) => {
@@ -461,6 +462,32 @@ test('startup-text cuts the start-up text of connectors and skills the history n
   expect(cut).toContain('never used: big srv.')
   const listing = `- kit:keep: ${'k'.repeat(100)}\n- kit:pdf: ${'p'.repeat(100)}`
   expect(await attach('skill_listing', listing)).toBe(`- kit:keep: ${'k'.repeat(100)}\n- kit:pdf: ${'p'.repeat(59)}…`)
+})
+
+test('the text Claude Code sends again (after a compaction) counts once: the prompt holds it once', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...SAVES, arm: 'control', plan: ['startup-text'], deliver: {}, files: FILES,
+    text_used: { servers: ['used'], skills: [] } }, () => ({ ...USAGE, rateLimits: [] }))
+  levers(on, writes)
+  requests(on, [{ input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 60000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const deferred = Array.from({ length: 40 }, (_, i) => `mcp__big__tool${i}`).join('\n') + '\nmcp__used__a'
+  const notes = `## used\nkeep\n\n## big\n${'y'.repeat(2970)}\n`
+  for (const _ of [1, 2, 3]) { // sent at the start, then again after two compactions
+    await $.prompt.attachment({ type: 'deferred_tools_delta', text: deferred } as any)
+    await $.prompt.attachment({ type: 'mcp_instructions_delta', text: notes } as any)
+  }
+  await step($, 0)
+  const last = JSON.parse(writes.filter(x => x.path.endsWith('band-trace.json')).at(-1)!.text)
+  const once = (deferredSizes(deferred, ['used']).get('big')! + instructionSizes(notes, '## used\nkeep\n').get('big')!) / 2.97
+  expect(Math.abs(last.cut.text.deferred + last.cut.text.instructions - once)).toBeLessThan(1.5)
+})
+
+test('the size startup-text cuts, by server', () => {
+  const long = `mcp__a__${'y'.repeat(60)}` // 68 characters and its line break
+  expect([...deferredSizes(`mcp__a__x\n${long}\nmcp__b__z`, ['b'])])
+    .toEqual([['a', 10 + 69 - ('mcp__a__* (2 tools; ToolSearch "+a" lists them)'.length + 1)], ['b', 0]])
+  expect([...instructionSizes('## a\nxx\n\n## b\nyy\n', '## b\nyy\n')]).toEqual([['a', 9], ['b', 0]])
 })
 
 test('in the control arm startup-text changes nothing', async ($, on) => {

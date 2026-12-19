@@ -114,9 +114,19 @@ export const register: Register = on => {
     const kept = await read($, cuts)
     if (kept) {
       skillCut = kept.skill
-      Object.assign(textCut, kept.text)
+      textCut.skills = kept.text.skills
+      // sizes per server; a count kept by an earlier build summed every copy Claude Code re-sent, so it starts over
+      for (const [k, v] of Object.entries(kept.by?.deferred ?? {})) cutBy.deferred.set(k, v)
+      for (const [k, v] of Object.entries(kept.by?.instructions ?? {})) cutBy.instructions.set(k, v)
+      sumCuts(p?.chars_per_token ?? CHARS_PER_TOKEN)
       for (const n of kept.canDefer) canDefer.add(n)
       for (const n of kept.deferredHere) deferredHere.add(n)
+    } else { // a new chat: nothing cut yet
+      skillCut = 0
+      textCut.skills = 0
+      cutBy.deferred.clear()
+      cutBy.instructions.clear()
+      sumCuts(CHARS_PER_TOKEN)
     }
     await sizeChunk($).catch(() => undefined)
     return result
@@ -172,7 +182,8 @@ export const register: Register = on => {
     const used = textUsed(p)
     if (!used) return r
     const cut = cutDeferred(r.text, used.servers)
-    textCut.deferred += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    for (const [k, v] of deferredSizes(r.text, used.servers)) cutBy.deferred.set(k, v)
+    sumCuts(p?.chars_per_token ?? CHARS_PER_TOKEN)
     await saveCuts($)
     return (await delivery($))?.text ? { ...r, text: cut } : r
   })
@@ -184,7 +195,8 @@ export const register: Register = on => {
     const used = textUsed(p)
     if (!used) return r
     const cut = cutInstructions(r.text, used.servers, seenServers)
-    textCut.instructions += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    for (const [k, v] of instructionSizes(r.text, cut)) cutBy.instructions.set(k, v)
+    sumCuts(p?.chars_per_token ?? CHARS_PER_TOKEN)
     await saveCuts($)
     return (await delivery($))?.text ? { ...r, text: cut } : r
   })
@@ -589,7 +601,47 @@ const deferredHere = new Set<string>()
 const canDefer = new Set<string>()
 
 async function saveCuts($: EngineInterface): Promise<void> {
-  await update($, cuts, () => ({ skill: skillCut, text: { ...textCut }, canDefer: [...canDefer], deferredHere: [...deferredHere] }))
+  await update($, cuts, () => ({ skill: skillCut, text: { ...textCut }, canDefer: [...canDefer], deferredHere: [...deferredHere],
+    by: { deferred: Object.fromEntries(cutBy.deferred), instructions: Object.fromEntries(cutBy.instructions) } }))
+}
+
+/** What startup-text cuts, in characters, by the servers an attachment names. Claude Code sends a server's tool list
+ * and notes again after a compaction or a reconnect: the newest size replaces the old, never adds to it, since the
+ * prompt holds the text once. */
+const cutBy = { deferred: new Map<string, number>(), instructions: new Map<string, number>() }
+
+/** The characters startup-text takes out of a deferred tool list, by server: a server your history never used keeps
+ * one line in place of its tools; one it used keeps them all (0, in case an earlier copy was cut). */
+export function deferredSizes(text: string, used: string[]): Map<string, number> {
+  const out = new Map<string, number>()
+  const counts = new Map<string, number>()
+  for (const line of text.split('\n')) {
+    const s = DEFERRED_LINE.exec(line)?.[1]
+    if (!s) continue
+    out.set(s, (out.get(s) ?? 0) + (used.includes(s) ? 0 : line.length + 1))
+    counts.set(s, (counts.get(s) ?? 0) + 1)
+  }
+  for (const [s, n] of out) {
+    if (!used.includes(s)) out.set(s, Math.max(0, n - (`mcp__${s}__* (${counts.get(s)} tools; ToolSearch "+${s}" lists them)`.length + 1)))
+  }
+  return out
+}
+
+/** The characters startup-text takes out of the connectors' notes, by server: the `## Server` part it leaves out. */
+export function instructionSizes(text: string, cut: string): Map<string, number> {
+  const out = new Map<string, number>()
+  const kept = new Set([...cut.matchAll(/^## (.+)/gm)].map(x => x[1]))
+  for (const part of text.split(/^(?=## )/m)) {
+    const name = /^## (.+)/.exec(part)?.[1]
+    if (name) out.set(serverOf(name), kept.has(name) ? 0 : part.length)
+  }
+  return out
+}
+
+function sumCuts(cpt: number): void {
+  const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0) / cpt
+  textCut.deferred = sum(cutBy.deferred)
+  textCut.instructions = sum(cutBy.instructions)
 }
 const SKILL_CHARS = 150
 const TRIM_TOOL_TOKENS = 5070
@@ -686,6 +738,7 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
   const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
   // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside)
   const range: [number, number] = [Math.max(0, Math.min(share, ...all) - VARY), Math.max(share, ...all) + VARY]
+  if (range[1] >= 1) return null // nor can its range reach all of it
   return isPolicy
     ? { share, range, without: 1 / (1 - share), withPlan: 1, isSaved: true, n: m.n }
     : { share, range, without: 1, withPlan: 1 - share, isSaved: false, n: m.n }
@@ -804,7 +857,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.4'
+export const BUILD = '2026-12-19.5'
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
@@ -814,6 +867,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   if (!u || !p?.files) return
   const m = model(u, p)
   const out = { build: BUILD, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
+    cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
     limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),

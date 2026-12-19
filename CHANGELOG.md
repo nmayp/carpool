@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: the connector text startup-text cuts is sized per server, and text Claude Code sends again (after a compaction or a reconnect) replaces the old size instead of adding to it; the sum had grown past the whole prompt in long chats. A count whose range reaches 100% falls back to the replay. The trace shows the cut sizes.
 - Band: a limit's line says this chat's part shows once the limit moves (Claude Code reports limits in whole percents, so a weekly limit can take many messages).
 - Band: a count that starts after a chat's first turn (the band loaded late, or a new build) counts the cut text as already cached, not sent again.
 - Band: after a compaction the text Carpool cuts counts as sent once more and then read, not re-sent on every request; this had pushed the counted saving past 100%. A count over 100% now falls back to the replay estimate, and a count made by an earlier build starts over.

@@ -47,6 +47,12 @@ def replay_path(env=None) -> Path:
     return folder(env) / "plan-replay.json"
 
 
+def start_path(env=None) -> Path:
+    """The starting estimate (`carpool plan --start --estimate`): the replay on other chats, kept for as long as this
+    machine has too few chats of its own to replay."""
+    return folder(env) / "plan-start.json"
+
+
 def used_path(env=None) -> Path:
     """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it)."""
     return folder(env) / "startup-used.json"
@@ -183,7 +189,7 @@ def estimate(wf, version, env=None) -> Optional[dict]:
     r = _replay(wf, version, env)
     if r is None:
         return None
-    return {"saving": r.get("saving"), "range": r.get("range"), "source": "replay", "n": r.get("conversations"),
+    return {"saving": r.get("saving"), "range": r.get("range"), "source": r.get("source") or "replay", "n": r.get("conversations"),
             "plan_saving": r.get("plan_saving"), "plan_range": r.get("plan_range"),
             "levers": r.get("levers") or [], "app_startup": r.get("app_startup")}
 

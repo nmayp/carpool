@@ -635,10 +635,23 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
                             trial="+".join(p["trial"]))
         written.append(st.set(pol))
         replays[wf] = _replay_entry(written[-1].version, d)
+    begun = _json_file(holdout_arm.start_path(env))
+    for wf, d in items:  # too few chats of its own to replay: the starting estimate stands until there are enough
+        e = replays.get(wf)
+        if e and begun and (d.get("conversations") or 0) < MIN_PROJECT_CHATS:
+            e.update({k: begun.get(k) for k in ("saving", "range", "plan_saving", "plan_range")}, source="start")
     path = holdout_arm.replay_path(env)
     path.write_text(json.dumps(replays, indent=1) + "\n", encoding="utf-8")
     _write_used(env)
     return written
+
+
+def _json_file(path):
+    try:
+        v = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return v if isinstance(v, dict) else None
 
 
 START = ("startup-audit", "trim")  # cost-only levers that need no history to apply
@@ -650,9 +663,14 @@ def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_est
     deferral keeps no MCP tool loaded; every one stays reachable through ToolSearch. `estimate` is (saving, low, high)
     replayed elsewhere, shown by /carpool:status as the replay, and `plan_estimate` the same replay in plan-meter units;
     nothing is written where a plan already is."""
+    saving, low, high = estimate if estimate else (None, None, None)
+    if estimate:  # kept even where a plan already is: it stands until this machine has chats enough to replay
+        holdout_arm.folder(env).mkdir(parents=True, mode=0o700, exist_ok=True)
+        holdout_arm.start_path(env).write_text(json.dumps({
+            "saving": saving, "range": [low, high], "plan_saving": plan_estimate[0] if plan_estimate else None,
+            "plan_range": list(plan_estimate[1:]) if plan_estimate else None}) + "\n", encoding="utf-8")
     if store(env).get(holdout_arm.workflow(holdout_arm.ALL)) is not None:
         return []
-    saving, low, high = estimate if estimate else (None, None, None)
     rows = [{"lever": lv.name, "title": lv.title, "state": "on"} for lv in session_levers() if lv.name in START]
     d = {"conversations": 0, "rows": rows, "app_startup": None,
          "plan": {"on": list(START), "trial": [], "replayed_saving": saving or 0.0,

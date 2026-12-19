@@ -84,9 +84,16 @@ test("on a subscription the band shows this session's share of each limit in pla
     expect(w).toContain('Tested On Your Last 5 Chats, Counted The Way Your Plan Counts')
     // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
     const rows = w.filter(x => /^(This Chat|With|Saved|≈)/.test(x))
-    expect(rows).toEqual([
+    // the terminal draws a row a line at a time; the apps in columns (labels, bars, figures), so they line up
+    expect(rows).toEqual(surface === 'terminal' ? [
       'This Chat, 5-Hour Limit', 'Without Carpool', '≈4.0%', 'With Carpool', '≈3.0%', 'Saved ≈1.0% (Likely 0.33% To 2.0%)',
-      'This Chat, Weekly Limit', 'Without Carpool', '≈1.3%', 'With Carpool', '≈1.0%', 'Saved ≈0.33% (Likely 0.11% To 0.67%)'])
+      'This Chat, Weekly Limit', 'Without Carpool', '≈1.3%', 'With Carpool', '≈1.0%', 'Saved ≈0.33% (Likely 0.11% To 0.67%)',
+    ] : [
+      'This Chat, 5-Hour Limit', 'Without Carpool', 'With Carpool', '≈4.0%', '≈3.0%', 'Saved ≈1.0% (Likely 0.33% To 2.0%)',
+      'This Chat, Weekly Limit', 'Without Carpool', 'With Carpool', '≈1.3%', '≈1.0%', 'Saved ≈0.33% (Likely 0.11% To 0.67%)'])
+    // the bars in both: solid blocks, the With Carpool one in blue
+    const blue = (await ui.findAll({ type: 'Text' })).filter(x => /^[█░]+$/.test(x.text))
+    expect(blue.map(x => x.props.color)).toEqual([undefined, BLUE, undefined, BLUE])
     await ui.unmount()
   }
 })

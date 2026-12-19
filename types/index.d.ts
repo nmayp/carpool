@@ -21,7 +21,7 @@ export type Plan = {
   /** Every lever of the replay, grouped (applied, not applied, off, not measured), each with its share, range and why. */
   view?: { heading: string; items: { title: string; saving: number | null; range: [number, number] | null; why: string }[] }[]
   estimate?: {
-    saving: number | null; range: [number, number] | null; source: 'measured' | 'replay'; n: number | null
+    saving: number | null; range: [number, number] | null; source: 'measured' | 'replay' | 'start'; n: number | null
     /** The same replay in plan-meter units, what a claude.ai plan's limits count; absent once measured. */
     plan_saving?: number | null; plan_range?: [number, number] | null
   } | null

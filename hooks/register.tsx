@@ -71,6 +71,7 @@ export function source(p: Plan | null, isPlanMeter: boolean): string {
   if (!e || e.saving === null) return ''
   const n = e.n ? ` ${e.n}` : ''
   const units = isPlanMeter && e.plan_saving != null ? 'counted the way your plan counts' : 'at list price'
+  if (e.source === 'start') return `tested on other chats, as this machine has too few of its own yet, ${units}`
   return e.source === 'measured' ? `measured on your last${n} chats with and without Carpool, ${units}`
     : `tested on your last${n} chats, ${units}`
 }
@@ -271,14 +272,23 @@ export const register: Register = on => {
       const beside = wide ? Math.max(16, cells - CONVOY[0]!.length - 4) : cells
       const room = tall - 1 // a row spare: the apps' text wraps a little wider than this estimate
       const itemRows = (i: Item) => 0.9 * fits(i.label, cells - 3) + 2 * 1.1 + 0.9 * fits(i.savedText, cells - 3) + 0.25
-      // A bar as the apps draw a level: a filled Box of whole-percent width inside a track, thick, with its figure
-      const level = (name: string, l: Level, fill: 'text' | typeof BLUE) => (
-        <Box key={name} gap="sm" alignItems="center" flexWrap="nowrap">
-          <Box flexShrink={0} width={wide ? 15 : 13}><Text size="footnote" weight="bold">{name}</Text></Box>
-          <Box flexGrow={1} flexShrink={1} height={0.7} backgroundColor="promptBorder">
-            <Box width={`${l.percent}%`} height={0.7} backgroundColor={fill} />
+      // The bars as solid blocks in a monospaced column, the With Carpool one in Carpool's blue: the apps did not draw
+      // a level made of filled Boxes here (seen in the Claude app); labels, bars and figures each a column, so they line up
+      const barCells = wide ? 20 : 12
+      const levels = (i: Item) => (
+        <Box key={`${i.key}-bars`} columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
+          <Box flexDirection="column" flexShrink={0}>
+            <Text size="footnote" weight="bold">Without Carpool</Text>
+            <Text size="footnote" weight="bold">With Carpool</Text>
           </Box>
-          <Box flexShrink={0} width={7}><Text weight="bold">{l.text}</Text></Box>
+          <Box mono flexDirection="column" flexShrink={0}>
+            <Text size="footnote" weight="bold">{solid(i.without.percent, barCells)}</Text>
+            <Text size="footnote" weight="bold" color={BLUE}>{solid(i.withPlan.percent, barCells)}</Text>
+          </Box>
+          <Box flexDirection="column" flexShrink={0}>
+            <Text size="footnote" weight="bold">{i.without.text}</Text>
+            <Text size="footnote" weight="bold">{i.withPlan.text}</Text>
+          </Box>
         </Box>
       )
       let used = 1 + 1.2 + (m.likely ? 0.8 * fits(m.likely, beside, 0.9) : 0) + 0.9 + 1 // mark, saving, range, next, apart
@@ -331,8 +341,7 @@ export const register: Register = on => {
                     <Box flexShrink={0}><Text size="footnote" weight="bold" color={BLUE}>{String(n + 1)}</Text></Box>
                     <Box flexDirection="column" flexShrink={1}>
                       <Text weight="bold">{i.label}</Text>
-                      {level('Without Carpool', i.without, 'text')}
-                      {level('With Carpool', i.withPlan, BLUE)}
+                      {levels(i)}
                       <Text weight="bold">{i.savedText}</Text>
                     </Box>
                   </Box>

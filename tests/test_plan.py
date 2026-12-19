@@ -598,3 +598,15 @@ def test_a_project_with_too_few_chats_follows_the_all_projects_plan(home):
     plan.apply(d, home)  # one or two chats give no range: its sessions get the plan of all your chats
     assert plan.store(home).get("claude-code:alpha") is None
     assert holdout_arm.policy_for("/work/alpha", home)[0] == "claude-code:*"
+
+
+def test_the_starting_estimate_stands_until_the_machine_has_chats_enough(home):
+    plan.start((0.19, 0.18, 0.27), home, plan_estimate=(0.19, 0.17, 0.37))
+    one = {"conversations": 1, "rows": [], "plan": {"on": ["trim"], "trial": ["startup-text"],
+                                                     "replayed_saving": 0.37, "replayed_range": None}}
+    plan.apply({"projects": {}, "all_projects": one}, home)  # a replay on one chat has no range
+    sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/x", home) == "policy")
+    e = holdout_arm.status(sid, "/work/x", home)["estimate"]
+    assert (e["saving"], e["range"], e["plan_range"], e["source"]) == (0.19, [0.18, 0.27], [0.17, 0.37], "start")
+    plan.start((0.19, 0.18, 0.27), home)  # run again, as the cloud setup does at every start: no new plan
+    assert plan.store(home).get("claude-code:*").plan == "session:trim+startup-text"

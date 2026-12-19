@@ -38,13 +38,16 @@ def test_cache_pace_deduplicates_and_is_scoped_to_project(box, monkeypatch):
     assert automatic.cache_signal(log(path, 60)) == 2 * 75 * 11000
     automatic.learn(log(path, 540))
     assert not automatic.short_cache()
-    assert len(json.loads(automatic.policy_file().read_text())) == 1
+    assert len(json.loads(automatic.store_path().read_text())["scores"]) == 1
     assert automatic.cache_signal(log(path, 60, bad=True)) is None
     path.write_text("invalid")
     automatic.learn(path)
     assert not automatic.short_cache()
     monkeypatch.chdir(box["config"])
-    assert automatic.short_cache()
+    assert not automatic.short_cache()  # a project with fewer than two scores follows all sessions
+    automatic.learn(log(path, 60))
+    automatic.learn(log(path, 60))
+    assert automatic.short_cache()  # two quick sessions here: this project's own pace decides
     monkeypatch.setenv("CLAUDE_CODE_PROMPT_CACHE_TTL", "1h")
     assert not automatic.short_cache()
 

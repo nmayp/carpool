@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from carpool import claude_settings, session_end
+from carpool import automatic, claude_settings, code, session_end
 
 ENTRIES = {"PostToolUse": {"matcher": "Bash", "hooks": [{"type": "command", "command": "out", "timeout": 3}]},
            "UserPromptSubmit": {"hooks": [{"type": "command", "command": "hint", "timeout": 10}]},
@@ -75,7 +75,7 @@ def test_session_end_turns_the_short_cache_off_after_long_pauses(tmp_path):
     assert "env" in json.loads(settings.read_text())  # a carpool code session learns on its own
     session_end.run({"transcript_path": str(log)}, env)
     assert "env" not in json.loads(settings.read_text())
-    hist = json.loads(session_end.history_path(env).read_text())
+    hist = automatic.history(env=env)
     assert len(hist) == 1 and hist[0] < 0
     assert json.loads(rec.read_text())["env"] is False
 
@@ -119,3 +119,49 @@ def test_reinstall_replaces_only_a_carpool_skill(tmp_path):
         raise AssertionError("someone else's skill was replaced")
     except ValueError:
         pass
+
+
+def test_pin_cache_outranks_installed_settings_and_keeps_your_own():
+    assert code.pin_cache(["-p"], None) == ["-p"]
+    assert code.pin_cache(["-p"], "0") == ["-p", "--settings", '{"env":{"FORCE_PROMPT_CACHING_5M":"0"}}']
+    merged = code.pin_cache(["--settings", '{"permissions":{"deny":["X"]}}'], "0")
+    assert json.loads(merged[1]) == {"permissions": {"deny": ["X"]}, "env": {"FORCE_PROMPT_CACHING_5M": "0"}}
+    mine = code.pin_cache(['--settings={"env":{"FORCE_PROMPT_CACHING_5M":"1"}}'], "0")
+    assert json.loads(mine[0].split("=", 1)[1])["env"]["FORCE_PROMPT_CACHING_5M"] == "1"
+    assert code.pin_cache(["--settings", "my-settings.json"], "0") == ["--settings", "my-settings.json"]
+
+
+def test_long_cache_and_your_cache_variable_are_pinned_above_user_settings(tmp_path):
+    sent = []
+    runner = lambda cmd, prompt: (sent.append(cmd), subprocess.CompletedProcess(cmd, 0, '{"result":"ok"}', ""))[1]
+    for kwargs, env, want in (({"long_cache": True}, {}, "0"),
+                              ({}, {"CLAUDE_CODE_PROMPT_CACHE_TTL": "1h"}, "0"),
+                              ({}, {}, None)):
+        sent.clear()
+        code.run(["t"], cwd=tmp_path, env={"HOME": str(tmp_path), **env}, out=open(os.devnull, "w"),
+                 runner=runner, trim=False, **kwargs)
+        settings = code.flag_value(sent[0], "--settings")
+        got = json.loads(settings).get("env", {}).get("FORCE_PROMPT_CACHING_5M") if settings else None
+        assert got == want, (kwargs, env)
+
+
+def test_launcher_and_session_end_share_one_store(tmp_path, monkeypatch):
+    env = {"HOME": str(tmp_path)}
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("CARPOOL_HOME", raising=False)  # this test resolves the store from HOME
+    old = automatic.store_path(env).parent
+    old.mkdir(parents=True)
+    (old / "claude-sessions.json").write_text("[-5, -7]")
+    assert automatic.history(env=env) == [-5, -7]  # older files are read until the store exists
+    automatic.record(9, automatic.project_key(tmp_path), env)
+    assert automatic.history(env=env) == [-5, -7, 9]
+    assert automatic.history(automatic.project_key(tmp_path), env) == [-5, -7, 9]  # one own score: all sessions
+    automatic.record(4, automatic.project_key(tmp_path), env)
+    assert automatic.history(automatic.project_key(tmp_path), env) == [9, 4]
+    monkeypatch.chdir(tmp_path)
+    args, run_env, _ = automatic.launch([], None, env={"HOME": str(tmp_path)}, compact=False)
+    assert run_env["FORCE_PROMPT_CACHING_5M"] == "1" and "--settings" not in args
+    automatic.record(-50, automatic.project_key(tmp_path), env)
+    args, run_env, _ = automatic.launch([], None, env={"HOME": str(tmp_path)}, compact=False)
+    assert "FORCE_PROMPT_CACHING_5M" not in run_env
+    assert json.loads(code.flag_value(args, "--settings")) == {"env": {"FORCE_PROMPT_CACHING_5M": "0"}}

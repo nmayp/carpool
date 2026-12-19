@@ -27,12 +27,34 @@ NOTE = (
 )
 
 
+def _control(event) -> bool:
+    """True when this session is in the holdout of `carpool plan --apply`: it runs plain Claude Code, so the hint
+    stays out. carpool/holdout_arm.py is loaded by path (beside this folder in the plugin, or the package's)."""
+    if os.environ.get("CARPOOL_ARM") == "control":
+        return True
+    import importlib.util
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(here, "..", "holdout_arm.py"), os.path.join(here, "..", "carpool", "holdout_arm.py")):
+        if os.path.isfile(path):
+            try:
+                spec = importlib.util.spec_from_file_location("_carpool_arm", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                return mod.arm(event.get("session_id"), event.get("cwd"), os.environ) == "control"
+            except (OSError, ImportError, AttributeError, ValueError):
+                return False
+    return False
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         return 0
     if event.get("tool_name") not in ("Agent", "Task"):
+        return 0
+    if _control(event):
         return 0
     session = "".join(c for c in str(event.get("session_id", "default")) if c.isalnum() or c in "-_")[:80]
     base = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(tempfile.gettempdir(), "carpool-hook")

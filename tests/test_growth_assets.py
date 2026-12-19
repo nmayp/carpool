@@ -269,7 +269,7 @@ def test_readme_walkthrough():
     readme = README.read_text(encoding="utf-8")
     assert readme.index("## Video walkthrough") < readme.index("docs/assets/carpool.gif") < readme.index("## Check your savings")
     assert "## Run a checked queue" not in readme
-    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/carpool.gif"]
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/carpool.gif", "docs/assets/band.png"]
     assets = ROOT / "docs/assets"
     assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"
     assert "/docs/assets/carpool.mp4)" in readme

@@ -34,7 +34,9 @@ def test_run_trial_no_copies_no_text_and_stop(local, capsys, monkeypatch):
         assert main(["code", "one PRIVATE", "two", "--check", check_command(local)]) == 0
     c = calls(local)
     assert len(c) == 4 and [x["cache_5m"] for x in c] == [None, None, "1", "1"]
-    assert ["--settings" in x["args"] for x in c] == [False, False, True, True]
+    settings = [json.loads(code.flag_value(x["args"], "--settings")) for x in c]
+    assert settings[0] == settings[1] == {"env": {code.CACHE_5M: "0"}}  # control: client default, pinned
+    assert all("permissions" in s for s in settings[2:])
     data = experiment.snapshot()
     assert [r["arm"] for r in data["sessions"]] == ["control", "carpool"]
     assert "PRIVATE" not in json.dumps(data) and "salt" not in data
@@ -202,11 +204,14 @@ def test_unknown_ttl_changed_fields_and_missing_cost(tmp_path):
 def test_install_uninstall_and_doctor_are_local(local, capsys):
     assert main(["install"]) == 0
     assert insights.diagnostics()["User MCP"] == "configured"
+    from carpool import code as _code
+    status_md = _code.config_dir() / "commands" / "carpool" / "status.md"
+    assert "!`carpool plan --now $ARGUMENTS`" in status_md.read_text()  # /carpool:status without the plugin
     assert main(["status", "--json"]) == 0
     assert main(["doctor"]) == 0
     assert "on PATH" in capsys.readouterr().out
     assert main(["uninstall"]) == 0
-    assert not insights.diagnostics()["User skill"]
+    assert not insights.diagnostics()["User skill"] and not status_md.exists()
     assert not (local["config"] / "calls.jsonl").exists()
 
 
@@ -261,3 +266,19 @@ def test_no_advice_for_low_data_or_missing_checks():
     report = experiment.results(data)
     assert report["estimate"] is None and report["cost_result"] == "inconclusive"
     assert report["arms"]["carpool"]["accepted"] is None
+
+
+def test_plugin_dir_loads_the_plugin_from_a_watched_folder(tmp_path):
+    from carpool import setup
+
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    (claude / "settings.json").write_text(json.dumps({"env": {"CLAUDE_CODE_PLUGIN_DIRS": "/other"}, "model": "opus"}))
+    setup.plugin_dir(claude, tmp_path / "carpool")
+    setup.plugin_dir(claude, tmp_path / "carpool")  # twice: named once
+    d = json.loads((claude / "settings.json").read_text())
+    assert d["env"] == {"CLAUDE_CODE_PLUGIN_DIRS": os.pathsep.join(["/other", str(tmp_path / "carpool")]),
+                        "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"} and d["model"] == "opus"
+    setup.plugin_dir(claude, tmp_path / "carpool", remove=True)
+    assert json.loads((claude / "settings.json").read_text())["env"] == {
+        "CLAUDE_CODE_PLUGIN_DIRS": "/other", "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"}

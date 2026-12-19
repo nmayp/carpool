@@ -4,6 +4,128 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: this chat's pair is drawn on the 5-hour limit's own scale too, short bars on a long track (empty while it counts); "If This Differs From The App's…" leads into the app's pair, and under it "If These Savings Are Smaller, Remember That Not All Your Chats Have Carpool". The app's pair and its notes need eight rows; the first note stays down to four.
+- Band: on a plan a second pair under the first, "Your 5-Hour Limit In The App, All Chats": with Carpool the limit's own reading (every chat, as the app shows it), without Carpool that plus what Carpool saved in this chat (in the control arm, the reading less what it would save), the ± only on that side, widened by one step of the reading over the points it moved. It goes after the cars and before the note when rows are short (seven rows in the terminal, nine in the apps for everything).
+- Band: a new version keeps the chat's running count unless the rule that counts it changed (`COUNT`, apart from `BUILD`), so a change to the look or the diagnostics no longer resets the saving shown. The trace gives both.
+- Band: `~/.carpool/band-trace-log.jsonl` keeps the band's last 40 events, one line each (why, the unit, the limits held and read, the room it was given, whether a turn was running, what it drew), draws between turns included. A turn end that reads no limits keeps the 5-hour pair.
+- Band: typing in the prompt no longer switches it to dollars or drops its note. A reading with no limits keeps the last ones; as the rows shrink the cars and the apps' big mark go first, the note stays down to four rows. The trace gives the room (surface, rows, columns) and the unit on every write.
+- Band: the 90% range sits beside the figure it moves ("≈4.9% ± 0.23% (90% Range)"), not on a line of its own; the saving stays on the header line.
+- Band: the saving's range in the ± form `carpool savings` uses ("Would Save 10.7% ± 4.4 (90% Range)", the ± rounded up), in place of "Likely a To b".
+- Band: the saving's 90% range and the two cars are back; the header says the bars are this chat's part of your 5-hour limit, and a note says the app's figure counts every chat on your account. With three rows the saving and its range take the header line.
+- Band: on a plan the bars are always the 5-hour limit; until this chat's part of it is known they keep the saving's proportion and read "Counting".
+- Band: down to three lines: `C: CARPOOL` with what the bars count and the saving, then this chat's use without Carpool and with it, on a plan as its share of the 5-hour limit (the chat against itself until the limit moves), else in API dollars. The ranges, the second currency, the limits, the cars, the next command and the footnote are gone from the band (`/carpool:status --levers` and `carpool savings` keep them), and so is the "too few chats" wording.
+- Band: the saving in both currencies, as `carpool savings` gives it: "API Dollars 13.0% ± 3.2 (List Prices)" and "Plan Usage 19.0% ± 3.6 (…Weights)", from the same count (or replay), the ± a 90% range rounded up, with "Negative savings mean higher cost." Rows give ± too. The bars are thin lines in three blues: without Carpool sky (#7db4ff), with Carpool Carpool's own (#1840ff), the limits steel (#4a6fc0), each on a dim track.
+- Band: your 5-hour and weekly limits are bars too, right under the saving's bars, and come before the other text when the band is short (terminal and apps); with very few rows the first row drops its title and the limits share one line. The trace records the room the band was given and what it drew.
+- Band: the connector text startup-text cuts is sized per server, and text Claude Code sends again (after a compaction or a reconnect) replaces the old size instead of adding to it; the sum had grown past the whole prompt in long chats. A count whose range reaches 100% falls back to the replay. The trace shows the cut sizes.
+- Band: a limit's line says this chat's part shows once the limit moves (Claude Code reports limits in whole percents, so a weekly limit can take many messages).
+- Band: a count that starts after a chat's first turn (the band loaded late, or a new build) counts the cut text as already cached, not sent again.
+- Band: after a compaction the text Carpool cuts counts as sent once more and then read, not re-sent on every request; this had pushed the counted saving past 100%. A count over 100% now falls back to the replay estimate, and a count made by an earlier build starts over.
+- Band: writes `~/.carpool/band-trace.json` on every request and turn end: the code it runs (`build`), the arm, the limits Claude Code reported, the requests counted and each row's figures. No paths, prompts or ids.
+- Band: the end of a turn no longer drops this chat's running count, so the counted saving stays after Claude answers instead of falling back to the replay estimate.
+- A transcript counts one chat per memory gap: a pause past an hour (the longest cache) or a compaction starts a chat over, so one long session of many jobs no longer counts as one chat. The replay still runs over each whole file, so a lever that bridges a pause keeps its saving. Only the count (for the 5-chat minimum and the band's "last N chats") and the units of the range change. Checked before the change on the 72 chats here: the same saving (16.4%, plan meter 17.1%), the range from 14.8% to 19.0% where it was 14.8% to 37.8% on 60 files; `pytest`, `carpool bench` (no paired regressions) and `carpool board --check` pass.
+- While a machine has fewer than 5 chats, its plan keeps the starting plan's levers (trim and the start-up deferral), which need no history: a replay on one chat had dropped the deferral, the largest saving in a cloud session.
+- The starting estimate (`carpool plan --start --estimate`) is kept in `plan-start.json` and stands while the machine has fewer than 5 chats of its own: a replay on one chat had replaced it, and the band said Range Unknown. `plan --start` writes it even where a plan already is. In the apps the band's bars are solid blocks in a monospaced column, as the Claude app did not draw bars made of filled boxes.
+- A project with fewer than 5 chats gets no plan of its own: its sessions follow the all-projects plan. One chat gave a saving with no range (the band said Range Unknown) that rested on that chat alone. Until a chat has a row of its own, the band shows a row for the replay on your past chats, so its bars show from the start.
+- The band's bars are thick and solid, a Without Carpool bar and a With Carpool bar in Carpool's blue for each row, with what was saved and its range beside the blue one (in the apps, filled levels). Fix: after the plugin reloaded in a running chat the band counted nothing of the cut skill text, connector notes and tool list, sent once per chat, so the saving read near zero; it keeps their sizes across a reload now.
+- The band in the look of the Onism band, in Carpool's blue: `C: CARPOOL` with a blue colon, every word bold and capitalized in the theme's own text colour with no background, blue only for the colon, the row numbers, the dot before the next command and two braille cars; numbered rows with short bars; rows kept in order of need when the band is short, the range never cut; no Hide button in the apps; `/carpool-band demo` for invented figures. `/carpool:status` uses the same words.
+- New trial lever `startup-text` (start-up text cut), applied by the plugin: for connectors and skills your last 30 days never used, their notes (MCP server instructions) are left out with one line naming them, their deferred tool names become one line a server with how ToolSearch finds them, and their skill descriptions are cut to 60 characters; every tool and skill stays reachable. It can change answers, so it goes on trial (half the sessions) until the pass rate certifies it. The replay sizes it from each chat's own start-up attachments: on the 17 past chats here only one carried them (18,287 tokens a request), and the plan replays at 24.1% (20.8% to 27.2%) with it, 19.0% without; on a plan's limits 22.8% (21.3% to 37.5%).
+- Fix: trim did not cut the descriptions of plugin skills (`plugin:skill` names); it does now.
+- README: how to check that the savings are actually going through and that the savings meter is working correctly, five checks with prompts to paste.
+- The replay counts the MCP deferral and trim together, as they take out different text; it had counted only the larger. Where `carpool startup --apply` would deny the same tools, it still counts one. On the 17 past chats here: 18.9% (18.3% to 27.2%), was 15.9%; the cloud setup's starting estimate uses it.
+- The band's sign is plain bold capitals: terminals size the math letters differently, and JetBrains' cut the sign to C A R P O (seen in PyCharm with the Claude Code plugin).
+- The band's text in the terminal takes the theme's own text colour (white on a dark theme), as white did not show on a light one; in a narrow window its rows wrap whole pieces onto the next line instead of squeezing each into a column. Both found on real screenshots.
+- Before a chat's first request the band shows the replay and no cost row: Claude Code has no limit reading yet, so it cannot tell a plan from dollars, and the row read $0.00. On the apps' black card the red and green are fixed colours, as a light theme's green was too dark there (seen in VS Code).
+- Fix: a new chat's band said the plan did not reach it until the first message: it read the plan's status before the plugin recorded the levers it applied from the start.
+- In the desktop app, VS Code and the Claude app the band sits on a black card, so its white capitals read on a light theme; the terminal keeps its own background.
+- The start-up deferral counts only MCP tools a hook can move: those a server asks Claude Code to always load. Claude Code defers every other MCP tool itself, and with tool search in auto or off it loads them all whatever a hook answers (checked with a stand-in server and API), so the control arm had counted tools no arm could move.
+- The deferral's size checked on real requests: with a stand-in server of 10 always-load tools, the same message with and without Carpool differed by 11,470 tokens, 6,383 of them trim's, leaving 5,087 for the 10 tools; Claude Code's estimate, which the band uses, was 5,223 (3% high, inside the band's 10%).
+- `scripts/cloud-setup.sh`: Carpool's cloud setup in the repository, so an environment's setup script is one line that never needs editing when the steps change.
+- `carpool install --plugin-dir PATH` loads the plugin from that folder in every session, watched (`CLAUDE_CODE_PLUGIN_DIRS`, `CLAUDE_CODE_PLUGIN_DIR_WATCH`), so a change to its files reloads the mod in a running session. The cloud setup script uses it in place of a marketplace install: a container restored from a saved setup kept the mod of the commit it was saved at.
+- The band's saving range adds 2 points for Claude's run-to-run variation; on 10 fresh paired real tasks 9 fell inside it (pooled: 9.5% predicted, 10.0% real).
+- The band counts the cut skill text written on each chat's first request, where every new chat writes it (the tool definitions stay cached across chats); counting it as read had halved the saving on short chats in 10 paired real runs.
+- Trim's size measured on real requests: 6,383 tokens (2.97 characters a token), not the 3,900 estimated from characters at 4 a token; the band and the replay use it.
+- The band counts the saving on the chat's own requests (each request's tokens as the API counted them, plus what the text Carpool took out would have added, read or written), and shows what this session cost without Carpool and with it, as red and green bars under a bold Carpool sign, all in white capitals but the bars, with the saving and its range: on a claude.ai plan as the session's share of the 5-hour and weekly limits, inferred from its tokens in plan-meter units once a limit moves (Claude Code reads it to 0.1 point), with the saving replayed in plan-meter units (`carpool plan` records it; `plan --start --plan-estimate`), and a line saying whether the saving is replayed or measured; else in dollars.
+- `carpool plan --start [--estimate SAVING,LOW,HIGH]`: a starting plan for a machine with no history, such as a
+  fresh cloud container. It applies trim and the start-up deferral to every project, keeps 10% of sessions plain and
+  defers every MCP tool. An existing plan is left as it is. The README gives a setup script for cloud sessions.
+- Fix: trim's skill-description cut now rewrites the `skill_listing` attachment the model is sent. `settings.read`
+  only sees a plugin's own reads, so the cut never reached Claude Code.
+- The plugin's mod applies trim and the start-up audit itself, in the plan's policy arm, in any Claude Code
+  session (one the Claude app started too). Trim hides the four rarely used tools (`tool.offer`) and cuts skill
+  descriptions to 150 characters in the listing the model is sent (`prompt.attachment`, `skill_listing`); the launcher reads the same list from `holdout_arm.TRIM_TOOLS`.
+  The start-up audit moves every MCP tool your last 30 days never called behind ToolSearch (`tool.describe`), per tool
+  rather than per server, since deferred tools stay usable. `carpool plan --apply` records the called tools in
+  `startup-used.json`. Sessions not deferring measure the deferrable MCP tool tokens in `app-startup.json`, which
+  the plan replays. Levers go out before a session's first request, or in an older session once its cache has
+  expired; the session records them in `mod-sessions/`, and only one that had them from its start counts as
+  evidence. Old thinking is not dropped: the logs keep no thinking text to replay it by.
+- `/carpool:status` is answered by the band mod when it is loaded, with no model turn: this session's cost without
+  and with Carpool, the saving always with its 90% range (measured from 10 sessions per arm, else a bootstrap of
+  the replay over your past conversations, kept in `plan-replay.json`), all in bold. `--levers` adds every lever with
+  its share, range and why: applied here, not applied here, off, not measured. Not applied includes the start-up
+  the app running Claude Code adds beyond the block `carpool startup` measured (kept in `startup-block.json`),
+  replayed per conversation as an upper bound. `carpool plan --now`, its fallback, prints the same.
+- Fix: a plan switched off only because an earlier replay saved nothing is switched on again when the same plan
+  saves.
+- Fix: a session the plan could not reach (started without the launcher, for levers only `carpool code` applies)
+  was logged as the plan arm by its coin. It is now logged as neither arm, and `/carpool:status` claims no saving
+  for it.
+- `/carpool:status` and `carpool plan --now`: the band as text, for cloud sessions where no screen draws it:
+  this session's spend at list price (subagents included), its context and the plan line. `carpool install` adds the
+  command when the plugin is not enabled, and uninstall removes it. Tests no longer read the real `~/.carpool`.
+- Usage band: the Claude Code plugin now draws a band above the prompt (`hooks/register.tsx`) with 5-hour and
+  weekly plan usage, this session's context and cost, and the project's plan: levers, trial, this session's arm and
+  both realized arms of the current plan version (`holdout_arm.status`). Hide or `/carpool-band` toggles it.
+- `carpool plan`: one pipeline for every setup. It reads Claude Code transcripts (subagents included) and the usage,
+  proxy and trace logs `carpool audit` reads into one call log (`carpool/calllog.py`), and labels the work by shape:
+  conversation, queue, fan-out, lookup and record pipeline, each with its share of spend. It then replays every lever
+  of one registry on the shapes it applies to and prints one plan per project and one for all projects. Session
+  levers are now registered beside the record and conversation levers, each with its shapes and quality class, and
+  the Claude Code lever table is generated from them. Levers that cannot change answers are decided from the
+  replay. Levers that can change answers go on trial. Plain Claude Code is the fallback.
+- `carpool plan --apply` (also run by `carpool install`, then again at most daily from the session-end hook)
+  writes the plan as rollout policies, with a per-session holdout: 10% of sessions stay plain, or 50% while a
+  trial runs. `carpool code` chats apply the project's plan and `carpool install` applies the all-projects plan.
+  Carpool's hooks stay silent in holdout sessions. Each finished session is logged with counts only: cost, tasks,
+  and whether its last test run passed. A trial lever is kept once the pass-rate difference is certified within
+  2 points (`certify.newcombe_unpaired`). The rollout guard and the drift check turn a plan off when its pass rate
+  drops. A re-plan rewrites a policy only when its levers change, so evidence and guard decisions are kept.
+  `carpool plan --status` shows both arms and the saving with its range. `carpool uninstall` removes the plan.
+- Clearing old tool results (always, or only on a cold cache) is in the lever table as replay-only: Claude Code
+  has no switch for it.
+- The older commands are now parts of the plan, and their own commands are kept as aliases.
+  - `carpool code TASKS` follows its project's queue plan, which is decided from queued conversations only, with
+    its own holdout runs.
+  - TASKS runs and `carpool experiment` runs (a fixed-size 50/50 queue trial) log to the same realized log as
+    sessions. `carpool plan --status` and its guard see them, and checks come from `--check`.
+  - `--keepalive` and `--no-resends` go through the chat launcher, so those sessions are logged and learned from.
+    A plan can turn on keep-warm the same way.
+  - When the guard or the drift check withdraws a plan that includes the start-up audit, it restores the parts the
+    audit switched off. `carpool startup --apply` updates an applied plan.
+  - `carpool plan --detail` is `carpool session simulate`.
+- `carpool startup`: measures the start-up block every Claude Code call reads again (system prompt, each tool,
+  MCP server, agent, skill and plugin) by running `claude -p` once against a local stand-in for the API, so
+  nothing is sent or charged. It compares it with what your last 30 days of conversations used and prices each
+  part with the session replay. `--apply` switches off what no conversation used, using only documented settings
+  (`permissions.deny`, `skillOverrides`, `enabledPlugins`), measures again, and takes back any setting that removed
+  nothing. `--restore` undoes exactly what was added. It needs at least 10 conversations, and it never touches
+  core tools or Carpool's own parts. Plugins are switched off only as a whole, and only when installed locally.
+- `carpool session simulate`: replay your own recorded Claude Code conversations (default `~/.claude/projects`,
+  subagents included) under each cost lever, offline: cache lifetime rules, keep-warm resends, startup trim,
+  output grouping and clearing old tool results (always, or only when the cache has expired anyway). Cost only,
+  no model calls; the report shows how closely the replay matches each log's own list price.
+- One cache-pace store: `carpool code` and the end-of-session hook of `carpool install` now learn into the same
+  file (`cache-policy/history.json`); a project with at least two sessions follows its own pace, others follow all
+  sessions. Older score files are read until the store exists.
+- Fix: once `carpool install` had written the 5-minute setting into your user settings, it also applied to
+  `--long-cache`, `--keepalive`, the experiment's control arm and sessions where you set a cache variable yourself,
+  because user settings outrank the environment. Those sessions now pin their choice through `--settings`.
+- `carpool code --keepalive` and `--no-resends` keep the default tool-output grouping and syntax check.
+  `--keep-thinking` alone no longer starts a relay that did nothing. The 0.4.0 note below is corrected: the
+  interactive chat starts Claude Code directly; the relay is opt-in.
+- Docs: the 5-minute figures are labelled repriced, with the per-task R63 result; the R62 trim result notes the
+  short-reply request that the shipped trim does not make; the startup size depends on the setup.
+
 - The tool-output hook now also groups commands written as `cd DIR && …` and commands ending in `2>&1` or
   `| tail -N` / `| head -N`, the forms Claude usually writes. Every other compound command is still left as it is.
 - `carpool install` sets Carpool up for plain `claude` sessions. It adds the tool-output, syntax and hint hooks,

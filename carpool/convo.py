@@ -122,23 +122,27 @@ class ConvoContext:
 
 
 @lever("model", kind="conversation", help="run on another backend: model:cheap or model:<extra backend name>",
-       builtin=True)
+       builtin=True,
+       shapes=("conversation", "queue", "fan-out"), quality="needs-certify")
 def _model(ctx: ConvoContext, arg: str) -> None:
     ctx.backend = arg or "cheap"
 
 
-@lever("effort", kind="conversation", help="reasoning effort: effort:low | medium | high", builtin=True)
+@lever("effort", kind="conversation", help="reasoning effort: effort:low | medium | high", builtin=True,
+       shapes=("conversation", "queue", "fan-out"), quality="needs-certify")
 def _effort(ctx: ConvoContext, arg: str) -> None:
     ctx.effort = arg or "low"
 
 
 @lever("cache", kind="conversation", help="mark the stable prefix for provider prompt caching", warm_rows=True,
-       builtin=True)
+       builtin=True,
+       shapes=("conversation", "queue"), quality="cost-only")
 def _ccache(ctx: ConvoContext, arg: str) -> None:
     ctx.cache = True
 
 
-@lever("trim-system", kind="conversation", help="trim-system:<chars> or trim-system:file=<path>", builtin=True)
+@lever("trim-system", kind="conversation", help="trim-system:<chars> or trim-system:file=<path>", builtin=True,
+       shapes=("conversation", "queue"), quality="needs-certify")
 def _trim(ctx: ConvoContext, arg: str) -> None:
     if arg.startswith("file="):
         ctx.conv.system = Path(arg[5:]).read_text()
@@ -151,7 +155,8 @@ def _trim(ctx: ConvoContext, arg: str) -> None:
 
 
 @lever("compress-context", kind="conversation", help="compress retrieved passages: compress-context:<ratio>",
-       builtin=True)
+       builtin=True,
+       shapes=("conversation",), quality="needs-certify")
 def _compress_ctx(ctx: ConvoContext, arg: str) -> None:
     from .compress import extractive
 
@@ -162,7 +167,8 @@ def _compress_ctx(ctx: ConvoContext, arg: str) -> None:
     ctx.conv.context = [comp(t, query) for t in ctx.conv.context]
 
 
-@lever("history", kind="conversation", help="keep the last k exchanges: history:<k>", builtin=True)
+@lever("history", kind="conversation", help="keep the last k exchanges: history:<k>", builtin=True,
+       shapes=("conversation",), quality="needs-certify")
 def _history(ctx: ConvoContext, arg: str) -> None:
     k = int(arg or 1)
     msgs = ctx.conv.messages

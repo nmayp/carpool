@@ -49,6 +49,14 @@ If the range includes zero, the result is inconclusive. [How Carpool estimates s
 | A local HTML report for your latest chat | `carpool savings --latest --html report.html` |
 | Project usage for chats modified in the last 30 days | `carpool savings --month` |
 
+## The band in the Claude app
+
+Inside the Claude app the Carpool plugin shows a band above the prompt: this chat's part of your 5-hour limit without and with Carpool, then the limit as the app shows it. [How the band and the plan work](docs/guides/claude-code-band.md)
+
+![The Carpool band above the prompt in the Claude app, a dark card above a light card. Each shows this chat's part of the 5-hour limit without and with Carpool, then the limit as the app shows it, with notes.](docs/assets/band.png)
+
+The dark and light cards come from a real chat, not a mock-up. The figures are that chat's own counted saving, not a benchmark result.
+
 ## Results
 
 In a [test of 12 small Django fixes](docs/CLAUDE-CODE-RESULTS.md#public-benchmark-checks), one shared helper
@@ -63,6 +71,6 @@ To compare Carpool’s settings with your usual shared chat, run the [local rand
 For [independent questions](docs/guides/get-started.md#use-it-from-python), Carpool can send a batch in
 one request, check each answer against its source and retry failed items individually.
 
-- [Session guide](docs/guides/session-measurement.md) · [Queue settings](docs/guides/session-measurement.md#queue-settings) · [Claude Code plugin](docs/guides/connections.md#claude-code-plugin)
+- [Session guide](docs/guides/session-measurement.md) · [Queue settings](docs/guides/session-measurement.md#queue-settings) · [Claude Code plugin](docs/guides/connections.md#claude-code-plugin)  · [The band and the plan](docs/guides/claude-code-band.md)
 - [Connect another agent](docs/guides/connections.md) · [Codex](docs/guides/connections.md#codex) · [Cursor](docs/guides/connections.md#cursor) · [Gemini CLI](docs/guides/connections.md#gemini-cli) · [Python](docs/guides/get-started.md#use-it-from-python) · [Proxy](docs/guides/SERVE.md)
 - [All guides](docs/README.md) · [Results and limits](docs/CLAUDE-CODE-RESULTS.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

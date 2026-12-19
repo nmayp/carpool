@@ -2,7 +2,7 @@
 
 Run `carpool savings --latest` in an existing Claude Code project or `carpool code "explain how retries work"` for a live task that uses your account. Try `carpool savings --demo` offline first. The estimate compares later tasks with fresh chats. If you already use one chat, see the [local trial](guides/session-measurement.md#local-experiment) to compare settings on that same workflow.
 
-[Session measurement](guides/session-measurement.md) · [Reference](reference/)
+[Session measurement](guides/session-measurement.md) · [The band and the plan](guides/claude-code-band.md) · [Reference](reference/)
 
 ## start here
 

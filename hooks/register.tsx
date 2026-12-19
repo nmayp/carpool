@@ -297,27 +297,46 @@ export const register: Register = on => {
       </Box>
     )
 
+    // The rows it may take: fewer while the prompt grows as it is typed in. What goes first as they shrink: the cars and
+    // the big mark (the mark joins the title line), then the note; the saving and the bars stay.
+    const rows = Math.max(1, e.props.maxRows || 3)
+    const unit = u.limits.length > 0 ? 'plan' : 'usd'
+    lastRoom = { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, unit }
     if (e.surface !== 'terminal') {
       // The apps: the mark with the cars, what the bars count, the two bars (labels, bars and figures each a column, so
       // they line up), the saving with its range and the note; no Hide button (the apps draw every Button in their
       // own accent colour): /carpool-band hides the band everywhere.
       const wide = cols >= 50
       const cells = wide ? 20 : 12
-      await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo, rows: it ? [it.key] : [] })
+      const full = rows >= 7
+      const bars = !!it && rows >= 3
+      const showNote = !!v.note && rows >= 4
+      await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn: full })
+      const mark = (size?: 'heading') => (
+        <Box key="mark" flexShrink={0}>
+          <Text size={size} weight="bold">C</Text>
+          <Text size={size} weight="bold" color={BLUE}>:</Text>
+          <Text size={size} weight="bold"> CARPOOL</Text>
+        </Box>
+      )
+      const heading = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
       return (
-        <Box flexDirection="column" gap="sm">
-          <Box key="top" alignItems="flex-start" justifyContent="space-between" flexWrap="nowrap" columnGap="lg">
-            <Box flexDirection="column" gap="xs" flexShrink={1}>
-              <Box key="mark" flexShrink={0}>
-                <Text size="heading" weight="bold">C</Text>
-                <Text size="heading" weight="bold" color={BLUE}>:</Text>
-                <Text size="heading" weight="bold"> CARPOOL</Text>
+        <Box flexDirection="column" gap={full ? 'sm' : 'xs'}>
+          {full ? (
+            <Box key="top" alignItems="flex-start" justifyContent="space-between" flexWrap="nowrap" columnGap="lg">
+              <Box flexDirection="column" gap="xs" flexShrink={1}>
+                {mark('heading')}
+                <Text key="title" weight="bold">{heading}</Text>
               </Box>
-              <Text key="title" weight="bold">{[v.title, v.saving, demoWords].filter(Boolean).join(' · ')}</Text>
+              {art(wide ? CONVOY : CAR, 'footnote')}
             </Box>
-            {art(wide ? CONVOY : CAR, 'footnote')}
-          </Box>
-          {it ? (
+          ) : (
+            <Box key="top" columnGap="md" flexWrap="nowrap">
+              {mark()}
+              <Text key="title" weight="bold" wrap="truncate-end">{heading}</Text>
+            </Box>
+          )}
+          {bars && it ? (
             <Box key="bars" columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
               <Box flexDirection="column" flexShrink={0}>
                 <Text weight="bold">Without Carpool</Text>
@@ -333,21 +352,19 @@ export const register: Register = on => {
               </Box>
             </Box>
           ) : null}
-          {v.note ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
+          {showNote ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
         </Box>
       )
     }
 
-    // The terminal, most needed first: the bars and the saving with its range (on the header line when rows are
-    // short), then what the bars count, then the note; the cars beside the bars where a wide, tall terminal has room.
-    const rows = Math.max(1, e.props.maxRows || 3)
+    // The terminal, most needed first: the header with the saving, the bars with the range beside their figure, then
+    // the note; the cars (three rows beside the bars) only where a wide terminal has a row for them too.
     const bars = it && rows >= 3
-    const drawn = bars && cols >= 84 && rows >= 4
-    const showNote = !!v.note && rows >= (drawn ? 5 : 4)
+    const showNote = !!v.note && rows >= 4
+    const drawn = bars && cols >= 84 && rows >= (v.note ? 5 : 4)
     const cells = Math.max(10, Math.min(BAR, cols - 36 - (drawn ? CONVOY[0]!.length + 4 : 0)))
     const head = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
-    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
-      rows: bars && it ? [it.key] : [], showNote, drawn })
+    await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn })
     const line = (key: string, name: string, i: Item, side: 'without' | 'withPlan', color: string) => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(18)}</Text>
@@ -836,7 +853,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.5'
+export const BUILD = '2026-12-19.6'
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
@@ -847,7 +864,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const m = model(u, p)
   const out = { build: BUILD, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
-    view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    room: lastRoom, unit: u.limits.length > 0 ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
@@ -855,6 +872,8 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 }
 let lastRateLimits: unknown = null
 let lastView: Record<string, unknown> | null = null
+/** The room the band was last given (surface, rows, columns) and its unit, in every trace write. */
+let lastRoom: Record<string, unknown> | null = null
 
 /** What room the band was given and what it drew there, in the trace when that changes (not on every draw). */
 async function seen($: EngineInterface, view: Record<string, unknown>): Promise<void> {
@@ -878,7 +897,10 @@ async function measure($: EngineInterface): Promise<void> {
     }
     return { // keep the rest, the running count of this chat's requests (meas) above all
       ...old,
-      limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
+      // a reading with no limits keeps the last ones: one empty read (while the prompt is typed in) must not flip the
+      // band from the plan's limits to dollars
+      limits: u.rateLimits.length ? u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt }))
+        : old?.limits ?? [],
       contextPercent: u.context.percent ?? null,
       usd,
       units,

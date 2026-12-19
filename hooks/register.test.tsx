@@ -262,9 +262,35 @@ test('the band: what the bars count and the saving, the bars with the range besi
       // the range beside a bar's figure, never a line of its own
       expect(w.filter(x => /±/.test(x))).toEqual([expect.stringMatching(/^≈\d+\.\d% ± \d+\.\d+% \(90% Range\)$/)])
       expect(w.some(x => /^(Saved|Would Save|Expected)/.test(x))).toBe(false)
-      expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(!isTerminal || maxRows >= 5)
-      expect(cars(w)).toBe(!isTerminal || maxRows >= 4)
+      // the note stays down to four rows; the cars go first (the apps' big mark with them)
+      expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(maxRows >= 4)
+      expect(cars(w)).toBe(maxRows >= (isTerminal ? 5 : 7))
       expect(w.some(x => /Likely|API Dollars|Weekly|\/carpool/.test(x))).toBe(false)
+    }
+  }
+})
+
+test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair and its note, and an empty reading keeps the limits', async ($, on) => {
+  let n = 0
+  engine(on, SAVES, () => {
+    n += 1 // the first reading has the limits, the later ones none (as one can while the prompt is typed in)
+    return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
+      rateLimits: n === 1 ? [{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }, { kind: 'seven_day', percentUsed: 24, resetsAt: 'b' }] : [] }
+  })
+  on('session.measure', (_: unknown, e: { changed: string[] }) => ({ changed: e.changed }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const at = (rateLimits: unknown[]) => ({ context: { window: 200000, percent: 10 }, rateLimits, changed: ['rateLimits'] }) as any
+  await $.session.measure(at([{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }]))
+  await $.session.measure(at([])) // a window left: an empty reading
+  for (const surface of ['desktop', 'terminal'] as const) {
+    for (const [maxRows, isWorking] of [[12, false], [8, true], [5, false], [4, true], [4, false]] as const) {
+      const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, maxRows, isWorking, scroll: { offset: 0, bodyRows: maxRows - 1 } } })
+      const w = await words(ui)
+      await ui.unmount()
+      expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
+      expect(w.some(x => /\$|Cost/.test(x))).toBe(false)
+      expect(w.filter(x => /^━+$/.test(x)).length).toBe(2)
+      expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(true)
     }
   }
 })

@@ -63,8 +63,14 @@ export type Usage = {
   limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base>; meas?: Meas
 }
 
+/** The sizes, in tokens, of the text Carpool took out of this chat (or would, in the control arm), and the MCP tools it
+ * could move and moved. */
+export type Cuts = { skill: number; text: { skills: number; deferred: number; instructions: number }; canDefer: string[]; deferredHere: string[] }
+
 declare module 'claude-code' {
   interface PluginState {
-    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean }
+    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean
+      /** what Carpool took out of this chat's text, kept across a reload of the plugin */
+      cuts: Cuts | null }
   }
 }

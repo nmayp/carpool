@@ -13,6 +13,9 @@ const isHidden = atom({ plugin: 'carpool', key: 'isHidden' } as const, false)
 const isApplied = atom({ plugin: 'carpool', key: 'isApplied' } as const, false)
 // `/carpool-band demo`: the band shows invented figures, to see how it looks
 const demo = atom({ plugin: 'carpool', key: 'isDemo' } as const, false)
+// what Carpool took out of this chat's text, kept across a reload of the plugin (its module's own variables start over,
+// and a chat's skill listing, connector notes and tool list are sent once)
+const cuts = atom({ plugin: 'carpool', key: 'cuts' } as const, null)
 
 const LABEL: Record<string, string> = { five_hour: '5-Hour', seven_day: 'weekly', spend_limit: 'spend' }
 
@@ -107,6 +110,13 @@ export const register: Register = on => {
         await update($, isApplied, () => true) // a reload: the session has had the levers from its start
       } else pending = true // began before the plugin loaded: wait for the cache to expire
     }
+    const kept = await read($, cuts)
+    if (kept) {
+      skillCut = kept.skill
+      Object.assign(textCut, kept.text)
+      for (const n of kept.canDefer) canDefer.add(n)
+      for (const n of kept.deferredHere) deferredHere.add(n)
+    }
     await sizeChunk($).catch(() => undefined)
     return result
   })
@@ -125,9 +135,11 @@ export const register: Register = on => {
     const r = await next(e)
     if (e.tool.startsWith('mcp__')) seenServers.add(e.tool.split('__')[1] ?? '')
     if (!e.tool.startsWith('mcp__') || e.isDeferred || r.isDeferred) return r
+    if (!canDefer.has(e.tool)) { canDefer.add(e.tool); await saveCuts($) }
     canDefer.add(e.tool) // one Claude Code keeps in front (a server's always-load tool): the only kind the deferral moves
     const keep = (await delivery($))?.defer?.keep
     if (!keep || keep.includes(e.tool)) return r
+    if (!deferredHere.has(e.tool)) { deferredHere.add(e.tool); await saveCuts($) }
     deferredHere.add(e.tool) // Carpool's own deferral: one Claude Code already defers is not counted as saved
     return { ...r, isDeferred: true, ...(breakCache ? { breakPromptCache: true } : {}) } // still found by ToolSearch
   })
@@ -146,6 +158,7 @@ export const register: Register = on => {
     const used = textUsed(p)
     const cut2 = used ? cutUnusedSkills(base, used.skills, d?.text?.skill_chars ?? TEXT_SKILL_CHARS) : base
     textCut.skills = Math.max(0, base.length - cut2.length) / cpt
+    await saveCuts($)
     return { ...r, text: d?.text ? cut2 : d?.trim ? cut : r.text }
   })
 
@@ -159,6 +172,7 @@ export const register: Register = on => {
     if (!used) return r
     const cut = cutDeferred(r.text, used.servers)
     textCut.deferred += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    await saveCuts($)
     return (await delivery($))?.text ? { ...r, text: cut } : r
   })
 
@@ -170,6 +184,7 @@ export const register: Register = on => {
     if (!used) return r
     const cut = cutInstructions(r.text, used.servers, seenServers)
     textCut.instructions += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    await saveCuts($)
     return (await delivery($))?.text ? { ...r, text: cut } : r
   })
 
@@ -255,7 +270,17 @@ export const register: Register = on => {
       const fits = (text: string, width: number, scale = 1) => Math.max(1, Math.ceil((text.length * scale) / (width * 1.15)))
       const beside = wide ? Math.max(16, cells - CONVOY[0]!.length - 4) : cells
       const room = tall - 1 // a row spare: the apps' text wraps a little wider than this estimate
-      const itemRows = (i: Item) => 0.8 * fits(`${i.label} · ${i.savedText}`, cells - 3) + 0.8 + 0.25
+      const itemRows = (i: Item) => 0.9 * fits(i.label, cells - 3) + 2 * 1.1 + 0.9 * fits(i.savedText, cells - 3) + 0.25
+      // A bar as the apps draw a level: a filled Box of whole-percent width inside a track, thick, with its figure
+      const level = (name: string, l: Level, fill: 'text' | typeof BLUE) => (
+        <Box key={name} gap="sm" alignItems="center" flexWrap="nowrap">
+          <Box flexShrink={0} width={wide ? 15 : 13}><Text size="footnote" weight="bold">{name}</Text></Box>
+          <Box flexGrow={1} flexShrink={1} height={0.7} backgroundColor="promptBorder">
+            <Box width={`${l.percent}%`} height={0.7} backgroundColor={fill} />
+          </Box>
+          <Box flexShrink={0} width={7}><Text weight="bold">{l.text}</Text></Box>
+        </Box>
+      )
       let used = 1 + 1.2 + (m.likely ? 0.8 * fits(m.likely, beside, 0.9) : 0) + 0.9 + 1 // mark, saving, range, next, apart
       const fromRows = m.from ? 0.8 * fits(m.from, beside) : 0
       const shown: Item[] = []
@@ -305,11 +330,10 @@ export const register: Register = on => {
                   <Box key={i.key} gap="sm" alignItems="flex-start" flexWrap="nowrap">
                     <Box flexShrink={0}><Text size="footnote" weight="bold" color={BLUE}>{String(n + 1)}</Text></Box>
                     <Box flexDirection="column" flexShrink={1}>
-                      <Text size="footnote" weight="bold">{`${i.label} · ${i.savedText}`}</Text>
-                      <Box gap="md" flexWrap="wrap">
-                        <Text size="footnote" mono weight="bold">{i.withoutText}</Text>
-                        <Text size="footnote" mono weight="bold">{i.withText}</Text>
-                      </Box>
+                      <Text weight="bold">{i.label}</Text>
+                      {level('Without Carpool', i.without, 'text')}
+                      {level('With Carpool', i.withPlan, BLUE)}
+                      <Text weight="bold">{i.savedText}</Text>
                     </Box>
                   </Box>
                 ))}
@@ -358,25 +382,32 @@ export const register: Register = on => {
     const rangeLines = moved.length ? wrap(moved.join(' · '), width) : []
     take(rangeLines.length) // right under the header, before anything else: a saving never shows without its range
     const fit: Item[] = []
-    if (m.items[0] && take(2)) fit.push(m.items[0])
+    if (m.items[0] && take(3)) fit.push(m.items[0])
     const showNext = take(1)
     const fromLines = m.from ? wrap(m.from, width) : []
     const showFrom = fromLines.length > 0 && take(fromLines.length)
     const parts = 1 + (showFrom ? 1 : 0) + (fit.length ? 1 : 0) + (showNext ? 1 : 0)
     const gaps = Array.from({ length: parts }, (_, i) => i > 0 && take(1))
     for (const i of m.items.slice(1)) {
-      if (!take(2)) break
+      if (!take(3)) break
       fit.push(i)
     }
+    const barCells = Math.max(10, Math.min(BAR, width - 32))
+    const line = (key: string, name: string, l: Level, color?: string, after = '') => (
+      <Box key={key} paddingLeft={3}>
+        <Text bold>{name.padEnd(17)}</Text>
+        <Text bold color={color}>{solid(l.percent, barCells)}</Text>
+        <Text bold>{`  ${l.text}`}</Text>
+        {after ? <Text bold wrap="truncate-end">{`   ${after}`}</Text> : null}
+      </Box>
+    )
     const row = (i: Item, n: number) => [
       <Box key={`${i.key}-a`}>
         <Text bold color={BLUE}>{String(n + 1).padEnd(3)}</Text>
-        <Text bold wrap="truncate-end">{`${i.label} · ${i.savedText}`}</Text>
+        <Text bold wrap="truncate-end">{i.label}</Text>
       </Box>,
-      <Box key={`${i.key}-b`} gap="lg" paddingLeft={3}>
-        <Text bold>{i.withoutText}</Text>
-        <Text bold>{i.withText}</Text>
-      </Box>,
+      line(`${i.key}-b`, 'Without Carpool', i.without),
+      line(`${i.key}-c`, 'With Carpool', i.withPlan, BLUE, i.savedText),
     ]
     const groups: JSX.Element[][] = [[header, ...rangeLines.map((t, i) => <Text key={`range${i}`} bold>{t}</Text>)]]
     if (showFrom) groups.push(fromLines.map((t, i) => <Text key={`from${i}`} bold wrap="truncate-end">{t}</Text>))
@@ -415,7 +446,12 @@ export const register: Register = on => {
  * the dot before the command to run next, and two small cars (a carpool) drawn in blue braille in the band's corner. */
 export const BLUE = '#1840ff' // Carpool's own blue (docs/assets/social-preview.svg)
 const DOT = '●'
-const BAR = 8
+const BAR = 24
+/** A thick bar for the terminal: whole blocks filled, light shade for the rest. */
+export function solid(percent: number, cells: number): string {
+  const full = Math.max(0, Math.min(cells, Math.round((percent / 100) * cells)))
+  return '█'.repeat(full) + '░'.repeat(cells - full)
+}
 const E = '⠀'
 const BIG_CAR = ['⠀⢀⣀⣤⣒⣉⣉⣹⣉⣉⣉⣒⣤⣀⡀⠀', '⠾⠿⣟⣛⣻⠿⠿⠿⠿⠿⠿⣟⣛⣻⠷⠶', '⠀⠘⠿⠿⠿⠃⠀⠀⠀⠀⠘⠿⠿⠿⠃⠀']
 const SMALL_CAR = ['⣠⣴⣮⣭⣽⣭⣥⣶⣄', '⠉⠳⠶⠞⠉⠳⠶⠞⠉']
@@ -445,7 +481,9 @@ export function wrap(text: string, n: number): string[] {
 }
 
 /** One row of the band: a chat or a limit, what it cost without Carpool and with it, and what was saved. */
-export type Item = { key: string; label: string; savedText: string; withoutText: string; withText: string }
+export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level }
+/** One bar: its share of the row's full bar, in whole percent, and the figure it stands for. */
+export type Level = { percent: number; text: string }
 
 /** What the band says, in its own words: the saving and its range, where it comes from, a row per chat or limit, the
  * command to run next and what the account's limits read. */
@@ -472,8 +510,8 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   const items: Item[] = []
   const item = (key: string, label: string, without: number, withPlan: number, text: (x: number) => string, saved?: [number, number]) => {
     const plain = (x: number) => text(x).replace('≈', '')
-    items.push({ key, label, withoutText: `Without ${bar(100, BAR)} ${text(without)}`,
-      withText: `With ${bar((100 * withPlan) / without, BAR)} ${text(withPlan)}`,
+    items.push({ key, label, without: { percent: 100, text: text(without) },
+      withPlan: { percent: Math.round((100 * withPlan) / without), text: text(withPlan) },
       savedText: without > withPlan
         ? `${isSaved ? 'Saved' : 'Would Save'} ${text(without - withPlan)}${saved ? ` (Likely ${plain(saved[0])} To ${plain(saved[1])})` : ''}`
         : 'Nothing Saved Here' })
@@ -483,7 +521,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   for (const l of isPlanMeter ? u.limits : []) {
     const name = LABEL[l.kind] ?? l.kind
     const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
-    totals.push({ key: l.kind, text: `${caps(`your ${name} limit, all your chats`)}: ${bar(l.percentUsed, BAR)} ${l.percentUsed.toFixed(1)}% Used`
+    totals.push({ key: l.kind, text: `${caps(`your ${name} limit, all your chats`)}: ${bar(l.percentUsed, 10)} ${l.percentUsed.toFixed(1)}% Used`
       + (x === null ? " · This Chat's Part Shows After Your Next Message" : '') })
     if (x === null) continue
     const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
@@ -531,6 +569,10 @@ const deferredHere = new Set<string>()
 // Claude Code already defers an MCP tool unless its server asks to always load it, and in auto or off mode loads them
 // all whatever a hook answers: only an always-load tool can be moved, so the control arm counts only those
 const canDefer = new Set<string>()
+
+async function saveCuts($: EngineInterface): Promise<void> {
+  await update($, cuts, () => ({ skill: skillCut, text: { ...textCut }, canDefer: [...canDefer], deferredHere: [...deferredHere] }))
+}
 const SKILL_CHARS = 150
 const TRIM_TOOL_TOKENS = 5070
 const CHARS_PER_TOKEN = 2.97 // measured on real requests (carpool/holdout_arm.py)

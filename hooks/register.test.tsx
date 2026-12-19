@@ -19,7 +19,7 @@ const ROOMY = { ...BAND, props: { ...BAND.props, maxRows: 20 } } as const
 
 /** Every Text's words, in order. */
 async function words(ui: any): Promise<string[]> {
-  return (await ui.findAll({ type: 'Text' })).map((x: any) => x.text)
+  return (await ui.findAll({ type: 'Text' })).map((x: any) => x.text.trim() || x.text)
 }
 
 const PLAN = {
@@ -83,10 +83,10 @@ test("on a subscription the band shows this session's share of each limit in pla
     expect(w).toContain(surface === 'terminal' ? 'Saves 25% · Likely 10% To 40%' : 'Likely 10% To 40%')
     expect(w).toContain('Tested On Your Last 5 Chats, Counted The Way Your Plan Counts')
     // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
-    const rows = w.filter(x => /^(This Chat|With)/.test(x))
+    const rows = w.filter(x => /^(This Chat|With|Saved|≈)/.test(x))
     expect(rows).toEqual([
-      'This Chat, 5-Hour Limit · Saved ≈1.0% (Likely 0.33% To 2.0%)', 'Without ▰▰▰▰▰▰▰▰ ≈4.0%', 'With ▰▰▰▰▰▰▱▱ ≈3.0%',
-      'This Chat, Weekly Limit · Saved ≈0.33% (Likely 0.11% To 0.67%)', 'Without ▰▰▰▰▰▰▰▰ ≈1.3%', 'With ▰▰▰▰▰▰▱▱ ≈1.0%'])
+      'This Chat, 5-Hour Limit', 'Without Carpool', '≈4.0%', 'With Carpool', '≈3.0%', 'Saved ≈1.0% (Likely 0.33% To 2.0%)',
+      'This Chat, Weekly Limit', 'Without Carpool', '≈1.3%', 'With Carpool', '≈1.0%', 'Saved ≈0.33% (Likely 0.11% To 0.67%)'])
     await ui.unmount()
   }
 })
@@ -101,7 +101,7 @@ test('on a subscription before a limit moves the band shows no number for it, an
   const w = await words(ui)
   expect(w.filter(x => /^With/.test(x))).toEqual([])
   // the account's own reading, every chat in it: what claude.ai's usage page shows
-  expect(w).toContain("Your 5-Hour Limit, All Your Chats: ▰▰▱▱▱▱▱▱ 20.0% Used · This Chat's Part Shows After Your Next Message")
+  expect(w).toContain("Your 5-Hour Limit, All Your Chats: ▰▰▱▱▱▱▱▱▱▱ 20.0% Used · This Chat's Part Shows After Your Next Message")
   expect(w).toContain('Tested On Your Last 5 Chats, At List Price')
   await ui.unmount()
 })
@@ -112,7 +112,11 @@ test('with no usage limits the band shows dollars, and Hide takes it away', asyn
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
   expect(w).toContain('Would Save 20% · Likely 10% To 30%')
-  expect(w.filter(x => /^With/.test(x))).toEqual(['Without ▰▰▰▰▰▰▰▰ $1.00', 'With ▰▰▰▰▰▰▱▱ $0.80'])
+  expect(w.filter(x => /^(With|\$|Would Save \$)/.test(x))).toEqual(
+    ['Without Carpool', '$1.00', 'With Carpool', '$0.80', 'Would Save $0.20 (Likely $0.10 To $0.30)'])
+  // the bars: thick blocks, the one with Carpool in Carpool's blue
+  const bars = (await ui.findAll({ type: 'Text' })).filter(x => /^[█░]+$/.test(x.text))
+  expect(bars.map(x => [x.text.replace(/░/g, '').length, x.props.color])).toEqual([[24, undefined], [19, BLUE]])
   await ui.press({ key: 'hide' })
   expect(await ui.find({ type: 'Text', text: /^With/ })).toBeUndefined()
   await ui.unmount()
@@ -221,11 +225,13 @@ test("the band is in the theme's own text colour with no ground, blue only for i
   await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
   for (const surface of ['desktop', 'terminal'] as const) {
     const ui = await $.ui.mount({ ...ROOMY, surface })
-    expect((await ui.findAll({ type: 'Box' })).some(b => b.props.backgroundColor || b.props.borderStyle)).toBe(false)
+    // no card: the only grounds are the bars' (a track and its fill)
+    expect((await ui.findAll({ type: 'Box' })).every(b => !b.props.borderStyle
+      && (!b.props.backgroundColor || ['promptBorder', 'text', BLUE].includes(String(b.props.backgroundColor))))).toBe(true)
     const texts = await ui.findAll({ type: 'Text' })
     expect(texts.every(x => x.props.color === undefined || x.props.color === BLUE)).toBe(true)
     // blue only on the colon of C:, the rows' numbers, the dot and the cars
-    expect(texts.filter(x => x.props.color === BLUE).every(x => /^(:|\d+ *|●|[⠀-⣿]+)$/.test(x.text))).toBe(true)
+    expect(texts.filter(x => x.props.color === BLUE).every(x => /^(:|\d+ *|●|[⠀-⣿]+|[█░]+)$/.test(x.text))).toBe(true)
     expect(texts.every(x => !x.text.trim() || x.props.bold || x.props.weight === 'bold')).toBe(true)
     expect(!!(await ui.find({ type: 'Button' }))).toBe(surface === 'terminal')
     await ui.unmount()
@@ -243,9 +249,10 @@ test('the terminal keeps what matters first when rows are short, and draws the c
     await ui.unmount()
     return w
   }
-  const short = await at(4) // the header, the first row and the next command
+  const short = await at(5) // the header, the first row and the next command
   expect(short.filter(x => x === ' ')).toEqual([])
   expect(short).toContain('/carpool:status --levers')
+  expect(short).toContain('Saved 19.0% (Likely 15.4% To 22.5%)')
   expect(short.some(x => /^[⠀-⣿]+$/.test(x))).toBe(false)
   expect(short[3]).toMatch(/Demo, Invented Data$/)
   const tall = await at(30)
@@ -333,8 +340,8 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   const w = await words(ui)
   expect(w).toContain('Saved 13.8% In This Chat · Likely 10.6% To 16.9%')
   expect(w).toContain("Counted On This Chat's 2 Requests To Claude, The Way Your Plan Counts")
-  expect(w.filter(x => /^(This Chat|With)/.test(x))).toEqual(
-    ['This Chat · Saved 13.8% (Likely 10.6% To 16.9%)', 'Without ▰▰▰▰▰▰▰▰ 100.0%', 'With ▰▰▰▰▰▰▰▱ 86.2%'])
+  expect(w.filter(x => /^(This Chat|With|Saved \d+\.\d% \(|\d)/.test(x))).toEqual(
+    ['1', 'This Chat', 'Without Carpool', '100.0%', 'With Carpool', '86.2%', 'Saved 13.8% (Likely 10.6% To 16.9%)'])
   await ui.unmount()
 })
 

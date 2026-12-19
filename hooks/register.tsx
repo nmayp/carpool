@@ -273,14 +273,12 @@ export const register: Register = on => {
     const u = isDemo ? DEMO_USAGE : await read($, usage)
     const p = isDemo ? DEMO_PLAN : await read($, plan)
     if (u === null || u.usd === null) return next(e)
-    const m = model(u, p, isDemo)
     const { Box, Button, Text } = $.ui.resolve(e)
-    const art = (drawing: string[], size?: 'caption' | 'footnote') => (
-      <Box key="art" mono flexDirection="column" flexShrink={0}>
-        {drawing.map((row, i) => <Text key={`art${i}`} bold weight="bold" size={size} color={BLUE}>{row}</Text>)}
-      </Box>
-    )
-    const dot = <Text key="dot" bold weight="bold" color={BLUE}>{DOT}</Text>
+    const v = simple(u, p)
+    const head = [v.title, isDemo ? 'Demo, Invented Data' : ''].filter(Boolean).join(' · ')
+    const hasRoom = (e.props.maxRows || 3) >= 3 || e.surface !== 'terminal'
+    const it = hasRoom ? v.bars : null
+    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo, rows: it ? [it.key] : [] })
     // a thin bar: the filled part in its blue, the rest a dim track
     const gauge = (key: string, percent: number, cells: number, color: string, size?: 'footnote') => {
       const [fill, rest] = thin(percent, cells)
@@ -291,241 +289,66 @@ export const register: Register = on => {
         </Box>
       )
     }
+    const cols = Math.max(20, Math.min(140, e.props.bodyColumns || 40))
 
     if (e.surface !== 'terminal') {
-      // A card in the app's own theme, no ground of its own: every word bold in the theme's text colour, the saving
-      // large, blue only for the colon, the rows' numbers, the dot and the cars. No Hide button: the apps draw every
-      // Button as their own control in their accent colour; /carpool-band hides the band everywhere.
-      const appMark = (
-        <Box key="mark" flexShrink={0}>
-          <Text size="heading" weight="bold">C</Text>
-          <Text size="heading" weight="bold" color={BLUE}>:</Text>
-          <Text size="heading" weight="bold"> CARPOOL</Text>
-        </Box>
-      )
-      const cells = Math.max(16, e.props.bodyColumns || 40)
-      const wide = cells >= 50
-      const tall = Math.max(8, e.props.maxRows || 12)
-      // Rows each part takes, as the apps draw them: a body line about 0.9 of a row, a title 1.2, small type 0.8.
-      const fits = (text: string, width: number, scale = 1) => Math.max(1, Math.ceil((text.length * scale) / (width * 1.15)))
-      const beside = wide ? Math.max(16, cells - CONVOY[0]!.length - 4) : cells
-      const room = tall - 1 // a row spare: the apps' text wraps a little wider than this estimate
-      const itemRows = (i: Item) => 0.9 * fits(i.label, cells - 3) + 2 * 1.1 + 0.9 * fits(i.savedText, cells - 3) + 0.25
-      // The bars as solid blocks in a monospaced column, the With Carpool one in Carpool's blue: the apps did not draw
-      // a level made of filled Boxes here (seen in the Claude app); labels, bars and figures each a column, so they line up
-      const barCells = wide ? 20 : 12
-      const levels = (i: Item) => (
-        <Box key={`${i.key}-bars`} columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
-          <Box flexDirection="column" flexShrink={0}>
-            <Text size="footnote" weight="bold">Without Carpool</Text>
-            <Text size="footnote" weight="bold">With Carpool</Text>
+      // The apps: the mark, the line that says what the bars count and what was saved, and the two bars, labels, bars
+      // and figures each a column so they line up; no Hide button (the apps draw every Button in their own accent
+      // colour): /carpool-band hides the band everywhere.
+      const cells = cols >= 50 ? 20 : 12
+      return (
+        <Box flexDirection="column" gap="sm">
+          <Box key="mark" flexShrink={0}>
+            <Text size="heading" weight="bold">C</Text>
+            <Text size="heading" weight="bold" color={BLUE}>:</Text>
+            <Text size="heading" weight="bold"> CARPOOL</Text>
           </Box>
-          <Box mono flexDirection="column" flexShrink={0}>
-            {gauge(`${i.key}-gw`, i.without.percent, barCells, SKY, 'footnote')}
-            {gauge(`${i.key}-gp`, i.withPlan.percent, barCells, BLUE, 'footnote')}
-          </Box>
-          <Box flexDirection="column" flexShrink={0}>
-            <Text size="footnote" weight="bold">{i.without.text}</Text>
-            <Text size="footnote" weight="bold">{i.withPlan.text}</Text>
-          </Box>
-        </Box>
-      )
-      let used = 1 + 1.2 * fits(m.note, beside, 1.3) + m.lines.length * 0.9 + 0.9 + 1 // mark, title, both currencies, next, apart
-      const fromRows = m.from ? 0.8 * fits(m.from, beside) : 0
-      const shown: Item[] = []
-      if (m.items[0]) { shown.push(m.items[0]); used += itemRows(m.items[0]) }
-      // the account's limits, as bars, right after the first row: what the band is for
-      const waits = m.totals.some(t => t.after)
-      const totalsRows = m.totals.length * 0.9 + (waits ? 0.8 : 0)
-      used += totalsRows
-      const said = m.from && used + fromRows <= room ? m.from : ''
-      if (said) used += fromRows
-      for (const i of m.items.slice(1)) {
-        if (used + itemRows(i) > room) break
-        shown.push(i)
-        used += itemRows(i)
-      }
-      let drawn = true
-      if (!wide) {
-        drawn = used + 1.6 <= tall - 0.3
-        if (drawn) used += 1.6
-      }
-      const parts = 1 + (shown.length || m.totals.length ? 1 : 0) + 1
-      const gap = Math.max(0.3, Math.min(2.5, Math.floor(((room - used) / Math.max(1, parts - 1)) * 4) / 4))
-      await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
-        rows: shown.map(i => i.key), limits: m.totals.length })
-      const answer = (
-        <Box key="answer" flexDirection="column" gap="xs">
-          <Text size="title" weight="bold">{m.note}</Text>
-          {m.lines.length ? (
-            <Box key="cur" mono flexDirection="column">
-              {m.lines.map((t, i) => <Text key={`cur${i}`} weight="bold">{t}</Text>)}
+          <Text key="title" weight="bold">{head}</Text>
+          {it ? (
+            <Box key="bars" columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
+              <Box flexDirection="column" flexShrink={0}>
+                <Text weight="bold">Without Carpool</Text>
+                <Text weight="bold">With Carpool</Text>
+              </Box>
+              <Box mono flexDirection="column" flexShrink={0}>
+                {gauge('gw', it.without.percent, cells, SKY)}
+                {gauge('gp', it.withPlan.percent, cells, BLUE)}
+              </Box>
+              <Box flexDirection="column" flexShrink={0}>
+                <Text weight="bold">{it.without.text}</Text>
+                <Text weight="bold">{it.withPlan.text}</Text>
+              </Box>
             </Box>
           ) : null}
-          {said ? <Text size="footnote" weight="bold">{said}</Text> : null}
-        </Box>
-      )
-      const top = !drawn ? [appMark, answer] : wide ? [(
-        <Box key="top" columnGap="lg" alignItems="flex-start" justifyContent="space-between" flexWrap="nowrap">
-          <Box flexDirection="column" gap={gap} flexGrow={1} flexShrink={1}>{appMark}{answer}</Box>
-          {art(CONVOY, 'footnote')}
-        </Box>
-      )] : [(
-        <Box key="head" alignItems="flex-start" justifyContent="space-between" flexWrap="nowrap">
-          {appMark}
-          {art(CAR, 'caption')}
-        </Box>
-      ), answer]
-      return (
-        <Box flexDirection="column" gap={gap + 1}>
-          <Box key="main" flexDirection="column" gap={gap}>
-            {top}
-            {shown.length ? (
-              <Box key="rows" flexDirection="column" gap="sm">
-                {shown.map((i, n) => (
-                  <Box key={i.key} gap="sm" alignItems="flex-start" flexWrap="nowrap">
-                    <Box flexShrink={0}><Text size="footnote" weight="bold" color={BLUE}>{String(n + 1)}</Text></Box>
-                    <Box flexDirection="column" flexShrink={1}>
-                      <Text weight="bold">{i.label}</Text>
-                      {levels(i)}
-                      <Text weight="bold">{i.savedText}</Text>
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            ) : null}
-            {m.totals.length ? (
-              <Box key="limits" flexDirection="column" gap="xs">
-                <Box columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
-                  <Box flexDirection="column" flexShrink={0}>
-                    {m.totals.map(t => <Text key={`tl-${t.key}`} size="footnote" weight="bold">{t.label}</Text>)}
-                  </Box>
-                  <Box mono flexDirection="column" flexShrink={0}>
-                    {m.totals.map(t => gauge(`tb-${t.key}`, t.percent, barCells, STEEL, 'footnote'))}
-                  </Box>
-                  <Box flexDirection="column" flexShrink={0}>
-                    {m.totals.map(t => <Text key={`tu-${t.key}`} size="footnote" weight="bold">{t.used}</Text>)}
-                  </Box>
-                </Box>
-                {waits ? <Text key="waits" size="footnote" weight="bold">{"This Chat's Part Of A Limit Shows Once It Moves"}</Text> : null}
-              </Box>
-            ) : null}
-          </Box>
-          <Box key="tail" flexDirection="column" gap={gap}>
-            <Box key="next" gap="sm" alignItems="center" flexWrap="nowrap">
-              <Box flexShrink={0}>{dot}</Box>
-              <Box flexShrink={1}><Text size="footnote" mono weight="bold">{m.next}</Text></Box>
-            </Box>
-          </Box>
         </Box>
       )
     }
 
-    // The terminal: whatever fits the rows the band is given, most needed first: the first row, the next command, where
-    // the saving comes from, a blank row between the parts, the other rows, the account's limits, and last a second
-    // blank row in each gap. The cars go beside the rows under the header, where a wide, tall terminal has room.
-    const cols = Math.max(20, Math.min(140, e.props.bodyColumns))
-    const drawnT = cols >= 84 && e.props.maxRows >= 8
-    const width = Math.max(20, Math.min(84, cols - (drawnT ? CONVOY[0]!.length + 4 : 0)))
-    // The range always shows: what does not fit beside the mark and Hide goes on a line of its own under it.
-    const headWords = [m.note, m.likely, ...(isDemo ? ['Demo, Invented Data'] : [])].filter(Boolean)
-    const moved: string[] = []
-    while (headWords.length > 1 && 'C: CARPOOL'.length + 3 + headWords.join(' · ').length + 16 > cols) moved.unshift(headWords.pop()!)
-    const header = (
-      <Box key="head" gap="lg">
-        <Box flexShrink={0}>
-          <Text bold weight="bold">C</Text>
-          <Text bold weight="bold" color={BLUE}>:</Text>
-          <Text bold weight="bold"> CARPOOL</Text>
-        </Box>
-        <Text bold wrap="truncate-end">{headWords.join(' · ')}</Text>
-        <Box flexGrow={1} />
-        <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
-      </Box>
-    )
-    let left = Math.max(0, e.props.maxRows - 1)
-    const take = (n: number) => (left >= n ? ((left -= n), true) : false)
-    const rangeLines = moved.length ? wrap(moved.join(' · '), width) : []
-    take(rangeLines.length) // right under the header, before anything else: a saving never shows without its range
-    // the saving in both currencies, each with its ± range; on one line where the bars and limits would not fit
-    const isSqueezed = m.lines.length > 1 && left < m.lines.length + (m.items[0] ? 2 : 0) + (m.totals.length ? 1 : 0)
-    const curLines = isSqueezed ? [m.currency.map(c => `${c.name} ${c.value}`).join(' · ')] : m.lines
-    const showLines = take(curLines.length)
-    // then the saving's bars and the account's limits, bars too: with too few rows the first row drops its title (the
-    // header says it) and the limits share one line
-    const fit: Item[] = []
-    const nT = m.totals.length
-    const isTight = m.items[0] !== undefined && nT > 0 && left < 3 + nT
-    let isCompact = false
-    if (m.items[0]) {
-      if (!isTight && take(3)) fit.push(m.items[0])
-      else if (take(2)) { fit.push(m.items[0]); isCompact = true }
-    }
-    const limitRows = nT === 0 ? 0 : take(nT) ? nT : take(1) ? 1 : 0
-    const showNext = take(1)
-    const fromLines = m.from ? wrap(m.from, width) : []
-    const showFrom = fromLines.length > 0 && take(fromLines.length)
-    const parts = 1 + (showFrom ? 1 : 0) + (fit.length || limitRows ? 1 : 0) + (showNext ? 1 : 0)
-    const gaps = Array.from({ length: parts }, (_, i) => i > 0 && take(1))
-    for (const i of m.items.slice(1)) {
-      if (!take(3)) break
-      fit.push(i)
-    }
-    const barCells = Math.max(10, Math.min(BAR, width - 34))
-    const line = (key: string, name: string, l: Level, color: string, after = '') => (
+    // The terminal: the mark and that line, Hide at the right, then the two bars
+    const cells = Math.max(10, Math.min(BAR, cols - 36))
+    const line = (key: string, name: string, l: Level, color: string) => (
       <Box key={key} paddingLeft={3}>
-        <Text bold>{name.padEnd(19)}</Text>
-        {gauge(`${key}-g`, l.percent, barCells, color)}
+        <Text bold>{name.padEnd(18)}</Text>
+        {gauge(`${key}-g`, l.percent, cells, color)}
         <Text bold>{`  ${l.text}`}</Text>
-        {after ? <Text bold wrap="truncate-end">{`   ${after}`}</Text> : null}
       </Box>
     )
-    const row = (i: Item, n: number) => [
-      ...(n === 0 && isCompact ? [] : [<Box key={`${i.key}-a`}>
-        <Text bold color={BLUE}>{String(n + 1).padEnd(3)}</Text>
-        <Text bold wrap="truncate-end">{i.label}</Text>
-      </Box>]),
-      line(`${i.key}-b`, 'Without Carpool', i.without, SKY),
-      line(`${i.key}-c`, 'With Carpool', i.withPlan, BLUE, i.savedText),
-    ]
-    const groups: JSX.Element[][] = [[header, ...rangeLines.map((t, i) => <Text key={`range${i}`} bold>{t}</Text>),
-      ...(showLines ? curLines.map((t, i) => <Text key={`cur${i}`} bold wrap="truncate-end">{t}</Text>) : [])]]
-    const limitEls = limitRows === nT
-      ? m.totals.map(t => line(`total-${t.key}`, t.label, { percent: t.percent, text: t.used }, STEEL, t.after))
-      : limitRows ? [(
-        <Box key="totals" paddingLeft={3}>
-          {m.totals.flatMap((t, n) => [
-            <Text key={`ts-${t.key}`} bold>{`${n ? '   ' : ''}${t.short} `}</Text>,
-            gauge(`tg-${t.key}`, t.percent, 10, STEEL),
-            <Text key={`tp-${t.key}`} bold>{` ${Math.round(t.percent)}%`}</Text>])}
-        </Box>
-      )] : []
-    if (fit.length || limitEls.length) groups.push([...fit.flatMap(row), ...limitEls])
-    if (showNext) groups.push([<Box key="next" gap="sm">{dot}<Text bold>{m.next}</Text></Box>])
-    if (showFrom) groups.push(fromLines.map((t, i) => <Text key={`from${i}`} bold wrap="truncate-end">{t}</Text>)) // the footnote, last
-    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
-      rows: fit.map(i => i.key), limits: limitRows, isCompact, showNext })
-    const blanks = gaps.filter(Boolean).length
-    const twice = blanks > 0 && take(blanks)
-    const out: JSX.Element[] = []
-    groups.forEach((g, i) => {
-      if (gaps[i]) out.push(<Text key={`gap${i}`}> </Text>)
-      if (gaps[i] && twice) out.push(<Text key={`gap${i}b`}> </Text>)
-      out.push(...g)
-    })
-    if (drawnT && out.length >= 4) {
-      return (
-        <Box flexDirection="column">
-          {out[0]}
-          <Box key="body" flexWrap="nowrap">
-            <Box flexDirection="column" flexGrow={1} flexShrink={1}>{out.slice(1, 4)}</Box>
-            <Box flexShrink={0} paddingLeft={4}>{art(CONVOY)}</Box>
+    return (
+      <Box flexDirection="column">
+        <Box key="head" gap="lg">
+          <Box flexShrink={0}>
+            <Text bold weight="bold">C</Text>
+            <Text bold weight="bold" color={BLUE}>:</Text>
+            <Text bold weight="bold"> CARPOOL</Text>
           </Box>
-          {out.slice(4)}
+          <Text bold wrap="truncate-end">{head}</Text>
+          <Box flexGrow={1} />
+          <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
         </Box>
-      )
-    }
-    return <Box flexDirection="column">{out}</Box>
+        {it ? line('without', 'Without Carpool', it.without, SKY) : null}
+        {it ? line('with', 'With Carpool', it.withPlan, BLUE) : null}
+      </Box>
+    )
   })
 }
 
@@ -535,22 +358,13 @@ export const register: Register = on => {
 export const BLUE = '#1840ff' // Carpool's own blue (docs/assets/social-preview.svg)
 const DOT = '●'
 const BAR = 24
-/** The three blues of the bars: Without Carpool a light sky blue, With Carpool Carpool's own, the limits a steel blue
- * (a navy does not show on a dark theme). */
+/** The two blues of the bars: Without Carpool a light sky blue, With Carpool Carpool's own. */
 export const SKY = '#7db4ff'
-export const STEEL = '#4a6fc0'
 /** A thin bar: the filled part and the track, as line characters, whole cells. */
 export function thin(percent: number, cells: number): [string, string] {
   const full = Math.max(0, Math.min(cells, Math.round((percent / 100) * cells)))
   return ['━'.repeat(full), '─'.repeat(cells - full)]
 }
-const E = '⠀'
-const BIG_CAR = ['⠀⢀⣀⣤⣒⣉⣉⣹⣉⣉⣉⣒⣤⣀⡀⠀', '⠾⠿⣟⣛⣻⠿⠿⠿⠿⠿⠿⣟⣛⣻⠷⠶', '⠀⠘⠿⠿⠿⠃⠀⠀⠀⠀⠘⠿⠿⠿⠃⠀']
-const SMALL_CAR = ['⣠⣴⣮⣭⣽⣭⣥⣶⣄', '⠉⠳⠶⠞⠉⠳⠶⠞⠉']
-/** A small car following a big one, three rows, every row the same number of cells. */
-export const CONVOY = [E.repeat(11) + BIG_CAR[0], SMALL_CAR[0] + E.repeat(2) + BIG_CAR[1], SMALL_CAR[1] + E.repeat(2) + BIG_CAR[2]]
-/** One car, for VS Code's narrow side bar. */
-export const CAR = BIG_CAR
 
 /** Every word with its first letter in capitals, as the band writes its words. Words with a digit, a command
  * (`/carpool:status`, `carpool plan --apply`) and flags stay as they are typed. */
@@ -656,6 +470,26 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
       savedText: `${isSaved ? 'Saves' : 'Would Save'} ${pe.range ? plusMinus(sv, pe.range) : share(sv)}` })
   }
   return { note, likely, lines, currency, from, items, totals, next: '/carpool:status --levers', isDemo }
+}
+
+/** What the band shows: one line that says what the bars count and what Carpool saved, and one pair of bars, without
+ * Carpool and with it. On a claude.ai plan this chat's share of the 5-hour limit once it moves (before that, this chat's
+ * use, as a share of what it would be without Carpool); with no plan limits this chat's cost in API dollars. Counted on
+ * the chat's own requests; before the first one, what the replay on your past chats expects. */
+export function simple(u: Usage, p: Plan | null): { title: string; bars: Item | null } {
+  const m = model(u, p)
+  const isPlanMeter = u.limits.length > 0
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+  const by = (key: string) => m.items.find(i => i.key === key)
+  const it = isPlanMeter ? by('five_hour') ?? by('chat') ?? by('replay') : by('usd') ?? by('replay')
+  if (!it) return { title: m.note, bars: null }
+  const label = it.key === 'five_hour' ? 'This Chat, 5-Hour Limit' : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
+  const isSaved = p?.arm === 'policy'
+  const est = p?.estimate
+  const sv = isPlanMeter && est?.plan_saving != null ? est.plan_saving : est?.saving
+  const headline = k ? `${isSaved ? 'Saved' : 'Would Save'} ${(100 * k.share).toFixed(1)}%`
+    : sv != null ? `Expected To Save ${share(sv)}` : ''
+  return { title: [label, headline].filter(Boolean).join(' · '), bars: it }
 }
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */

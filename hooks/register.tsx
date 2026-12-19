@@ -115,7 +115,7 @@ export const register: Register = on => {
     const result = await next(e)
     await $.command.register({ name: 'carpool-band', description: 'Show or hide the Carpool band; "demo" shows invented figures' })
     ready = planState($).catch(() => undefined)
-    await Promise.allSettled([measure($), ready])
+    await Promise.allSettled([measure($, 'start'), ready])
     const p = await read($, plan)
     const names = applies(p?.deliver)
     if (p?.files && names.length) {
@@ -232,7 +232,7 @@ export const register: Register = on => {
   })
 
   on('session.measure', async ($, e, next) => {
-    await measure($)
+    await measure($, 'measure')
     return next(e)
   })
 
@@ -247,7 +247,7 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     if (e.agentId === undefined) breakCache = false // the main conversation's request went: the rewrite is done
     if (e.agentId === undefined) await sizeChunk($).catch(() => undefined) // a tool ToolSearch loaded is no longer saved
-    await Promise.allSettled([measure($), planState($), measureStartup($)])
+    await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
     return next(e)
   })
 
@@ -301,6 +301,8 @@ export const register: Register = on => {
     // the big mark (the mark joins the title line), then the note; the saving and the bars stay.
     const rows = Math.max(1, e.props.maxRows || 3)
     const unit = u.limits.length > 0 ? 'plan' : 'usd'
+    const drew = (q: typeof e.props) => ({ surface: e.surface, maxRows: q.maxRows, bodyRows: q.scroll?.bodyRows,
+      isWorking: q.isWorking, isCollapsed: q.isCollapsed, keys: Object.keys(q) })
     lastRoom = { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, unit }
     if (e.surface !== 'terminal') {
       // The apps: the mark with the cars, what the bars count, the two bars (labels, bars and figures each a column, so
@@ -312,6 +314,7 @@ export const register: Register = on => {
       const bars = !!it && rows >= 3
       const showNote = !!v.note && rows >= 4
       await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn: full })
+      await logLine($, 'render', { ...drew(e.props), isDemo, rows: bars && it ? [it.key] : [], note: showNote, cars: full }).catch(() => undefined)
       const mark = (size?: 'heading') => (
         <Box key="mark" flexShrink={0}>
           <Text size={size} weight="bold">C</Text>
@@ -365,6 +368,7 @@ export const register: Register = on => {
     const cells = Math.max(10, Math.min(BAR, cols - 36 - (drawn ? CONVOY[0]!.length + 4 : 0)))
     const head = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
     await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn })
+    await logLine($, 'render', { ...drew(e.props), isDemo, rows: bars && it ? [it.key] : [], note: showNote, cars: !!drawn }).catch(() => undefined)
     const line = (key: string, name: string, i: Item, side: 'without' | 'withPlan', color: string) => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(18)}</Text>
@@ -853,7 +857,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.6'
+export const BUILD = '2026-12-19.7'
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
@@ -869,7 +873,25 @@ async function trace($: EngineInterface, why: string): Promise<void> {
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
   await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-trace.json'), JSON.stringify(out, null, 1) + '\n')
+  if (why !== 'render') await logLine($, why)
 }
+
+/** The last 40 things the band did, one line each, in ~/.carpool/band-trace-log.jsonl: a draw between turns writes there
+ * too, so what an idle band showed can be read on the next turn. A line like the one before it is not written again. */
+async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
+  const [u, p] = await Promise.all([read($, usage), read($, plan)])
+  if (!p?.files) return
+  const entry = { why, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+    rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
+  const key = JSON.stringify(entry)
+  if (key === lastLine) return
+  lastLine = key
+  ring.push(JSON.stringify({ at: await $.clock.now(), ...entry }))
+  ring.splice(0, Math.max(0, ring.length - 40))
+  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-trace-log.jsonl'), ring.join('\n') + '\n')
+}
+const ring: string[] = []
+let lastLine = ''
 let lastRateLimits: unknown = null
 let lastView: Record<string, unknown> | null = null
 /** The room the band was last given (surface, rows, columns) and its unit, in every trace write. */
@@ -882,7 +904,7 @@ async function seen($: EngineInterface, view: Record<string, unknown>): Promise<
   await trace($, 'render').catch(() => undefined)
 }
 
-async function measure($: EngineInterface): Promise<void> {
+async function measure($: EngineInterface, from: string): Promise<void> {
   const u = await $.session.usage()
   lastRateLimits = u.rateLimits
   const usd = u.cost?.usd ?? null
@@ -907,7 +929,7 @@ async function measure($: EngineInterface): Promise<void> {
       base,
     }
   })
-  await trace($, 'measure').catch(() => undefined)
+  await trace($, `measure:${from}`).catch(() => undefined)
 }
 
 /** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */

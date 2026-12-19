@@ -295,6 +295,32 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
   }
 })
 
+test('between turns: a turn end that reads no limits keeps the 5-hour pair and the note, and the log says so', async ($, on) => {
+  let n = 0
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, () => {
+    n += 1
+    return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
+      rateLimits: n <= 2 ? [{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }] : [] }
+  })
+  on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
+  on('turn.complete', () => ({ text: '' }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  await $.turn.complete({ text: '' } as any)
+  await $.turn.complete({ text: '' } as any) // idle: no limits read
+  for (const isWorking of [true, false]) {
+    const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12, isWorking } })
+    const w = await words(ui)
+    await ui.unmount()
+    expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
+    expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(true)
+  }
+  const log = writes.filter(x => x.path.endsWith('band-trace-log.jsonl')).at(-1)!.text.trim().split('\n').map(x => JSON.parse(x))
+  expect(log.length).toBeLessThanOrEqual(40)
+  expect(log.some(x => x.why === 'measure:turn' && x.rateLimitsRead === 0 && x.unit === 'plan')).toBe(true)
+  expect(log.filter(x => x.why === 'render').map(x => [x.isWorking, x.unit, x.note])).toEqual([[true, 'plan', true], [false, 'plan', true]])
+})
+
 test('caps: every word capitalized, commands, flags and words with a digit as typed', () => {
   expect(caps('saves 0%: the plan did not reach this session')).toBe('Saves 0%: The Plan Did Not Reach This Session')
   expect(caps('no saving found here yet: carpool plan --apply looks for one'))
@@ -335,7 +361,7 @@ test('the control arm gets nothing and measures what the deferral would move', a
     .toEqual({ description: 'd' })
   await $.tool.describe({ tool: 'mcp__quant__big', description: 'd', provider: ENGINE, isDeferred: true })
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
-  expect(writes.filter(w => !w.path.endsWith('band-trace.json')).map(w => [w.path, JSON.parse(w.text)])).toEqual( // only the always-load tool a hook can move counts
+  expect(writes.filter(w => !/band-trace(\.json|-log\.jsonl)$/.test(w.path)).map(w => [w.path, JSON.parse(w.text)])).toEqual( // only the always-load tool a hook can move counts
     [[FILES.app, { mcp_tools: 6900, deferrable: 4000, at: 7 }]])
 })
 
@@ -391,7 +417,7 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   await ui.unmount()
   // the trace beside the plan's files says the same: the code, the count and the rows
   const traces = writes.filter(x => x.path.endsWith('band-trace.json')).map(x => JSON.parse(x.text))
-  const last = traces.filter(x => x.why === 'measure').at(-1)
+  const last = traces.filter(x => x.why.startsWith('measure')).at(-1)
   expect([last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)]).toEqual([2, true, ['chat']])
   // and the room the band was given, and what it drew there
   expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['five_hour-counting'] })

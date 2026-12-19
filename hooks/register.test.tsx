@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, SKY, caps, counted, deferredSizes, instructionSizes } from './register'
+import { BLUE, SKY, appPair, caps, counted, deferredSizes, instructionSizes } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -84,14 +84,18 @@ test("on a subscription the band shows this chat's share of the 5-hour limit, wi
     expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Expected To Save 25%")
     expect(w).toContain("If This Differs From The App's, Your Other Chats Count There Too")
     // the range beside the figure it moves: the policy arm paid with Carpool, so the one without it was inferred
-    expect(w.filter(x => /^(With|≈)/.test(x))).toEqual(surface === 'terminal'
-      ? ['Without Carpool', '≈4.0% ± 1.0% (90% Range)', 'With Carpool', '≈3.0%']
-      : ['Without Carpool', 'With Carpool', '≈4.0% ± 1.0% (90% Range)', '≈3.0%'])
+    // then the 5-hour limit as the app shows it, every chat: the reading with Carpool (23%), and without it that plus
+    // this chat's saved point; the saved part's range widened by one whole-point step over the 3 points moved
+    expect(w.filter(x => /^(With|≈|\d|Your)/.test(x))).toEqual(surface === 'terminal'
+      ? ['Without Carpool', '≈4.0% ± 1.0% (90% Range)', 'With Carpool', '≈3.0%', 'Your 5-Hour Limit In The App, All Chats',
+        'Without Carpool', '≈24.0% ± 1.7% (90% Range)', 'With Carpool', '23%']
+      : ['Without Carpool', 'With Carpool', '≈4.0% ± 1.0% (90% Range)', '≈3.0%', 'Your 5-Hour Limit In The App, All Chats',
+        'Without Carpool', 'With Carpool', '≈24.0% ± 1.7% (90% Range)', '23%'])
     // that and nothing else: no second currency, other limits, footnotes or commands
-    expect(w.some(x => /Likely|API Dollars|Weekly|All Chats|\/carpool/.test(x))).toBe(false)
+    expect(w.some(x => /Likely|API Dollars|Weekly|\/carpool/.test(x))).toBe(false)
     // thin bars: without Carpool sky blue, with Carpool Carpool's own
     const blue = (await ui.findAll({ type: 'Text' })).filter(x => /^━+$/.test(x.text))
-    expect(blue.map(x => x.props.color)).toEqual([SKY, BLUE])
+    expect(blue.map(x => x.props.color)).toEqual([SKY, BLUE, SKY, BLUE])
     await ui.unmount()
   }
 })
@@ -105,7 +109,8 @@ test('on a subscription before the 5-hour limit moves its bars count on, and nev
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
   expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Expected To Save 20%") // its part not known yet
-  expect(w.filter(x => /^(With|\d|\$|≈|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
+  expect(w.filter(x => /^(With|\d|\$|≈|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting',
+    'Without Carpool', 'Counting', 'With Carpool', '20%']) // the app's reading, this chat's part of it still counting
   expect(w.some(x => /Too Few|Tested On/.test(x))).toBe(false)
   await ui.unmount()
 })
@@ -252,19 +257,22 @@ test('the band: what the bars count and the saving, the bars with the range besi
   const bars = (w: string[]) => w.filter(x => /^━+$/.test(x)).length
   const cars = (w: string[]) => w.some(x => /^[⠀-⣿]+$/.test(x))
   for (const surface of ['terminal', 'desktop'] as const) {
-    for (const maxRows of [3, 4, 5, 12]) {
+    for (const maxRows of [3, 4, 5, 8, 12]) {
       const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, maxRows } })
       const w = await words(ui)
       await ui.unmount()
       const isTerminal = surface === 'terminal'
       expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 19.0% · Demo, Invented Data")
-      expect(bars(w)).toBe(2)
+      // the app's pair under it where there are seven rows, after the cars and before the note go
+      const isApp = maxRows >= 7
+      expect(bars(w)).toBe(isApp ? 4 : 2)
+      expect(w.includes('Your 5-Hour Limit In The App, All Chats')).toBe(isApp)
       // the range beside a bar's figure, never a line of its own
-      expect(w.filter(x => /±/.test(x))).toEqual([expect.stringMatching(/^≈\d+\.\d% ± \d+\.\d+% \(90% Range\)$/)])
+      expect(w.filter(x => /±/.test(x))).toEqual(Array(isApp ? 2 : 1).fill(expect.stringMatching(/^≈\d+\.\d% ± \d+\.\d+% \(90% Range\)$/)))
       expect(w.some(x => /^(Saved|Would Save|Expected)/.test(x))).toBe(false)
       // the note stays down to four rows; the cars go first (the apps' big mark with them)
       expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(maxRows >= 4)
-      expect(cars(w)).toBe(maxRows >= (isTerminal ? 5 : 7))
+      expect(cars(w)).toBe(maxRows >= (isTerminal ? 5 : 9))
       expect(w.some(x => /Likely|API Dollars|Weekly|\/carpool/.test(x))).toBe(false)
     }
   }
@@ -289,7 +297,7 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
       await ui.unmount()
       expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
       expect(w.some(x => /\$|Cost/.test(x))).toBe(false)
-      expect(w.filter(x => /^━+$/.test(x)).length).toBe(2)
+      expect(w.filter(x => /^━+$/.test(x)).length).toBe(maxRows >= 7 ? 4 : 2)
       expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(true)
     }
   }
@@ -344,6 +352,22 @@ test('a new build keeps the count an earlier build made under the same counting 
 
 test('a count made under another counting rule starts over', async ($, on) => {
   expect(await carried($, on, '2026-12-19.4')).toBe(1)
+})
+
+test("the app's pair: the reading on the side this chat used, the other moved by this chat's saving, never divided", () => {
+  const u = { limits: [{ kind: 'five_hour', percentUsed: 5 }], contextPercent: 1, usd: 1, units: 1,
+    base: { five_hour: { p0: 1, w0: 0 } } } as any
+  const it = { key: 'five_hour', label: '', savedText: '', without: { percent: 100, text: '' }, withPlan: { percent: 80, text: '' },
+    raw: { without: 1.0, withPlan: 0.8, saved: [0.15, 0.25] as [number, number] } }
+  // the policy arm: 5% is with Carpool; without it 5% + 0.2 points, not 5 / (1 - 20%) = 6.25%
+  const policy = appPair(u, it, true)!
+  expect([policy.without.text, policy.withPlan.text, policy.pm]).toEqual(['≈5.2%', '5%', '± 0.12%']) // 0.15 to 0.25 widened by a step over 4 points
+  // the control arm: 5% is without Carpool; with it 0.2 points less
+  const control = appPair(u, it, false)!
+  expect([control.without.text, control.withPlan.text]).toEqual(['5%', '≈4.8%'])
+  // a plan's reading before this chat's part is known
+  expect(appPair(u, { ...it, key: 'five_hour-counting' }, true)!.without.text).toBe('Counting')
+  expect(appPair({ ...u, limits: [] }, it, true)).toBe(null)
 })
 
 test('caps: every word capitalized, commands, flags and words with a digit as typed', () => {
@@ -420,7 +444,7 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   // the size of the text taken out, to within 10%, and 2 points of Claude's own variation: 10.6% to 16.9%
   const w = await words(ui)
   expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 13.8%")
-  expect(w.filter(x => /^(With|\d|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
+  expect(w.filter(x => /^(With|\d|Counting)/.test(x)).slice(0, 4)).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
   await ui.unmount()
 })
 
@@ -445,7 +469,7 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   const last = traces.filter(x => x.why.startsWith('measure')).at(-1)
   expect([last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)]).toEqual([2, true, ['chat']])
   // and the room the band was given, and what it drew there
-  expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['five_hour-counting'] })
+  expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['five_hour-counting', 'app-counting'] })
   expect(last.limits).toEqual([{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }])
 })
 

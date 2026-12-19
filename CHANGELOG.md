@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: on a plan a second pair under the first, "Your 5-Hour Limit In The App, All Chats": with Carpool the limit's own reading (every chat, as the app shows it), without Carpool that plus what Carpool saved in this chat (in the control arm, the reading less what it would save), the ± only on that side, widened by one step of the reading over the points it moved. It goes after the cars and before the note when rows are short (seven rows in the terminal, nine in the apps for everything).
 - Band: a new version keeps the chat's running count unless the rule that counts it changed (`COUNT`, apart from `BUILD`), so a change to the look or the diagnostics no longer resets the saving shown. The trace gives both.
 - Band: `~/.carpool/band-trace-log.jsonl` keeps the band's last 40 events, one line each (why, the unit, the limits held and read, the room it was given, whether a turn was running, what it drew), draws between turns included. A turn end that reads no limits keeps the 5-hour pair.
 - Band: typing in the prompt no longer switches it to dollars or drops its note. A reading with no limits keeps the last ones; as the rows shrink the cars and the apps' big mark go first, the note stays down to four rows. The trace gives the room (surface, rows, columns) and the unit on every write.

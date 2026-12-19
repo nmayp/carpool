@@ -290,7 +290,9 @@ export const register: Register = on => {
     }
     // a bar's figure, with ± the saving's 90% range beside the one that range moves
     const figure = (i: Item, side: 'without' | 'withPlan') =>
-      `${i[side].text}${side === v.rangeOn && i.pm ? ` ${i.pm} (90% Range)` : ''}`
+      `${i[side].text}${side === (i === v.app ? appRangeOn : v.rangeOn) && i.pm ? ` ${i.pm} (90% Range)` : ''}`
+    // the app's pair: the ± on the side moved by this chat's saving (the reading itself is the other)
+    const appRangeOn = p?.arm === 'policy' ? 'without' : 'withPlan'
     const art = (drawing: string[], size?: 'caption' | 'footnote') => (
       <Box key="art" mono flexDirection="column" flexShrink={0}>
         {drawing.map((row, i) => <Text key={`art${i}`} bold weight="bold" size={size} color={BLUE}>{row}</Text>)}
@@ -298,7 +300,7 @@ export const register: Register = on => {
     )
 
     // The rows it may take: fewer while the prompt grows as it is typed in. What goes first as they shrink: the cars and
-    // the big mark (the mark joins the title line), then the note; the saving and the bars stay.
+    // the big mark (the mark joins the title line), then the app's pair, then the note; the saving and the bars stay.
     const rows = Math.max(1, e.props.maxRows || 3)
     const unit = u.limits.length > 0 ? 'plan' : 'usd'
     const drew = (q: typeof e.props) => ({ surface: e.surface, maxRows: q.maxRows, bodyRows: q.scroll?.bodyRows,
@@ -310,11 +312,13 @@ export const register: Register = on => {
       // own accent colour): /carpool-band hides the band everywhere.
       const wide = cols >= 50
       const cells = wide ? 20 : 12
-      const full = rows >= 7
       const bars = !!it && rows >= 3
       const showNote = !!v.note && rows >= 4
-      await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn: full })
-      await logLine($, 'render', { ...drew(e.props), isDemo, rows: bars && it ? [it.key] : [], note: showNote, cars: full }).catch(() => undefined)
+      const app = bars && v.app && rows >= 7 ? v.app : null
+      const full = rows >= (v.app ? 9 : 7)
+      const drawnRows = bars && it ? [it.key, ...(app ? [app.key] : [])] : []
+      await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote, drawn: full })
+      await logLine($, 'render', { ...drew(e.props), isDemo, rows: drawnRows, note: showNote, cars: full }).catch(() => undefined)
       const mark = (size?: 'heading') => (
         <Box key="mark" flexShrink={0}>
           <Text size={size} weight="bold">C</Text>
@@ -323,6 +327,23 @@ export const register: Register = on => {
         </Box>
       )
       const heading = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
+      // two bars, labels, bars and figures each a column, so they line up
+      const pair = (key: string, i: Item) => (
+        <Box key={key} columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
+          <Box flexDirection="column" flexShrink={0}>
+            <Text weight="bold">Without Carpool</Text>
+            <Text weight="bold">With Carpool</Text>
+          </Box>
+          <Box mono flexDirection="column" flexShrink={0}>
+            {gauge(`${key}-w`, i.without.percent, cells, SKY)}
+            {gauge(`${key}-p`, i.withPlan.percent, cells, BLUE)}
+          </Box>
+          <Box flexDirection="column" flexShrink={0}>
+            <Text weight="bold">{figure(i, 'without')}</Text>
+            <Text weight="bold">{figure(i, 'withPlan')}</Text>
+          </Box>
+        </Box>
+      )
       return (
         <Box flexDirection="column" gap={full ? 'sm' : 'xs'}>
           {full ? (
@@ -339,36 +360,26 @@ export const register: Register = on => {
               <Text key="title" weight="bold" wrap="truncate-end">{heading}</Text>
             </Box>
           )}
-          {bars && it ? (
-            <Box key="bars" columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
-              <Box flexDirection="column" flexShrink={0}>
-                <Text weight="bold">Without Carpool</Text>
-                <Text weight="bold">With Carpool</Text>
-              </Box>
-              <Box mono flexDirection="column" flexShrink={0}>
-                {gauge('gw', it.without.percent, cells, SKY)}
-                {gauge('gp', it.withPlan.percent, cells, BLUE)}
-              </Box>
-              <Box flexDirection="column" flexShrink={0}>
-                <Text weight="bold">{figure(it, 'without')}</Text>
-                <Text weight="bold">{figure(it, 'withPlan')}</Text>
-              </Box>
-            </Box>
-          ) : null}
+          {bars && it ? pair('bars', it) : null}
+          {app ? <Text key="app-title" weight="bold">{app.label}</Text> : null}
+          {app ? pair('app', app) : null}
           {showNote ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
         </Box>
       )
     }
 
     // The terminal, most needed first: the header with the saving, the bars with the range beside their figure, then
-    // the note; the cars (three rows beside the bars) only where a wide terminal has a row for them too.
+    // the note, then the app's pair under its title (seven rows in all); the cars (three rows beside the bars) only where
+    // a wide terminal has a row for them too, or beside both pairs.
     const bars = it && rows >= 3
     const showNote = !!v.note && rows >= 4
+    const app = bars && v.app && rows >= 7 ? v.app : null
     const drawn = bars && cols >= 84 && rows >= (v.note ? 5 : 4)
     const cells = Math.max(10, Math.min(BAR, cols - 36 - (drawn ? CONVOY[0]!.length + 4 : 0)))
     const head = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
-    await seen($, { ...lastRoom, isDemo, rows: bars && it ? [it.key] : [], showNote, drawn })
-    await logLine($, 'render', { ...drew(e.props), isDemo, rows: bars && it ? [it.key] : [], note: showNote, cars: !!drawn }).catch(() => undefined)
+    const drawnRows = bars && it ? [it.key, ...(app ? [app.key] : [])] : []
+    await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote, drawn })
+    await logLine($, 'render', { ...drew(e.props), isDemo, rows: drawnRows, note: showNote, cars: !!drawn }).catch(() => undefined)
     const line = (key: string, name: string, i: Item, side: 'without' | 'withPlan', color: string) => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(18)}</Text>
@@ -377,7 +388,10 @@ export const register: Register = on => {
       </Box>
     )
     const body = bars && it
-      ? [line('without', 'Without Carpool', it, 'without', SKY), line('with', 'With Carpool', it, 'withPlan', BLUE)] : []
+      ? [line('without', 'Without Carpool', it, 'without', SKY), line('with', 'With Carpool', it, 'withPlan', BLUE),
+        ...(app ? [<Box key="app-title" paddingLeft={3}><Text bold wrap="truncate-end">{app.label}</Text></Box>,
+          line('app-without', 'Without Carpool', app, 'without', SKY), line('app-with', 'With Carpool', app, 'withPlan', BLUE)] : [])]
+      : []
     return (
       <Box flexDirection="column">
         <Box key="head" gap="lg">
@@ -445,7 +459,9 @@ export function wrap(text: string, n: number): string[] {
 }
 
 /** One row of the band: a chat or a limit, what it cost without Carpool and with it, and what was saved. */
-export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level; pm?: string }
+export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level; pm?: string
+  /** The figures themselves, and the saved part's 90% range. */
+  raw?: { without: number; withPlan: number; saved?: [number, number] } }
 /** The saving in one currency: its name, 'S% ± u', and the prices or weights it is counted at. */
 export type Currency = { name: string; value: string; unit: string }
 /** One of the account's limits, all its chats: how full it is, with a bar, and a note when this chat's part waits. */
@@ -502,7 +518,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
         ? `${isSaved ? 'Saved' : 'Would Save'} ${text(v)}${saved ? ` ± ${plain(u)}` : ''}`
         : 'Nothing Saved Here',
       // the figure the saving's range moves: without Carpool where it was inferred (policy), with it (control)
-      ...(saved ? { pm: `± ${plain(u)}` } : {}) })
+      ...(saved ? { pm: `± ${plain(u)}` } : {}), raw: { without, withPlan, ...(saved ? { saved } : {}) } })
   }
   if (k && isPlanMeter) item('chat', 'This Chat', 100, 100 * (1 - k.share), x => `${x.toFixed(1)}%`, [100 * k.range[0], 100 * k.range[1]])
   const totals: Total[] = []
@@ -537,7 +553,47 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
  * Carpool and with it. On a claude.ai plan this chat's share of the 5-hour limit (until the limit moves, the bars in
  * the saving's proportion, their figures 'Counting'); with no plan limits this chat's cost in API dollars. Counted on
  * the chat's own requests; before the first one, what the replay on your past chats expects. */
-export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; bars: Item | null; rangeOn: 'without' | 'withPlan' } {
+/** The ± of a saved part `v` with its range, rounded up to the precision its figure prints at. */
+function plusMinusOf(v: number, saved: [number, number], text: (x: number) => string): string {
+  const plain = (x: number) => text(x).replace('≈', '')
+  const step = 10 ** -((/\.(\d+)/.exec(plain(v))?.[1] ?? '').length)
+  const shown = Math.round(v / step) * step
+  return `± ${plain(Math.ceil(Math.max(saved[1] - shown, shown - saved[0]) / step - 1e-6) * step)}`
+}
+
+/** The 5-hour limit as the app shows it, every chat on the account: the reading itself on the side this chat used,
+ * and on the other side that reading moved by what Carpool saved (or would have) in this chat; never this chat's saving
+ * spread over the other chats, which may run without Carpool. The saved part is inferred from whole-point steps of the
+ * limit, so its range widens by one step over the points moved. Until this chat's part is known that side reads
+ * 'Counting'. */
+export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | null {
+  const l = u.limits.find(x => x.kind === 'five_hour')
+  if (!l) return null
+  const now = l.percentUsed
+  const reading = `${Number(now.toFixed(1))}%`
+  const b = u.base?.five_hour
+  const q = Number.isInteger(now) && Number.isInteger(b?.p0 ?? 0) ? 1 : 0.1 // the step the limit is read in
+  const dp = b ? now - b.p0 : 0
+  const r = it?.key === 'five_hour' ? it.raw : undefined
+  const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
+  const label = 'Your 5-Hour Limit In The App, All Chats'
+  if (!r || dp <= 0) {
+    const counting = { percent: pct(now), text: 'Counting' }
+    const read = { percent: pct(now), text: reading }
+    return { key: 'app-counting', label, savedText: '', without: isSaved ? counting : read, withPlan: isSaved ? read : counting }
+  }
+  const v = r.without - r.withPlan
+  const [lo, hi] = r.saved ?? [v, v]
+  const saved: [number, number] = [Math.max(0, lo * (1 - q / dp)), hi * (1 + q / dp)]
+  const other = isSaved ? now + v : Math.max(0, now - v)
+  const text = (x: number) => amount(x, '%')
+  const otherLevel = { percent: pct(other), text: text(other) }
+  const readLevel = { percent: pct(now), text: reading }
+  return { key: 'app', label, savedText: '', pm: plusMinusOf(v, saved, text),
+    without: isSaved ? otherLevel : readLevel, withPlan: isSaved ? readLevel : otherLevel }
+}
+
+export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; bars: Item | null; rangeOn: 'without' | 'withPlan'; app: Item | null } {
   const m = model(u, p)
   const isPlanMeter = u.limits.length > 0
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
@@ -557,11 +613,11 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
   // the ± goes beside the figure the saving's range moves: the one without Carpool where it was inferred (the policy
   // arm's limit or dollars), else the one with it
   const rangeOn = isSaved && it && (it.key === 'five_hour' || it.key === 'usd') ? 'without' : 'withPlan'
-  if (!it) return { title: m.note, saving: '', note: '', bars: null, rangeOn }
+  if (!it) return { title: m.note, saving: '', note: '', bars: null, rangeOn, app: null }
   const title = isPlanMeter ? "This Chat's Part Of Your 5-Hour Limit" : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
   // the app's figure is the whole account's: every chat on it counts there, with Carpool or without
   const note = isPlanMeter ? "If This Differs From The App's, Your Other Chats Count There Too" : ''
-  return { title, saving, note, bars: it, rangeOn }
+  return { title, saving, note, bars: it, rangeOn, app: isPlanMeter ? appPair(u, it, isSaved) : null }
 }
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */
@@ -857,7 +913,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.8'
+export const BUILD = '2026-12-19.9'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

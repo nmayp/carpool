@@ -99,7 +99,8 @@ test('on a subscription before a limit moves the band shows no number for it, an
   await $.turn.complete(TURN)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w.filter(x => /^With/.test(x))).toEqual([])
+  expect(w.some(x => /^≈/.test(x))).toBe(false) // no share of the limit yet: the replay's row stands in
+  expect(w).toContain('Your Last 5 Chats, Tested With And Without Carpool')
   // the account's own reading, every chat in it: what claude.ai's usage page shows
   expect(w).toContain("Your 5-Hour Limit, All Your Chats: ▰▰▱▱▱▱▱▱▱▱ 20.0% Used · This Chat's Part Shows After Your Next Message")
   expect(w).toContain('Tested On Your Last 5 Chats, At List Price')
@@ -217,6 +218,10 @@ test('before a first request the band shows the replay and no cost row: it canno
   expect(w).toContain('Saves 20%')
   expect(w).toContain('Likely 10% To 30%')
   expect(w.some(x => /Cost|\$/.test(x))).toBe(false)
+  // the bars show from the start: the replay on your past chats
+  expect(w).toContain('Your Last 5 Chats, Tested With And Without Carpool')
+  expect(w).toContain('Saves 20% (Likely 10% To 30%)')
+  expect(w).toContain('80%')
   await ui.unmount()
 })
 

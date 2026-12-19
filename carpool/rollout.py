@@ -97,6 +97,14 @@ class PolicyStore:
         self._save(pol)
         return policy
 
+    def remove(self, workflow: str) -> bool:
+        pol = self._load()
+        if workflow not in pol:
+            return False
+        del pol[workflow]
+        self._save(pol)
+        return True
+
     def disable(self, workflow: str, reason: str) -> Policy:
         p = self.get(workflow)
         if p is None:

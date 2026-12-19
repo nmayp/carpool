@@ -299,11 +299,12 @@ def test_cli_plan_apply_and_status(home, tmp_path, capsys):
 
 def test_replanning_keeps_evidence_and_uninstall_takes_the_plan_away(home, tmp_path):
     logs = tmp_path / "claude" / "projects"
-    busy = Log("s1", ttl="1h")
-    busy.prompt()
-    for i in range(8):
-        busy.call(30000 + 2000 * i, gap=40, end=True)
-    busy.write(logs / "p" / "s1.jsonl")
+    for n in range(plan.MIN_PROJECT_CHATS):  # enough chats for a plan of the project's own
+        busy = Log(f"s{n}", ttl="1h")
+        busy.prompt()
+        for i in range(8):
+            busy.call(30000 + 2000 * i, gap=40, end=True)
+        busy.write(logs / "p" / f"s{n}.jsonl")
     assert plan.auto(home, logs=[logs]) == []  # nothing applied yet: the hook does not start a plan on its own
     first = plan.auto(home, force=True, logs=[logs])
     assert {p.workflow for p in first} == {"claude-code:alpha", "claude-code:*"}
@@ -559,7 +560,7 @@ def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_
                                                                     "- tool-kit:pdf: " + "p" * 59 + "…"]
     proj = tmp_path / ".claude" / "projects" / "-work-alpha"
     proj.mkdir(parents=True)
-    for i in range(3):
+    for i in range(plan.MIN_PROJECT_CHATS):
         log = Log(f"a{i}", cwd="/work/alpha")
         log.prompt()
         log.call(60000)
@@ -584,3 +585,16 @@ def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_
     sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
     st = holdout_arm.status(sid, "/work/alpha", home)
     assert st["deliver"]["text"] == {"servers": ["used"], "skills": [], "skill_chars": 60}
+
+
+def test_a_project_with_too_few_chats_follows_the_all_projects_plan(home):
+    d = decided(["trim"])
+    d["projects"]["alpha"]["conversations"] = 5
+    plan.apply(d, home)
+    assert plan.store(home).get("claude-code:alpha") is not None
+    d["projects"]["alpha"]["conversations"] = plan.MIN_PROJECT_CHATS - 1
+    d["all_projects"] = {"conversations": 9, "plan": {"on": ["trim"], "trial": [], "replayed_saving": 0.2,
+                                                       "replayed_range": [0.1, 0.3]}}
+    plan.apply(d, home)  # one or two chats give no range: its sessions get the plan of all your chats
+    assert plan.store(home).get("claude-code:alpha") is None
+    assert holdout_arm.policy_for("/work/alpha", home)[0] == "claude-code:*"

@@ -42,6 +42,9 @@ NOTHING_SAVED = "carpool plan: the replay saves nothing"
 CHUNK = 12                  # tasks per chat, as `carpool code`
 DEFAULT_HOLDOUT = 10.0      # percent of sessions kept plain after a plan is certified, so the meter stays honest
 TRIAL_SHARE = 50.0
+# a project's own plan needs this many of its chats; with fewer its sessions follow the all-projects plan, as one or two
+# chats give no range and a saving that rests on them alone
+MIN_PROJECT_CHATS = 5
 LOG_NAME = "plan-realized.jsonl"
 TEST_CMD = re.compile(r"\b(pytest|py\.test|tox|nox|jest|vitest|mocha|rspec|phpunit|ctest|"
                       r"(npm|pnpm|yarn|bun) (run )?test|cargo (nextest|test)|go test|mvn( -\S+)* (test|verify)|"
@@ -613,6 +616,9 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
     for wf, d in items:
         p = d["plan"]
         old = st.get(wf)
+        if wf != holdout_arm.workflow(holdout_arm.ALL) and d.get("conversations", MIN_PROJECT_CHATS) < MIN_PROJECT_CHATS:
+            st.remove(wf)  # too few chats for a plan of its own: the all-projects plan applies
+            continue
         if not p["on"] and not p["trial"]:
             if old and old.enabled:
                 st.disable(wf, NOTHING_SAVED + "; plain Claude Code")

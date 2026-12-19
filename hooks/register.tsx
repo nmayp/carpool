@@ -531,6 +531,15 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
     const c = k ? { without: u.usd! * k.without, withPlan: u.usd! * k.withPlan } : compare(u.usd!, p)
     item('usd', "This Chat's Cost", c.without, c.withPlan, y => amount(y, '$'), savedRange(isSaved ? c.withPlan : c.without))
   }
+  // Until this chat has a row of its own: the replay on your past chats, so the bars show from the start
+  const live = compare(100, p, isPlanMeter)
+  const pe = est && isPlanMeter && est.plan_saving != null ? { saving: est.plan_saving, range: est.plan_range ?? null } : est
+  if (!items.length && live.isSaving && pe && pe.saving !== null && pe.saving !== undefined) {
+    const sv = pe.saving
+    items.push({ key: 'replay', label: caps(`your last ${est?.n ?? ''} chats, tested with and without Carpool`).replace('  ', ' '),
+      without: { percent: 100, text: '100%' }, withPlan: { percent: Math.round(100 * (1 - sv)), text: share(1 - sv) },
+      savedText: `${isSaved ? 'Saves' : 'Would Save'} ${share(sv)}${pe.range ? ` (Likely ${share(pe.range[0])} To ${share(pe.range[1])})` : ''}` })
+  }
   return { note, likely, from, items, totals, next: '/carpool:status --levers', isDemo }
 }
 

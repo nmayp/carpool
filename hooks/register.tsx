@@ -637,6 +637,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
       su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
+  await trace($, 'request').catch(() => undefined)
 }
 
 /** The plan's levers in this session's requests: what the plugin applies (policy arm), or would (control arm). */
@@ -793,8 +794,28 @@ async function measureStartup($: EngineInterface): Promise<void> {
   await $.fs.write(p.files.app, JSON.stringify({ mcp_tools: loaded, deferrable, at: await $.clock.now() }) + '\n')
 }
 
+/** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
+export const BUILD = '2026-12-19.2'
+
+/** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
+ * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
+ * prompts or ids. Read it to tell which fallback a chat shows and why. */
+async function trace($: EngineInterface, why: string): Promise<void> {
+  const [u, p] = await Promise.all([read($, usage), read($, plan)])
+  if (!u || !p?.files) return
+  const m = model(u, p)
+  const out = { build: BUILD, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
+    limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    note: m.note, likely: m.likely, from: m.from,
+    rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
+    totals: m.totals.map(t => t.text) }
+  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-trace.json'), JSON.stringify(out, null, 1) + '\n')
+}
+let lastRateLimits: unknown = null
+
 async function measure($: EngineInterface): Promise<void> {
   const u = await $.session.usage()
+  lastRateLimits = u.rateLimits
   const usd = u.cost?.usd ?? null
   await update($, usage, old => {
     const units = old?.units ?? 0
@@ -814,6 +835,7 @@ async function measure($: EngineInterface): Promise<void> {
       base,
     }
   })
+  await trace($, 'measure').catch(() => undefined)
 }
 
 /** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */

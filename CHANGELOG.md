@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: writes `~/.carpool/band-trace.json` on every request and turn end: the code it runs (`build`), the arm, the limits Claude Code reported, the requests counted and each row's figures. No paths, prompts or ids.
 - Band: the end of a turn no longer drops this chat's running count, so the counted saving stays after Claude answers instead of falling back to the replay estimate.
 - A transcript counts one chat per memory gap: a pause past an hour (the longest cache) or a compaction starts a chat over, so one long session of many jobs no longer counts as one chat. The replay still runs over each whole file, so a lever that bridges a pause keeps its saving. Only the count (for the 5-chat minimum and the band's "last N chats") and the units of the range change. Checked before the change on the 72 chats here: the same saving (16.4%, plan meter 17.1%), the range from 14.8% to 19.0% where it was 14.8% to 37.8% on 60 files; `pytest`, `carpool bench` (no paired regressions) and `carpool board --check` pass.
 - While a machine has fewer than 5 chats, its plan keeps the starting plan's levers (trim and the start-up deferral), which need no history: a replay on one chat had dropped the deferral, the largest saving in a cloud session.

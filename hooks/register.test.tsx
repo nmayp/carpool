@@ -317,7 +317,7 @@ test('the control arm gets nothing and measures what the deferral would move', a
     .toEqual({ description: 'd' })
   await $.tool.describe({ tool: 'mcp__quant__big', description: 'd', provider: ENGINE, isDeferred: true })
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
-  expect(writes.map(w => [w.path, JSON.parse(w.text)])).toEqual( // only the always-load tool a hook can move counts
+  expect(writes.filter(w => !w.path.endsWith('band-trace.json')).map(w => [w.path, JSON.parse(w.text)])).toEqual( // only the always-load tool a hook can move counts
     [[FILES.app, { mcp_tools: 6900, deferrable: 4000, at: 7 }]])
 })
 
@@ -374,6 +374,11 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   expect(w).toContain('Saved 13.8% In This Chat · Likely 10.6% To 16.9%')
   expect(w).toContain("Counted On This Chat's 2 Requests To Claude, The Way Your Plan Counts")
   await ui.unmount()
+  // the trace beside the plan's files says the same: the code, the count and the rows
+  const last = JSON.parse(writes.filter(x => x.path.endsWith('band-trace.json')).at(-1)!.text)
+  expect([last.why, last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)])
+    .toEqual(['measure', 2, true, ['chat']])
+  expect(last.limits).toEqual([{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }])
 })
 
 test("the cut skill text is counted written on the chat's first request and read once the cache reaches past it", async ($, on) => {

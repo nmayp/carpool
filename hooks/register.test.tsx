@@ -312,3 +312,31 @@ test("the cut skill text is counted written on the chat's first request and read
   expect((await ui.find({ type: 'Text', text: /IN THIS CHAT/ }))?.text).toMatch(/^SAVED 18\.8% IN THIS CHAT/)
   await ui.unmount()
 })
+
+test('startup-text cuts the start-up text of connectors and skills the history never used, and counts it', async ($, on) => {
+  const text = { servers: ['used'], skills: ['kit:keep'], skill_chars: 60 }
+  engine(on, { ...SAVES, plan: ['startup-text'], deliver: { text }, files: FILES })
+  levers(on, [])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const attach = async (type: string, t: string) => (await $.prompt.attachment({ type, text: t } as any)).text
+  const deferred = ['Bash', 'mcp__used__a', 'mcp__big_srv__x: one', 'mcp__big_srv__y'].join('\n')
+  expect(await attach('deferred_tools_delta', deferred)).toBe(
+    ['Bash', 'mcp__used__a', 'mcp__big_srv__* (2 tools; ToolSearch "+big_srv" lists them)'].join('\n'))
+  const notes = `# MCP Server Instructions\n\n## used\nkeep\n\n## big srv\n${'y'.repeat(900)}\n\n## no-tools\nstays\n`
+  const cut = await attach('mcp_instructions_delta', notes)
+  expect(cut).toContain('keep')
+  expect(cut).toContain('stays')
+  expect(cut).not.toContain('yyyy')
+  expect(cut).toContain('never used: big srv.')
+  const listing = `- kit:keep: ${'k'.repeat(100)}\n- kit:pdf: ${'p'.repeat(100)}`
+  expect(await attach('skill_listing', listing)).toBe(`- kit:keep: ${'k'.repeat(100)}\n- kit:pdf: ${'p'.repeat(59)}…`)
+})
+
+test('in the control arm startup-text changes nothing', async ($, on) => {
+  engine(on, { ...SAVES, arm: 'control', plan: ['startup-text'], deliver: {}, files: FILES,
+    text_used: { servers: [], skills: [] } })
+  levers(on, [])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const deferred = 'mcp__big__x\nmcp__big__y'
+  expect((await $.prompt.attachment({ type: 'deferred_tools_delta', text: deferred } as any)).text).toBe(deferred)
+})

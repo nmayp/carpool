@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- New trial lever `startup-text` (start-up text cut), applied by the plugin: for connectors and skills your last 30 days never used, their notes (MCP server instructions) are left out with one line naming them, their deferred tool names become one line a server with how ToolSearch finds them, and their skill descriptions are cut to 60 characters; every tool and skill stays reachable. It can change answers, so it goes on trial (half the sessions) until the pass rate certifies it. The replay sizes it from each chat's own start-up attachments: on the 17 past chats here only one carried them (18,287 tokens a request), and the plan replays at 24.1% (20.8% to 27.2%) with it, 19.0% without; on a plan's limits 22.8% (21.3% to 37.5%).
+- Fix: trim did not cut the descriptions of plugin skills (`plugin:skill` names); it does now.
 - README: how to check that the savings are actually going through and that the savings meter is working correctly, five checks with prompts to paste.
 - The replay counts the MCP deferral and trim together, as they take out different text; it had counted only the larger. Where `carpool startup --apply` would deny the same tools, it still counts one. On the 17 past chats here: 18.9% (18.3% to 27.2%), was 15.9%; the cloud setup's starting estimate uses it.
 - The band's sign is plain bold capitals: terminals size the math letters differently, and JetBrains' cut the sign to C A R P O (seen in PyCharm with the Claude Code plugin).

@@ -543,3 +543,44 @@ def test_a_starting_plan_for_a_machine_with_no_history(home):
     assert st["estimate"]["plan_saving"] == 0.17 and st["estimate"]["plan_range"] == [0.14, 0.33]
     assert st["plan_weights"] == [0.03, 4]  # the band counts this session's tokens with them
     assert plan.start(None, home) == []  # a plan already there is left as it is
+
+
+def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_trial(home, tmp_path):
+    from carpool import start_text
+
+    deferred = ["Bash", "mcp__used__a", "mcp__used__b"] + [f"mcp__big_srv__t{i}: tool {i}" for i in range(40)]
+    assert start_text.cut_deferred("\n".join(deferred), {"used"}).split("\n") == [
+        "Bash", "mcp__used__a", "mcp__used__b", 'mcp__big_srv__* (40 tools; ToolSearch "+big_srv" lists them)']
+    notes = "# MCP Server Instructions\n\n## used\nkeep me\n\n## big srv\n" + "y" * 3000 + "\n\n## a-skill\nstays\n"
+    cut = start_text.cut_instructions(notes, {"used"}, {"used", "big_srv"})
+    assert "keep me" in cut and "stays" in cut and "y" * 50 not in cut and "never used: big srv." in cut
+    listing = "- carpool: " + "c" * 200 + "\n- tool-kit:pdf: " + "p" * 200
+    assert start_text.cut_skills(listing, {"carpool"}).split("\n") == ["- carpool: " + "c" * 200,
+                                                                    "- tool-kit:pdf: " + "p" * 59 + "…"]
+    proj = tmp_path / ".claude" / "projects" / "-work-alpha"
+    proj.mkdir(parents=True)
+    for i in range(3):
+        log = Log(f"a{i}", cwd="/work/alpha")
+        log.prompt()
+        log.call(60000)
+        log.call(62000, end=True)
+        log.write(proj / f"a{i}.jsonl")
+        with open(proj / f"a{i}.jsonl", "a") as f:
+            f.write("\n" + json.dumps({"type": "attachment", "attachment": {"type": "deferred_tools_delta",
+                                                                      "addedLines": deferred}}) + "\n")
+            f.write(json.dumps({"type": "attachment", "attachment": {
+                "type": "mcp_instructions_delta", "addedNames": ["used", "big srv"],
+                "addedBlocks": ["keep me", "y" * 30000]}}) + "\n")
+            f.write(json.dumps({"type": "attachment", "attachment": {"type": "skill_listing", "content": listing}}) + "\n")
+    other = tmp_path / ".claude" / "projects" / "-work-beta"  # the history: a chat that called one server's tool
+    other.mkdir()
+    (other / "b.jsonl").write_text(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "id": "x", "name": "mcp__used__a", "input": {}}]}}) + "\n")
+    p = plan.report([proj], env=home)["projects"]["alpha"]
+    row = next(r for r in p["rows"] if r["lever"] == "startup-text")
+    assert row["state"] == "trial" and row["saving_of_applied"] > 0.1  # about 10,000 tokens of a 60,000 one
+    assert "startup-text" in p["plan"]["trial"]
+    plan.apply({"projects": {"alpha": p}}, home)
+    sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
+    st = holdout_arm.status(sid, "/work/alpha", home)
+    assert st["deliver"]["text"] == {"servers": ["used"], "skills": [], "skill_chars": 60}

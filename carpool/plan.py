@@ -30,7 +30,7 @@ from dataclasses import dataclass, replace, field
 from pathlib import Path
 from typing import Optional
 
-from . import calllog, holdout_arm, session_sim
+from . import calllog, holdout_arm, session_sim, start_text
 from .levers import REGISTRY, lever
 from .session_sim import USD_PER_UNIT, Policy, simulate
 
@@ -57,6 +57,9 @@ class PlanContext:
     # whether startup_tokens can include what trim removes: `carpool startup --apply` can deny the same tools, but the
     # plugin's MCP deferral (app-startup.json) moves only MCP tools, which trim never touches
     startup_overlaps_trim: bool = True
+    # startup-text: the tokens it takes out of each chat (keyed by transcript path), sized from the chat's own
+    # attachments with the servers and skills your history used
+    text_tokens: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -98,6 +101,23 @@ def _policy_replay(**kw):
             res.setdefault("pairs", []).append((base, after))
         return res
     return replay
+
+
+def _text_replay(convs, ctx):
+    """startup-text, replayed on each chat with what its own start-up carried: a chat with no connector notes,
+    deferred tool list or skill listing saves nothing."""
+    if not ctx.text_tokens:
+        return None
+    res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0, "pairs": []}
+    for c in convs:
+        cut = ctx.text_tokens.get(str(c.path), 0) if c.path else 0
+        base = simulate(c.conv, Policy("client default"))["units"]
+        after = simulate(c.conv, Policy("lever", trim=cut))["units"] if cut else base
+        res["before"] += base
+        res["after"] += after
+        res["n"] += 1
+        res["pairs"].append((base, after))
+    return res
 
 
 def _best_of(policies):
@@ -230,6 +250,11 @@ def _register() -> None:
              quality="cost-only", states=("opt-in carpool startup --apply",) * 4,
              evidence="measured in one cloud container: 22.7k to 16.4k tokens per call; replayed 2.3% of one long "
                       "session, 5.0% of subagents", replay=_policy_replay(trim="startup"))
+    _session("startup-text", "start-up text cut",
+             "for connectors and skills your history never used: their notes left out, their deferred tool names one "
+             "line a server, their skill descriptions cut to 60 characters; all stay reachable", shapes=ALL,
+             quality="needs-certify", states=("plan, by the plugin",) * 4,
+             evidence="replay only; sized from each chat's own start-up attachments", replay=_text_replay)
     _session("queue", "same-chat queue", "later tasks reuse what earlier ones read instead of a new chat each",
              shapes=("queue",), quality="needs-certify", states=("on, 12 tasks per chat", "-", "-", "-"),
              evidence="savings meter v4: range held in 14 of 16 held-out chats", replay=_merge_replay(_queue_groups))
@@ -317,6 +342,32 @@ def _block_tokens(env=None) -> Optional[int]:
         return int(json.loads(startup_audit.block_path(env).read_text(encoding="utf-8"))["block_tokens"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+def _used_units(env=None):
+    """The MCP servers and skills your last 30 days used (the start-up audit's history), or None without history."""
+    from . import code, startup_audit
+
+    hist = startup_audit.history(code.config_dir(env) / "projects")
+    if not hist["sessions"]:
+        return None
+    servers = sorted({start_text.server(n) for k, n in hist["used"] if k == "mcp"})
+    skills = sorted({n for k, n in hist["used"] if k == "skill"})
+    return hist, servers, skills
+
+
+def _text_tokens(convs, env=None) -> dict:
+    u = _used_units(env)
+    if u is None:
+        return {}
+    _, servers, skills = u
+    out = {}
+    for c in convs:
+        if c.path and c.source == "claude-code":
+            n = start_text.tokens(c.path, set(servers), set(skills), holdout_arm.SKILL_CHARS)
+            if n > 0:
+                out[str(c.path)] = n
+    return out
 
 
 def app_startup(convs: list, ctx) -> Optional[dict]:
@@ -474,6 +525,7 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
     audit, deferrable = _startup_tokens(env), _deferrable_tokens(env)
     ctx = PlanContext(startup_tokens=max(audit or 0, deferrable or 0) or None, block_tokens=_block_tokens(env),
                       startup_overlaps_trim=(audit or 0) >= (deferrable or 0))
+    ctx = replace(ctx, text_tokens=_text_tokens(log.conversations, env))
     by: dict = {}
     for c in log.conversations:
         by.setdefault(c.project, []).append(c)
@@ -617,13 +669,15 @@ def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_est
 def _write_used(env=None) -> None:
     """The MCP tools your last 30 days called (the start-up audit's history): the plugin keeps them loaded and moves
     every other MCP tool behind ToolSearch when startup-audit is in the plan. Nothing is written without history."""
-    from . import code, startup_audit
+    from . import startup_audit
 
-    hist = startup_audit.history(code.config_dir(env) / "projects")
-    if not hist["sessions"]:
+    u = _used_units(env)
+    if u is None:
         return
+    hist, servers, skills = u
     used = sorted(name for kind, name in hist["used"] if kind == "mcp-tool")
-    holdout_arm.used_path(env).write_text(json.dumps({"mcp_tools": used, "sessions": hist["sessions"],
+    holdout_arm.used_path(env).write_text(json.dumps({"mcp_tools": used, "mcp_servers": servers, "skills": skills,
+                                                      "sessions": hist["sessions"],
                                                       "days": startup_audit.WINDOW_DAYS}) + "\n", encoding="utf-8")
 
 

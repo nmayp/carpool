@@ -4,7 +4,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Base, Deliver, Limit, Meas, Plan, Usage } from '../types'
+import type { Base, Deliver, Limit, Meas, Plan, TextUsed, Usage } from '../types'
 
 const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
 const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
@@ -136,6 +136,7 @@ export const register: Register = on => {
 
   on('tool.describe', async ($, e, next) => {
     const r = await next(e)
+    if (e.tool.startsWith('mcp__')) seenServers.add(e.tool.split('__')[1] ?? '')
     if (!e.tool.startsWith('mcp__') || e.isDeferred || r.isDeferred) return r
     canDefer.add(e.tool) // one Claude Code keeps in front (a server's always-load tool): the only kind the deferral moves
     const keep = (await delivery($))?.defer?.keep
@@ -149,11 +150,40 @@ export const register: Register = on => {
   on('prompt.attachment', { type: 'skill_listing' }, async ($, e, next) => {
     const r = await next(e)
     if (typeof r.text !== 'string') return r
-    const t = (await delivery($))?.trim
-    const cut = cutSkills(r.text, t?.skill_chars ?? SKILL_CHARS)
-    const cpt = (await read($, plan))?.chars_per_token ?? CHARS_PER_TOKEN
+    const d = await delivery($)
+    const p = await read($, plan)
+    const cut = cutSkills(r.text, d?.trim?.skill_chars ?? SKILL_CHARS)
+    const cpt = p?.chars_per_token ?? CHARS_PER_TOKEN
     skillCut = Math.max(0, r.text.length - cut.length) / cpt // tokens: what it cut, or what it would cut
-    return t ? { ...r, text: cut } : r
+    const base = d?.trim || levers(p).includes('trim') ? cut : r.text
+    const used = textUsed(p)
+    const cut2 = used ? cutUnusedSkills(base, used.skills, d?.text?.skill_chars ?? TEXT_SKILL_CHARS) : base
+    textCut.skills = Math.max(0, base.length - cut2.length) / cpt
+    return { ...r, text: d?.text ? cut2 : d?.trim ? cut : r.text }
+  })
+
+  // startup-text: the app's connector notes and deferred tool list, cut for servers your history never called
+  on('prompt.attachment', { type: 'deferred_tools_delta' }, async ($, e, next) => {
+    const r = await next(e)
+    if (typeof r.text !== 'string') return r
+    for (const s of serversIn(r.text)) seenServers.add(s)
+    const p = await read($, plan)
+    const used = textUsed(p)
+    if (!used) return r
+    const cut = cutDeferred(r.text, used.servers)
+    textCut.deferred += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    return (await delivery($))?.text ? { ...r, text: cut } : r
+  })
+
+  on('prompt.attachment', { type: 'mcp_instructions_delta' }, async ($, e, next) => {
+    const r = await next(e)
+    if (typeof r.text !== 'string') return r
+    const p = await read($, plan)
+    const used = textUsed(p)
+    if (!used) return r
+    const cut = cutInstructions(r.text, used.servers, seenServers)
+    textCut.instructions += Math.max(0, r.text.length - cut.length) / (p?.chars_per_token ?? CHARS_PER_TOKEN)
+    return (await delivery($))?.text ? { ...r, text: cut } : r
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -304,6 +334,10 @@ let measured = false
 // message, after the part a new chat finds cached, so each chat writes it once
 let chunk = 0
 let skillCut = 0
+// startup-text's part of the chat's first message, in tokens: what it cut (policy arm) or would cut (control arm)
+const textCut = { skills: 0, deferred: 0, instructions: 0 }
+const seenServers = new Set<string>()
+const TEXT_SKILL_CHARS = 60
 const deferredHere = new Set<string>()
 // Claude Code already defers an MCP tool unless its server asks to always load it, and in auto or off mode loads them
 // all whatever a hook answers: only an always-load tool can be moved, so the control arm counts only those
@@ -335,7 +369,9 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const [rw, ow] = p?.plan_weights ?? [0.03, 4]
   const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
   const c = on ? chunk : 0
-  const k = on && levers(p).includes('trim') ? skillCut : 0
+  const ls = levers(p)
+  const k = on ? (ls.includes('trim') ? skillCut : 0)
+    + (ls.includes('startup-text') ? textCut.skills + textCut.deferred + textCut.instructions : 0) : 0
   const cr = t.cache_read_input_tokens
   const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
   await update($, usage, old => {
@@ -399,15 +435,85 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
 /** A skill listing with each `- name: description` line's description cut to `chars` characters. */
 export function cutSkills(text: string, chars: number): string {
   return text.split('\n').map(line => {
-    const m = /^(\s*- [^:\n]+: )(.*)$/.exec(line)
-    const [, head = '', desc = ''] = m ?? []
+    const m = SKILL_LINE.exec(line)
+    const [, head = '', , desc = ''] = m ?? []
     return m && desc.length > chars ? head + desc.slice(0, chars - 1).trimEnd() + '…' : line
   }).join('\n')
 }
 
-/** The plan's levers as the plugin applies them: trim, and startup-audit when it has tools to keep loaded. */
+// `- name: description`, the name a plugin's `plugin:skill` too (carpool/start_text.py reads it the same way)
+const SKILL_LINE = /^(\s*- ([^:\n]+(?::[^:\s]+)?): )(.*)$/
+
+function skillUsed(name: string, used: string[]): boolean {
+  const short = name.split(':').pop()
+  return used.some(u => u === name || u.split(':').pop() === short)
+}
+
+/** startup-text: a skill your history never used keeps its name and `chars` characters of its description. */
+export function cutUnusedSkills(text: string, used: string[], chars: number): string {
+  return text.split('\n').map(line => {
+    const m = SKILL_LINE.exec(line)
+    if (!m) return line
+    const [, head = '', name = '', desc = ''] = m
+    return !skillUsed(name.trim(), used) && desc.length > chars ? head + desc.slice(0, chars - 1).trimEnd() + '…' : line
+  }).join('\n')
+}
+
+const DEFERRED_LINE = /^mcp__([^_\s]+(?:_[^_\s]+)*?)__\S/
+
+function serversIn(text: string): string[] {
+  return text.split('\n').map(l => DEFERRED_LINE.exec(l)?.[1]).filter((s): s is string => !!s)
+}
+
+/** startup-text: the deferred tool list keeps your servers' tools by name and gives every other server one line. */
+export function cutDeferred(text: string, servers: string[]): string {
+  const out: (string | null)[] = []
+  const counts = new Map<string, number>()
+  const at = new Map<string, number>()
+  for (const line of text.split('\n')) {
+    const s = DEFERRED_LINE.exec(line)?.[1]
+    if (s && !servers.includes(s)) {
+      if (!at.has(s)) { at.set(s, out.length); out.push(null) }
+      counts.set(s, (counts.get(s) ?? 0) + 1)
+      continue
+    }
+    out.push(line)
+  }
+  for (const [s, i] of at) out[i] = `mcp__${s}__* (${counts.get(s)} tools; ToolSearch "+${s}" lists them)`
+  return out.join('\n')
+}
+
+/** A server's name as its tools carry it. */
+export function serverOf(name: string): string {
+  return name.trim().replace(/[^A-Za-z0-9_-]/g, '_')
+}
+
+/** startup-text: the `## Server` notes of servers your history never called left out, with one line naming them;
+ * only servers with tools here (`known`), so a section that names no server stays. */
+export function cutInstructions(text: string, servers: string[], known: Set<string>): string {
+  const parts = text.split(/^(?=## )/m)
+  const left: string[] = []
+  const kept = parts.filter(p => {
+    const name = /^## (.+)/.exec(p)?.[1]
+    const s = name ? serverOf(name) : ''
+    if (name && !servers.includes(s) && known.has(s)) { left.push(name.trim()); return false }
+    return true
+  })
+  if (!left.length) return text
+  return kept.join('').replace(/\n+$/, '') + '\n\n## Left out\nNotes of servers your recent chats never used: '
+    + left.join(', ') + '. Their tools still work; ToolSearch finds them.\n'
+}
+
+/** The servers and skills your history used: as the plugin applies startup-text (policy arm), or would (control). */
+function textUsed(p: Plan | null): TextUsed | null {
+  if (!p || !levers(p).includes('startup-text')) return null
+  return p.arm === 'policy' ? p.deliver?.text ?? null : p.text_used ?? null
+}
+
+/** The plan's levers as the plugin applies them: trim, startup-audit when it has tools to keep loaded, startup-text
+ * when the servers and skills your history used are recorded. */
 export function applies(d: Deliver | undefined): string[] {
-  return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : ''].filter(Boolean)
+  return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : ''].filter(Boolean)
 }
 
 async function delivery($: EngineInterface): Promise<Deliver | undefined> {

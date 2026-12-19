@@ -27,8 +27,10 @@ TRIM_TOOL_TOKENS = 5070
 CHARS_PER_TOKEN = 2.97
 # Levers the plugin's hooks module applies itself, per session and arm, in any Claude Code session (one the app
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
-# history never called behind ToolSearch, where they stay reachable.
-MOD = ("trim", "startup-audit")
+# history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
+# connectors and skills it never used (carpool/start_text.py).
+MOD = ("trim", "startup-audit", "startup-text")
+TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
 def folder(env=None) -> Path:
@@ -82,6 +84,14 @@ def used_tools(env=None) -> Optional[list]:
     return [str(x) for x in u["mcp_tools"]] if isinstance(u, dict) and isinstance(u.get("mcp_tools"), list) else None
 
 
+def used_text(env=None) -> Optional[dict]:
+    """The MCP servers and skills your last 30 days used, when `carpool plan --apply` recorded them."""
+    u = _json(used_path(env))
+    if not isinstance(u, dict) or not isinstance(u.get("mcp_servers"), list) or not isinstance(u.get("skills"), list):
+        return None
+    return {"servers": [str(x) for x in u["mcp_servers"]], "skills": [str(x) for x in u["skills"]]}
+
+
 def deliver(names, env=None) -> dict:
     """What the plugin applies for the plan's levers `names` (empty outside the policy arm)."""
     out = {}
@@ -90,6 +100,9 @@ def deliver(names, env=None) -> dict:
     keep = used_tools(env) if "startup-audit" in names else None
     if keep is not None:
         out["defer"] = {"keep": keep}
+    text = used_text(env) if "startup-text" in names else None
+    if text is not None:
+        out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
     return out
 
 
@@ -107,6 +120,7 @@ COSTS_MORE = {"cache-5m": "your pauses outlast 5 minutes, so the cache is writte
               "fanout": "tasks merged into one helper carry each other's context",
               "clear": "cleared results are needed again and paid again"}
 UNMEASURED_WHY = {"startup-audit": "the plugin measures it in a session without it; then carpool plan --apply",
+                  "startup-text": "your chats' logs carry no connector notes, tool list or skill listing to size it by",
                   "queue": "only for queued tasks: carpool code TASKS", "checked": "only for queued tasks: carpool code TASKS",
                   "thinking": "no offline replay: your logs keep no thinking text to size it by",
                   "helper": "no offline replay yet", "mcp": "no lookups or record work in your history"}
@@ -278,7 +292,8 @@ def status(session_id, cwd, env=None) -> dict:
     out = {"format": "carpool-band/1", "project": project_of(cwd), "arm": a, "workflow": wf,
            "levers": list(names), "plan": [], "trial": [], "enabled": False, "share_pct": None, "reason": "",
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
-           "deliver": deliver(names, env), "startup_used": used_tools(env), "plan_weights": plan_weights(),
+           "deliver": deliver(names, env), "startup_used": used_tools(env),
+           "text_used": used_text(env), "plan_weights": plan_weights(),
            "plan_weight_set": plan_weight_set(),
            "trim_tool_tokens": TRIM_TOOL_TOKENS, "chars_per_token": CHARS_PER_TOKEN,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}

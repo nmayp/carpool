@@ -37,11 +37,17 @@ export type Plan = {
   deliver?: Deliver
   /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
   startup_used?: string[] | null
+  /** The MCP servers and skills your last 30 days used, when `carpool plan --apply` recorded them. */
+  text_used?: TextUsed | null
   /** Where the plugin records the levers it applied and what it measured of the app's start-up. */
   files?: { delivered: string; app: string }
 }
 
-export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] } }
+/** The servers and skills your last 30 days used (startup-text cuts the start-up text of the others). */
+export type TextUsed = { servers: string[]; skills: string[] }
+
+export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] };
+  text?: TextUsed & { skill_chars: number } }
 
 /** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
 export type Base = { p0: number; w0: number; resetsAt?: string }

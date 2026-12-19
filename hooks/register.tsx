@@ -24,6 +24,9 @@ function pct(x: number): string {
 }
 
 export const SIGN = '𝗖 𝗔 𝗥 𝗣 𝗢 𝗢 𝗟'
+// the band's sign in plain capitals, drawn bold: terminals differ on the width of the math letters above, and one
+// (JetBrains') cut the sign to C A R P O
+const BAND_SIGN = 'C A R P O O L'
 
 /** Letters and digits in Unicode's bold sans-serif, the look of the Carpool sign; other characters as they are. */
 export function bold(text: string): string {
@@ -252,7 +255,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column" gap="sm" {...card}>
         <Box gap="md" flexWrap="wrap">
-          <Box flexShrink={0}><Text bold color={ink}>{SIGN}</Text></Box>
+          <Box flexShrink={0}><Text bold color={ink}>{BAND_SIGN}</Text></Box>
           <Box flexShrink={0}><Text bold color={ink}>{head.note.toUpperCase()}</Text></Box>
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>

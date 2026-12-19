@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The band's sign is plain bold capitals: terminals size the math letters differently, and JetBrains' cut the sign to C A R P O (seen in PyCharm with the Claude Code plugin).
 - The band's text in the terminal takes the theme's own text colour (white on a dark theme), as white did not show on a light one; in a narrow window its rows wrap whole pieces onto the next line instead of squeezing each into a column. Both found on real screenshots.
 - Before a chat's first request the band shows the replay and no cost row: Claude Code has no limit reading yet, so it cannot tell a plan from dollars, and the row read $0.00. On the apps' black card the red and green are fixed colours, as a light theme's green was too dark there (seen in VS Code).
 - Fix: a new chat's band said the plan did not reach it until the first message: it read the plan's status before the plugin recorded the levers it applied from the start.

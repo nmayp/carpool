@@ -216,6 +216,7 @@ test('in the apps the band sits on a black card, so its white capitals read on a
   expect((await term.find({ type: 'Box' }))?.props.backgroundColor).toBeUndefined()
   // the theme's text colour in the terminal (white on dark, dark on light), and rows that wrap in a narrow window
   expect((await term.find({ type: 'Text', text: /^SAVES/ }))?.props.color).toBe('text')
+  expect(await term.find({ type: 'Text', text: 'C A R P O O L' })).toBeDefined() // plain capitals: every terminal sizes them alike
   expect((await term.findAll({ type: 'Box' })).some(b => b.props.flexWrap === 'wrap')).toBe(true)
   await term.unmount()
 })

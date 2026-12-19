@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: your 5-hour and weekly limits are bars too, right under the saving's bars, and come before the other text when the band is short (terminal and apps); with very few rows the first row drops its title and the limits share one line. The trace records the room the band was given and what it drew.
 - Band: the connector text startup-text cuts is sized per server, and text Claude Code sends again (after a compaction or a reconnect) replaces the old size instead of adding to it; the sum had grown past the whole prompt in long chats. A count whose range reaches 100% falls back to the replay. The trace shows the cut sizes.
 - Band: a limit's line says this chat's part shows once the limit moves (Claude Code reports limits in whole percents, so a weekly limit can take many messages).
 - Band: a count that starts after a chat's first turn (the band loaded late, or a new build) counts the cut text as already cached, not sent again.

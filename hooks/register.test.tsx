@@ -91,9 +91,11 @@ test("on a subscription the band shows this session's share of each limit in pla
     ] : [
       'This Chat, 5-Hour Limit', 'Without Carpool', 'With Carpool', '≈4.0%', '≈3.0%', 'Saved ≈1.0% (Likely 0.33% To 2.0%)',
       'This Chat, Weekly Limit', 'Without Carpool', 'With Carpool', '≈1.3%', '≈1.0%', 'Saved ≈0.33% (Likely 0.11% To 0.67%)'])
-    // the bars in both: solid blocks, the With Carpool one in blue
+    // the bars in both: solid blocks, the With Carpool one in blue; then the account's two limits, bars too
     const blue = (await ui.findAll({ type: 'Text' })).filter(x => /^[█░]+$/.test(x.text))
-    expect(blue.map(x => x.props.color)).toEqual([undefined, BLUE, undefined, BLUE])
+    expect(blue.map(x => x.props.color)).toEqual([undefined, BLUE, undefined, BLUE, undefined, undefined])
+    expect(w).toContain('Your 5-Hour Limit')
+    expect(w).toContain('23.0% Used, All Chats')
     await ui.unmount()
   }
 })
@@ -109,7 +111,9 @@ test('on a subscription before a limit moves the band shows no number for it, an
   expect(w.some(x => /^≈/.test(x))).toBe(false) // no share of the limit yet: the replay's row stands in
   expect(w).toContain('Your Last 5 Chats, Tested With And Without Carpool')
   // the account's own reading, every chat in it: what claude.ai's usage page shows
-  expect(w).toContain("Your 5-Hour Limit, All Your Chats: ▰▰▱▱▱▱▱▱▱▱ 20.0% Used · This Chat's Part Shows Once This Limit Moves")
+  expect(w).toContain('Your 5-Hour Limit')
+  expect(w).toContain('20.0% Used, All Chats')
+  expect(w).toContain("This Chat's Part Shows Once This Limit Moves")
   expect(w).toContain('Tested On Your Last 5 Chats, At List Price')
   await ui.unmount()
 })
@@ -261,7 +265,26 @@ test('the terminal keeps what matters first when rows are short, and draws the c
     await ui.unmount()
     return w
   }
-  const short = await at(5) // the header, the first row and the next command
+  // what the band is for comes first: the saving's bars, then the account's limits as bars
+  const bars = (w: string[]) => w.filter(x => /^[█░]+$/.test(x)).length
+  const four = await at(4) // the header, the two bars, the limits on one line
+  expect(bars(four)).toBe(2)
+  expect(four.some(x => /^5-Hour █+░* \d+%   Weekly █+░* \d+%$/.test(x))).toBe(true)
+  expect(four).not.toContain('This Chat')
+  const six = await at(6) // the first row whole, and a line for each limit
+  expect(bars(six)).toBe(4)
+  expect(six).toContain('Your 5-Hour Limit')
+  expect(six).toContain('Your Weekly Limit')
+  expect(six).not.toContain('/carpool:status --levers')
+  for (const maxRows of [4, 6]) { // the apps too: the saving's bars and both limits' bars, however small the band
+    const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows } })
+    const w = await words(ui)
+    await ui.unmount()
+    expect(bars(w)).toBe(4)
+    expect(w).toContain('Your 5-Hour Limit')
+    expect(w).toContain('Your Weekly Limit')
+  }
+  const short = await at(7) // and then the next command
   expect(short.filter(x => x === ' ')).toEqual([])
   expect(short).toContain('/carpool:status --levers')
   expect(short).toContain('Saved 19.0% (Likely 15.4% To 22.5%)')
@@ -269,7 +292,7 @@ test('the terminal keeps what matters first when rows are short, and draws the c
   expect(short[3]).toMatch(/Demo, Invented Data$/)
   const tall = await at(30)
   expect(tall.some(x => /^[⠀-⣿]+$/.test(x))).toBe(true)
-  expect(tall.filter(x => x === ' ').length).toBe(8) // every gap doubled: two blank rows between the parts
+  expect(tall.filter(x => x === ' ').length).toBe(6) // every gap doubled: two blank rows between the parts
   const narrow = await at(30, 70)
   expect(narrow.some(x => /^[⠀-⣿]+$/.test(x))).toBe(false) // narrow: no cars
   // the range never cut off: what does not fit beside the mark goes on the line under it
@@ -353,7 +376,8 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   expect(w).toContain('Saved 13.8% In This Chat · Likely 10.6% To 16.9%')
   expect(w).toContain("Counted On This Chat's 2 Requests To Claude, The Way Your Plan Counts")
   expect(w.filter(x => /^(This Chat|With|Saved \d+\.\d% \(|\d)/.test(x))).toEqual(
-    ['1', 'This Chat', 'Without Carpool', '100.0%', 'With Carpool', '86.2%', 'Saved 13.8% (Likely 10.6% To 16.9%)'])
+    ['1', 'This Chat', 'Without Carpool', '100.0%', 'With Carpool', '86.2%', 'Saved 13.8% (Likely 10.6% To 16.9%)',
+      '20.0% Used, All Chats', "This Chat's Part Shows Once This Limit Moves"])
   await ui.unmount()
 })
 
@@ -375,9 +399,11 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   expect(w).toContain("Counted On This Chat's 2 Requests To Claude, The Way Your Plan Counts")
   await ui.unmount()
   // the trace beside the plan's files says the same: the code, the count and the rows
-  const last = JSON.parse(writes.filter(x => x.path.endsWith('band-trace.json')).at(-1)!.text)
-  expect([last.why, last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)])
-    .toEqual(['measure', 2, true, ['chat']])
+  const traces = writes.filter(x => x.path.endsWith('band-trace.json')).map(x => JSON.parse(x.text))
+  const last = traces.filter(x => x.why === 'measure').at(-1)
+  expect([last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)]).toEqual([2, true, ['chat']])
+  // and the room the band was given, and what it drew there
+  expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['chat'], limits: 1 })
   expect(last.limits).toEqual([{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }])
 })
 

@@ -307,6 +307,10 @@ export const register: Register = on => {
       const fromRows = m.from ? 0.8 * fits(m.from, beside) : 0
       const shown: Item[] = []
       if (m.items[0]) { shown.push(m.items[0]); used += itemRows(m.items[0]) }
+      // the account's limits, as bars, right after the first row: what the band is for
+      const waits = m.totals.some(t => t.after)
+      const totalsRows = m.totals.length * 0.9 + (waits ? 0.8 : 0)
+      used += totalsRows
       const said = m.from && used + fromRows <= room ? m.from : ''
       if (said) used += fromRows
       for (const i of m.items.slice(1)) {
@@ -314,16 +318,15 @@ export const register: Register = on => {
         shown.push(i)
         used += itemRows(i)
       }
-      const totalsRows = m.totals.length * 0.8
-      const showTotals = m.totals.length > 0 && used + totalsRows <= room
-      if (showTotals) used += totalsRows
       let drawn = true
       if (!wide) {
         drawn = used + 1.6 <= tall - 0.3
         if (drawn) used += 1.6
       }
-      const parts = 1 + (shown.length ? 1 : 0) + 1 + (showTotals ? 1 : 0)
+      const parts = 1 + (shown.length || m.totals.length ? 1 : 0) + 1
       const gap = Math.max(0.3, Math.min(2.5, Math.floor(((room - used) / Math.max(1, parts - 1)) * 4) / 4))
+      await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
+        rows: shown.map(i => i.key), limits: m.totals.length })
       const answer = (
         <Box key="answer" flexDirection="column" gap="xs">
           <Text size="title" weight="bold">{m.note}</Text>
@@ -360,17 +363,28 @@ export const register: Register = on => {
                 ))}
               </Box>
             ) : null}
+            {m.totals.length ? (
+              <Box key="limits" flexDirection="column" gap="xs">
+                <Box columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
+                  <Box flexDirection="column" flexShrink={0}>
+                    {m.totals.map(t => <Text key={`tl-${t.key}`} size="footnote" weight="bold">{t.label}</Text>)}
+                  </Box>
+                  <Box mono flexDirection="column" flexShrink={0}>
+                    {m.totals.map(t => <Text key={`tb-${t.key}`} size="footnote" weight="bold">{solid(t.percent, barCells)}</Text>)}
+                  </Box>
+                  <Box flexDirection="column" flexShrink={0}>
+                    {m.totals.map(t => <Text key={`tu-${t.key}`} size="footnote" weight="bold">{t.used}</Text>)}
+                  </Box>
+                </Box>
+                {waits ? <Text key="waits" size="footnote" weight="bold">{"This Chat's Part Of A Limit Shows Once It Moves"}</Text> : null}
+              </Box>
+            ) : null}
           </Box>
           <Box key="tail" flexDirection="column" gap={gap}>
             <Box key="next" gap="sm" alignItems="center" flexWrap="nowrap">
               <Box flexShrink={0}>{dot}</Box>
               <Box flexShrink={1}><Text size="footnote" mono weight="bold">{m.next}</Text></Box>
             </Box>
-            {showTotals ? (
-              <Box key="totals" flexDirection="column">
-                {m.totals.map(t => <Text key={`total-${t.key}`} size="footnote" weight="bold">{t.text}</Text>)}
-              </Box>
-            ) : null}
           </Box>
         </Box>
       )
@@ -402,42 +416,56 @@ export const register: Register = on => {
     const take = (n: number) => (left >= n ? ((left -= n), true) : false)
     const rangeLines = moved.length ? wrap(moved.join(' · '), width) : []
     take(rangeLines.length) // right under the header, before anything else: a saving never shows without its range
+    // then the saving's bars and the account's limits, bars too: with too few rows the first row drops its title (the
+    // header says it) and the limits share one line
     const fit: Item[] = []
-    if (m.items[0] && take(3)) fit.push(m.items[0])
+    const nT = m.totals.length
+    const isTight = m.items[0] !== undefined && nT > 0 && left < 3 + nT
+    let isCompact = false
+    if (m.items[0]) {
+      if (!isTight && take(3)) fit.push(m.items[0])
+      else if (take(2)) { fit.push(m.items[0]); isCompact = true }
+    }
+    const limitRows = nT === 0 ? 0 : take(nT) ? nT : take(1) ? 1 : 0
     const showNext = take(1)
     const fromLines = m.from ? wrap(m.from, width) : []
     const showFrom = fromLines.length > 0 && take(fromLines.length)
-    const parts = 1 + (showFrom ? 1 : 0) + (fit.length ? 1 : 0) + (showNext ? 1 : 0)
+    const parts = 1 + (showFrom ? 1 : 0) + (fit.length || limitRows ? 1 : 0) + (showNext ? 1 : 0)
     const gaps = Array.from({ length: parts }, (_, i) => i > 0 && take(1))
     for (const i of m.items.slice(1)) {
       if (!take(3)) break
       fit.push(i)
     }
-    const barCells = Math.max(10, Math.min(BAR, width - 32))
+    const barCells = Math.max(10, Math.min(BAR, width - 34))
     const line = (key: string, name: string, l: Level, color?: string, after = '') => (
       <Box key={key} paddingLeft={3}>
-        <Text bold>{name.padEnd(17)}</Text>
+        <Text bold>{name.padEnd(19)}</Text>
         <Text bold color={color}>{solid(l.percent, barCells)}</Text>
         <Text bold>{`  ${l.text}`}</Text>
         {after ? <Text bold wrap="truncate-end">{`   ${after}`}</Text> : null}
       </Box>
     )
     const row = (i: Item, n: number) => [
-      <Box key={`${i.key}-a`}>
+      ...(n === 0 && isCompact ? [] : [<Box key={`${i.key}-a`}>
         <Text bold color={BLUE}>{String(n + 1).padEnd(3)}</Text>
         <Text bold wrap="truncate-end">{i.label}</Text>
-      </Box>,
+      </Box>]),
       line(`${i.key}-b`, 'Without Carpool', i.without),
       line(`${i.key}-c`, 'With Carpool', i.withPlan, BLUE, i.savedText),
     ]
     const groups: JSX.Element[][] = [[header, ...rangeLines.map((t, i) => <Text key={`range${i}`} bold>{t}</Text>)]]
     if (showFrom) groups.push(fromLines.map((t, i) => <Text key={`from${i}`} bold wrap="truncate-end">{t}</Text>))
-    if (fit.length) groups.push(fit.flatMap(row))
+    const limitEls = limitRows === nT
+      ? m.totals.map(t => line(`total-${t.key}`, t.label, { percent: t.percent, text: t.used }, undefined, t.after))
+      : limitRows ? [(
+        <Box key="totals" paddingLeft={3}>
+          <Text bold wrap="truncate-end">{m.totals.map(t => `${t.short} ${solid(t.percent, 10)} ${Math.round(t.percent)}%`).join('   ')}</Text>
+        </Box>
+      )] : []
+    if (fit.length || limitEls.length) groups.push([...fit.flatMap(row), ...limitEls])
     if (showNext) groups.push([<Box key="next" gap="sm">{dot}<Text bold>{m.next}</Text></Box>])
-    if (m.totals.length && take(m.totals.length + 1)) {
-      groups.push(m.totals.map(t => <Text key={`total-${t.key}`} bold wrap="truncate-end">{t.text}</Text>))
-      gaps.push(true)
-    }
+    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
+      rows: fit.map(i => i.key), limits: limitRows, isCompact, showNext })
     const blanks = gaps.filter(Boolean).length
     const twice = blanks > 0 && take(blanks)
     const out: JSX.Element[] = []
@@ -503,6 +531,8 @@ export function wrap(text: string, n: number): string[] {
 
 /** One row of the band: a chat or a limit, what it cost without Carpool and with it, and what was saved. */
 export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level }
+/** One of the account's limits, all its chats: how full it is, with a bar, and a note when this chat's part waits. */
+export type Total = { key: string; text: string; label: string; short: string; percent: number; used: string; after: string }
 /** One bar: its share of the row's full bar, in whole percent, and the figure it stands for. */
 export type Level = { percent: number; text: string }
 
@@ -538,12 +568,14 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
         : 'Nothing Saved Here' })
   }
   if (k && isPlanMeter) item('chat', 'This Chat', 100, 100 * (1 - k.share), x => `${x.toFixed(1)}%`, [100 * k.range[0], 100 * k.range[1]])
-  const totals: { key: string; text: string }[] = []
+  const totals: Total[] = []
   for (const l of isPlanMeter ? u.limits : []) {
     const name = LABEL[l.kind] ?? l.kind
     const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
+    const after = x === null ? "This Chat's Part Shows Once This Limit Moves" : ''
     totals.push({ key: l.kind, text: `${caps(`your ${name} limit, all your chats`)}: ${bar(l.percentUsed, 10)} ${l.percentUsed.toFixed(1)}% Used`
-      + (x === null ? " · This Chat's Part Shows Once This Limit Moves" : '') })
+      + (after ? ` · ${after}` : ''), label: caps(`your ${name} limit`), short: caps(name), percent: l.percentUsed,
+      used: `${l.percentUsed.toFixed(1)}% Used, All Chats`, after })
     if (x === null) continue
     const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
     item(l.kind, `This Chat, ${caps(name)} Limit`, c.without, c.withPlan, y => amount(y, '%'), savedRange(isSaved ? c.withPlan : c.without))
@@ -868,13 +900,21 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const m = model(u, p)
   const out = { build: BUILD, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
-    limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
   await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-trace.json'), JSON.stringify(out, null, 1) + '\n')
 }
 let lastRateLimits: unknown = null
+let lastView: Record<string, unknown> | null = null
+
+/** What room the band was given and what it drew there, in the trace when that changes (not on every draw). */
+async function seen($: EngineInterface, view: Record<string, unknown>): Promise<void> {
+  if (JSON.stringify(view) === JSON.stringify(lastView)) return
+  lastView = view
+  await trace($, 'render').catch(() => undefined)
+}
 
 async function measure($: EngineInterface): Promise<void> {
   const u = await $.session.usage()

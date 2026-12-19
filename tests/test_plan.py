@@ -608,5 +608,7 @@ def test_the_starting_estimate_stands_until_the_machine_has_chats_enough(home):
     sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/x", home) == "policy")
     e = holdout_arm.status(sid, "/work/x", home)["estimate"]
     assert (e["saving"], e["range"], e["plan_range"], e["source"]) == (0.19, [0.18, 0.27], [0.17, 0.37], "start")
+    # and the starting plan's levers stay, which one chat cannot replay
+    assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
     plan.start((0.19, 0.18, 0.27), home)  # run again, as the cloud setup does at every start: no new plan
-    assert plan.store(home).get("claude-code:*").plan == "session:trim+startup-text"
+    assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"

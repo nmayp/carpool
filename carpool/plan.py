@@ -613,9 +613,13 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
     items += [(holdout_arm.workflow(name, "queue"), d["queue"]) for name, d in rep["projects"].items() if d.get("queue")]
     if rep.get("all_projects"):
         items.append((holdout_arm.workflow(holdout_arm.ALL), rep["all_projects"]))
+    young = holdout_arm.start_path(env).is_file()
     for wf, d in items:
         p = d["plan"]
         old = st.get(wf)
+        if young and wf == holdout_arm.workflow(holdout_arm.ALL) and (d.get("conversations") or 0) < MIN_PROJECT_CHATS:
+            # too few chats to replay the start-up levers on: keep those the starting plan has, which need no history
+            p = d["plan"] = {**p, "on": sorted(set(p["on"]) | (set(START) - set(p.get("trial") or [])))}
         if wf != holdout_arm.workflow(holdout_arm.ALL) and d.get("conversations", MIN_PROJECT_CHATS) < MIN_PROJECT_CHATS:
             st.remove(wf)  # too few chats for a plan of its own: the all-projects plan applies
             continue

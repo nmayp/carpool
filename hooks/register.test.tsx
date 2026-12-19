@@ -257,14 +257,22 @@ test('the band: what the bars count and the saving, the bars with the range besi
   const bars = (w: string[]) => w.filter(x => /^━+$/.test(x)).length
   const cars = (w: string[]) => w.some(x => /^[⠀-⣿]+$/.test(x))
   for (const surface of ['terminal', 'desktop'] as const) {
-    for (const maxRows of [3, 4, 5, 8, 12]) {
+    for (const maxRows of [3, 4, 5, 7, 8, 12]) {
       const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, maxRows } })
       const w = await words(ui)
       await ui.unmount()
       const isTerminal = surface === 'terminal'
       expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 19.0% · Demo, Invented Data")
-      // the app's pair under it where there are seven rows, after the cars and before the note go
-      const isApp = maxRows >= 7
+      // the app's pair under it where there are eight rows: the note leads into it, its own note closes it; it goes
+      // after the cars and before the first note
+      const isApp = maxRows >= 8
+      const at = (re: RegExp) => w.findIndex(x => re.test(x))
+      if (isApp) expect([at(/Other Chats Count There Too/), at(/^Your 5-Hour Limit In The App/), at(/Not All Your Chats Have Carpool/)])
+        .toEqual([expect.any(Number), at(/Other Chats Count There Too/) + 1, expect.any(Number)])
+      if (isApp) expect(at(/Not All Your Chats Have Carpool/)).toBeGreaterThan(at(/^Your 5-Hour Limit In The App/))
+      expect(w.some(x => /Not All Your Chats Have Carpool/.test(x))).toBe(isApp)
+      // both pairs on the limit's own scale: short bars on a long track (4.9% and 4.0% of the limit, then 23.9% and 23%)
+      expect(w.filter(x => /^━+$/.test(x)).map(x => x.length).slice(0, 2)).toEqual([1, 1])
       expect(bars(w)).toBe(isApp ? 4 : 2)
       expect(w.includes('Your 5-Hour Limit In The App, All Chats')).toBe(isApp)
       // the range beside a bar's figure, never a line of its own
@@ -272,7 +280,7 @@ test('the band: what the bars count and the saving, the bars with the range besi
       expect(w.some(x => /^(Saved|Would Save|Expected)/.test(x))).toBe(false)
       // the note stays down to four rows; the cars go first (the apps' big mark with them)
       expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(maxRows >= 4)
-      expect(cars(w)).toBe(maxRows >= (isTerminal ? 5 : 9))
+      expect(cars(w)).toBe(maxRows >= (isTerminal ? 5 : isApp ? 10 : 7))
       expect(w.some(x => /Likely|API Dollars|Weekly|\/carpool/.test(x))).toBe(false)
     }
   }
@@ -297,7 +305,9 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
       await ui.unmount()
       expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
       expect(w.some(x => /\$|Cost/.test(x))).toBe(false)
-      expect(w.filter(x => /^━+$/.test(x)).length).toBe(maxRows >= 7 ? 4 : 2)
+      // until this chat's part is known its pair is two empty tracks reading Counting
+      expect(w.filter(x => x === 'Without Carpool').length).toBe(maxRows >= 8 ? 2 : 1)
+      expect(w.filter(x => /^─+$/.test(x)).length).toBe(maxRows >= 8 ? 4 : 2)
       expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(true)
     }
   }

@@ -314,8 +314,8 @@ export const register: Register = on => {
       const cells = wide ? 20 : 12
       const bars = !!it && rows >= 3
       const showNote = !!v.note && rows >= 4
-      const app = bars && v.app && rows >= 7 ? v.app : null
-      const full = rows >= (v.app ? 9 : 7)
+      const app = bars && v.app && rows >= 8 ? v.app : null // the lead-in note, its title, its pair and its note
+      const full = rows >= (app ? 10 : 7)
       const drawnRows = bars && it ? [it.key, ...(app ? [app.key] : [])] : []
       await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote, drawn: full })
       await logLine($, 'render', { ...drew(e.props), isDemo, rows: drawnRows, note: showNote, cars: full }).catch(() => undefined)
@@ -361,19 +361,20 @@ export const register: Register = on => {
             </Box>
           )}
           {bars && it ? pair('bars', it) : null}
+          {showNote ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
           {app ? <Text key="app-title" weight="bold">{app.label}</Text> : null}
           {app ? pair('app', app) : null}
-          {showNote ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
+          {app && v.appNote ? <Text key="app-note" size="footnote" weight="bold">{v.appNote}</Text> : null}
         </Box>
       )
     }
 
     // The terminal, most needed first: the header with the saving, the bars with the range beside their figure, then
-    // the note, then the app's pair under its title (seven rows in all); the cars (three rows beside the bars) only where
-    // a wide terminal has a row for them too, or beside both pairs.
+    // the note that leads into the app's pair, then that pair under its title with its own note (eight rows in all);
+    // the cars (three rows beside the bars) only where a wide terminal has a row for them too, or beside both pairs.
     const bars = it && rows >= 3
     const showNote = !!v.note && rows >= 4
-    const app = bars && v.app && rows >= 7 ? v.app : null
+    const app = bars && v.app && rows >= 8 ? v.app : null
     const drawn = bars && cols >= 84 && rows >= (v.note ? 5 : 4)
     const cells = Math.max(10, Math.min(BAR, cols - 36 - (drawn ? CONVOY[0]!.length + 4 : 0)))
     const head = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
@@ -389,6 +390,7 @@ export const register: Register = on => {
     )
     const body = bars && it
       ? [line('without', 'Without Carpool', it, 'without', SKY), line('with', 'With Carpool', it, 'withPlan', BLUE),
+        ...(showNote ? [<Text key="note" bold wrap="truncate-end">{v.note}</Text>] : []),
         ...(app ? [<Box key="app-title" paddingLeft={3}><Text bold wrap="truncate-end">{app.label}</Text></Box>,
           line('app-without', 'Without Carpool', app, 'without', SKY), line('app-with', 'With Carpool', app, 'withPlan', BLUE)] : [])]
       : []
@@ -410,7 +412,7 @@ export const register: Register = on => {
             <Box flexShrink={0} paddingLeft={4}>{art(CONVOY)}</Box>
           </Box>
         ) : body}
-        {showNote ? <Text key="note" bold wrap="truncate-end">{v.note}</Text> : null}
+        {app && v.appNote ? <Text key="app-note" bold wrap="truncate-end">{v.appNote}</Text> : null}
       </Box>
     )
   })
@@ -426,7 +428,8 @@ const BAR = 24
 export const SKY = '#7db4ff'
 /** A thin bar: the filled part and the track, as line characters, whole cells. */
 export function thin(percent: number, cells: number): [string, string] {
-  const full = Math.max(0, Math.min(cells, Math.round((percent / 100) * cells)))
+  // anything above nothing shows at least one cell, so a small share of a limit is still seen
+  const full = Math.max(percent > 0 ? 1 : 0, Math.min(cells, Math.round((percent / 100) * cells)))
   return ['━'.repeat(full), '─'.repeat(cells - full)]
 }
 
@@ -575,7 +578,7 @@ export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | nul
   const q = Number.isInteger(now) && Number.isInteger(b?.p0 ?? 0) ? 1 : 0.1 // the step the limit is read in
   const dp = b ? now - b.p0 : 0
   const r = it?.key === 'five_hour' ? it.raw : undefined
-  const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x)))
+  const pct = (x: number) => Math.max(0, Math.min(100, x))
   const label = 'Your 5-Hour Limit In The App, All Chats'
   if (!r || dp <= 0) {
     const counting = { percent: pct(now), text: 'Counting' }
@@ -593,7 +596,8 @@ export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | nul
     without: isSaved ? otherLevel : readLevel, withPlan: isSaved ? readLevel : otherLevel }
 }
 
-export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; bars: Item | null; rangeOn: 'without' | 'withPlan'; app: Item | null } {
+export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; appNote: string; bars: Item | null;
+  rangeOn: 'without' | 'withPlan'; app: Item | null } {
   const m = model(u, p)
   const isPlanMeter = u.limits.length > 0
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
@@ -601,8 +605,12 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
   // on a plan, the 5-hour limit only: before this chat's part of it is known, the bars keep the saving's proportion
   // and their figures say it is still counting
   const near = by('chat') ?? by('replay')
-  const it = isPlanMeter ? by('five_hour') ?? (near && { ...near, key: 'five_hour-counting',
-    without: { ...near.without, text: 'Counting' }, withPlan: { ...near.withPlan, text: 'Counting' }, pm: undefined })
+  // on the limit's own scale, as the app's pair below it: short bars on a long track (empty until this chat's part is known)
+  const five = by('five_hour')
+  const onLimit = (i: Item): Item => i.raw ? { ...i, without: { ...i.without, percent: Math.min(100, i.raw.without) },
+    withPlan: { ...i.withPlan, percent: Math.min(100, i.raw.withPlan) } } : i
+  const it = isPlanMeter ? (five && onLimit(five)) ?? (near && { ...near, key: 'five_hour-counting',
+    without: { percent: 0, text: 'Counting' }, withPlan: { percent: 0, text: 'Counting' }, pm: undefined })
     : by('usd') ?? by('replay')
   const isSaved = p?.arm === 'policy'
   const est = p?.estimate
@@ -613,11 +621,13 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
   // the ± goes beside the figure the saving's range moves: the one without Carpool where it was inferred (the policy
   // arm's limit or dollars), else the one with it
   const rangeOn = isSaved && it && (it.key === 'five_hour' || it.key === 'usd') ? 'without' : 'withPlan'
-  if (!it) return { title: m.note, saving: '', note: '', bars: null, rangeOn, app: null }
+  if (!it) return { title: m.note, saving: '', note: '', appNote: '', bars: null, rangeOn, app: null }
   const title = isPlanMeter ? "This Chat's Part Of Your 5-Hour Limit" : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
   // the app's figure is the whole account's: every chat on it counts there, with Carpool or without
   const note = isPlanMeter ? "If This Differs From The App's, Your Other Chats Count There Too" : ''
-  return { title, saving, note, bars: it, rangeOn, app: isPlanMeter ? appPair(u, it, isSaved) : null }
+  // under the app's pair: its saving is a smaller share, as the chats without Carpool count there too
+  const appNote = isPlanMeter ? 'If These Savings Are Smaller, Remember That Not All Your Chats Have Carpool' : ''
+  return { title, saving, note, appNote, bars: it, rangeOn, app: isPlanMeter ? appPair(u, it, isSaved) : null }
 }
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */
@@ -913,7 +923,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.9'
+export const BUILD = '2026-12-19.10'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

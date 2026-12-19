@@ -56,7 +56,7 @@ export type Base = { p0: number; w0: number; resetsAt?: string }
  * cache-write tokens `a`, cache reads `cr`, output `o`; the tokens Carpool took out that would have been written `cw`
  * or read `cr2`; the same at list price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first
  * request read from the cache. */
-export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number }
+export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string }
 
 /** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
 export type Usage = {

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, caps } from './register'
+import { BLUE, caps, counted } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -398,6 +398,32 @@ test("the cut skill text is counted written on the chat's first request and read
   // first: tools read 30, skill text written 1000; second: both read, 60. Used 3550 + 1170: 1090 / 5810 saved
   expect((await ui.find({ type: 'Text', text: /In This Chat/ }))?.text).toMatch(/^Saved 18\.8% In This Chat/)
   await ui.unmount()
+})
+
+test('after a compaction the cut text is sent once more, then read: never counted written on every request', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000,
+    chars_per_token: 2.97 }, () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
+  levers(on, writes)
+  requests(on, [ // a long chat, then a compaction: the cache holds far less than before
+    { input_tokens: 0, cache_creation_input_tokens: 3000, cache_read_input_tokens: 60000, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 61500, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 4000, cache_read_input_tokens: 5000, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 7000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.prompt.attachment({ type: 'skill_listing', text: `- long: ${'x'.repeat(149 + 2970)}` } as any) // 1000 tokens
+  for (const i of [0, 1, 2, 3]) await step($, i)
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
+  // tools read on all four (120); the skill text written on the first and after the compaction (2000), read on the
+  // other two (60). Used 8000 + 4005 + 1600 = 13605: 2180 / 15785 saved
+  expect((await ui.find({ type: 'Text', text: /In This Chat/ }))?.text).toMatch(/^Saved 13\.8% In This Chat/)
+  await ui.unmount()
+})
+
+test('a count that would save all the chat or more is wrong: the band shows the replay instead', () => {
+  const m = { a: 100, cr: 0, o: 0, cw: 500, cr2: 0, wu: 100, su: 500, n: 3 }
+  expect(counted(m, 'control', true)).toBeNull()
+  expect(counted({ ...m, cw: 50 }, 'control', true)?.share).toBe(0.5)
 })
 
 test('startup-text cuts the start-up text of connectors and skills the history never used, and counts it', async ($, on) => {

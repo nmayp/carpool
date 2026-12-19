@@ -625,16 +625,21 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
   await update($, usage, old => {
     if (!old) return old
-    const m: Meas = old.meas?.a !== undefined ? old.meas : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0 }
+    // a count an earlier build of the band made starts over: its rules may have been wrong
+    const m: Meas = old.meas?.a !== undefined && old.meas.b === BUILD ? old.meas
+      : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0, b: BUILD }
     // the tool definitions are read whenever the request read the cache; the skill text once the cache reaches past
-    // it, past what the chat's first request found cached (Test 2: the rule that matched real runs)
-    const f = isMain && m.f === undefined ? cr : m.f
-    const kRead = isMain && f !== undefined && m.f !== undefined && cr > f + k
+    // it, past what the cache held when the text was last sent (Test 2: the rule that matched real runs). The text
+    // goes out again on a chat's first request and after a compaction, when the cache holds less than it did: from
+    // there it is written once and then read, never written on every request.
+    const isNew = isMain && (m.f === undefined || cr < m.f)
+    const f = isNew ? cr : m.f
+    const kRead = isMain && !isNew && f !== undefined && cr > f + k
     const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
     const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
       cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f }
+      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: BUILD }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
   await trace($, 'request').catch(() => undefined)
@@ -673,7 +678,8 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
     return w > 0 ? (isPolicy ? s / (w + s) : s / w) : null
   }
   const share = at(point[0], point[1], 1)
-  if (share === null) return null
+  // a saving of all the chat or more cannot be: the count went wrong, so the band shows the replay instead
+  if (share === null || share >= 1) return null
   const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
   // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside)
   const range: [number, number] = [Math.max(0, Math.min(share, ...all) - VARY), Math.max(share, ...all) + VARY]
@@ -795,7 +801,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.2'
+export const BUILD = '2026-12-19.3'
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,

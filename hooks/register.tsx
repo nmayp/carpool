@@ -246,31 +246,34 @@ export const register: Register = on => {
     const card = e.surface === 'terminal' ? {} : { borderStyle: 'round', borderColor: BLACK, backgroundColor: BLACK, padding: 'md' } as const
     // the theme's own red and green in the terminal; on the black card fixed ones, as a light theme's are too dark there
     const [red, green] = e.surface === 'terminal' ? ['error', 'success'] : [RED, GREEN]
+    // white on the apps' black card; in the terminal the theme's own text colour, white on a dark theme and dark on
+    // a light one, where white would not show
+    const ink = e.surface === 'terminal' ? 'text' : WHITE
     return (
       <Box flexDirection="column" gap="sm" {...card}>
-        <Box gap="md">
-          <Text bold color={WHITE}>{SIGN}</Text>
-          <Text bold color={WHITE}>{head.note.toUpperCase()}</Text>
+        <Box gap="md" flexWrap="wrap">
+          <Box flexShrink={0}><Text bold color={ink}>{SIGN}</Text></Box>
+          <Box flexShrink={0}><Text bold color={ink}>{head.note.toUpperCase()}</Text></Box>
           <Button key="hide" label="HIDE" onPress={() => update($, isHidden, () => true)} />
         </Box>
-        {from ? <Text bold color={WHITE}>{from.toUpperCase()}</Text> : null}
+        {from ? <Text bold color={ink}>{from.toUpperCase()}</Text> : null}
         {totals.map(t => ( // what the account's limit reads, as claude.ai's usage page shows it: every chat counts
-          <Box key={`total-${t.key}`} gap="md">
-            <Text bold color={WHITE}>{t.label.toUpperCase()}</Text>
-            <Text bold color={WHITE}>{`${bar(t.percent, BAR)} ${t.percent.toFixed(1)}% USED`}</Text>
-            {t.isKnown ? null : <Text bold color={WHITE}>{"THIS CHAT'S PART SHOWS AFTER YOUR NEXT MESSAGE"}</Text>}
+          <Box key={`total-${t.key}`} gap="md" flexWrap="wrap">
+            <Box flexShrink={0}><Text bold color={ink}>{t.label.toUpperCase()}</Text></Box>
+            <Box flexShrink={0}><Text bold color={ink}>{`${bar(t.percent, BAR)} ${t.percent.toFixed(1)}% USED`}</Text></Box>
+            {t.isKnown ? null : <Box flexShrink={0}><Text bold color={ink}>{"THIS CHAT'S PART SHOWS AFTER YOUR NEXT MESSAGE"}</Text></Box>}
           </Box>
         ))}
         {rows.map(r => (
-          <Box key={r.key} gap="md">
-            <Text bold color={WHITE}>{r.label.toUpperCase()}</Text>
-            <Text bold color={red} strikethrough={r.without > r.withPlan}>
+          <Box key={r.key} gap="md" flexWrap="wrap">
+            <Box flexShrink={0}><Text bold color={ink}>{r.label.toUpperCase()}</Text></Box>
+            <Box flexShrink={0}><Text bold color={red} strikethrough={r.without > r.withPlan}>
               {`WITHOUT CARPOOL ${bar(100, BAR)} ${r.text(r.without)}`}
-            </Text>
-            <Text bold color={green}>{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text>
+            </Text></Box>
+            <Box flexShrink={0}><Text bold color={green}>{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text></Box>
             {r.without > r.withPlan
-              ? <Text bold color={green}>{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}${
-                r.saved ? ` (LIKELY ${r.text(r.saved[0]).replace('≈', '')} TO ${r.text(r.saved[1]).replace('≈', '')})` : ''}`}</Text> : null}
+              ? <Box flexShrink={0}><Text bold color={green}>{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}${
+                r.saved ? ` (LIKELY ${r.text(r.saved[0]).replace('≈', '')} TO ${r.text(r.saved[1]).replace('≈', '')})` : ''}`}</Text></Box> : null}
           </Box>
         ))}
       </Box>

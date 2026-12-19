@@ -207,6 +207,22 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
     return "1h" if (W1 - W5) * write < (W5 - READ) * effective[i] else "5m"
 
 
+# A memory gap: where a chat starts over, its cache gone whatever the cache's lifetime (a pause past the longest one) or
+# its context compacted. The calls between two gaps are one chat for counting and for the replay's range; the replay
+# itself still runs over the whole file, so a lever that bridges a pause (keep-warm) keeps its saving.
+GAP = TTL["1h"]
+
+
+def starts(conv: dict) -> list:
+    """The index of each chat's first call in one transcript: 0, then every call after a memory gap."""
+    calls = conv["calls"]
+    return [0] + [i for i in range(1, len(calls)) if calls[i].new_segment or calls[i].t - calls[i - 1].t > GAP]
+
+
+def chats(conv: dict) -> int:
+    return len(starts(conv))
+
+
 def simulate(conv: dict, policy: Policy) -> dict:
     calls, base = conv["calls"], conv["base_ttl"]
     trim = policy.trim if not conv["trimmed_tools_used"] else 0
@@ -222,7 +238,11 @@ def simulate(conv: dict, policy: Policy) -> dict:
     plan = 0.0  # the same calls in plan-meter units
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
+    heads = set(starts(conv))
+    pieces: list = []  # each chat's [units, plan units]: what its calls cost, a keep-warm before its first call too
     for i, c in enumerate(calls):
+        if i in heads:
+            pieces.append([sum(units.values()), plan])
         if c.new_segment:
             seg = []
         seg.extend(c.items)
@@ -270,7 +290,10 @@ def simulate(conv: dict, policy: Policy) -> dict:
         units["out"] += c.out * OUT
         plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
-    return {"units": sum(units.values()), "plan_units": plan, "parts": units, "resends": resends, "cleared": clearings}
+    ends = [p[:] for p in pieces[1:]] + [[sum(units.values()), plan]]
+    pieces = [[e[0] - p[0], e[1] - p[1]] for p, e in zip(pieces, ends)]
+    return {"units": sum(units.values()), "plan_units": plan, "parts": units, "resends": resends, "cleared": clearings,
+            "pieces": pieces}
 
 
 def policies(trim: int = TRIM_TOKENS) -> list[Policy]:

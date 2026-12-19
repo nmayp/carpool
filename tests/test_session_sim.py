@@ -89,3 +89,16 @@ def test_subagent_logs_and_cli(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["format"] == "carpool-session-sim/1"
     with pytest.raises(SystemExit, match="no Claude Code conversation"):
         main(["session", "simulate", str(tmp_path / "none")])
+
+
+def test_a_file_is_one_chat_per_memory_gap_and_the_replay_still_spans_the_gaps(tmp_path):
+    # a 70-minute pause: the cache is gone whatever its lifetime, so the chat starts over: two chats in one file
+    conv = S.load(write_log(tmp_path / "a.jsonl", [(0, 50000, None), (2, 52000, None), (72, 54000, None), (74, 56000, None)]))
+    assert S.starts(conv) == [0, 2] and S.chats(conv) == 2
+    keep = S.simulate(conv, S.Policy("k", ttl="1h", keepalive=True))
+    base = S.simulate(conv, S.Policy("base"))
+    assert keep["resends"] == 1  # keep-warm still bridges the pause: the replay runs over the whole file
+    for r in (keep, base):  # the chats' parts add up to the whole, the keep-warm counted in the chat it saved
+        assert sum(p[0] for p in r["pieces"]) == pytest.approx(r["units"])
+        assert sum(p[1] for p in r["pieces"]) == pytest.approx(r["plan_units"])
+    assert keep["pieces"][1][0] < base["pieces"][1][0] and keep["pieces"][0][0] == pytest.approx(base["pieces"][0][0])

@@ -76,6 +76,16 @@ class Delivery:
 
 
 # ------------------------------------------------------------------------------------------------ replays
+def _pairs(b: dict, a: dict, key: int = 0) -> list:
+    """(before, after) for each chat of one transcript (session_sim.starts): the units of the range."""
+    return [(x[key], y[key]) for x, y in zip(b["pieces"], a["pieces"])]
+
+
+def chats(convs) -> int:
+    """How many chats: a transcript that went on past a memory gap counts one for each part."""
+    return sum(session_sim.chats(c.conv) for c in convs)
+
+
 def _dominant(c: calllog.Conversation) -> str:
     return Counter(c.shapes).most_common(1)[0][0] if c.shapes else "conversation"
 
@@ -95,13 +105,13 @@ def _policy_replay(**kw):
                 args["trim"] = ctx.startup_tokens
             elif args.get("trim") == "default":
                 args["trim"] = ctx.trim_tokens
-            base = simulate(c.conv, Policy("client default"))["units"]
-            after = simulate(c.conv, Policy("lever", **args))["units"]
+            b0, a0 = simulate(c.conv, Policy("client default")), simulate(c.conv, Policy("lever", **args))
+            base, after = b0["units"], a0["units"]
             res["before"] += base
             res["after"] += after
             res["n"] += 1
             res["worse"] += after > base * 1.001
-            res.setdefault("pairs", []).append((base, after))
+            res.setdefault("pairs", []).extend(_pairs(b0, a0))
         return res
     return replay
 
@@ -114,12 +124,12 @@ def _text_replay(convs, ctx):
     res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0, "pairs": []}
     for c in convs:
         cut = ctx.text_tokens.get(str(c.path), 0) if c.path else 0
-        base = simulate(c.conv, Policy("client default"))["units"]
-        after = simulate(c.conv, Policy("lever", trim=cut))["units"] if cut else base
-        res["before"] += base
-        res["after"] += after
+        b0 = simulate(c.conv, Policy("client default"))
+        a0 = simulate(c.conv, Policy("lever", trim=cut)) if cut else b0
+        res["before"] += b0["units"]
+        res["after"] += a0["units"]
         res["n"] += 1
-        res["pairs"].append((base, after))
+        res["pairs"].extend(_pairs(b0, a0))
     return res
 
 
@@ -130,13 +140,13 @@ def _best_of(policies):
         for name, pol in policies:
             res = {"before": 0.0, "after": 0.0, "n": 0, "worse": 0, "rule": name}
             for c in convs:
-                base = simulate(c.conv, Policy("client default"))["units"]
-                after = simulate(c.conv, pol)["units"]
+                b0, a0 = simulate(c.conv, Policy("client default")), simulate(c.conv, pol)
+                base, after = b0["units"], a0["units"]
                 res["before"] += base
                 res["after"] += after
                 res["n"] += 1
                 res["worse"] += after > base * 1.001
-                res.setdefault("pairs", []).append((base, after))
+                res.setdefault("pairs", []).extend(_pairs(b0, a0))
             if best is None or res["after"] < best["after"]:
                 best = res
         return best
@@ -389,7 +399,7 @@ def app_startup(convs: list, ctx) -> Optional[dict]:
     pairs = []
     for c in convs:  # never more than the chat's own first call carried beyond the block
         cut = max(0, min(extra, (c.calls[0].context if c.calls else 0) - ctx.block_tokens))
-        pairs.append((simulate(c.conv, Policy("client default"))["units"], simulate(c.conv, Policy("app", trim=cut))["units"]))
+        pairs.extend(_pairs(simulate(c.conv, Policy("client default")), simulate(c.conv, Policy("app", trim=cut))))
     before = sum(b for b, _ in pairs)
     return {"tokens": extra, "saving": round(1 - sum(a for _, a in pairs) / before, 4) if before else None,
             "range": replay_range(pairs)}
@@ -403,7 +413,7 @@ def _row(lv, convs, ctx, spend_units) -> dict:
     applied = _applies(lv, convs) if lv.shapes else []
     res = lv.replay(applied, ctx) if (lv.replay and applied) else None
     row = {"lever": lv.name, "title": lv.title, "shapes": list(lv.shapes), "quality": lv.quality,
-           "conversations": len(applied), "evidence": lv.evidence}
+           "conversations": chats(applied), "evidence": lv.evidence}
     if res is None:
         row["state"] = ("not measured yet: the plugin measures it" if lv.name == "startup-audit" and applied
                         else "no offline replay" if applied else "no matching work")
@@ -418,7 +428,7 @@ def _row(lv, convs, ctx, spend_units) -> dict:
             row[k] = res[k]
     if res.get("pairs"):
         rest = [c for c in convs if c not in applied]
-        same = [(u, u) for u in (simulate(c.conv, Policy("client default"))["units"] for c in rest)]
+        same = [(x[0], x[0]) for c in rest for x in simulate(c.conv, Policy("client default"))["pieces"]]
         row["saving_range"] = replay_range(res["pairs"] + same)
     if lv.name == "trim" and ctx.trim_used:
         row["state"] = "off: this work used a removed tool"
@@ -447,8 +457,8 @@ def _combined(on: list, convs, ctx) -> tuple:
     pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
                  keepalive="keepalive" in names, trim=trim, group="group-output" in names)
     runs = [(simulate(c.conv, Policy("client default")), simulate(c.conv, pol)) for c in convs]
-    pairs = [(b["units"], a["units"]) for b, a in runs]
-    plan_pairs = [(b["plan_units"], a["plan_units"]) for b, a in runs]
+    pairs = [p for b, a in runs for p in _pairs(b, a)]
+    plan_pairs = [p for b, a in runs for p in _pairs(b, a, 1)]
     return sorted(names), sum(b for b, _ in pairs), sum(a for _, a in pairs), pairs, plan_pairs
 
 
@@ -487,7 +497,7 @@ def decide_project(convs: list, ctx: PlanContext) -> dict:
     for c in convs:
         for k, s in zip(c.calls, c.shapes):
             shapes[s] += calllog.call_units(k)
-    return {"conversations": len(convs), "usd_list": round(spend * USD_PER_UNIT, 4), "app_startup": app_startup(convs, ctx),
+    return {"conversations": chats(convs), "usd_list": round(spend * USD_PER_UNIT, 4), "app_startup": app_startup(convs, ctx),
             "shapes": {s: round(v / sum(shapes.values()), 4) for s, v in shapes.most_common()} if shapes else {},
             "rows": rows,
             "plan": {"on": names, "trial": trial, "fallback": "direct",

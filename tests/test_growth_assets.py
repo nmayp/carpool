@@ -200,12 +200,13 @@ def readme_problems(readme, report, own_arm, plugin):
         problems.append("benchmark section quotes the saving against one subagent per issue without the reference arm")
     commands = [
         "uv tool install git+https://github.com/nmayp/carpool.git",
+        "\ncarpool code\n",
         "carpool savings --latest",
         "carpool savings --demo",
     ]
     positions = [readme.find(c) for c in commands]
     if -1 in positions or positions != sorted(positions):
-        problems.append("install commands should precede the latest report and demo")
+        problems.append("install commands should precede the launcher, latest report and demo")
     rows = [f"| Issues resolved | {exp['resolved']}/{exp['attempts']} | {exp['resolved']}/{exp['attempts']} | "
             f"{exp['resolved']}/{exp['attempts']} |",
             f"| Cost per resolved issue, at list price | ${own[1]:.4f} | ${off[1]:.4f} | ${v2[1]:.4f} |",
@@ -275,7 +276,9 @@ def test_readme_walkthrough():
     with Image.open(assets / "carpool.gif") as im:
         assert im.is_animated and im.info["loop"] == 0
         assert im.width * 9 == im.height * 16
-        assert sum(frame.info["duration"] for frame in ImageSequence.Iterator(im)) == 24_000
+        duration = sum(frame.info["duration"] for frame in ImageSequence.Iterator(im))
+        assert duration == 10_000
+        assert f"{duration // 1000}-second video" in readme
 
 
 def test_failure_control_readme_resolution_count_changed():

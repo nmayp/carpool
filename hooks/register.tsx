@@ -531,7 +531,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
     const name = LABEL[l.kind] ?? l.kind
     const x = sessionShare(l, u.base?.[l.kind], u.units ?? null)
     totals.push({ key: l.kind, text: `${caps(`your ${name} limit, all your chats`)}: ${bar(l.percentUsed, 10)} ${l.percentUsed.toFixed(1)}% Used`
-      + (x === null ? " · This Chat's Part Shows After Your Next Message" : '') })
+      + (x === null ? " · This Chat's Part Shows Once This Limit Moves" : '') })
     if (x === null) continue
     const c = k ? { without: x * k.without, withPlan: x * k.withPlan } : compare(x, p, true)
     item(l.kind, `This Chat, ${caps(name)} Limit`, c.without, c.withPlan, y => amount(y, '%'), savedRange(isSaved ? c.withPlan : c.without))

@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: a limit's line says this chat's part shows once the limit moves (Claude Code reports limits in whole percents, so a weekly limit can take many messages).
 - Band: a count that starts after a chat's first turn (the band loaded late, or a new build) counts the cut text as already cached, not sent again.
 - Band: after a compaction the text Carpool cuts counts as sent once more and then read, not re-sent on every request; this had pushed the counted saving past 100%. A count over 100% now falls back to the replay estimate, and a count made by an earlier build starts over.
 - Band: writes `~/.carpool/band-trace.json` on every request and turn end: the code it runs (`build`), the arm, the limits Claude Code reported, the requests counted and each row's figures. No paths, prompts or ids.

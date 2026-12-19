@@ -176,6 +176,57 @@ def session_settings(path, before, remove, trim, backup):
     return after, {**record, "settings": str(path)}, record_file
 
 
+COMMANDS = Path(__file__).resolve().parents[1] / "commands"
+
+
+PLUGIN_DIRS, PLUGIN_WATCH = "CLAUDE_CODE_PLUGIN_DIRS", "CLAUDE_CODE_PLUGIN_DIR_WATCH"
+
+
+def plugin_dir(claude_dir: Path, folder, remove: bool = False) -> None:
+    """Load the plugin from `folder` itself in every session, watched: a change to its files reloads the hooks module
+    in a running session, with no reinstall or /reload-plugins. For a cloud container restored from a saved setup,
+    whose checkout moves to the newest commit after Claude Code has started. Written to the `env` block of
+    `~/.claude/settings.json`, beside any folders already named there."""
+    path = Path(claude_dir) / "settings.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    env = data.setdefault("env", {})
+    target = str(Path(folder).expanduser().resolve())
+    dirs = [d for d in str(env.get(PLUGIN_DIRS, "")).split(os.pathsep) if d and d != target]
+    if not remove:
+        dirs.append(target)
+        env[PLUGIN_WATCH] = "1"
+    if dirs:
+        env[PLUGIN_DIRS] = os.pathsep.join(dirs)
+    else:
+        env.pop(PLUGIN_DIRS, None)
+        env.pop(PLUGIN_WATCH, None)
+    if not env:
+        data.pop("env")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def status_command(claude_dir: Path, remove: bool, backup: bool) -> None:
+    """/carpool:status for a `carpool install` without the plugin (the plugin brings its own): Claude Code names a
+    command in commands/carpool/ carpool:<file>. Removed again by uninstall, or when the plugin takes over."""
+    target = claude_dir / "commands" / "carpool" / "status.md"
+    try:
+        ours = files("carpool").joinpath("_commands", "status.md").read_bytes()
+    except (FileNotFoundError, ModuleNotFoundError, OSError):
+        ours = (COMMANDS / "status.md").read_bytes()
+    if remove:
+        if target.is_file() and target.read_bytes() == ours:
+            target.unlink()
+            for d in (target.parent, target.parent.parent):
+                try:
+                    d.rmdir()
+                except OSError:
+                    break
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    change_file(target, target.read_bytes() if target.is_file() else None, ours, backup)
+
+
 def install_source():
     """What a fresh machine would install to get this same Carpool: a pinned Git URL, the package name, or None when
     this copy exists only on this machine (a local checkout)."""
@@ -257,6 +308,8 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
                             upgrade)
             if status_line or session:
                 change_file(status_path, before, after, backup)
+            if session and name == "claude":
+                status_command(known[name].skill.parent, remove or not skill, backup)
             if session and record is not None:
                 record_file.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
                 change_file(record_file, read_config(record_file), json.dumps(record, indent=1).encode(), False)
@@ -267,12 +320,26 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
             failed = True
         else:
             print(f"{name}: {'removed carpool' if remove else 'configured carpool'}")
+            if session and remove:
+                from . import plan
+
+                if plan.remove():
+                    print("claude: removed the plan from carpool plan --apply (its realized log is kept)")
             if session and record is not None:
                 added = ", ".join(record["hooks"]) or "none (the plugin has them)"
                 cache = "5-minute cache while recent sessions favour it" if record["cache_managed"] else \
                     "cache left to your own setting"
                 print(f"claude: hooks {added}; {cache}" + ("; shorter startup tool list" if trim else "") +
                       ". Restart Claude Code to use them.")
+                try:  # the plan from your own history: per project for `carpool code`, all projects for this
+                    from . import plan
+
+                    for pol in plan.auto(force=True):
+                        print(f"claude: plan for {pol.workflow.split(':', 1)[1]}: "
+                              f"{pol.plan[len('session:'):].replace('+', ', ')} in {pol.rollout_pct:.0f}% of sessions"
+                              + (f" ({pol.trial} on trial)" if pol.trial else ""))
+                except (OSError, ValueError) as exc:
+                    print(f"claude: no plan from history ({exc})", file=sys.stderr)
                 note = cloud_note()
                 if note:
                     print(note)

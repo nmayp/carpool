@@ -94,6 +94,23 @@ def newcombe_bounds(a: int, b: int, c: int, d: int, alpha: float = 0.05) -> tupl
     return max(-1.0, lo), min(1.0, hi)
 
 
+def newcombe_unpaired(x1: int, n1: int, x2: int, n2: int, alpha: float = 0.05) -> tuple[float, float]:
+    """One-sided `1 - alpha` lower and upper bounds on p1 - p2 for two independent samples (x1 of n1, x2 of n2), Newcombe's
+    hybrid score method for unpaired proportions (Newcombe 1998, method 10). For randomized arms that are not paired, such as
+    Claude Code sessions split by a per-session coin."""
+    if not (0 <= x1 <= n1 and 0 <= x2 <= n2):
+        raise ValueError("need 0 <= x <= n in both samples")
+    if n1 == 0 or n2 == 0:
+        return -1.0, 1.0
+    z = z_one_sided(alpha)
+    p1, p2 = x1 / n1, x2 / n2
+    l1, u1 = wilson(x1, n1, z)
+    l2, u2 = wilson(x2, n2, z)
+    lo = p1 - p2 - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2)
+    hi = p1 - p2 + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)
+    return max(-1.0, lo), min(1.0, hi)
+
+
 def _tango_z(b: int, c: int, n: int, delta0: float) -> float:
     """Tango's score statistic for H0: D = delta0 (D = P(gained) - P(lost)); the restricted MLE has a closed form."""
     r = n - b - c

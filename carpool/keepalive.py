@@ -497,16 +497,21 @@ def child_env(relay_url: str, keep_ttl: bool, env=None) -> dict:
 
 
 def run(claude: Sequence[str], extra: Sequence[str] = (), upstream: Optional[str] = None, keep_ttl: bool = False,
-        every_s: float = EVERY_S, stop_after_s: float = STOP_AFTER_S, out=None, drop_thinking: bool = True) -> int:
-    """Start the relay, run Claude Code through it, stop when it exits, print the summary (to stderr by default)."""
+        every_s: float = EVERY_S, stop_after_s: float = STOP_AFTER_S, out=None, drop_thinking: bool = True,
+        env=None) -> int:
+    """Start the relay, run Claude Code through it, stop when it exits, print the summary (to stderr by default).
+    `env` is the session's environment (default: this process's), as `automatic.launch` builds it."""
     out = out or sys.stderr
     if stop_after_s > 0:
         print("Carpool relay is active. Idle resends can send the last request to the provider again "
-              "and incur charges. Use carpool code --no-resends to disable them.", file=out)
+              "and incur charges. Start without --keepalive (carpool code) to avoid them.", file=out)
     upstream = upstream or os.environ.get("ANTHROPIC_BASE_URL") or DEFAULT_UPSTREAM
     relay = Relay(upstream, every_s=every_s, stop_after_s=stop_after_s, drop_thinking=drop_thinking).start()
     try:
-        code = subprocess.call([*claude, *extra], env=child_env(relay.url, keep_ttl))
+        if not keep_ttl:  # user settings outrank the environment: keep an installed 5-minute setting out
+            from .code import pin_cache
+            extra = pin_cache(extra, "0")
+        code = subprocess.call([*claude, *extra], env=child_env(relay.url, keep_ttl, env))
     except KeyboardInterrupt:
         code = 130
     finally:

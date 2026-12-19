@@ -1,7 +1,11 @@
 """Claude Code SessionEnd hook added by `carpool install`.
 
+Under `carpool plan --apply` it first logs the session's outcome (cost, tasks, whether its last test run passed) for
+the plan's holdout, and the plan's cache choice wins over the learned pace below.
+
 From the finished conversation's own log it scores whether a 5-minute prompt cache would have cost less than the
-1-hour one (pauses of 5 to 60 minutes count against it). It keeps the last six scores, numbers only, and turns
+1-hour one (pauses of 5 to 60 minutes count against it). Scores, numbers only, go to the one store that
+`carpool code` also learns into (`automatic.record`), and the last six of all sessions turn
 FORCE_PROMPT_CACHING_5M on or off in Claude Code's settings for the next sessions. A session cannot change its own
 cache lifetime, so the effect starts at the next one. Sessions started by `carpool code` learn on their own.
 Never writes text from the conversation; any failure leaves everything as it was.
@@ -17,12 +21,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the installed pa
 MAX_EVENT = 1024 * 1024
 
 
-def history_path(env):
-    from carpool import code
-
-    return code.state_path(env).parent / "cache-policy" / "claude-sessions.json"
-
-
 def _write(path, data):
     path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
     tmp = path.with_name(path.name + "." + uuid.uuid4().hex)
@@ -33,30 +31,33 @@ def _write(path, data):
 
 
 def run(event, env):
-    from carpool import automatic, claude_settings, setup
+    from carpool import automatic, claude_settings, plan, setup
 
     if env.get("CARPOOL_SESSION") or env.get("CARPOOL_CODE") or not isinstance(event, dict):
         return
     log = event.get("transcript_path")
     if not isinstance(log, str) or not log.endswith(".jsonl") or not Path(log).is_file():
         return
+    try:  # a session under `carpool plan --apply`: log its outcome, then guard, drift and certify; re-plan daily
+        plan.record_session(Path(log), event.get("session_id"), event.get("cwd"), env)
+        plan.auto(env)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     record_file = claude_settings.record_path(env)
+    if not record_file.is_file():
+        return
     record = json.loads(record_file.read_text(encoding="utf-8"))
     if not record.get("cache_managed"):
         return
     score = automatic.cache_signal(Path(log))
-    hist_file = history_path(env)
-    try:
-        hist = json.loads(hist_file.read_text(encoding="utf-8"))
-        hist = [v for v in hist if type(v) is int and abs(v) < 10**13][-6:]
-    except (OSError, ValueError):
-        hist = []
     if score is not None:
-        hist = (hist + [score])[-6:]
-        _write(hist_file, json.dumps(hist).encode())
+        cwd = event.get("cwd")
+        automatic.record(score, automatic.project_key(cwd) if isinstance(cwd, str) and cwd else "", env)
+    planned = plan.install_cache(env)  # the all-projects plan decides when there is one; else the learned pace
+    short = planned if planned is not None else sum(automatic.history(env=env)) >= 0
     settings = Path(record["settings"])
     before = setup.read_config(settings)
-    after, new = claude_settings.set_cache(before, record, sum(hist) >= 0)
+    after, new = claude_settings.set_cache(before, record, short)
     if after != before:
         setup.change_file(settings, before, after, backup=False)
     if new != record:

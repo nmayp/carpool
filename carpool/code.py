@@ -47,6 +47,7 @@ import uuid
 from pathlib import Path
 from typing import Callable, Optional, Sequence
 
+from . import holdout_arm
 from .savings import CHECK_MARK
 
 FORMAT = "carpool-code/1"
@@ -61,8 +62,8 @@ OWN_FLAGS = ("-p", "--print", "--resume", "-r", "--continue", "-c", "--session-i
 # Without one of these, edits would be refused in a headless run; acceptEdits allows file edits and nothing else.
 PERMISSION_FLAGS = ("--permission-mode", "--dangerously-skip-permissions")
 # The start-up trim: tools coding tasks do not use, and a shorter skills list (Claude Code's own settings).
-TRIM_DENY = ("Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents")
-TRIM_SETTINGS = {"permissions": {"deny": list(TRIM_DENY)}, "skillListingMaxDescChars": 150}
+TRIM_DENY = holdout_arm.TRIM_TOOLS  # one list: the launcher's settings and the plugin's hooks hide the same tools
+TRIM_SETTINGS = {"permissions": {"deny": list(TRIM_DENY)}, "skillListingMaxDescChars": holdout_arm.SKILL_CHARS}
 
 
 # --- where Claude Code keeps its logs ------------------------------------------------------------------------------
@@ -160,6 +161,31 @@ def trim_args(extra: Sequence[str], *, trim: bool = True, compact: bool = False,
     return [*extra, "--settings", json.dumps(settings, separators=(",", ":"))]
 
 
+def pin_cache(extra: Sequence[str], value: Optional[str]) -> list[str]:
+    """Set FORCE_PROMPT_CACHING_5M for this session through --settings, which outranks user settings (where
+    `carpool install` may have written it) and the process environment. Inline JSON you pass keeps any value it
+    already has; a settings file you pass is left alone."""
+    extra = list(extra)
+    if value is None:
+        return extra
+    for i, arg in enumerate(extra):
+        name, eq, inline = arg.partition("=")
+        if name != "--settings":
+            continue
+        at, raw = (i, inline) if eq else (i + 1, extra[i + 1] if i + 1 < len(extra) else "")
+        try:
+            settings = json.loads(raw)
+        except ValueError:
+            return extra  # a file path: yours to decide
+        if not isinstance(settings, dict) or not isinstance(settings.setdefault("env", {}), dict):
+            return extra
+        settings["env"].setdefault(CACHE_5M, value)
+        dumped = json.dumps(settings, separators=(",", ":"))
+        extra[at] = f"--settings={dumped}" if eq else dumped
+        return extra
+    return [*extra, "--settings", json.dumps({"env": {CACHE_5M: value}}, separators=(",", ":"))]
+
+
 def task_command(claude: Sequence[str], session_id: str, first: bool, extra: Sequence[str]) -> list[str]:
     return [*claude, "-p", "--output-format", "json", "--session-id" if first else "--resume", session_id, *extra]
 
@@ -249,9 +275,10 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
         raise ValueError("no tasks given")
     if (cheap or first_model) and not check:
         raise ValueError("--cheap and --first-model need --check, so a task the cheaper try gets wrong is redone")
-    eligible = (enroll and not compact and env is None and Path(cwd).resolve() == Path.cwd().resolve()
+    defaults = (enroll and not compact and env is None and Path(cwd).resolve() == Path.cwd().resolve()
                 and not extra and list(claude) == ["claude"] and trim and not long_cache
-                and not cheap and not first_model and len(tasks) <= min(MAX_PER_CHAT, per_chat))
+                and not cheap and not first_model)
+    eligible = defaults and len(tasks) <= min(MAX_PER_CHAT, per_chat)
     extra = claude_args(extra)
     if first_model and flag_value(extra, "--model") is None:
         raise ValueError("--first-model needs your normal model after --, for the redo (e.g. -- --model opus)")
@@ -313,7 +340,28 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
                 env.pop(CACHE_5M, None)
                 record.update(trim=False, cache="client default")
             say(f"Local experiment · session {ticket[1] + 1} · {ticket[2]} · same task schedule")
-    if (auto_meter is not None and not ticket and not compact
+    arm, plan_levers = ("policy" if ticket[2] == "carpool" else "control", None) if ticket else ("none", None)
+    if defaults and not ticket:  # `carpool plan --apply` wrote a queue plan for this project: follow it
+        from . import holdout_arm
+
+        arm, plan_levers = holdout_arm.levers(new_id(), cwd, env, "queue")
+        if arm == "control":  # the plan's holdout: plain Claude Code, same task schedule
+            extra, trimmed = claude_args([]), False
+            env.pop(CACHE_5M, None)
+            record.update(trim=False, cache="client default")
+        elif arm == "policy":
+            if "cache-5m" not in plan_levers and not any(k in os.environ for k in (CACHE_5M,
+                                                                                    "CLAUDE_CODE_PROMPT_CACHE_TTL")):
+                env.pop(CACHE_5M, None)
+                record.update(cache="client default")
+            if "trim" not in plan_levers:
+                extra, trimmed = trim_args(plain, trim=False, compact=compact, meter=auto_meter), False
+                record.update(trim=False)
+        if arm != "none":
+            say(f"Carpool plan · {'queue plan' if arm == 'policy' else 'plain holdout run'}")
+    record["arm"] = arm
+    group_output = arm != "control" and (plan_levers is None or arm != "policy" or "group-output" in plan_levers)
+    if (auto_meter is not None and not ticket and not compact and group_output
             and flag_value(plain, "--settings") is None):
         from .automatic import FULL_TOOLS, LITERAL
 
@@ -321,6 +369,9 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
         trimmed = trimmed and not any(FULL_TOOLS.search(t) for t in tasks)
         extra = trim_args(plain, trim=trimmed, compact=compact, meter=auto_meter)
         record.update(trim=trimmed, compact=compact)
+    # User settings (where `carpool install` may keep the 5-minute setting) outrank the environment: pin this
+    # run's choice, so --long-cache, the experiment's control arm and your own cache variables really apply.
+    extra = pin_cache(extra, None if env.get(CACHE_5M) == "1" else env.get(CACHE_5M, "0"))
     started = time.monotonic()
     stop = False
     try:
@@ -385,6 +436,13 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
     save(record, env)
     if ticket:
         experiment.finish(ticket, record, time.monotonic() - started)
+    if arm in ("policy", "control"):  # experiment and plan runs alike feed `carpool plan --status` and its guard
+        try:
+            from . import plan
+
+            plan.record_run(record, arm, cwd, env, version="experiment" if ticket else "")
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     return record
 
 

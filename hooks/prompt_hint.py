@@ -70,6 +70,26 @@ def decide(prompt: str) -> tuple[str, str | None]:
     return "independent", NOTE.format(count=f" ({count})" if count else "", permission="")
 
 
+def _control(event) -> bool:
+    """True when this session is in the holdout of `carpool plan --apply`: it runs plain Claude Code, so the hint
+    stays out. carpool/holdout_arm.py is loaded by path (beside this folder in the plugin, or the package's)."""
+    if os.environ.get("CARPOOL_ARM") == "control":
+        return True
+    import importlib.util
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(here, "..", "holdout_arm.py"), os.path.join(here, "..", "carpool", "holdout_arm.py")):
+        if os.path.isfile(path):
+            try:
+                spec = importlib.util.spec_from_file_location("_carpool_arm", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                return mod.arm(event.get("session_id"), event.get("cwd"), os.environ) == "control"
+            except (OSError, ImportError, AttributeError, ValueError):
+                return False
+    return False
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
@@ -82,6 +102,8 @@ def main() -> int:
     elif os.environ.get("CARPOOL_CODE") == "1":
         # A task sent by `carpool code`: the request was already split into tasks.
         decision, note = "carpool-code", None
+    elif _control(event):
+        decision, note = "holdout", None
     else:
         decision, note = decide(prompt)
     base = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(tempfile.gettempdir(), "carpool-hook")

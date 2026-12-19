@@ -275,10 +275,9 @@ export const register: Register = on => {
     if (u === null || u.usd === null) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
     const v = simple(u, p)
-    const head = [v.title, isDemo ? 'Demo, Invented Data' : ''].filter(Boolean).join(' · ')
-    const hasRoom = (e.props.maxRows || 3) >= 3 || e.surface !== 'terminal'
-    const it = hasRoom ? v.bars : null
-    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo, rows: it ? [it.key] : [] })
+    const demoWords = isDemo ? 'Demo, Invented Data' : ''
+    const it = v.bars
+    const cols = Math.max(20, Math.min(140, e.props.bodyColumns || 40))
     // a thin bar: the filled part in its blue, the rest a dim track
     const gauge = (key: string, percent: number, cells: number, color: string, size?: 'footnote') => {
       const [fill, rest] = thin(percent, cells)
@@ -289,21 +288,32 @@ export const register: Register = on => {
         </Box>
       )
     }
-    const cols = Math.max(20, Math.min(140, e.props.bodyColumns || 40))
+    const art = (drawing: string[], size?: 'caption' | 'footnote') => (
+      <Box key="art" mono flexDirection="column" flexShrink={0}>
+        {drawing.map((row, i) => <Text key={`art${i}`} bold weight="bold" size={size} color={BLUE}>{row}</Text>)}
+      </Box>
+    )
 
     if (e.surface !== 'terminal') {
-      // The apps: the mark, the line that says what the bars count and what was saved, and the two bars, labels, bars
-      // and figures each a column so they line up; no Hide button (the apps draw every Button in their own accent
-      // colour): /carpool-band hides the band everywhere.
-      const cells = cols >= 50 ? 20 : 12
+      // The apps: the mark with the cars, what the bars count, the two bars (labels, bars and figures each a column, so
+      // they line up), the saving with its range and the note; no Hide button (the apps draw every Button in their
+      // own accent colour): /carpool-band hides the band everywhere.
+      const wide = cols >= 50
+      const cells = wide ? 20 : 12
+      await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo, rows: it ? [it.key] : [] })
       return (
         <Box flexDirection="column" gap="sm">
-          <Box key="mark" flexShrink={0}>
-            <Text size="heading" weight="bold">C</Text>
-            <Text size="heading" weight="bold" color={BLUE}>:</Text>
-            <Text size="heading" weight="bold"> CARPOOL</Text>
+          <Box key="top" alignItems="flex-start" justifyContent="space-between" flexWrap="nowrap" columnGap="lg">
+            <Box flexDirection="column" gap="xs" flexShrink={1}>
+              <Box key="mark" flexShrink={0}>
+                <Text size="heading" weight="bold">C</Text>
+                <Text size="heading" weight="bold" color={BLUE}>:</Text>
+                <Text size="heading" weight="bold"> CARPOOL</Text>
+              </Box>
+              <Text key="title" weight="bold">{[v.title, demoWords].filter(Boolean).join(' · ')}</Text>
+            </Box>
+            {art(wide ? CONVOY : CAR, 'footnote')}
           </Box>
-          <Text key="title" weight="bold">{head}</Text>
           {it ? (
             <Box key="bars" columnGap="sm" flexWrap="nowrap" alignItems="flex-start">
               <Box flexDirection="column" flexShrink={0}>
@@ -320,12 +330,23 @@ export const register: Register = on => {
               </Box>
             </Box>
           ) : null}
+          {v.saving ? <Text key="saving" weight="bold">{v.saving}</Text> : null}
+          {v.note ? <Text key="note" size="footnote" weight="bold">{v.note}</Text> : null}
         </Box>
       )
     }
 
-    // The terminal: the mark and that line, Hide at the right, then the two bars
-    const cells = Math.max(10, Math.min(BAR, cols - 36))
+    // The terminal, most needed first: the bars and the saving with its range (on the header line when rows are
+    // short), then what the bars count, then the note; the cars beside the bars where a wide, tall terminal has room.
+    const rows = Math.max(1, e.props.maxRows || 3)
+    const bars = it && rows >= 3
+    const isShort = !!v.saving && rows < (bars ? 4 : 2)
+    const showNote = !!v.note && rows >= 5
+    const drawn = bars && cols >= 84 && rows >= 4
+    const cells = Math.max(10, Math.min(BAR, cols - 36 - (drawn ? CONVOY[0]!.length + 4 : 0)))
+    const head = [isShort ? v.saving : v.title, demoWords].filter(Boolean).join(' · ')
+    await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
+      rows: bars && it ? [it.key] : [], isShort, showNote, drawn })
     const line = (key: string, name: string, l: Level, color: string) => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(18)}</Text>
@@ -333,6 +354,10 @@ export const register: Register = on => {
         <Text bold>{`  ${l.text}`}</Text>
       </Box>
     )
+    const body = [
+      ...(bars && it ? [line('without', 'Without Carpool', it.without, SKY), line('with', 'With Carpool', it.withPlan, BLUE)] : []),
+      ...(v.saving && !isShort ? [<Box key="saving" paddingLeft={3}><Text bold wrap="truncate-end">{v.saving}</Text></Box>] : []),
+    ]
     return (
       <Box flexDirection="column">
         <Box key="head" gap="lg">
@@ -345,8 +370,13 @@ export const register: Register = on => {
           <Box flexGrow={1} />
           <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
         </Box>
-        {it ? line('without', 'Without Carpool', it.without, SKY) : null}
-        {it ? line('with', 'With Carpool', it.withPlan, BLUE) : null}
+        {drawn ? (
+          <Box key="body" flexWrap="nowrap">
+            <Box flexDirection="column" flexGrow={1} flexShrink={1}>{body}</Box>
+            <Box flexShrink={0} paddingLeft={4}>{art(CONVOY)}</Box>
+          </Box>
+        ) : body}
+        {showNote ? <Text key="note" bold wrap="truncate-end">{v.note}</Text> : null}
       </Box>
     )
   })
@@ -365,6 +395,14 @@ export function thin(percent: number, cells: number): [string, string] {
   const full = Math.max(0, Math.min(cells, Math.round((percent / 100) * cells)))
   return ['━'.repeat(full), '─'.repeat(cells - full)]
 }
+
+const E = '⠀'
+const BIG_CAR = ['⠀⢀⣀⣤⣒⣉⣉⣹⣉⣉⣉⣒⣤⣀⡀⠀', '⠾⠿⣟⣛⣻⠿⠿⠿⠿⠿⠿⣟⣛⣻⠷⠶', '⠀⠘⠿⠿⠿⠃⠀⠀⠀⠀⠘⠿⠿⠿⠃⠀']
+const SMALL_CAR = ['⣠⣴⣮⣭⣽⣭⣥⣶⣄', '⠉⠳⠶⠞⠉⠳⠶⠞⠉']
+/** A small car following a big one, three rows, every row the same number of cells. */
+export const CONVOY = [E.repeat(11) + BIG_CAR[0], SMALL_CAR[0] + E.repeat(2) + BIG_CAR[1], SMALL_CAR[1] + E.repeat(2) + BIG_CAR[2]]
+/** One car, for a narrow band. */
+export const CAR = BIG_CAR
 
 /** Every word with its first letter in capitals, as the band writes its words. Words with a digit, a command
  * (`/carpool:status`, `carpool plan --apply`) and flags stay as they are typed. */
@@ -476,7 +514,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
  * Carpool and with it. On a claude.ai plan this chat's share of the 5-hour limit (until the limit moves, the bars in
  * the saving's proportion, their figures 'Counting'); with no plan limits this chat's cost in API dollars. Counted on
  * the chat's own requests; before the first one, what the replay on your past chats expects. */
-export function simple(u: Usage, p: Plan | null): { title: string; bars: Item | null } {
+export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; bars: Item | null } {
   const m = model(u, p)
   const isPlanMeter = u.limits.length > 0
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
@@ -487,14 +525,19 @@ export function simple(u: Usage, p: Plan | null): { title: string; bars: Item | 
   const it = isPlanMeter ? by('five_hour') ?? (near && { ...near, key: 'five_hour-counting',
     without: { ...near.without, text: 'Counting' }, withPlan: { ...near.withPlan, text: 'Counting' } })
     : by('usd') ?? by('replay')
-  if (!it) return { title: m.note, bars: null }
-  const label = isPlanMeter ? 'This Chat, 5-Hour Limit' : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
   const isSaved = p?.arm === 'policy'
   const est = p?.estimate
   const sv = isPlanMeter && est?.plan_saving != null ? est.plan_saving : est?.saving
-  const headline = k ? `${isSaved ? 'Saved' : 'Would Save'} ${(100 * k.share).toFixed(1)}%`
-    : sv != null ? `Expected To Save ${share(sv)}` : ''
-  return { title: [label, headline].filter(Boolean).join(' · '), bars: it }
+  const rg = isPlanMeter && est?.plan_saving != null ? est.plan_range : est?.range
+  const one = (x: number) => `${(100 * x).toFixed(1)}%`
+  // the saving always with its 90% range
+  const saving = k ? `${isSaved ? 'Saved' : 'Would Save'} ${one(k.share)} · Likely ${one(k.range[0])} To ${one(k.range[1])}`
+    : it && sv != null ? `Expected To Save ${share(sv)}${rg ? ` · ${caps(likely(rg))}` : ''}` : ''
+  if (!it) return { title: m.note, saving: '', note: '', bars: null }
+  const title = isPlanMeter ? "This Chat's Part Of Your 5-Hour Limit" : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
+  // the app's figure is the whole account's: every chat on it counts there, with Carpool or without
+  const note = isPlanMeter ? "If This Differs From The App's, Your Other Chats Count There Too" : ''
+  return { title, saving, note, bars: it }
 }
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */

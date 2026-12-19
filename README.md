@@ -282,6 +282,46 @@ The separate Anthropic SDK benchmark used list-price cost per completed task.
 
 `carpool code` prints a report at the end. `carpool savings` shows the last run again. `/carpool:savings` reads the newest project log and the MCP tool `carpool_savings` exposes the same report to an MCP client. Those are main conversations, usually on Claude Opus 5.5, where the range held in its live check but is wider (above); the output says so. In a chat you type into, each message counts as a task (short replies like "ok go" join the one before). The saving is against one new chat per task; if you already type every task into one chat, you already get it.
 
+## how to check that the savings are actually going through and that the savings meter is working correctly
+
+Five checks, cheapest first. Paste each prompt into Claude Code, in the project you use Carpool in. The first four cost nothing beyond the chat you are in; the fifth makes two tiny real requests.
+
+**1. Is Carpool on in this chat?** Type `/carpool:status --levers` yourself (it answers without a model turn), then paste:
+
+```text
+Look at the /carpool:status --levers output above. In plain words: is this chat in the Carpool arm or the plain arm, which levers are applied here, and why is each other lever not applied? If it says the plan did not reach this chat, tell me what to run to fix it.
+```
+
+**2. Did the levers really reach the request?**
+
+```text
+Find this chat's session id (the newest .jsonl under ~/.claude/projects for this folder) and run: python3 -I -m carpool.holdout_arm SESSION_ID "$PWD". From its JSON tell me: the arm, the levers, which tools trim leaves out, and which MCP tools stay loaded (deliver.defer.keep). Then check that the tools trim leaves out are not in your own tool list in this chat, and that the MCP tools not in the keep list are deferred behind ToolSearch, not loaded. Say yes or no for each.
+```
+
+**3. Does the meter count the same as the plan?** Wait until the band shows a row per limit, then paste:
+
+```text
+Run /carpool:status and read me the 5-hour and weekly percentages it says this chat used, and the account-wide readings. I will compare the account-wide ones with the usage page on claude.ai (Settings, Usage). They should match to within a point; this chat's share can only be lower, as other chats count in the account-wide one.
+```
+
+Then open claude.ai's usage page and compare. A gap of more than a point means the meter is wrong: open an issue with both numbers.
+
+**4. Is the saving measured or only replayed?**
+
+```text
+Run carpool plan --status and tell me, for the Carpool and plain arms: how many sessions each has, the cost per session, the test pass rate, and whether the saving is measured yet (it needs 10 sessions per arm) or still replayed from my past chats. Also run carpool plan and tell me the replayed saving and its range.
+```
+
+The band's saving should sit inside the replayed range; once both arms have 10 sessions, the measured saving takes over.
+
+**5. One real side-by-side check (two tiny requests).**
+
+```text
+Make two new session ids, one in each arm: loop python3 -I -c "import uuid; from carpool.holdout_arm import arm; s=str(uuid.uuid4()); print(s, arm(s, '$PWD'))" until you have one 'policy' and one 'control'. Run claude -p "say ok" --session-id ID --output-format json once with each, from this folder. For each, add input_tokens + cache_read_input_tokens + cache_creation_input_tokens from usage. Tell me the difference, and compare it with what python3 -I -m carpool.holdout_arm reports Carpool takes out (trim plus the deferred MCP tools). They should agree to within about 10%.
+```
+
+In our check, with a stand-in server of 10 always-load tools, they agreed to 3%: 5,087 tokens measured against 5,223 estimated, plus 6,383 for trim. The two requests cost $0.23 at list price; on a plan they use a small share of the 5-hour limit.
+
 ## docs
 
 [All guides and repo map](docs/README.md) · [Benchmark suite and datasets](docs/reference/BENCHMARKS.md) · [Changelog](CHANGELOG.md)

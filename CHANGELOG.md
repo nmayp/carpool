@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- README: how to check that the savings are actually going through and that the savings meter is working correctly, five checks with prompts to paste.
 - The replay counts the MCP deferral and trim together, as they take out different text; it had counted only the larger. Where `carpool startup --apply` would deny the same tools, it still counts one. On the 17 past chats here: 18.9% (18.3% to 27.2%), was 15.9%; the cloud setup's starting estimate uses it.
 - The band's sign is plain bold capitals: terminals size the math letters differently, and JetBrains' cut the sign to C A R P O (seen in PyCharm with the Claude Code plugin).
 - The band's text in the terminal takes the theme's own text colour (white on a dark theme), as white did not show on a light one; in a narrow window its rows wrap whole pieces onto the next line instead of squeezing each into a column. Both found on real screenshots.

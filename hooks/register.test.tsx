@@ -196,11 +196,21 @@ test('a new chat gets the plan from its start, so the band shows the saving, not
   await ui.unmount()
 })
 
+test('before a first request the band shows the replay and no cost row: it cannot tell a plan from dollars yet', async ($, on) => {
+  engine(on, SAVES, { ...USAGE, cost: { usd: 0 } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
+  expect((await ui.find({ type: 'Text', text: /^SAVES/ }))?.text).toBe('SAVES 20% (LIKELY 10% TO 30%)')
+  expect(await ui.find({ type: 'Text', text: /COST|\$/ })).toBeUndefined()
+  await ui.unmount()
+})
+
 test('in the apps the band sits on a black card, so its white capitals read on a light theme', async ($, on) => {
-  engine(on, SAVES)
+  engine(on, SAVES, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect((await ui.find({ type: 'Box' }))?.props).toMatchObject({ backgroundColor: '#000000', borderStyle: 'round', padding: 'md' })
+  expect((await ui.find({ type: 'Text', text: /^WITH CARPOOL/ }))?.props.color).toBe('#3ddc84') // readable on black
   await ui.unmount()
   const term = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect((await term.find({ type: 'Box' }))?.props.backgroundColor).toBeUndefined()

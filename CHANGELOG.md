@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Before a chat's first request the band shows the replay and no cost row: Claude Code has no limit reading yet, so it cannot tell a plan from dollars, and the row read $0.00. On the apps' black card the red and green are fixed colours, as a light theme's green was too dark there (seen in VS Code).
 - Fix: a new chat's band said the plan did not reach it until the first message: it read the plan's status before the plugin recorded the levers it applied from the start.
 - In the desktop app, VS Code and the Claude app the band sits on a black card, so its white capitals read on a light theme; the terminal keeps its own background.
 - The start-up deferral counts only MCP tools a hook can move: those a server asks Claude Code to always load. Claude Code defers every other MCP tool itself, and with tool search in auto or off it loads them all whatever a hook answers (checked with a stand-in server and API), so the control arm had counted tools no arm could move.

@@ -236,7 +236,7 @@ export const register: Register = on => {
       rows.push({ key: l.kind, label: `this chat, ${LABEL[l.kind] ?? l.kind} limit`, ...c, text: y => amount(y, '%'),
         saved: savedRange(p?.arm === 'policy' ? c.withPlan : c.without) })
     }
-    if (!isPlanMeter) {
+    if (!isPlanMeter && (k || u.usd > 0)) { // before a first request nothing is known: not even whether it is billed in dollars
       const c = k ? { without: u.usd * k.without, withPlan: u.usd * k.withPlan } : compare(u.usd, p)
       rows.push({ key: 'usd', label: "this chat's cost", ...c, text: y => amount(y, '$'),
         saved: savedRange(p?.arm === 'policy' ? c.withPlan : c.without) })
@@ -244,6 +244,8 @@ export const register: Register = on => {
     const isSaved = p?.arm === 'policy'
     // in the apps a black card, Carpool's black, so the white capitals read on a light theme too
     const card = e.surface === 'terminal' ? {} : { borderStyle: 'round', borderColor: BLACK, backgroundColor: BLACK, padding: 'md' } as const
+    // the theme's own red and green in the terminal; on the black card fixed ones, as a light theme's are too dark there
+    const [red, green] = e.surface === 'terminal' ? ['error', 'success'] : [RED, GREEN]
     return (
       <Box flexDirection="column" gap="sm" {...card}>
         <Box gap="md">
@@ -262,12 +264,12 @@ export const register: Register = on => {
         {rows.map(r => (
           <Box key={r.key} gap="md">
             <Text bold color={WHITE}>{r.label.toUpperCase()}</Text>
-            <Text bold color="error" strikethrough={r.without > r.withPlan}>
+            <Text bold color={red} strikethrough={r.without > r.withPlan}>
               {`WITHOUT CARPOOL ${bar(100, BAR)} ${r.text(r.without)}`}
             </Text>
-            <Text bold color="success">{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text>
+            <Text bold color={green}>{`WITH CARPOOL ${bar((100 * r.withPlan) / r.without, BAR)} ${r.text(r.withPlan)}`}</Text>
             {r.without > r.withPlan
-              ? <Text bold color="success">{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}${
+              ? <Text bold color={green}>{`${isSaved ? 'SAVED' : 'WOULD SAVE'} ${r.text(r.without - r.withPlan)}${
                 r.saved ? ` (LIKELY ${r.text(r.saved[0]).replace('≈', '')} TO ${r.text(r.saved[1]).replace('≈', '')})` : ''}`}</Text> : null}
           </Box>
         ))}
@@ -279,6 +281,8 @@ export const register: Register = on => {
 const BAR = 12
 const WHITE = '#ffffff'
 const BLACK = '#000000'
+const RED = '#ff5c5c'
+const GREEN = '#3ddc84'
 
 /** Dollars, or a share of a usage limit (about: other sessions in the window count too). */
 export function amount(x: number, unit: string): string {

@@ -529,10 +529,9 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
   const est = p?.estimate
   const sv = isPlanMeter && est?.plan_saving != null ? est.plan_saving : est?.saving
   const rg = isPlanMeter && est?.plan_saving != null ? est.plan_range : est?.range
-  const one = (x: number) => `${(100 * x).toFixed(1)}%`
-  // the saving always with its 90% range
-  const saving = k ? `${isSaved ? 'Saved' : 'Would Save'} ${one(k.share)} · Likely ${one(k.range[0])} To ${one(k.range[1])}`
-    : it && sv != null ? `Expected To Save ${share(sv)}${rg ? ` · ${caps(likely(rg))}` : ''}` : ''
+  // the saving always with ± its 90% range, as `carpool savings` gives it
+  const saving = k ? `${isSaved ? 'Saved' : 'Would Save'} ${plusMinus(k.share, k.range)} (90% Range)`
+    : it && sv != null ? `Expected To Save ${plusMinus(sv, rg)}${rg ? ' (90% Range)' : ''}` : ''
   if (!it) return { title: m.note, saving: '', note: '', bars: null }
   const title = isPlanMeter ? "This Chat's Part Of Your 5-Hour Limit" : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
   // the app's figure is the whole account's: every chat on it counts there, with Carpool or without

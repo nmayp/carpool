@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: the saving's range in the ± form `carpool savings` uses ("Would Save 10.7% ± 4.4 (90% Range)", the ± rounded up), in place of "Likely a To b".
 - Band: the saving's 90% range and the two cars are back; the header says the bars are this chat's part of your 5-hour limit, and a note says the app's figure counts every chat on your account. With three rows the saving and its range take the header line.
 - Band: on a plan the bars are always the 5-hour limit; until this chat's part of it is known they keep the saving's proportion and read "Counting".
 - Band: down to three lines: `C: CARPOOL` with what the bars count and the saving, then this chat's use without Carpool and with it, on a plan as its share of the 5-hour limit (the chat against itself until the limit moves), else in API dollars. The ranges, the second currency, the limits, the cars, the next command and the footnote are gone from the band (`/carpool:status --levers` and `carpool savings` keep them), and so is the "too few chats" wording.

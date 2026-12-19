@@ -65,6 +65,6 @@ export type Usage = {
 
 declare module 'claude-code' {
   interface PluginState {
-    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean }
+    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean }
   }
 }

@@ -677,12 +677,12 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
   // a count that starts after the chat's first turn (the band loaded late, or a new build) finds the text in the cache
   const u0 = await read($, usage)
-  const isLate = isMain && !(u0?.meas?.a !== undefined && u0.meas.b === BUILD) && (await $.session.turns()) > 0
+  const isLate = isMain && !(u0?.meas?.a !== undefined && sameCount(u0.meas.b)) && (await $.session.turns()) > 0
   await update($, usage, old => {
     if (!old) return old
     // a count an earlier build of the band made starts over: its rules may have been wrong
-    const m: Meas = old.meas?.a !== undefined && old.meas.b === BUILD ? old.meas
-      : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0, b: BUILD }
+    const m: Meas = old.meas?.a !== undefined && sameCount(old.meas.b) ? old.meas
+      : { a: 0, cr: 0, o: 0, cw: 0, cr2: 0, wu: 0, su: 0, n: 0, b: COUNT }
     // the tool definitions are read whenever the request read the cache; the skill text once the cache reaches past
     // it, past what the cache held when the text was last sent (Test 2: the rule that matched real runs). The text
     // goes out again on a chat's first request and after a compaction, when the cache holds less than it did: from
@@ -694,7 +694,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
     const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
       cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: BUILD }
+      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
   await trace($, 'request').catch(() => undefined)
@@ -857,7 +857,13 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.7'
+export const BUILD = '2026-12-19.8'
+/** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
+ * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
+export const COUNT = '2026-12-19.5'
+/** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
+const SAME_COUNT = new Set([COUNT, '2026-12-19.6', '2026-12-19.7'])
+const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
@@ -866,7 +872,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!u || !p?.files) return
   const m = model(u, p)
-  const out = { build: BUILD, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
+  const out = { build: BUILD, count: COUNT, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
     room: lastRoom, unit: u.limits.length > 0 ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,

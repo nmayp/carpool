@@ -321,6 +321,31 @@ test('between turns: a turn end that reads no limits keeps the 5-hour pair and t
   expect(log.filter(x => x.why === 'render').map(x => [x.isWorking, x.unit, x.note])).toEqual([[true, 'plan', true], [false, 'plan', true]])
 })
 
+/** A chat whose stored count was made by build `b`: how many requests the count holds after one more. */
+async function carried($: any, on: any, b: string): Promise<number> {
+  const writes: { path: string; text: string }[] = []
+  const stored = { limits: [{ kind: 'five_hour', percentUsed: 4, resetsAt: 'a' }], contextPercent: 10, usd: 1, units: 0, base: {},
+    meas: { a: 100, cr: 1000, o: 10, cw: 50, cr2: 500, wu: 1, su: 0.1, n: 5, f: 0, b } }
+  let isSeeded = false // what the earlier build stored, read once; then the store's own
+  on('state.get', (_: unknown, e: { key: string }, next: (e: unknown) => unknown) =>
+    (e.key === 'usage' && !isSeeded ? (isSeeded = true, { value: { value: stored, version: 0 } }) : next(e)))
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000 },
+    () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 4, resetsAt: 'a' }] }))
+  levers(on, writes)
+  requests(on, [{ input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 5000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  return JSON.parse(writes.filter(x => x.path.endsWith('band-trace.json')).at(-1)!.text).counted
+}
+
+test('a new build keeps the count an earlier build made under the same counting rule', async ($, on) => {
+  expect(await carried($, on, '2026-12-19.7')).toBe(6)
+})
+
+test('a count made under another counting rule starts over', async ($, on) => {
+  expect(await carried($, on, '2026-12-19.4')).toBe(1)
+})
+
 test('caps: every word capitalized, commands, flags and words with a digit as typed', () => {
   expect(caps('saves 0%: the plan did not reach this session')).toBe('Saves 0%: The Plan Did Not Reach This Session')
   expect(caps('no saving found here yet: carpool plan --apply looks for one'))

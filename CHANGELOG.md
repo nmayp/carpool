@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: a new version keeps the chat's running count unless the rule that counts it changed (`COUNT`, apart from `BUILD`), so a change to the look or the diagnostics no longer resets the saving shown. The trace gives both.
 - Band: `~/.carpool/band-trace-log.jsonl` keeps the band's last 40 events, one line each (why, the unit, the limits held and read, the room it was given, whether a turn was running, what it drew), draws between turns included. A turn end that reads no limits keeps the 5-hour pair.
 - Band: typing in the prompt no longer switches it to dollars or drops its note. A reading with no limits keeps the last ones; as the rows shrink the cars and the apps' big mark go first, the note stays down to four rows. The trace gives the room (surface, rows, columns) and the unit on every write.
 - Band: the 90% range sits beside the figure it moves ("≈4.9% ± 0.23% (90% Range)"), not on a line of its own; the saving stays on the header line.

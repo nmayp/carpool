@@ -1,26 +1,28 @@
 # Carpool
 
-**Estimate how much you save by running related tasks in one Claude Code chat.**
+**Run `carpool code`, work in Claude Code as usual, and see your estimated savings when you exit.**
 
-Carpool queues tasks in one conversation so Claude can reuse project context across a fix, its tests
-and its documentation. It estimates the difference in **API cost** and **plan usage** compared with
-**one fresh chat per task**. If you already work in one chat, you already get that reuse.
+Carpool automatically shortens repetitive tool output and requests shorter cache writes for active sessions.
+The report compares later tasks with **one fresh chat per task**. If you already work in one chat,
+you already get that reuse.
 
 ## Video walkthrough
 
-[![Queue three CSV tasks, run pytest after each change and inspect the session report](docs/assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/carpool/7fffec734cf7c7ff6ee4e5cded323276fbf55dc4/docs/assets/carpool.mp4)
+[![Start Claude Code with carpool code, work as usual and see the savings report on exit](docs/assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/carpool/1318a805a13cc12c4e5b15209d07e9effa5fe2e2/docs/assets/carpool.mp4)
 
-This 24-second demo uses simulated Claude Code sessions. Select the animation for the 1080p video.
+Select the animation for the 10-second video. It shows a simulated two-task session.
 
 ## Check your savings
 
-Install with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. Run this in a project where you’ve used
-Claude Code. Carpool reads your latest session log locally without calling a model or rerunning the tasks.
+Install once with [uv](https://docs.astral.sh/uv/) and Python 3.10 or later. With Claude Code signed in,
+run Carpool from your project folder.
 
 ```sh
 uv tool install git+https://github.com/nmayp/carpool.git
-carpool savings --latest
+carpool code
 ```
+
+The report appears automatically when you exit. To check your latest chat again, run `carpool savings --latest`.
 
 The offline demo uses a synthetic session and needs no Claude Code account.
 

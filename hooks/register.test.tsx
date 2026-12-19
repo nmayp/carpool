@@ -357,6 +357,25 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   await ui.unmount()
 })
 
+test('the end of a turn keeps the counted saving: reading the limits again does not drop the count', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000 },
+    () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
+  levers(on, writes)
+  requests(on, [
+    { input_tokens: 0, cache_creation_input_tokens: 5000, cache_read_input_tokens: 0, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 5000, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  await step($, 1)
+  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
+  const w = await words(ui)
+  expect(w).toContain('Saved 13.8% In This Chat · Likely 10.6% To 16.9%')
+  expect(w).toContain("Counted On This Chat's 2 Requests To Claude, The Way Your Plan Counts")
+  await ui.unmount()
+})
+
 test("the cut skill text is counted written on the chat's first request and read once the cache reaches past it", async ($, on) => {
   const writes: { path: string; text: string }[] = []
   engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000,

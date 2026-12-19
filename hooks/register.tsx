@@ -805,7 +805,8 @@ async function measure($: EngineInterface): Promise<void> {
         base[l.kind] = { p0: l.percentUsed, w0: units, resetsAt: l.resetsAt }
       }
     }
-    return {
+    return { // keep the rest, the running count of this chat's requests (meas) above all
+      ...old,
       limits: u.rateLimits.map(l => ({ kind: l.kind, percentUsed: l.percentUsed, resetsAt: l.resetsAt })),
       contextPercent: u.context.percent ?? null,
       usd,

@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: the 90% range sits beside the figure it moves ("≈4.9% ± 0.23% (90% Range)"), not on a line of its own; the saving stays on the header line.
 - Band: the saving's range in the ± form `carpool savings` uses ("Would Save 10.7% ± 4.4 (90% Range)", the ± rounded up), in place of "Likely a To b".
 - Band: the saving's 90% range and the two cars are back; the header says the bars are this chat's part of your 5-hour limit, and a note says the app's figure counts every chat on your account. With three rows the saving and its range take the header line.
 - Band: on a plan the bars are always the 5-hour limit; until this chat's part of it is known they keep the saving's proportion and read "Counting".

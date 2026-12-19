@@ -81,11 +81,12 @@ test("on a subscription the band shows this chat's share of the 5-hour limit, wi
     const ui = await $.ui.mount({ ...ROOMY, surface, props: { ...ROOMY.props, maxRows: 30 } })
     const w = await words(ui)
     // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: 3 with Carpool
-    expect(w).toContain("This Chat's Part Of Your 5-Hour Limit")
-    expect(w).toContain('Expected To Save 25.0% ± 15.0 (90% Range)') // the saving always with its range
+    expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Expected To Save 25%")
     expect(w).toContain("If This Differs From The App's, Your Other Chats Count There Too")
+    // the range beside the figure it moves: the policy arm paid with Carpool, so the one without it was inferred
     expect(w.filter(x => /^(With|≈)/.test(x))).toEqual(surface === 'terminal'
-      ? ['Without Carpool', '≈4.0%', 'With Carpool', '≈3.0%'] : ['Without Carpool', 'With Carpool', '≈4.0%', '≈3.0%'])
+      ? ['Without Carpool', '≈4.0% ± 1.0% (90% Range)', 'With Carpool', '≈3.0%']
+      : ['Without Carpool', 'With Carpool', '≈4.0% ± 1.0% (90% Range)', '≈3.0%'])
     // that and nothing else: no second currency, other limits, footnotes or commands
     expect(w.some(x => /Likely|API Dollars|Weekly|All Chats|\/carpool/.test(x))).toBe(false)
     // thin bars: without Carpool sky blue, with Carpool Carpool's own
@@ -103,8 +104,7 @@ test('on a subscription before the 5-hour limit moves its bars count on, and nev
   await $.turn.complete(TURN)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w).toContain("This Chat's Part Of Your 5-Hour Limit") // its part of the limit not known yet
-  expect(w).toContain('Expected To Save 20.0% ± 10.0 (90% Range)')
+  expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Expected To Save 20%") // its part not known yet
   expect(w.filter(x => /^(With|\d|\$|≈|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
   expect(w.some(x => /Too Few|Tested On/.test(x))).toBe(false)
   await ui.unmount()
@@ -115,10 +115,9 @@ test('with no usage limits the band shows dollars, and Hide takes it away', asyn
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w).toContain("This Chat's Cost")
-  expect(w).toContain('Expected To Save 20.0% ± 10.0 (90% Range)')
+  expect(w).toContain("This Chat's Cost · Expected To Save 20%")
   expect(w.some(x => /Other Chats/.test(x))).toBe(false) // dollars: the note is for the plan's limit
-  expect(w.filter(x => /^(With|\$)/.test(x))).toEqual(['Without Carpool', '$1.00', 'With Carpool', '$0.80'])
+  expect(w.filter(x => /^(With|\$)/.test(x))).toEqual(['Without Carpool', '$1.00', 'With Carpool', '$0.80 ± $0.10 (90% Range)'])
   // the bars: thin lines, the filled part in its blue and a dim track
   const bars = (await ui.findAll({ type: 'Text' })).filter(x => /^[━─]+$/.test(x.text))
   expect(bars.map(x => [x.text.length, x.text[0] === '━' ? x.props.color : 'dim'])).toEqual([[24, SKY], [19, BLUE], [5, 'dim']])
@@ -211,7 +210,7 @@ test('a new chat gets the plan from its start, so the band shows the saving, not
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /Did Not Reach/ })).toBeUndefined()
-  expect(await ui.find({ type: 'Text', text: /Expected To Save 20\.0% ±/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Expected To Save 20%/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -220,11 +219,10 @@ test('before a first request the band shows what the replay expects and no cost:
   await $.session.start({ cwd: '/work/alpha', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'vscode' })
   const w = await words(ui)
-  expect(w).toContain('This Chat')
-  expect(w).toContain('Expected To Save 20.0% ± 10.0 (90% Range)')
+  expect(w).toContain('This Chat · Expected To Save 20%')
   expect(w.some(x => /Cost|\$/.test(x))).toBe(false)
   expect(w).toContain('100%')
-  expect(w).toContain('80%')
+  expect(w).toContain('80% ± 10% (90% Range)')
   await ui.unmount()
 })
 
@@ -246,7 +244,7 @@ test("the band is in the theme's own text colour with no ground, blue only for i
   }
 })
 
-test('the band: the bars and the saving with its range first, then what they count, the note and the cars', async ($, on) => {
+test('the band: what the bars count and the saving, the bars with the range beside their figure, the note, the cars', async ($, on) => {
   engine(on, SAVES, USAGE)
   on('turn.complete', () => ({ text: '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
@@ -259,10 +257,11 @@ test('the band: the bars and the saving with its range first, then what they cou
       const w = await words(ui)
       await ui.unmount()
       const isTerminal = surface === 'terminal'
+      expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 19.0% · Demo, Invented Data")
       expect(bars(w)).toBe(2)
-      // the saving and its range always: on the header line when the terminal has only three rows
-      expect(w).toContain(isTerminal && maxRows === 3 ? 'Saved 19.0% ± 3.6 (90% Range) · Demo, Invented Data'
-        : 'Saved 19.0% ± 3.6 (90% Range)')
+      // the range beside a bar's figure, never a line of its own
+      expect(w.filter(x => /±/.test(x))).toEqual([expect.stringMatching(/^≈\d+\.\d% ± \d+\.\d+% \(90% Range\)$/)])
+      expect(w.some(x => /^(Saved|Would Save|Expected)/.test(x))).toBe(false)
       expect(w.some(x => /Other Chats Count There Too/.test(x))).toBe(!isTerminal || maxRows >= 5)
       expect(cars(w)).toBe(!isTerminal || maxRows >= 4)
       expect(w.some(x => /Likely|API Dollars|Weekly|\/carpool/.test(x))).toBe(false)
@@ -343,7 +342,7 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
   // the size of the text taken out, to within 10%, and 2 points of Claude's own variation: 10.6% to 16.9%
   const w = await words(ui)
-  expect(w).toContain('Saved 13.8% ± 3.3 (90% Range)')
+  expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 13.8%")
   expect(w.filter(x => /^(With|\d|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
   await ui.unmount()
 })
@@ -362,7 +361,7 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w).toContain('Saved 13.8% ± 3.3 (90% Range)')
+  expect(w).toContain("This Chat's Part Of Your 5-Hour Limit · Saved 13.8%")
   await ui.unmount()
   // the trace beside the plan's files says the same: the code, the count and the rows
   const traces = writes.filter(x => x.path.endsWith('band-trace.json')).map(x => JSON.parse(x.text))
@@ -388,7 +387,7 @@ test("the cut skill text is counted written on the chat's first request and read
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // first: tools read 30, skill text written 1000; second: both read, 60. Used 3550 + 1170: 1090 / 5810 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/^Saved 18\.8% ± \d+\.\d \(90% Range\)$/)
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/· Saved 18\.8%$/)
   await ui.unmount()
 })
 
@@ -408,7 +407,7 @@ test('after a compaction the cut text is sent once more, then read: never counte
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools read on all four (120); the skill text written on the first and after the compaction (2000), read on the
   // other two (60). Used 8000 + 4005 + 1600 = 13605: 2180 / 15785 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/^Saved 13\.8% ± \d+\.\d \(90% Range\)$/)
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/· Saved 13\.8%$/)
   await ui.unmount()
 })
 
@@ -426,7 +425,7 @@ test('a count that starts mid-chat finds the cut text cached: read, not written'
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools and skill text read on both: 4 x 1000 x 0.03 = 120. Used 1000 + 3615 + 800 = 5415: 120 / 5535 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/^Saved 2\.2% ± \d+\.\d \(90% Range\)$/)
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toMatch(/· Saved 2\.2%$/)
   await ui.unmount()
 })
 

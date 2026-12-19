@@ -420,6 +420,24 @@ test('after a compaction the cut text is sent once more, then read: never counte
   await ui.unmount()
 })
 
+test('a count that starts mid-chat finds the cut text cached: read, not written', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000,
+    chars_per_token: 2.97 }, () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }), 7)
+  levers(on, writes)
+  requests(on, [
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 60000, output_tokens: 100 },
+    { input_tokens: 0, cache_creation_input_tokens: 500, cache_read_input_tokens: 60500, output_tokens: 100 }])
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.prompt.attachment({ type: 'skill_listing', text: `- long: ${'x'.repeat(149 + 2970)}` } as any) // 1000 tokens
+  await step($, 0)
+  await step($, 1)
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
+  // tools and skill text read on both: 4 x 1000 x 0.03 = 120. Used 1000 + 3615 + 800 = 5415: 120 / 5535 saved
+  expect((await ui.find({ type: 'Text', text: /In This Chat/ }))?.text).toMatch(/^Saved 2\.2% In This Chat/)
+  await ui.unmount()
+})
+
 test('a count that would save all the chat or more is wrong: the band shows the replay instead', () => {
   const m = { a: 100, cr: 0, o: 0, cw: 500, cr2: 0, wu: 100, su: 500, n: 3 }
   expect(counted(m, 'control', true)).toBeNull()

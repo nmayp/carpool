@@ -623,6 +623,9 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     + (ls.includes('startup-text') ? textCut.skills + textCut.deferred + textCut.instructions : 0) : 0
   const cr = t.cache_read_input_tokens
   const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
+  // a count that starts after the chat's first turn (the band loaded late, or a new build) finds the text in the cache
+  const u0 = await read($, usage)
+  const isLate = isMain && !(u0?.meas?.a !== undefined && u0.meas.b === BUILD) && (await $.session.turns()) > 0
   await update($, usage, old => {
     if (!old) return old
     // a count an earlier build of the band made starts over: its rules may have been wrong
@@ -632,8 +635,8 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     // it, past what the cache held when the text was last sent (Test 2: the rule that matched real runs). The text
     // goes out again on a chat's first request and after a compaction, when the cache holds less than it did: from
     // there it is written once and then read, never written on every request.
-    const isNew = isMain && (m.f === undefined || cr < m.f)
-    const f = isNew ? cr : m.f
+    const isNew = isMain && !isLate && (m.f === undefined || cr < m.f)
+    const f = isNew ? cr : isLate && m.f === undefined ? Math.max(0, cr - k - 1) : m.f
     const kRead = isMain && !isNew && f !== undefined && cr > f + k
     const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
@@ -801,7 +804,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.3'
+export const BUILD = '2026-12-19.4'
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,

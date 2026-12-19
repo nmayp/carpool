@@ -93,7 +93,7 @@ test("on a subscription the band shows this chat's share of the 5-hour limit, wi
   }
 })
 
-test('on a subscription before a limit moves the band shows the chat against itself, and never dollars', async ($, on) => {
+test('on a subscription before the 5-hour limit moves its bars count on, and never dollars', async ($, on) => {
   engine(on, SAVES, () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
     rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
   on('turn.complete', () => ({ text: '' }))
@@ -101,8 +101,8 @@ test('on a subscription before a limit moves the band shows the chat against its
   await $.turn.complete(TURN)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w).toContain('This Chat · Expected To Save 20%') // no share of the limit yet: what the replay expects
-  expect(w.filter(x => /^(With|\d|\$|≈)/.test(x))).toEqual(['Without Carpool', '100%', 'With Carpool', '80%'])
+  expect(w).toContain('This Chat, 5-Hour Limit · Expected To Save 20%') // its part of the limit not known yet
+  expect(w.filter(x => /^(With|\d|\$|≈|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
   expect(w.some(x => /Too Few|Tested|Chats/.test(x))).toBe(false)
   await ui.unmount()
 })
@@ -331,8 +331,8 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
   // the size of the text taken out, to within 10%, and 2 points of Claude's own variation: 10.6% to 16.9%
   const w = await words(ui)
-  expect(w).toContain('This Chat · Saved 13.8%')
-  expect(w.filter(x => /^(With|\d)/.test(x))).toEqual(['Without Carpool', '100.0%', 'With Carpool', '86.2%'])
+  expect(w).toContain('This Chat, 5-Hour Limit · Saved 13.8%')
+  expect(w.filter(x => /^(With|\d|Counting)/.test(x))).toEqual(['Without Carpool', 'Counting', 'With Carpool', 'Counting'])
   await ui.unmount()
 })
 
@@ -350,14 +350,14 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(w).toContain('This Chat · Saved 13.8%')
+  expect(w).toContain('This Chat, 5-Hour Limit · Saved 13.8%')
   await ui.unmount()
   // the trace beside the plan's files says the same: the code, the count and the rows
   const traces = writes.filter(x => x.path.endsWith('band-trace.json')).map(x => JSON.parse(x.text))
   const last = traces.filter(x => x.why === 'measure').at(-1)
   expect([last.counted, last.hasMeas, last.rows.map((r: { key: string }) => r.key)]).toEqual([2, true, ['chat']])
   // and the room the band was given, and what it drew there
-  expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['chat'] })
+  expect(traces.at(-1).view).toMatchObject({ surface: 'terminal', maxRows: 20, bodyColumns: 120, rows: ['five_hour-counting'] })
   expect(last.limits).toEqual([{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }])
 })
 
@@ -376,7 +376,7 @@ test("the cut skill text is counted written on the chat's first request and read
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // first: tools read 30, skill text written 1000; second: both read, 60. Used 3550 + 1170: 1090 / 5810 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat · Saved 18.8%')
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat, 5-Hour Limit · Saved 18.8%')
   await ui.unmount()
 })
 
@@ -396,7 +396,7 @@ test('after a compaction the cut text is sent once more, then read: never counte
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools read on all four (120); the skill text written on the first and after the compaction (2000), read on the
   // other two (60). Used 8000 + 4005 + 1600 = 13605: 2180 / 15785 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat · Saved 13.8%')
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat, 5-Hour Limit · Saved 13.8%')
   await ui.unmount()
 })
 
@@ -414,7 +414,7 @@ test('a count that starts mid-chat finds the cut text cached: read, not written'
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools and skill text read on both: 4 x 1000 x 0.03 = 120. Used 1000 + 3615 + 800 = 5415: 120 / 5535 saved
-  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat · Saved 2.2%')
+  expect((await ui.find({ type: 'Text', text: /Saved/ }))?.text).toBe('This Chat, 5-Hour Limit · Saved 2.2%')
   await ui.unmount()
 })
 

@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: on a plan the bars are always the 5-hour limit; until this chat's part of it is known they keep the saving's proportion and read "Counting".
 - Band: down to three lines: `C: CARPOOL` with what the bars count and the saving, then this chat's use without Carpool and with it, on a plan as its share of the 5-hour limit (the chat against itself until the limit moves), else in API dollars. The ranges, the second currency, the limits, the cars, the next command and the footnote are gone from the band (`/carpool:status --levers` and `carpool savings` keep them), and so is the "too few chats" wording.
 - Band: the saving in both currencies, as `carpool savings` gives it: "API Dollars 13.0% ± 3.2 (List Prices)" and "Plan Usage 19.0% ± 3.6 (…Weights)", from the same count (or replay), the ± a 90% range rounded up, with "Negative savings mean higher cost." Rows give ± too. The bars are thin lines in three blues: without Carpool sky (#7db4ff), with Carpool Carpool's own (#1840ff), the limits steel (#4a6fc0), each on a dim track.
 - Band: your 5-hour and weekly limits are bars too, right under the saving's bars, and come before the other text when the band is short (terminal and apps); with very few rows the first row drops its title and the limits share one line. The trace records the room the band was given and what it drew.

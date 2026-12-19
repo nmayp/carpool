@@ -473,17 +473,22 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
 }
 
 /** What the band shows: one line that says what the bars count and what Carpool saved, and one pair of bars, without
- * Carpool and with it. On a claude.ai plan this chat's share of the 5-hour limit once it moves (before that, this chat's
- * use, as a share of what it would be without Carpool); with no plan limits this chat's cost in API dollars. Counted on
+ * Carpool and with it. On a claude.ai plan this chat's share of the 5-hour limit (until the limit moves, the bars in
+ * the saving's proportion, their figures 'Counting'); with no plan limits this chat's cost in API dollars. Counted on
  * the chat's own requests; before the first one, what the replay on your past chats expects. */
 export function simple(u: Usage, p: Plan | null): { title: string; bars: Item | null } {
   const m = model(u, p)
   const isPlanMeter = u.limits.length > 0
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
   const by = (key: string) => m.items.find(i => i.key === key)
-  const it = isPlanMeter ? by('five_hour') ?? by('chat') ?? by('replay') : by('usd') ?? by('replay')
+  // on a plan, the 5-hour limit only: before this chat's part of it is known, the bars keep the saving's proportion
+  // and their figures say it is still counting
+  const near = by('chat') ?? by('replay')
+  const it = isPlanMeter ? by('five_hour') ?? (near && { ...near, key: 'five_hour-counting',
+    without: { ...near.without, text: 'Counting' }, withPlan: { ...near.withPlan, text: 'Counting' } })
+    : by('usd') ?? by('replay')
   if (!it) return { title: m.note, bars: null }
-  const label = it.key === 'five_hour' ? 'This Chat, 5-Hour Limit' : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
+  const label = isPlanMeter ? 'This Chat, 5-Hour Limit' : it.key === 'usd' ? "This Chat's Cost" : 'This Chat'
   const isSaved = p?.arm === 'policy'
   const est = p?.estimate
   const sv = isPlanMeter && est?.plan_saving != null ? est.plan_saving : est?.saving

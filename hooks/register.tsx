@@ -65,6 +65,23 @@ export function compare(amount: number, p: Plan | null, isPlanMeter = false): { 
   return { without: amount, withPlan: amount * (1 - e.saving), note: `would save ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
 }
 
+/** 'S% ± u' to 0.1 point, as `carpool savings` prints it (carpool/savings.py plus_minus_text): u rounded up, so the
+ * printed range never leaves out part of the 90% range. */
+export function plusMinus(saving: number, range: [number, number] | null | undefined): string {
+  const s = Math.round(1000 * saving) / 10
+  if (!range) return `${s.toFixed(1)}%`
+  const u = Math.ceil(10 * Math.max(100 * range[1] - s, s - 100 * range[0]) - 1e-6) / 10
+  return `${s.toFixed(1)}% ± ${u.toFixed(1)}`
+}
+
+/** Where the replayed saving comes from, as a title. */
+export function sourceTitle(p: Plan | null): string {
+  const e = p?.estimate
+  const n = e?.n ? ` ${e.n}` : ''
+  return e?.source === 'start' ? 'tested on other chats, as this machine has too few of its own yet'
+    : e?.source === 'measured' ? `measured on your last${n} chats with and without Carpool` : `tested on your last${n} chats`
+}
+
 /** Where the saving comes from: measured on both arms, or replayed on your past chats, and in which units. */
 export function source(p: Plan | null, isPlanMeter: boolean): string {
   const e = p?.estimate
@@ -264,6 +281,16 @@ export const register: Register = on => {
       </Box>
     )
     const dot = <Text key="dot" bold weight="bold" color={BLUE}>{DOT}</Text>
+    // a thin bar: the filled part in its blue, the rest a dim track
+    const gauge = (key: string, percent: number, cells: number, color: string, size?: 'footnote') => {
+      const [fill, rest] = thin(percent, cells)
+      return (
+        <Box key={key} flexWrap="nowrap">
+          {fill ? <Text bold weight="bold" size={size} color={color}>{fill}</Text> : null}
+          {rest ? <Text dimColor size={size}>{rest}</Text> : null}
+        </Box>
+      )
+    }
 
     if (e.surface !== 'terminal') {
       // A card in the app's own theme, no ground of its own: every word bold in the theme's text colour, the saving
@@ -294,8 +321,8 @@ export const register: Register = on => {
             <Text size="footnote" weight="bold">With Carpool</Text>
           </Box>
           <Box mono flexDirection="column" flexShrink={0}>
-            <Text size="footnote" weight="bold">{solid(i.without.percent, barCells)}</Text>
-            <Text size="footnote" weight="bold" color={BLUE}>{solid(i.withPlan.percent, barCells)}</Text>
+            {gauge(`${i.key}-gw`, i.without.percent, barCells, SKY, 'footnote')}
+            {gauge(`${i.key}-gp`, i.withPlan.percent, barCells, BLUE, 'footnote')}
           </Box>
           <Box flexDirection="column" flexShrink={0}>
             <Text size="footnote" weight="bold">{i.without.text}</Text>
@@ -303,7 +330,7 @@ export const register: Register = on => {
           </Box>
         </Box>
       )
-      let used = 1 + 1.2 + (m.likely ? 0.8 * fits(m.likely, beside, 0.9) : 0) + 0.9 + 1 // mark, saving, range, next, apart
+      let used = 1 + 1.2 * fits(m.note, beside, 1.3) + m.lines.length * 0.9 + 0.9 + 1 // mark, title, both currencies, next, apart
       const fromRows = m.from ? 0.8 * fits(m.from, beside) : 0
       const shown: Item[] = []
       if (m.items[0]) { shown.push(m.items[0]); used += itemRows(m.items[0]) }
@@ -330,7 +357,11 @@ export const register: Register = on => {
       const answer = (
         <Box key="answer" flexDirection="column" gap="xs">
           <Text size="title" weight="bold">{m.note}</Text>
-          {m.likely ? <Text size="footnote" weight="bold">{m.likely}</Text> : null}
+          {m.lines.length ? (
+            <Box key="cur" mono flexDirection="column">
+              {m.lines.map((t, i) => <Text key={`cur${i}`} weight="bold">{t}</Text>)}
+            </Box>
+          ) : null}
           {said ? <Text size="footnote" weight="bold">{said}</Text> : null}
         </Box>
       )
@@ -370,7 +401,7 @@ export const register: Register = on => {
                     {m.totals.map(t => <Text key={`tl-${t.key}`} size="footnote" weight="bold">{t.label}</Text>)}
                   </Box>
                   <Box mono flexDirection="column" flexShrink={0}>
-                    {m.totals.map(t => <Text key={`tb-${t.key}`} size="footnote" weight="bold">{solid(t.percent, barCells)}</Text>)}
+                    {m.totals.map(t => gauge(`tb-${t.key}`, t.percent, barCells, STEEL, 'footnote'))}
                   </Box>
                   <Box flexDirection="column" flexShrink={0}>
                     {m.totals.map(t => <Text key={`tu-${t.key}`} size="footnote" weight="bold">{t.used}</Text>)}
@@ -416,6 +447,10 @@ export const register: Register = on => {
     const take = (n: number) => (left >= n ? ((left -= n), true) : false)
     const rangeLines = moved.length ? wrap(moved.join(' · '), width) : []
     take(rangeLines.length) // right under the header, before anything else: a saving never shows without its range
+    // the saving in both currencies, each with its ± range; on one line where the bars and limits would not fit
+    const isSqueezed = m.lines.length > 1 && left < m.lines.length + (m.items[0] ? 2 : 0) + (m.totals.length ? 1 : 0)
+    const curLines = isSqueezed ? [m.currency.map(c => `${c.name} ${c.value}`).join(' · ')] : m.lines
+    const showLines = take(curLines.length)
     // then the saving's bars and the account's limits, bars too: with too few rows the first row drops its title (the
     // header says it) and the limits share one line
     const fit: Item[] = []
@@ -437,10 +472,10 @@ export const register: Register = on => {
       fit.push(i)
     }
     const barCells = Math.max(10, Math.min(BAR, width - 34))
-    const line = (key: string, name: string, l: Level, color?: string, after = '') => (
+    const line = (key: string, name: string, l: Level, color: string, after = '') => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(19)}</Text>
-        <Text bold color={color}>{solid(l.percent, barCells)}</Text>
+        {gauge(`${key}-g`, l.percent, barCells, color)}
         <Text bold>{`  ${l.text}`}</Text>
         {after ? <Text bold wrap="truncate-end">{`   ${after}`}</Text> : null}
       </Box>
@@ -450,20 +485,24 @@ export const register: Register = on => {
         <Text bold color={BLUE}>{String(n + 1).padEnd(3)}</Text>
         <Text bold wrap="truncate-end">{i.label}</Text>
       </Box>]),
-      line(`${i.key}-b`, 'Without Carpool', i.without),
+      line(`${i.key}-b`, 'Without Carpool', i.without, SKY),
       line(`${i.key}-c`, 'With Carpool', i.withPlan, BLUE, i.savedText),
     ]
-    const groups: JSX.Element[][] = [[header, ...rangeLines.map((t, i) => <Text key={`range${i}`} bold>{t}</Text>)]]
-    if (showFrom) groups.push(fromLines.map((t, i) => <Text key={`from${i}`} bold wrap="truncate-end">{t}</Text>))
+    const groups: JSX.Element[][] = [[header, ...rangeLines.map((t, i) => <Text key={`range${i}`} bold>{t}</Text>),
+      ...(showLines ? curLines.map((t, i) => <Text key={`cur${i}`} bold wrap="truncate-end">{t}</Text>) : [])]]
     const limitEls = limitRows === nT
-      ? m.totals.map(t => line(`total-${t.key}`, t.label, { percent: t.percent, text: t.used }, undefined, t.after))
+      ? m.totals.map(t => line(`total-${t.key}`, t.label, { percent: t.percent, text: t.used }, STEEL, t.after))
       : limitRows ? [(
         <Box key="totals" paddingLeft={3}>
-          <Text bold wrap="truncate-end">{m.totals.map(t => `${t.short} ${solid(t.percent, 10)} ${Math.round(t.percent)}%`).join('   ')}</Text>
+          {m.totals.flatMap((t, n) => [
+            <Text key={`ts-${t.key}`} bold>{`${n ? '   ' : ''}${t.short} `}</Text>,
+            gauge(`tg-${t.key}`, t.percent, 10, STEEL),
+            <Text key={`tp-${t.key}`} bold>{` ${Math.round(t.percent)}%`}</Text>])}
         </Box>
       )] : []
     if (fit.length || limitEls.length) groups.push([...fit.flatMap(row), ...limitEls])
     if (showNext) groups.push([<Box key="next" gap="sm">{dot}<Text bold>{m.next}</Text></Box>])
+    if (showFrom) groups.push(fromLines.map((t, i) => <Text key={`from${i}`} bold wrap="truncate-end">{t}</Text>)) // the footnote, last
     await seen($, { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, isDemo,
       rows: fit.map(i => i.key), limits: limitRows, isCompact, showNext })
     const blanks = gaps.filter(Boolean).length
@@ -496,10 +535,14 @@ export const register: Register = on => {
 export const BLUE = '#1840ff' // Carpool's own blue (docs/assets/social-preview.svg)
 const DOT = '●'
 const BAR = 24
-/** A thick bar for the terminal: whole blocks filled, light shade for the rest. */
-export function solid(percent: number, cells: number): string {
+/** The three blues of the bars: Without Carpool a light sky blue, With Carpool Carpool's own, the limits a steel blue
+ * (a navy does not show on a dark theme). */
+export const SKY = '#7db4ff'
+export const STEEL = '#4a6fc0'
+/** A thin bar: the filled part and the track, as line characters, whole cells. */
+export function thin(percent: number, cells: number): [string, string] {
   const full = Math.max(0, Math.min(cells, Math.round((percent / 100) * cells)))
-  return '█'.repeat(full) + '░'.repeat(cells - full)
+  return ['━'.repeat(full), '─'.repeat(cells - full)]
 }
 const E = '⠀'
 const BIG_CAR = ['⠀⢀⣀⣤⣒⣉⣉⣹⣉⣉⣉⣒⣤⣀⡀⠀', '⠾⠿⣟⣛⣻⠿⠿⠿⠿⠿⠿⣟⣛⣻⠷⠶', '⠀⠘⠿⠿⠿⠃⠀⠀⠀⠀⠘⠿⠿⠿⠃⠀']
@@ -514,7 +557,7 @@ export const CAR = BIG_CAR
 export function caps(text: string): string {
   const parts = text.split(/(\bcarpool [a-z]+(?: --?[\w-]+)*|\/\S+|--?[\w-]+)/)
   return parts.map((part, i) => i % 2 ? part
-    : part.replace(/(^|[\s("'≈])([a-z][^\s]*)/g, (_, before: string, word: string) =>
+    : part.replace(/(^'|\s'|^|[\s("≈])([a-z][^\s]*)/g, (_, before: string, word: string) =>
       before + (/\d/.test(word) ? word : word[0]!.toUpperCase() + word.slice(1)))).join('')
 }
 
@@ -531,6 +574,8 @@ export function wrap(text: string, n: number): string[] {
 
 /** One row of the band: a chat or a limit, what it cost without Carpool and with it, and what was saved. */
 export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level }
+/** The saving in one currency: its name, 'S% ± u', and the prices or weights it is counted at. */
+export type Currency = { name: string; value: string; unit: string }
 /** One of the account's limits, all its chats: how full it is, with a bar, and a note when this chat's part waits. */
 export type Total = { key: string; text: string; label: string; short: string; percent: number; used: string; after: string }
 /** One bar: its share of the row's full bar, in whole percent, and the figure it stands for. */
@@ -544,27 +589,45 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   // replay on your past chats.
   const isPlanMeter = u.limits.length > 0
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
-  const one = (x: number) => `${(100 * x).toFixed(1)}%`
-  const raw = k ? `${k.isSaved ? 'saved' : 'would save'} ${one(k.share)} in this chat (likely ${one(k.range[0])} to ${one(k.range[1])})`
-    : compare(1, p, isPlanMeter).note
-  const cut = raw.indexOf(' (likely ')
-  const note = caps(cut > 0 ? raw.slice(0, cut) : raw)
-  const likely = cut > 0 ? caps(raw.slice(cut + 2, -1)) : ''
-  const from = caps(k ? `counted on this chat's ${k.n} requests to Claude, ${isPlanMeter ? 'the way your plan counts' : 'at list price'}`
-    : source(p, isPlanMeter))
+  // The saving in both currencies, as `carpool savings` gives it: API dollars at list prices and plan usage at the
+  // plan's weights, each with ± its 90% range, both from the same count (or the same replay before one)
+  const kD = counted(u.meas, p?.arm, false)
+  const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set)
   const est = p?.estimate
-  const rg = k?.range ?? (isPlanMeter && est?.plan_range ? est.plan_range : est?.range) ?? undefined
   const isSaved = p?.arm === 'policy'
+  const verb = isSaved ? 'saved' : 'would save'
+  const weights = p?.plan_weight_set && p.plan_weight_set.length > 1 ? 'weights fit to your limits' : 'inferred weights'
+  const live = compare(100, p, isPlanMeter)
+  const isEst = !k && live.isSaving && est != null && est.saving != null
+  const note = caps(k ? `${verb} by Carpool's plan, counted on this chat's ${k.n} requests`
+    : isEst ? `${isSaved ? 'saves' : 'would save'}, ${sourceTitle(p)}` : live.note)
+  const currency: Currency[] = k ? [
+    { name: 'API Dollars', value: kD ? plusMinus(kD.share, kD.range) : 'Not Counted', unit: 'List Prices' },
+    { name: 'Plan Usage', value: kP ? plusMinus(kP.share, kP.range) : 'Not Counted', unit: caps(weights) }]
+    : isEst ? [
+      { name: 'API Dollars', value: plusMinus(est!.saving!, est!.range), unit: 'List Prices' },
+      { name: 'Plan Usage', value: est!.plan_saving != null ? plusMinus(est!.plan_saving, est!.plan_range ?? null) : 'Not Measured',
+        unit: caps(weights) }]
+      : []
+  const lines = currency.map(c => `${c.name.padEnd(13)}${c.value} (${c.unit})`)
+  const likely = ''
+  const from = lines.length ? 'The ± Is A 90% Range. Negative Savings Mean Higher Cost.' : ''
+  const rg = k?.range ?? (isPlanMeter && est?.plan_range ? est.plan_range : est?.range) ?? undefined
   const savedRange = (used: number): [number, number] | undefined => rg ? (isSaved
     ? [used * rg[0] / (1 - rg[0]), used * rg[1] / (1 - rg[1])]
     : [used * rg[0], used * rg[1]]) : undefined
   const items: Item[] = []
   const item = (key: string, label: string, without: number, withPlan: number, text: (x: number) => string, saved?: [number, number]) => {
     const plain = (x: number) => text(x).replace('≈', '')
+    // ± as `carpool savings` gives it: from the saving as printed, rounded up to the printed precision
+    const v = without - withPlan
+    const step = 10 ** -((/\.(\d+)/.exec(plain(v))?.[1] ?? '').length)
+    const shown = Math.round(v / step) * step
+    const u = saved ? Math.ceil(Math.max(saved[1] - shown, shown - saved[0]) / step - 1e-6) * step : 0
     items.push({ key, label, without: { percent: 100, text: text(without) },
       withPlan: { percent: Math.round((100 * withPlan) / without), text: text(withPlan) },
       savedText: without > withPlan
-        ? `${isSaved ? 'Saved' : 'Would Save'} ${text(without - withPlan)}${saved ? ` (Likely ${plain(saved[0])} To ${plain(saved[1])})` : ''}`
+        ? `${isSaved ? 'Saved' : 'Would Save'} ${text(v)}${saved ? ` ± ${plain(u)}` : ''}`
         : 'Nothing Saved Here' })
   }
   if (k && isPlanMeter) item('chat', 'This Chat', 100, 100 * (1 - k.share), x => `${x.toFixed(1)}%`, [100 * k.range[0], 100 * k.range[1]])
@@ -585,15 +648,14 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
     item('usd', "This Chat's Cost", c.without, c.withPlan, y => amount(y, '$'), savedRange(isSaved ? c.withPlan : c.without))
   }
   // Until this chat has a row of its own: the replay on your past chats, so the bars show from the start
-  const live = compare(100, p, isPlanMeter)
   const pe = est && isPlanMeter && est.plan_saving != null ? { saving: est.plan_saving, range: est.plan_range ?? null } : est
   if (!items.length && live.isSaving && pe && pe.saving !== null && pe.saving !== undefined) {
     const sv = pe.saving
     items.push({ key: 'replay', label: caps(`your last ${est?.n ?? ''} chats, tested with and without Carpool`).replace('  ', ' '),
       without: { percent: 100, text: '100%' }, withPlan: { percent: Math.round(100 * (1 - sv)), text: share(1 - sv) },
-      savedText: `${isSaved ? 'Saves' : 'Would Save'} ${share(sv)}${pe.range ? ` (Likely ${share(pe.range[0])} To ${share(pe.range[1])})` : ''}` })
+      savedText: `${isSaved ? 'Saves' : 'Would Save'} ${pe.range ? plusMinus(sv, pe.range) : share(sv)}` })
   }
-  return { note, likely, from, items, totals, next: '/carpool:status --levers', isDemo }
+  return { note, likely, lines, currency, from, items, totals, next: '/carpool:status --levers', isDemo }
 }
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */

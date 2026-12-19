@@ -1,8 +1,11 @@
 """Levers: the ways a plan can change how work is run, as plugins of one planner.
 
 A lever is a named function that adjusts one plan's run. Record levers adjust a `carpool.extract` call
-(`carpool replay`), conversation levers adjust one replayed chat request (`carpool convo-replay`). The
-built-in ones are registered here; teams add their own with `@lever`:
+(`carpool replay`), conversation levers adjust one replayed chat request (`carpool convo-replay`), session levers
+change how Claude Code runs (`carpool plan`, see carpool/plan.py). Every lever also says which shapes of work it
+applies to (carpool/calllog.py), whether it can change answers (`quality`: "cost-only" levers are decided from an
+offline replay, "needs-certify" ones only after paired evidence) and, for session levers, how each setup delivers it.
+The built-in ones are registered here and in carpool/plan.py; teams add their own with `@lever`:
 
     from carpool.levers import lever
 
@@ -31,19 +34,35 @@ class Lever:
     help: str = ""
     warm_rows: bool = False  # the planner also reports a warm-cache row for plans using it
     builtin: bool = False
+    shapes: tuple = ()  # calllog.SHAPES it applies to
+    quality: str = "needs-certify"  # "cost-only" | "needs-certify"
+    replay: Optional[Callable] = None  # replay(CallLog, PlanContext) -> dict or None: the counterfactual cost
+    states: tuple = ()  # session levers: how each claude_levers.SETUPS delivers it
+    evidence: str = ""
+    title: str = ""  # session levers: the name in the lever table
 
 
 REGISTRY: dict[tuple[str, str], Lever] = {}
 _LOADED: set[str] = set()
 
 
+KINDS = ("records", "conversation", "session")
+QUALITY = ("cost-only", "needs-certify")
+
+
 def lever(name: str, kind: str = "records", help: str = "", warm_rows: bool = False,  # noqa: A002
-          builtin: bool = False) -> Callable:
-    if kind not in ("records", "conversation"):
-        raise ValueError("kind must be 'records' or 'conversation'")
+          builtin: bool = False, *, shapes: tuple = (), quality: str = "needs-certify",
+          replay: Optional[Callable] = None, states: tuple = (), evidence: str = "", title: str = "") -> Callable:
+    if kind not in KINDS:
+        raise ValueError(f"kind must be one of {KINDS}")
+    if quality not in QUALITY:
+        raise ValueError(f"quality must be one of {QUALITY}")
 
     def wrap(fn: Callable) -> Callable:
-        REGISTRY[(kind, name)] = Lever(name, kind, fn, help, warm_rows, builtin)
+        default = {"records": ("records",), "conversation": ("conversation",), "session": ()}[kind]
+        REGISTRY[(kind, name)] = Lever(name, kind, fn, help, warm_rows, builtin, tuple(shapes) or default, quality,
+                                       replay,
+                                       tuple(states), evidence, title or name)
         return fn
 
     return wrap
@@ -77,7 +96,13 @@ def load_plugins(modules: Optional[str] = None) -> list[str]:
     return done
 
 
+def builtins() -> None:
+    """Register the conversation and session levers, which live in their own modules."""
+    from . import convo, plan  # noqa: F401
+
+
 def available(kind: Optional[str] = None) -> list[Lever]:
+    builtins()
     load_plugins()
     return sorted((v for (k, _), v in REGISTRY.items() if kind is None or k == kind), key=lambda v: (v.kind, v.name))
 
@@ -106,18 +131,20 @@ def _instance(ctx: RecordContext, key: str, factory) -> Callable:
     return ctx.inst[key]
 
 
-@lever("dedup", help="extract records with identical text once", builtin=True)
+@lever("dedup", help="extract records with identical text once", builtin=True,
+       shapes=("records", "fan-out"), quality="cost-only")
 def _dedup(ctx: RecordContext, arg: str) -> None:
     ctx.kwargs["dedup"] = True
 
 
 @lever("cache", help="mark the shared prefix for provider prompt caching (cold and warm rows)", warm_rows=True,
-       builtin=True)
+       builtin=True, shapes=("records", "fan-out"), quality="cost-only")
 def _cache(ctx: RecordContext, arg: str) -> None:
     ctx.kwargs["cache"] = True
 
 
-@lever("batch", help="send through the batch backend (asynchronous batch API)", builtin=True)
+@lever("batch", help="send through the batch backend (asynchronous batch API)", builtin=True,
+       shapes=("records",), quality="cost-only")
 def _batch(ctx: RecordContext, arg: str) -> None:
     if ctx.backends.batch is None:
         raise ValueError(f"plan {ctx.plan.name}: no batch backend configured")
@@ -125,7 +152,7 @@ def _batch(ctx: RecordContext, arg: str) -> None:
 
 
 @lever("routed", help="cheap model first, failures escalate (routed:threshold learns a length cut-off; routed:agree escalates when two cheap passes disagree)",
-       builtin=True)
+       builtin=True, shapes=("records", "fan-out"), quality="needs-certify")
 def _routed(ctx: RecordContext, arg: str) -> None:
     if ctx.backends.cheap is None:
         raise ValueError(f"plan {ctx.plan.name}: routing needs a cheap backend (--cheap-backend)")
@@ -135,14 +162,16 @@ def _routed(ctx: RecordContext, arg: str) -> None:
         ctx.kwargs["strong_first"] = lambda r, t=ctx.threshold: len(r.text) >= t
 
 
-@lever("compress", help="compress record text on the first attempt (extractive or LLMLingua)", builtin=True)
+@lever("compress", help="compress record text on the first attempt (extractive or LLMLingua)", builtin=True,
+       shapes=("records",), quality="needs-certify")
 def _compress(ctx: RecordContext, arg: str) -> None:
     if ctx.compressor is None:
         raise ValueError(f"plan {ctx.plan.name}: needs a compressor")
     ctx.kwargs["compress"] = ctx.compressor
 
 
-@lever("compiled", help="compiled code answers first; its answers are validated", builtin=True)
+@lever("compiled", help="compiled code answers first; its answers are validated", builtin=True,
+       shapes=("records", "lookup"), quality="needs-certify")
 def _compiled(ctx: RecordContext, arg: str) -> None:
     if ctx.compiled is None:
         raise ValueError(f"plan {ctx.plan.name}: needs --compiled")
@@ -150,7 +179,7 @@ def _compiled(ctx: RecordContext, arg: str) -> None:
 
 
 @lever("backend", help="run on a named extra backend (backend:<name>, from --extra-backend name=spec)",
-       builtin=True)
+       builtin=True, shapes=("records",), quality="needs-certify")
 def _backend(ctx: RecordContext, arg: str) -> None:
     extra = getattr(ctx.backends, "extra", {}) or {}
     if arg not in extra:
@@ -159,7 +188,7 @@ def _backend(ctx: RecordContext, arg: str) -> None:
 
 
 @lever("shots", help="put the k nearest labelled tuning-split examples in each request (shots:4); tuning-split only",
-       builtin=True)
+       builtin=True, shapes=("records",), quality="needs-certify")
 def _shots(ctx: RecordContext, arg: str) -> None:
     from .shots import ShotIndex, with_shots
 

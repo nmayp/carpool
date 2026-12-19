@@ -1,5 +1,5 @@
 {
-  "description": "carpool: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched; group repetitive test and search output and check the syntax of edited Python and JSON files, in the main session and its subagents",
+  "description": "carpool: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched; group repetitive test and search output and check the syntax of edited Python and JSON files, in the main session and its subagents; a band above the prompt with plan usage, session cost and the Carpool plan (Claude Code 2.1.287+)",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -36,5 +36,8 @@
         ]
       }
     ]
-  }
+  },
+  "modules": [
+    "./register.tsx"
+  ]
 }

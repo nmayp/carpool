@@ -1,0 +1,77 @@
+/** What the Carpool band keeps in `$.state` (hooks/register.tsx). */
+export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
+
+export type Arm = { sessions: number; tasks: number; checked: number; passed: number; usd: number }
+
+/** carpool/holdout_arm.py's `status()`: this session's arm and the plan, counts and dollars only. */
+export type Plan = {
+  project: string
+  arm: 'policy' | 'control' | 'none'
+  plan: string[]
+  trial: string[]
+  enabled: boolean
+  share_pct: number | null
+  reason: string
+  arms: { policy?: Arm; control?: Arm }
+  saving: number | null
+  kill_switch: boolean
+  /** The plan's saving with its 90% range: measured on both arms, or replayed on past chats until then. */
+  /** The plan's levers this session cannot get: it was not started by Carpool's launcher. */
+  missing?: string[]
+  /** Every lever of the replay, grouped (applied, not applied, off, not measured), each with its share, range and why. */
+  view?: { heading: string; items: { title: string; saving: number | null; range: [number, number] | null; why: string }[] }[]
+  estimate?: {
+    saving: number | null; range: [number, number] | null; source: 'measured' | 'replay' | 'start'; n: number | null
+    /** The same replay in plan-meter units, what a claude.ai plan's limits count; absent once measured. */
+    plan_saving?: number | null; plan_range?: [number, number] | null
+  } | null
+  /** The plan meter's weights for a cache read and an output token; input and cache writes count 1. */
+  plan_weights?: [number, number]
+  /** Every (cache read, output) weight pair the plan-meter readings fit: the range of the plan's counting. */
+  plan_weight_set?: [number, number][]
+  /** The tokens trim's hidden tools add to every request. */
+  trim_tool_tokens?: number
+  /** Characters a token in the text Carpool takes out, measured on real requests. */
+  chars_per_token?: number
+  /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
+  deliver?: Deliver
+  /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
+  startup_used?: string[] | null
+  /** The MCP servers and skills your last 30 days used, when `carpool plan --apply` recorded them. */
+  text_used?: TextUsed | null
+  /** Where the plugin records the levers it applied and what it measured of the app's start-up. */
+  files?: { delivered: string; app: string }
+}
+
+/** The servers and skills your last 30 days used (startup-text cuts the start-up text of the others). */
+export type TextUsed = { servers: string[]; skills: string[] }
+
+export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] };
+  text?: TextUsed & { skill_chars: number } }
+
+/** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
+export type Base = { p0: number; w0: number; resetsAt?: string }
+
+/** Counted on this session's own requests, kept apart by price so any plan-meter weights can price them: input and
+ * cache-write tokens `a`, cache reads `cr`, output `o`; the tokens Carpool took out that would have been written `cw`
+ * or read `cr2`; the same at list price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first
+ * request read from the cache. */
+export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string }
+
+/** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
+export type Usage = {
+  limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base>; meas?: Meas
+}
+
+/** The sizes, in tokens, of the text Carpool took out of this chat (or would, in the control arm), and the MCP tools it
+ * could move and moved. */
+export type Cuts = { skill: number; text: { skills: number; deferred: number; instructions: number }; canDefer: string[]; deferredHere: string[];
+  by?: { deferred: Record<string, number>; instructions: Record<string, number> } }
+
+declare module 'claude-code' {
+  interface PluginState {
+    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean
+      /** what Carpool took out of this chat's text, kept across a reload of the plugin */
+      cuts: Cuts | null }
+  }
+}

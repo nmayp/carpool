@@ -228,7 +228,7 @@ def test_project_folder_name_matches_claude_code(tmp_path):
 def test_prompt_hook_is_quiet_for_carpool_code_tasks(tmp_path):
     hook = ROOT / "hooks" / "prompt_hint.py"
     event = json.dumps({"prompt": "Fix each of the 5 failing tests in tests/.", "hook_event_name": "UserPromptSubmit"})
-    base = {"PATH": os.environ["PATH"], "CLAUDE_PLUGIN_DATA": str(tmp_path)}
+    base = {"PATH": os.environ["PATH"], "CLAUDE_PLUGIN_DATA": str(tmp_path), "HOME": str(tmp_path)}
     loud = subprocess.run([sys.executable, str(hook)], input=event, capture_output=True, text=True, env=base)
     quiet = subprocess.run([sys.executable, str(hook)], input=event, capture_output=True, text=True,
                            env={**base, "CARPOOL_CODE": "1"})

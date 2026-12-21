@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- README in the look of onism's: a centered first screen with the name in lowercase, a bold two-line tagline (the second with the range check's result), the badges, a lowercase menu and the architecture figure; then how it works, the demo and start here, lowercase subheadings, and a license section.
 - Band: this chat's pair is drawn on the 5-hour limit's own scale too, short bars on a long track (empty while it counts); "If This Differs From The App's…" leads into the app's pair, and under it "If These Savings Are Smaller, Remember That Not All Your Chats Have Carpool". The app's pair and its notes need eight rows; the first note stays down to four.
 - Band: on a plan a second pair under the first, "Your 5-Hour Limit In The App, All Chats": with Carpool the limit's own reading (every chat, as the app shows it), without Carpool that plus what Carpool saved in this chat (in the control arm, the reading less what it would save), the ± only on that side, widened by one step of the reading over the points it moved. It goes after the cars and before the note when rows are short (seven rows in the terminal, nine in the apps for everything).
 - Band: a new version keeps the chat's running count unless the rule that counts it changed (`COUNT`, apart from `BUILD`), so a change to the look or the diagnostics no longer resets the saving shown. The trace gives both.

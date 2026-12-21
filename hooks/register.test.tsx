@@ -339,6 +339,25 @@ test('between turns: a turn end that reads no limits keeps the 5-hour pair and t
   expect(log.filter(x => x.why === 'render').map(x => [x.isWorking, x.unit, x.note])).toEqual([[true, 'plan', true], [false, 'plan', true]])
 })
 
+test('a draw that sees no limits (the app after a reload) shows the last limits a reading saved, until they reset', async ($, on) => {
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },
+    () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }))
+  let resetsAt = '2999-01-01T00:00:00.000Z'
+  on('fs.read', (_: unknown, e: { path: string }) => (e.path.endsWith('band-limits.json')
+    ? { value: JSON.stringify({ limits: [{ kind: 'five_hour', percentUsed: 3, resetsAt }] }) } : { value: '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const draw = async () => {
+    const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
+    const w = await words(ui)
+    await ui.unmount()
+    return w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))
+  }
+  expect(await draw()).toBe(true)
+  resetsAt = '1960-01-01T00:00:00.000Z' // reset since: dollars, as for a chat billed in dollars
+  expect(await draw()).toBe(false)
+})
+
 /** A chat whose stored count was made by build `b`: how many requests the count holds after one more. */
 async function carried($: any, on: any, b: string): Promise<number> {
   const writes: { path: string; text: string }[] = []

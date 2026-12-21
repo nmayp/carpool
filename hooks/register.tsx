@@ -309,8 +309,14 @@ export const register: Register = on => {
     const isDemo = await read($, demo)
     // no reading kept yet (a reload, or a start whose reading failed): read one now rather than draw nothing
     if (!isDemo && (await read($, usage)) === null) await measure($, 'render').catch(() => undefined)
-    const u = isDemo ? DEMO_USAGE : await read($, usage)
     const p = isDemo ? DEMO_PLAN : await read($, plan)
+    let u = isDemo ? DEMO_USAGE : await read($, usage)
+    // a draw that sees no limits (the desktop app's after a reload) takes the last ones a reading saved, while they
+    // last: a plan's band must not turn to dollars for want of a reading
+    if (!isDemo && u && !u.limits.length) {
+      const kept = await keptLimits($, p)
+      if (kept.length) u = { ...u, limits: kept }
+    }
     if (u === null || (u.usd === null && !u.limits.length)) {
       await logLine($, u === null ? 'not drawn: no reading' : 'not drawn: no cost or limits reported yet').catch(() => undefined)
       return next(e)
@@ -360,7 +366,7 @@ export const register: Register = on => {
       const full = rows >= (app ? 10 : 7)
       const drawnRows = bars && it ? [it.key, ...(app ? [app.key] : [])] : []
       await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote, drawn: full })
-      await logLine($, 'render', { ...drew(e.props), isDemo, rows: drawnRows, note: showNote, cars: full }).catch(() => undefined)
+      await logLine($, 'render', { ...drew(e.props), shown: unit, isDemo, rows: drawnRows, note: showNote, cars: full }).catch(() => undefined)
       const mark = (size?: 'heading') => (
         <Box key="mark" flexShrink={0}>
           <Text size={size} weight="bold">C</Text>
@@ -422,7 +428,7 @@ export const register: Register = on => {
     const head = [v.title, v.saving, demoWords].filter(Boolean).join(' · ')
     const drawnRows = bars && it ? [it.key, ...(app ? [app.key] : [])] : []
     await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote, drawn })
-    await logLine($, 'render', { ...drew(e.props), isDemo, rows: drawnRows, note: showNote, cars: !!drawn }).catch(() => undefined)
+    await logLine($, 'render', { ...drew(e.props), shown: unit, isDemo, rows: drawnRows, note: showNote, cars: !!drawn }).catch(() => undefined)
     const line = (key: string, name: string, i: Item, side: 'without' | 'withPlan', color: string) => (
       <Box key={key} paddingLeft={3}>
         <Text bold>{name.padEnd(18)}</Text>
@@ -965,7 +971,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-21.1'
+export const BUILD = '2026-12-21.2'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'
@@ -995,7 +1001,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!p?.files) return
-  const entry = { why, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+  const entry = { why, load: LOAD, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
     rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
   const key = JSON.stringify(entry)
   if (key === lastLine) return
@@ -1011,6 +1017,8 @@ async function logLine($: EngineInterface, why: string, drew: Record<string, unk
   await $.fs.write(file, ring.join('\n') + '\n')
 }
 const ring: string[] = []
+/** This load of the module, in each log line: two loads writing one log (a reload, or the app's own copy) tell apart. */
+const LOAD = Math.random().toString(36).slice(2, 6)
 let ringRead = false
 let lastLine = ''
 let lastRateLimits: unknown = null
@@ -1050,7 +1058,28 @@ async function measure($: EngineInterface, from: string): Promise<void> {
       base,
     }
   })
+  if (u.rateLimits.length) await keepLimits($).catch(() => undefined)
   await trace($, `measure:${from}`).catch(() => undefined)
+}
+
+/** The last limits a reading gave, in ~/.carpool/band-limits.json: written only by a reading that had them, so a draw
+ * elsewhere (another copy of the module, a reload) can show the plan's limits until they reset. */
+async function keepLimits($: EngineInterface): Promise<void> {
+  const [u, p] = await Promise.all([read($, usage), read($, plan)])
+  if (!u?.limits.length || !p?.files) return
+  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-limits.json'), JSON.stringify({ limits: u.limits }) + '\n')
+}
+
+async function keptLimits($: EngineInterface, p: Plan | null): Promise<Limit[]> {
+  if (!p?.files) return []
+  try {
+    const raw = await $.fs.read(p.files.app.replace(/[^/]*$/, 'band-limits.json'))
+    const now = await $.clock.now()
+    const limits = (JSON.parse(String(raw)) as { limits?: Limit[] }).limits ?? []
+    return limits.filter(l => !l.resetsAt || Date.parse(l.resetsAt) > now)
+  } catch {
+    return []
+  }
 }
 
 /** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */

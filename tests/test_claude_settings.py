@@ -165,3 +165,20 @@ def test_launcher_and_session_end_share_one_store(tmp_path, monkeypatch):
     args, run_env, _ = automatic.launch([], None, env={"HOME": str(tmp_path)}, compact=False)
     assert "FORCE_PROMPT_CACHING_5M" not in run_env
     assert json.loads(code.flag_value(args, "--settings")) == {"env": {"FORCE_PROMPT_CACHING_5M": "0"}}
+
+
+def test_the_plugins_session_end_hook_leaves_it_to_the_installed_one(tmp_path, monkeypatch):
+    """The plugin brings the SessionEnd hook too; where `carpool install` added its own, the plugin's does nothing."""
+    env = {"CARPOOL_HOME": str(tmp_path / "carpool"), "HOME": str(tmp_path)}
+    log = tmp_path / "s.jsonl"
+    log.write_text("{}\n")
+    seen = []
+    monkeypatch.setattr("carpool.plan.record_session", lambda *a: seen.append(a))
+    monkeypatch.setattr("carpool.plan.auto", lambda *a, **k: [])
+    session_end.run({"transcript_path": str(log)}, env, plugin=True)
+    assert len(seen) == 1  # the plugin alone: it records the session
+    rec = claude_settings.record_path(env)
+    rec.parent.mkdir(parents=True, exist_ok=True)
+    rec.write_text(json.dumps({"hooks": {"SessionEnd": {}}}))
+    session_end.run({"transcript_path": str(log)}, env, plugin=True)
+    assert len(seen) == 1  # installed too: the installed hook records it

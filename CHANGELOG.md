@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Plugin: it brings the SessionEnd hook of `carpool install`, so a chat with the plugin alone is logged for the plan's holdout (its measured saving) and the plan is re-made from your history at most daily. Where `carpool install` added the same hook, the plugin's leaves it to that one; it never changes your settings.
 - Plugin: installing it is the whole setup. On a machine with no plan it writes the first one itself, in the background: the plan `carpool plan --apply` would write from your Claude Code history, or with no history (a fresh container) the starting plan of `carpool plan --start`, with the estimate `scripts/cloud-setup.sh` passes. A chat that has sent nothing by then gets the levers on its first request; one that has waits for its cache to go cold. A plugin installed into a running chat works after `/reload-plugins`, and the band says "Saving Starts After Your Next Pause, So The Cache Is Not Paid Twice" until then, instead of "Saves 0%".
 - Band: a reload, or a start whose reading failed, reads usage on the next draw instead of drawing nothing; a chat with limits but no dollar cost draws its limits. When the band does not draw, `band-trace-log.jsonl` says why, and a reload adds to that log instead of starting it over.
 

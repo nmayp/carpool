@@ -1,4 +1,4 @@
-"""Claude Code SessionEnd hook added by `carpool install`.
+"""Claude Code SessionEnd hook, from the plugin (`--plugin`) or added by `carpool install`.
 
 Under `carpool plan --apply` it first logs the session's outcome (cost, tasks, whether its last test run passed) for
 the plan's holdout, and the plan's cache choice wins over the learned pace below.
@@ -30,11 +30,13 @@ def _write(path, data):
     tmp.replace(path)
 
 
-def run(event, env):
+def run(event, env, plugin=False):
     from carpool import automatic, claude_settings, plan, setup
 
     if env.get("CARPOOL_SESSION") or env.get("CARPOOL_CODE") or not isinstance(event, dict):
         return
+    if plugin and _installed_hook(claude_settings.record_path(env)):
+        return  # `carpool install` added this hook to the settings too: that one runs it, once
     log = event.get("transcript_path")
     if not isinstance(log, str) or not log.endswith(".jsonl") or not Path(log).is_file():
         return
@@ -64,11 +66,18 @@ def run(event, env):
         _write(record_file, json.dumps(new, indent=1).encode())
 
 
+def _installed_hook(record_file):
+    try:
+        return "SessionEnd" in json.loads(record_file.read_text(encoding="utf-8")).get("hooks", {})
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def main():
     try:
         data = sys.stdin.buffer.read(MAX_EVENT + 1)
         if len(data) <= MAX_EVENT:
-            run(json.loads(data), os.environ)
+            run(json.loads(data), os.environ, plugin="--plugin" in sys.argv[1:])
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, ImportError):
         pass
 

@@ -424,7 +424,7 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     folder.mkdir(parents=True)
     (folder / f"{sid}.jsonl").write_text((tmp_path / "logs" / f"{sid}.jsonl").read_text())
     lines = plan.now(sid, "/work/alpha", home).splitlines()
-    assert lines[0] == plan.SIGN and lines[2].endswith(b("no saving found here yet: carpool plan --apply looks for one"))
+    assert lines[0] == plan.SIGN and lines[2].endswith(b("getting ready: reading your past chats"))
     rep = decided(["trim"])
     rep["projects"]["alpha"]["rows"] = [
         {"lever": "trim", "title": "startup trim", "saving_usd": 2.0, "saving_of_total": 0.2, "saving_range": [0.1, 0.3],
@@ -612,3 +612,16 @@ def test_the_starting_estimate_stands_until_the_machine_has_chats_enough(home):
     assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
     plan.start((0.19, 0.18, 0.27), home)  # run again, as the cloud setup does at every start: no new plan
     assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
+
+
+def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
+    """Installing the plugin is the whole setup: with no plan and no history it writes the starting plan, with the
+    replayed estimate cloud-setup.sh passes; then it leaves the plan alone, and a second session waits for the first."""
+    assert plan.first(home, logs=[tmp_path / "no-history"]) == "started"
+    s = holdout_arm.status("one", str(tmp_path), env=home)
+    assert s["plan"] == ["startup-audit", "trim"] and s["enabled"]
+    assert json.loads(holdout_arm.start_path(home).read_text())["saving"] == plan.START_ESTIMATE[0]
+    assert plan.first(home) == "kept"
+    holdout_arm.store_path(home).unlink()
+    (holdout_arm.folder(home) / "plan-first.lock").touch()
+    assert plan.first(home) == "busy"

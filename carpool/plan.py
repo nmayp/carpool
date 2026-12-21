@@ -733,6 +733,45 @@ def _replay_entry(version: str, d: dict) -> dict:
 REPLAN_EVERY = 24 * 3600.0
 
 
+# The replay `carpool plan --start` shows on a machine with no chats of its own yet (saving, then its 90% range), in
+# dollars and in plan-meter units: the same numbers scripts/cloud-setup.sh has always passed.
+START_ESTIMATE = (0.189, 0.183, 0.272)
+START_PLAN_ESTIMATE = (0.189, 0.169, 0.375)
+
+
+def first(env=None, logs=None) -> str:
+    """The plugin's first look on a machine with no plan, so that installing it is the whole setup: the plan
+    `carpool plan --apply` would write from this machine's Claude Code history, or with no history to replay (a fresh
+    container) the starting plan of `carpool plan --start`. Does nothing where a plan already is, or while another
+    session is making one. Returns what it did: "kept", "busy", "replayed" or "started"."""
+    import os
+
+    env = os.environ if env is None else env
+    if holdout_arm.store_path(env).is_file():
+        return "kept"
+    d = holdout_arm.folder(env)
+    d.mkdir(parents=True, mode=0o700, exist_ok=True)
+    lock = d / "plan-first.lock"
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        try:  # a lock left by a run that died: older than any replay takes
+            if time.time() - lock.stat().st_mtime < 600:
+                return "busy"
+            lock.unlink()
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except OSError:
+            return "busy"
+    os.close(fd)
+    try:
+        if auto(env, force=True, logs=logs) or holdout_arm.store_path(env).is_file():
+            return "replayed"
+        start(START_ESTIMATE, env, plan_estimate=START_PLAN_ESTIMATE)
+        return "started"
+    finally:
+        lock.unlink(missing_ok=True)
+
+
 def auto(env=None, *, force: bool = False, logs=None) -> list:
     """Re-plan from the Claude Code history and apply what changed: at `carpool install`, then at most daily from the
     session-end hook, and only once a plan has been applied (or with `force`). Returns the policies written."""
@@ -1051,7 +1090,7 @@ def status_text(usd: Optional[float], st: Optional[dict], levers: bool = False) 
     live = bool(st.get("plan") and not st.get("kill_switch") and st.get("enabled"))
     without = with_plan = usd
     if not live or e.get("saving") is None:
-        note = ("no saving found here yet: carpool plan --apply looks for one" if not st.get("plan")
+        note = ("getting ready: reading your past chats" if not st.get("plan")
                 else "kill switch on: plain Claude Code" if st.get("kill_switch")
                 else f"plan off: {st.get('reason') or 'disabled'}" if not st.get("enabled")
                 else "no estimate for this plan yet")

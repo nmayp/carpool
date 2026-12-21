@@ -49,10 +49,13 @@ export function compare(amount: number, p: Plan | null, isPlanMeter = false): { 
   const e = e0 && isPlanMeter && e0.plan_saving != null ? { ...e0, saving: e0.plan_saving, range: e0.plan_range ?? null } : e0
   const live = p !== null && p.plan.length > 0 && !p.kill_switch && p.enabled
   if (!live || e === null || e.saving === null) {
-    const note = p === null || !p.plan.length ? 'no saving found here yet: carpool plan --apply looks for one'
+    const note = p === null || !p.plan.length ? 'getting ready: reading your past chats'
       : p.kill_switch ? 'kill switch on: plain Claude Code'
         : !p.enabled ? `plan off: ${p.reason || 'disabled'}` : 'no estimate for this plan yet'
     return { without: amount, withPlan: amount, note, isSaving: false }
+  }
+  if (p.arm === 'policy' && p.missing?.length && p.waiting) {
+    return { without: amount, withPlan: amount, note: 'saving starts after your next pause, so the cache is not paid twice', isSaving: false }
   }
   if (p.arm === 'policy' && p.missing?.length) {
     const note = p.plan.every(n => p.missing?.includes(n)) ? 'saves 0%: the plan did not reach this session'
@@ -110,24 +113,53 @@ export function statusText(usd: number | null, p: Plan | null, levers = false): 
   return out.join('\n')
 }
 
+/** Takes the plan's levers into this session, where it has them to deliver. `late`: the plan came after the session
+ * began (the plugin's first plan), so the first request's tool list is asked for again. */
+async function takeUp($: EngineInterface, late: boolean): Promise<void> {
+  const p = await read($, plan)
+  const names = applies(p?.deliver)
+  if (!p?.files || !names.length) return
+  if ((await $.session.turns()) === 0) {
+    await record($, p.files.delivered, names, true)
+    await update($, isApplied, () => true)
+    // the status was read before this record: these levers reach the session after all
+    await update($, plan, old => old && { ...old, missing: (old.missing ?? []).filter(n => !names.includes(n)) })
+    if (late) { // nothing cached yet: the first request takes the cut lists with nothing to break
+      breakCache = true
+      $.ui.invalidate('tool.offer')
+      $.ui.invalidate('tool.describe')
+    }
+  } else if (!late && !names.some(n => p.missing?.includes(n))) {
+    await update($, isApplied, () => true) // a reload: the session has had the levers from its start
+  } else { // began before the plugin loaded: wait for the cache to expire
+    pending = true
+    await update($, plan, old => old && { ...old, waiting: true })
+  }
+}
+
+/** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
+ * history, or the starting plan where there is none. Then this session takes it up. */
+async function firstPlan($: EngineInterface): Promise<void> {
+  const root = $.plugin.root
+  if (!(await $.fs.exists(`${root}/carpool/plan.py`))) return
+  const r = await $.process.run(['python3', '-I', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from carpool.plan import first; print(first())', root], { timeoutMs: 180000 })
+  if (r.exitCode !== 0) return
+  await planState($)
+  await takeUp($, true)
+  await measure($, 'plan')
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     await $.command.register({ name: 'carpool-band', description: 'Show or hide the Carpool band; "demo" shows invented figures' })
     ready = planState($).catch(() => undefined)
     await Promise.allSettled([measure($, 'start'), ready])
+    await takeUp($, false)
+    // no plan on this machine yet: the plugin makes the first one itself, in the background, so installing it is the
+    // whole setup. A chat that has sent nothing by then gets the levers at once; one that has waits for a cold cache.
+    if ((await read($, plan))?.arm === 'none') void firstPlan($).catch(() => undefined)
     const p = await read($, plan)
-    const names = applies(p?.deliver)
-    if (p?.files && names.length) {
-      if ((await $.session.turns()) === 0) {
-        await record($, p.files.delivered, names, true)
-        await update($, isApplied, () => true)
-        // the status was read before this record: these levers reach the session after all
-        await update($, plan, old => old && { ...old, missing: (old.missing ?? []).filter(n => !names.includes(n)) })
-      } else if (!names.some(n => p.missing?.includes(n))) {
-        await update($, isApplied, () => true) // a reload: the session has had the levers from its start
-      } else pending = true // began before the plugin loaded: wait for the cache to expire
-    }
     const kept = await read($, cuts)
     if (kept) {
       skillCut = kept.skill
@@ -227,6 +259,7 @@ export const register: Register = on => {
       const p = await read($, plan)
       if (p?.files) await record($, p.files.delivered, applies(p.deliver), false)
       await update($, isApplied, () => true)
+      await planState($).catch(() => undefined) // the record is read back: the band stops saying it waits
     }
     return next(e)
   })
@@ -268,11 +301,20 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e)) // a failure here runs the command's text version instead
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || (await read($, isHidden))) return next(e)
+    if (e.props.hasSurvey) return next(e)
+    if (await read($, isHidden)) {
+      await logLine($, 'not drawn: hidden with /carpool-band').catch(() => undefined)
+      return next(e)
+    }
     const isDemo = await read($, demo)
+    // no reading kept yet (a reload, or a start whose reading failed): read one now rather than draw nothing
+    if (!isDemo && (await read($, usage)) === null) await measure($, 'render').catch(() => undefined)
     const u = isDemo ? DEMO_USAGE : await read($, usage)
     const p = isDemo ? DEMO_PLAN : await read($, plan)
-    if (u === null || u.usd === null) return next(e)
+    if (u === null || (u.usd === null && !u.limits.length)) {
+      await logLine($, u === null ? 'not drawn: no reading' : 'not drawn: no cost or limits reported yet').catch(() => undefined)
+      return next(e)
+    }
     const { Box, Button, Text } = $.ui.resolve(e)
     const v = simple(u, p)
     const demoWords = isDemo ? 'Demo, Invented Data' : ''
@@ -923,7 +965,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.10'
+export const BUILD = '2026-12-21.1'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'
@@ -958,11 +1000,18 @@ async function logLine($: EngineInterface, why: string, drew: Record<string, unk
   const key = JSON.stringify(entry)
   if (key === lastLine) return
   lastLine = key
+  const file = p.files.app.replace(/[^/]*$/, 'band-trace-log.jsonl')
+  if (!ringRead) { // the lines an earlier load wrote: a reload keeps them rather than start the file over
+    ringRead = true
+    const old = await $.fs.read(file).catch(() => '')
+    ring.unshift(...String(old).split('\n').filter(Boolean).slice(-40))
+  }
   ring.push(JSON.stringify({ at: await $.clock.now(), ...entry }))
   ring.splice(0, Math.max(0, ring.length - 40))
-  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-trace-log.jsonl'), ring.join('\n') + '\n')
+  await $.fs.write(file, ring.join('\n') + '\n')
 }
 const ring: string[] = []
+let ringRead = false
 let lastLine = ''
 let lastRateLimits: unknown = null
 let lastView: Record<string, unknown> | null = null
@@ -1026,7 +1075,7 @@ async function planState($: EngineInterface): Promise<void> {
     const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000 })
     if (r.exitCode === 0) {
       const p = JSON.parse(r.stdout) as Plan
-      await update($, plan, () => p)
+      await update($, plan, () => (pending ? { ...p, waiting: true } : p))
     }
     return
   }

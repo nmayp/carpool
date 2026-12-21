@@ -382,8 +382,8 @@ test("the app's pair: the reading on the side this chat used, the other moved by
 
 test('caps: every word capitalized, commands, flags and words with a digit as typed', () => {
   expect(caps('saves 0%: the plan did not reach this session')).toBe('Saves 0%: The Plan Did Not Reach This Session')
-  expect(caps('no saving found here yet: carpool plan --apply looks for one'))
-    .toBe('No Saving Found Here Yet: carpool plan --apply Looks For One')
+  expect(caps('getting ready: reading your past chats'))
+    .toBe('Getting Ready: Reading Your Past Chats')
   expect(caps('your 5-Hour limit, see /carpool:status')).toBe('Your 5-Hour Limit, See /carpool:status')
 })
 

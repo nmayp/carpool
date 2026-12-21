@@ -18,6 +18,8 @@ export type Plan = {
   /** The plan's saving with its 90% range: measured on both arms, or replayed on past chats until then. */
   /** The plan's levers this session cannot get: it was not started by Carpool's launcher. */
   missing?: string[]
+  /** The levers wait for this chat's prompt cache to go cold: they reach it with the request after a pause. */
+  waiting?: boolean
   /** Every lever of the replay, grouped (applied, not applied, off, not measured), each with its share, range and why. */
   view?: { heading: string; items: { title: string; saving: number | null; range: [number, number] | null; why: string }[] }[]
   estimate?: {

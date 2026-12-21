@@ -119,19 +119,22 @@ async function takeUp($: EngineInterface, late: boolean): Promise<void> {
   const p = await read($, plan)
   const names = applies(p?.deliver)
   if (!p?.files || !names.length) return
-  if ((await $.session.turns()) === 0) {
-    await record($, p.files.delivered, names, true)
+  const u = await $.session.usage()
+  // nothing sent yet (a slash command such as /reload-plugins can count as a turn): the levers go from the start
+  const isFresh = (await $.session.turns()) === 0 || !(u.cost?.usd ?? 0)
+  if (!isFresh && !late && !names.some(n => p.missing?.includes(n))) {
+    await update($, isApplied, () => true) // a reload: the session has had the levers from its start
+  } else if (isFresh || u.promptCache?.isWarm !== true) { // nothing cached to lose: take them up now
+    await record($, p.files.delivered, names, isFresh)
     await update($, isApplied, () => true)
     // the status was read before this record: these levers reach the session after all
-    await update($, plan, old => old && { ...old, missing: (old.missing ?? []).filter(n => !names.includes(n)) })
-    if (late) { // nothing cached yet: the first request takes the cut lists with nothing to break
+    await update($, plan, old => old && { ...old, missing: (old.missing ?? []).filter(n => !names.includes(n)), waiting: false })
+    if (late || !isFresh) { // the lists were already asked for: ask again, with the request that writes the cache anyway
       breakCache = true
       $.ui.invalidate('tool.offer')
       $.ui.invalidate('tool.describe')
     }
-  } else if (!late && !names.some(n => p.missing?.includes(n))) {
-    await update($, isApplied, () => true) // a reload: the session has had the levers from its start
-  } else { // began before the plugin loaded: wait for the cache to expire
+  } else { // began before the plugin loaded, its cache still warm: wait for the cache to expire
     pending = true
     await update($, plan, old => old && { ...old, waiting: true })
   }

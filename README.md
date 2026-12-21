@@ -1,19 +1,6 @@
-<div align="center">
+# Carpool for Claude Code
 
-# carpool
-
-**For Claude Code: see what a coding session cost, run related tasks in one chat, and check each change, with one command, `carpool code`.**
-<br>**Every saving comes with its 90% range: on 10 fresh bug-fix tasks run with and without Carpool, 9 of 10 real savings fell inside it.**
-
-[![PyPI version](https://img.shields.io/pypi/v/carpool-agents?label=PyPI&labelColor=202020&color=1840FF)](https://pypi.org/project/carpool-agents/)
-[![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-1840FF?labelColor=202020)](LICENSE)
-
-**[start here](#start-here)** · [how it works](#how-it-works) · [demo](#watch-the-demo) · [theory](#the-theory-behind-carpool) · [what it does](#what-it-does) · [your agent](#agent-compatibility) · [results](#results) · [docs](docs/README.md) · [contributing](#contributing)
-
-<img src="docs/assets/architecture.svg" alt="Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path" width="820">
-
-</div>
+**See what a coding session cost. Run related tasks in one chat. Check each change.**
 
 With Claude Code installed and signed in, start a session in your project with one command.
 
@@ -28,25 +15,11 @@ Carpool keeps your model, effort and interactive tools. It requests shorter cach
 
 The estimate compares later tasks with **one fresh chat per task**. If you already work in one chat, you already get that reuse. A [local randomized experiment](docs/guides/session-measurement.md#local-experiment) tests what Carpool's settings add to that workflow.
 
-## how it works
+[![PyPI version](https://img.shields.io/pypi/v/carpool-agents?label=PyPI&labelColor=202020&color=1840FF)](https://pypi.org/project/carpool-agents/)
+[![CI](https://github.com/nmayp/carpool/actions/workflows/ci.yml/badge.svg)](https://github.com/nmayp/carpool/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-1840FF?labelColor=202020)](LICENSE)
 
-When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
-
-[Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
-
-## watch the demo
-
-[Watch three Claude Code sessions in 30 seconds](docs/assets/claude-code-replay.mp4).
-This walkthrough uses [published aggregate results from R80](results/savings/r80-opus-main-chats-v4.json).
-It shows which fixes passed and how well the estimated range covered the fresh-chat comparison.
-Reproduce the numbers offline with `python examples/claude_replay.py`.
-
-The older terminal replay below shows one Click repair from the Anthropic SDK benchmark.
-
-<div align="center">
-  <a href="docs/assets/carpool-click-repair.mp4"><img src="docs/assets/carpool-click-repair.gif" alt="Saved Click parser repair with Claude Sonnet 5.5. The direct run used 36,366 input tokens across five model calls. The Carpool run used 18,397 across three calls. Both passed the same behavioral checks." width="820"></a>
-  <br><sub><a href="docs/assets/carpool-click-repair.mp4">play the video (MP4)</a> · <a href="examples/click-repair/README.md">recorded Click repair</a> · <a href="examples/token-demo.md">offline walkthrough</a></sub>
-</div>
+[Quick start](#start-here) · [30-second replay](docs/assets/claude-code-replay.mp4) · [Evidence and limits](#results) · [Compare settings](docs/guides/session-measurement.md#local-experiment) · [Python and other agents](#agent-compatibility) · [Docs](docs/README.md)
 
 ## start here
 
@@ -59,7 +32,7 @@ uv tool install .
 carpool savings --demo
 ```
 
-### see your own usage
+### See your own usage
 
 ```bash
 carpool savings --latest
@@ -69,7 +42,7 @@ carpool savings --latest --html session.html
 
 The report separates recorded tokens, requested settings and estimated savings. A short chat can have no reliable estimate. A negative number means the shared chat may have cost more. The estimate for plan usage uses inferred weights. It cannot tell you how much subscription quota remains.
 
-### run and check a queue
+### Run and check a queue
 
 In a Python project with passing tests, try the following. Substitute the project's test command and your own tasks.
 
@@ -93,7 +66,7 @@ Use `--no-trim --long-cache` without a profile to leave both decisions to the cl
 
 **Paid screening.** `--verify-usd USD` replaces normal work with a 32-session paired pilot. It uses synthetic file tasks, takes a list-price target and can overshoot by a final model call. It cannot certify savings or quality across real projects.
 
-### optional Claude Code integration
+### Optional Claude Code integration
 
 `carpool install` sets Carpool up for plain `claude` sessions, subagents included. It adds the MCP tools, the skill and the live token line. In Claude Code's own settings it adds:
 
@@ -106,6 +79,28 @@ Use `--no-trim --long-cache` without a profile to leave both decisions to the cl
 claude plugin marketplace add nmayp/carpool
 claude plugin install carpool@carpool
 ```
+
+## how it works
+
+![Where carpool sits: your agent or app sends tasks to the carpool policy (exact work as code, group the rest, trim the evidence, check every answer, retry what failed), which makes one call to a model backend; honest accounting runs under every path](docs/assets/architecture.svg)
+
+When tasks can share a request, Carpool groups them, checks each answer against its source, and retries failures. To measure a coding session, compare two runs with the same starting revision, model, effort, cache conditions, and checks.
+
+[Run the paired example](examples/session-comparison/README.md) · [Measure your own logs](docs/guides/session-measurement.md#measure-usage-and-quality)
+
+## watch the demo
+
+[Watch three Claude Code sessions in 30 seconds](docs/assets/claude-code-replay.mp4).
+This walkthrough uses [published aggregate results from R80](results/savings/r80-opus-main-chats-v4.json).
+It shows which fixes passed and how well the estimated range covered the fresh-chat comparison.
+Reproduce the numbers offline with `python examples/claude_replay.py`.
+
+The older terminal replay below shows one Click repair from the Anthropic SDK benchmark.
+
+<div align="center">
+  <a href="docs/assets/carpool-click-repair.mp4"><img src="docs/assets/carpool-click-repair.gif" alt="Saved Click parser repair with Claude Sonnet 5.5. The direct run used 36,366 input tokens across five model calls. The Carpool run used 18,397 across three calls. Both passed the same behavioral checks." width="820"></a>
+  <br><sub><a href="docs/assets/carpool-click-repair.mp4">play the video (MP4)</a> · <a href="examples/click-repair/README.md">recorded Click repair</a> · <a href="examples/token-demo.md">offline walkthrough</a></sub>
+</div>
 
 ## the theory behind carpool
 
@@ -146,7 +141,7 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 
 ## results
 
-### what is known about the defaults
+### What is known about the defaults
 
 | Change | Evidence | Where it can fail |
 | --- | --- | --- |
@@ -157,7 +152,7 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 
 Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md).
 
-### one plan from your own history
+### One plan from your own history
 
 `carpool plan` reads every source of calls you have: Claude Code transcripts with their subagents, and usage, proxy or trace logs. It labels the work by shape (conversation, queue, fan-out, lookup, record pipeline) and shows each shape's share of your spend. Then it replays every lever that applies to each shape on your own calls, offline and free, and prints one plan per project:
 
@@ -335,8 +330,4 @@ In our check, with a stand-in server of 10 always-load tools, they agreed to 3%:
 
 Tried Carpool? [Open an issue](https://github.com/nmayp/carpool/issues/new/choose) with your client, the task, and which checks passed.
 
-[Contributing guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [Security](SECURITY.md)
-
-## license
-
-MIT.
+[Contributing guide](CONTRIBUTING.md) · [MIT license](LICENSE)

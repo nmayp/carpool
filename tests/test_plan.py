@@ -321,6 +321,9 @@ def test_replanning_keeps_evidence_and_uninstall_takes_the_plan_away(home, tmp_p
     assert replanned > now - 50  # re-planned at once, not a day on
     plan.auto(home, logs=[logs])
     assert stamp.stat().st_mtime == replanned  # and only once
+    stamp.write_text("2026-01-01.1\n")  # a plan made under older rules: re-planned at the next check, not a day on
+    plan.auto(home, logs=[logs])
+    assert stamp.read_text().strip() == plan.RULES
     assert "startup-audit" in plan.store(home).get("claude-code:alpha").plan  # weighed on that measurement
     version = plan.store(home).get("claude-code:alpha").version
     assert plan.auto(home, force=True, logs=[logs]) == []  # same levers: policies and their evidence untouched

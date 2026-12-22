@@ -220,7 +220,7 @@ async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
   const root = $.plugin.root
   if (!(await $.fs.exists(`${root}/carpool/plan.py`))) return
   const r = await $.process.run(['python3', '-I', '-c', `import sys; sys.path.insert(0, sys.argv[1]); from carpool.plan import first, auto; print(${call})`, root], { timeoutMs: 180000 })
-  if (r.exitCode !== 0) return
+  if (r.exitCode !== 0 || r.stdout.trim() === '0') return // a re-plan that changed nothing: nothing to take up
   await planState($)
   await takeUp($, true)
   await measure($, 'plan')
@@ -236,6 +236,8 @@ export const register: Register = on => {
     // no plan on this machine yet: the plugin makes the first one itself, in the background, so installing it is the
     // whole setup. A chat that has sent nothing by then gets the levers at once; one that has waits for a cold cache.
     if ((await read($, plan))?.arm === 'none') void firstPlan($).catch(() => undefined)
+    // a plan made under older rules (or over a day ago) is re-planned in the background; quick when it is current
+    else void firstPlan($, 'len(auto())').catch(() => undefined)
     const p = await read($, plan)
     const kept = await read($, cuts)
     if (kept) {
@@ -1068,7 +1070,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.4'
+export const BUILD = '2026-12-22.5'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'
@@ -1098,7 +1100,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!p?.files) return
-  const entry = { why, load: LOAD, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+  const entry = { why, build: BUILD, load: LOAD, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
     rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
   const key = JSON.stringify(entry)
   if (key === lastLine) return

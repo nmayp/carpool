@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- A plan made under older decision rules is re-planned at the next check instead of up to a day later (`carpool.plan.RULES`), and the plugin checks at each session start, so a fix such as the one below reaches every machine at once. Each band trace line now names the plugin build.
 - A lever whose replayed saving has a one-sided 95% lower bound below zero is no longer turned on: it shows "off: may cost more here". Keep-warm was on in a 6-chat history at 1.9% with a range of -2.8% to 20%; its resends cost money, so it waits for evidence that it saves.
 - The trace log no longer keeps the first 40 characters of a typed `/compact` instruction; it records only whether a compaction is clear-cold's own.
 - startup-audit, the largest lever on a cloud machine (12.5% replayed here: 27.7k of the 43.9k tokens of MCP tools the app loads up front, none of them ever called), no longer waits a day for a new user: the plugin re-plans as soon as it has measured those tools, and `carpool.plan.auto` re-plans whenever that measurement is newer than the last plan. The plugin rewrites the measurement only when it moves by more than 5%, so this happens once.

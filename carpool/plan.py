@@ -738,6 +738,9 @@ def _replay_entry(version: str, d: dict) -> dict:
 
 
 REPLAN_EVERY = 24 * 3600.0
+# Bumped with each change to how levers are decided: a plan made under other rules is re-planned at the next check,
+# not a day on, so a fix reaches every machine at once (the plugin checks at each session start).
+RULES = "2026-12-22.4"
 
 
 # The replay `carpool plan --start` shows on a machine with no chats of its own yet (saving, then its 90% range), in
@@ -781,8 +784,9 @@ def first(env=None, logs=None) -> str:
 
 def auto(env=None, *, force: bool = False, logs=None) -> list:
     """Re-plan from the Claude Code history and apply what changed: at `carpool install`, then at most daily from the
-    session-end hook, at once when the plugin's start-up measurement is newer than the last plan, and only once a plan
-    has been applied (or with `force`). Returns the policies written."""
+    session-end hook and the plugin's session start, at once when the plugin's start-up measurement is newer than the
+    last plan or the plan was made under other RULES, and only once a plan has been applied (or with `force`).
+    Returns the policies written."""
     import os
 
     from . import code
@@ -799,12 +803,13 @@ def auto(env=None, *, force: bool = False, logs=None) -> list:
         except OSError:
             fresh = False
         try:
+            fresh = fresh or stamp.read_text(encoding="utf-8").strip() != RULES  # made under other rules
             if not fresh and time.time() - stamp.stat().st_mtime < REPLAN_EVERY:
                 return []
         except OSError:
             pass
     stamp.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-    stamp.touch()
+    stamp.write_text(RULES + "\n", encoding="utf-8")
     try:
         rep = report(logs or [code.config_dir(env) / "projects"], env=env)
     except ValueError:  # no history yet

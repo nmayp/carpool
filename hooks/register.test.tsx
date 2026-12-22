@@ -38,7 +38,9 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('fs.exists', () => ({ value: true }))
-  on('process.run', () => ({ value: { exitCode: 0, stdout: JSON.stringify(plan), stderr: '' } }))
+  // the re-plan at session start prints how many policies it wrote: none, as the plan is current
+  on('process.run', (_: unknown, e: { argv?: string[] }) => ({ value: { exitCode: 0, stderr: '',
+    stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(plan) } }))
   on('session.usage', (_: unknown, e: unknown) => ({
     value: typeof usage === 'function' ? usage(e) : usage ?? {
       startedAt: 0,

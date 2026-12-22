@@ -67,50 +67,6 @@ def test_keepalive_past_its_longest_pause_pays_for_every_resend_and_still_finds_
     assert res["resends"] == 2 * trail and saving(conv, ttl="1h", keepalive=True) < 0
 
 
-def test_keep_warm_bridges_a_pause_that_the_5_minute_cache_alone_loses(tmp_path):
-    # one long first turn, then a 20-minute pause: 4 refreshes (270 s apart, 30 s before each expiry) keep the cache
-    chat = S.load(write_log(tmp_path / "a.jsonl", [(0, 60000, None), (20, 64000, None)]))
-    assert saving(chat, ttl="5m") < 0  # the pause writes it all again
-    res = S.simulate(chat, S.Policy("w", ttl="5m", warm=True))
-    # and 3 after the last call, as a chat left open: what is left of the saving allows no more, so even then the
-    # chat costs less than on the 1-hour cache
-    assert res["resends"] == 4 + 3 and 0 < saving(chat, ttl="5m", warm=True)
-
-
-def test_keep_warm_lets_a_chat_of_small_turns_and_long_pauses_go_cold_rather_than_spend_past_its_saving(tmp_path):
-    slow = S.load(write_log(tmp_path / "a.jsonl", [(0, 30000, None), (20, 32000, None), (40, 34000, None)]))
-    res = S.simulate(slow, S.Policy("w", ttl="5m", warm=True))
-    assert res["resends"] == 4 + 3 + 1  # the first pause bridged; the second spends what is left and lapses
-    assert saving(slow, ttl="5m", warm=True) < 0  # this chat is cheaper on the 1-hour cache, which the plan keeps
-
-
-def test_keep_warm_counts_only_the_refreshes_a_kind_of_session_can_make(tmp_path):
-    chat = S.load(write_log(tmp_path / "a.jsonl", [(0, 60000, None), (20, 64000, None)]))
-    assert S.warm_most(chat) == S.WARM_MAX  # no entrypoint recorded: an open terminal
-    for entry, most in (("cli", S.WARM_MAX), ("remote_mobile", 1), ("sdk-cli", 0)):
-        conv = {**chat, "meta": {**chat.get("meta", {}), "entrypoint": entry}}
-        assert S.warm_most(conv) == most
-    cloud = {**chat, "meta": {"entrypoint": "remote"}}
-    assert S.simulate(cloud, S.Policy("w", ttl="5m", warm=True))["resends"] == 1 + 1  # one a pause, and the cache lapses
-    assert saving(cloud, ttl="5m", warm=True) < saving(chat, ttl="5m", warm=True)
-    # a 20-minute tool call inside one turn: Claude Code waits for it, so every kind of session refreshes through it
-    run = S.load(write_log(tmp_path / "b.jsonl", [(0, 60000, None), (20, 64000, None)]))
-    run["calls"][0].end_turn = False
-    for entry, after in (("remote", 1), ("sdk-cli", 0)):  # and then the idle refreshes that kind can make
-        conv = {**run, "meta": {"entrypoint": entry}}
-        assert S.simulate(conv, S.Policy("w", ttl="5m", warm=True))["resends"] == 4 + after
-
-
-def test_keep_warm_spends_only_what_the_5_minute_writes_saved_and_stops_at_its_limit():
-    n, kept, bank = S._warm(30 * 60, 70000, 0.75 * 70000)
-    assert (n, kept) == (6, True) and bank == pytest.approx(0.75 * 70000 - 6 * 7000)
-    n, kept, _ = S._warm(30 * 60, 70000, 0.75 * 30000)  # three refreshes' worth: the cache lapses before the return
-    assert (n, kept) == (3, False)
-    n, kept, _ = S._warm(3 * 3600, 70000, 1e9)
-    assert (n, kept) == (S.WARM_MAX, False)  # a pause past 59 minutes pays for 12 and finds the cache gone
-    assert S._warm(200, 70000, 1e9)[:2] == (0, True)  # under 5 minutes: nothing to do
-
-
 def test_trim_and_grouping(tmp_path):
     turns = [(0, 30000, None), (1, 60000, PYTEST), (2, 61000, None), (3, 62000, None)]
     conv = S.load(write_log(tmp_path / "a.jsonl", turns))

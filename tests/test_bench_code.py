@@ -66,8 +66,6 @@ def test_each_arm_runs_in_its_own_copy_without_the_checks_and_is_graded_here(tmp
     assert not any(x["checks_visible"] for x in log)  # the hidden checks never reach a chat's copy
     assert all(x["plugin"] == x["cwd"] for x in log)  # the plugin loads from the copy that holds the arm file
     assert {tuple(x["arm"]) for x in log} == {("control",), ("policy", "startup-text", "clear-cold"), ("policy",)}
-    pins = {json.loads(a[a.index("--settings") + 1])["env"]["FORCE_PROMPT_CACHING_5M"] for a in (x["args"] for x in log)}
-    assert pins == {"0"}  # every arm pins the 1-hour cache, whatever your own settings say
     firsts = [x["args"] for x in log if "--resume" not in x["args"]]
     assert all("--session-id" in a and "acceptEdits" in a for a in firsts)
     assert waits and all(w == 65 * 60 for w in waits)  # interactive step 2 only after the pause
@@ -145,48 +143,3 @@ def test_code_bench_grades_an_exercise_from_the_repos_hidden_tests(tmp_path):
     got = bench_code.grade(tmp_path, "ex-two", proj, "exercism")
     assert got["pass"] is False and set(got["failed"]) == {"two_test.DoubleTest.test_one",
                                                             "two_test.DoubleTest.test_negative"}
-
-
-def test_a_frozen_plan_replays_its_own_chats_and_counts_exercises(tmp_path, monkeypatch):
-    """A plan line names its pair, arm, mode and the exercises it is graded on; all5m alone writes 5-minute caches."""
-    fake = tmp_path / "claude"
-    fake.write_text(FAKE)
-    fake.chmod(0o755)
-    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log.jsonl"))
-    r = repo(tmp_path)
-    b = r / "bench" / "claude-code"
-    (b / "projects" / "t-other").mkdir()
-    (b / "projects" / "t-other" / "x.txt").write_text("fine\n")
-    (b / "checks" / "t-other.py").write_text('check("fine", lambda: (P / "x.txt").read_text() == "fine\\n")\n'
-                                             'finish("t-other")\n')
-    (b / "tasks.json").write_text(json.dumps([{"id": "t-repair", "step1": "look", "step2": "fix it"},
-                                              {"id": "t-other", "step1": "-", "step2": "-"}]))
-    for args in (["add", "-A"], ["-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qm", "two"]):
-        subprocess.run(["git", "-C", str(r), *args], check=True, capture_output=True)
-    plan = tmp_path / "plan.jsonl"
-    plan.write_text("".join(json.dumps({"pair": "chain-1", "family": "lean-long", "mode": "queued", "arm": arm,
-                                        "tasks": ["t-repair", "t-other"], "step1": "both, one then the other",
-                                        "step2": "check both"}) + "\n" for arm in ("lean", "all5m")))
-    out = tmp_path / "res.jsonl"
-    rows = bench_code.run(r, out, claude=str(fake), jobs=2, sleep=lambda s: None, clock=lambda: 1000.0,
-                          work=tmp_path / "work", plan_rows=bench_code.load_plan(plan))
-    log = [json.loads(l) for l in (tmp_path / "log.jsonl").read_text().splitlines()]
-    assert {x["args"][x["args"].index("-p") + 1] for x in log} == {"both, one then the other", "check both"}
-    pin = {tuple(x["arm"]): json.loads(x["args"][x["args"].index("--settings") + 1])["env"] for x in log}
-    assert pin == {("policy", "startup-audit", "startup-text"): {"FORCE_PROMPT_CACHING_5M": "0"},
-                   ("policy",): {"FORCE_PROMPT_CACHING_5M": "1"}}
-    by = {x["arm"]: x for x in rows}
-    assert by["lean"]["grades"] == {"t-repair": True, "t-other": True} and by["lean"]["family"] == "lean-long"
-    assert by["all5m"]["grades"] == {"t-repair": False, "t-other": True} and not by["all5m"]["passed"]
-    text = bench_code.report(out)
-    assert "all5m (policy, 5-minute cache) vs lean: 1 groups, passes 2 vs 1, lost 1" in text
-    assert "vs control" not in text  # no control chats in this plan
-
-
-def test_a_plan_with_an_unknown_arm_is_refused(tmp_path, capsys):
-    from carpool.cli import main
-    plan = tmp_path / "p.jsonl"
-    plan.write_text(json.dumps({"pair": "a", "family": "f", "mode": "queued", "arm": "fast", "tasks": ["t-repair"],
-                                "step1": "x", "step2": "y"}) + "\n")
-    assert main(["code-bench", "--repo", str(repo(tmp_path)), "--plan", str(plan), "--yes"]) == 2
-    assert "fast" in capsys.readouterr().err

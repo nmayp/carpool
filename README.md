@@ -62,7 +62,7 @@ Use `--no-trim --long-cache` without a profile to leave both decisions to the cl
 
 **Automatic settings.** The default queue keeps the full tool list when a prompt mentions workflows, timers or other trimmed capabilities. Explicit profiles use their fixed settings. The optional local experiment keeps its original two configurations. Use `--raw-output` when formatting matters. Syntax checks do not prove behavioral correctness.
 
-**Idle time.** Only `--keepalive` opts into paid background resends in interactive mode. [Cache policy and privacy](docs/guides/session-measurement.md#the-interactive-chat) On the 5-minute cache, the plugin's keep-warm lever refreshes the cache just before it expires while a chat is idle. It makes at most 12 refreshes a pause and spends only what the 5-minute writes saved. The plan turns it on only where the replay of your own chats says it saves. A cloud session's machine is let go about 5 minutes after a turn, so there it bridges pauses of up to about 9½ minutes. [Checks](results/keep-warm/README.md)
+**Idle time.** Only `--keepalive` opts into paid background resends in interactive mode. [Cache policy and privacy](docs/guides/session-measurement.md#the-interactive-chat)
 
 **Paid screening.** `--verify-usd USD` replaces normal work with a 32-session paired pilot. It uses synthetic file tasks, takes a list-price target and can overshoot by a final model call. It cannot certify savings or quality across real projects.
 
@@ -153,7 +153,6 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 | [Shorter writes](results/savings/r59-cache-5m.json) | Repriced, not measured: seven one-task logs priced at 5m cost 21–26% less with identical cache hits. Repricing paired runs of four tasks in one chat ([R63](results/claude_dev/README.md)) gave 18.6% overall, but only 5–7% for each task after the first. | Long pauses can force new writes (+7.5% with one 400-second pause in R63). API-key sessions already use 5m, so they save nothing here. |
 | [Grouping estimate](results/savings/README.md) | The nominal 90% API range covered 14 of 16 held-out helper chats and 3 of 3 additional main chats. | The main-chat sample is small. A hard first task or dependent follow-ups can inflate the estimate. |
 | [Idle resends](results/savings/r68-keepalive.json) | Part of the cache survived one 70-minute break. The registered check failed. | Resends cost money and there was no control session. |
-| [Keep-warm](results/keep-warm/README.md) | In a cloud chat, a refresh at 4½ minutes kept the cache: a message 7½ minutes after the last turn read all 71,531 tokens from it. | No paired test of the saving yet. A cloud machine is let go after about 5 minutes, so longer pauses need Claude Code left open, which has not been measured. |
 
 Which setup turns on which of these: [Claude Code levers by setup](docs/reference/CLAUDE-CODE-LEVERS.md).
 

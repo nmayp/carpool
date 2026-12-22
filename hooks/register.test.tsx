@@ -737,12 +737,13 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
   const lines: string[] = []
   const p = { ...PLAN, plan: ['keep-warm'], trial: [], deliver, files: FILES }
   let expires = 0
+  const state = { status: 'idle' }
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: 1 }))
   on('command.register', () => ({ value: { command: 'carpool-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
-  on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: 'idle' } } }))
+  on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: state.status } } }))
   on('fs.exists', () => ({ value: true }))
   on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('keep-warm-log.jsonl') ? lines.join('\n') : '' }))
   on('fs.write', (_: unknown, e: { path: string; text: string }) => {
@@ -765,7 +766,7 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
   })
   on('turn.complete', () => ({ text: '' }))
   on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
-  return { clock, forks, lines }
+  return { clock, forks, lines, state }
 }
 
 async function turn($: any) {
@@ -817,6 +818,38 @@ test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stop
   expect(w.forks).toEqual([])
   expect(warmNext({ ttl: '5m', isWarm: true, state: 'busy', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('a turn is running')
   expect(warmNext({ ttl: '5m', isWarm: true, state: 'waiting', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('')
+})
+
+test('keep-warm bridges a long tool call of the main thread, and a short one costs nothing', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
+  let done = () => {}
+  on('tool.call', () => new Promise(res => { done = () => res({ result: { ok: true }, text: 'ok' }) }) as any)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0) // the request that asked for the tool: its cache expires in 5 minutes
+  w.state.status = 'busy'
+  const short = $.tool.call({ tool: 'Bash', command: 'true' } as any)
+  await w.clock.advance(60_000)
+  done()
+  await short
+  await w.clock.advance(600_000)
+  expect(w.forks).toEqual([]) // it ended within a minute: no refresh, and none after it while the turn runs
+  await step($, 0)
+  const tests = $.tool.call({ tool: 'Bash', command: 'npm test' } as any)
+  await w.clock.advance(271_000)
+  expect(w.forks).toEqual([WARM_PROMPT]) // a test run of 12 minutes: a refresh at 4.5 minutes, and at 9
+  await w.clock.advance(270_000)
+  expect(w.forks.length).toBe(2)
+  await w.clock.advance(180_000)
+  done()
+  await tests
+  await w.clock.advance(600_000)
+  expect(w.forks.length).toBe(2) // the call ended: the next request reads the cache itself
+  const sub = $.tool.call({ tool: 'Read', file_path: '/a', agentId: 'helper' } as any)
+  await w.clock.advance(600_000)
+  expect(w.forks.length).toBe(2) // a helper's own tool calls do not keep the main thread's cache
+  done()
+  await sub
+  expect(warmNext({ ttl: '5m', isWarm: true, state: 'busy', tool: true, count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('')
 })
 
 test('a refresh that reads nothing from the cache is the last: a fork cannot keep this cache', async ($, on) => {

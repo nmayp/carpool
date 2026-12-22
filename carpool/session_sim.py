@@ -79,7 +79,7 @@ class Policy:
     name: str
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
-    warm: bool = False           # keep-warm: idle refreshes of the 5-minute cache (hooks/register.tsx keepWarm)
+    warm: bool = False           # keep-warm: refreshes of the 5-minute cache (hooks/register.tsx keepWarm)
     trim: int = 0                # tokens off the tool list: the start-up block no longer matches what other chats cached
     group: bool = False
     text: int = 0                # tokens off the start-up text that follows the tool list and system prompt
@@ -218,9 +218,10 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
 
 
 def warm_most(conv: dict) -> int:
-    """keep-warm's refreshes a pause in this kind of session: none where Claude Code exits after each turn (headless,
-    the SDK); one in a cloud session, whose machine is let go about 5 minutes after a turn (paired cloud check: one
-    refresh at 4.5 minutes, then none); WARM_MAX where Claude Code stays open (terminal, desktop app, IDE)."""
+    """keep-warm's refreshes an idle pause in this kind of session: none where Claude Code exits after each turn
+    (headless, the SDK); one in a cloud session, whose machine is let go about 5 minutes after a turn (cloud check: one
+    refresh at 4.5 minutes, then none); WARM_MAX where Claude Code stays open (terminal, desktop app, IDE). A long tool
+    call gets WARM_MAX in every kind: Claude Code runs it and waits."""
     entry = str(conv.get("meta", {}).get("entrypoint", "") or "")
     if entry.startswith(("sdk", "print", "headless", "github-action")):
         return 0
@@ -303,8 +304,10 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     resends += n
                     if gap > KEEP_MAX:
                         avail, cold = 0, True
-                elif policy.warm and ttl_prev == "5m" and calls[i - 1].end_turn:
-                    n, kept, bank = _warm(gap, cached, bank, most, resends > 0)
+                elif policy.warm and ttl_prev == "5m":
+                    # an idle pause gets the refreshes this kind of session can make; a long tool call, all of them,
+                    # as Claude Code runs it and waits
+                    n, kept, bank = _warm(gap, cached, bank, most if calls[i - 1].end_turn else WARM_MAX, resends > 0)
                     units["keepalive"] += n * cached * READ
                     plan += n * cached * PLAN_READ
                     resends += n

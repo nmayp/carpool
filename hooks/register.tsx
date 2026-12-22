@@ -234,23 +234,25 @@ export function warmCredit(t: TurnTokens, before = 0): number {
 }
 
 /** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, no turn is
- * running, this pause has refreshes left and the bank holds the next one (about what the last refresh cost). */
-export function warmNext(s: { ttl?: string; isWarm?: boolean; state?: string; count: number; max: number; bank: number; cost: number }): string {
+ * running (or it waits on a tool: `tool`), this pause has refreshes left and the bank holds the next one (about what
+ * the last refresh cost). */
+export function warmNext(s: { ttl?: string; isWarm?: boolean; state?: string; tool?: boolean; count: number; max: number; bank: number; cost: number }): string {
   if (s.ttl !== '5m') return 'not the 5-minute cache'
   if (s.isWarm === false) return 'cache already expired'
-  if (s.state === 'busy') return 'a turn is running'
+  if (s.state === 'busy' && !s.tool) return 'a turn is running'
   if (s.count >= s.max) return 'pause past its refreshes'
   if (s.bank < s.cost) return 'saving spent'
   return ''
 }
 
-/** keep-warm: on the 5-minute cache, while the chat is idle, one fork just before the cache expires reads the
- * conversation, which keeps it cached for 5 more minutes; at most `max` in one pause, and only from what the
- * 5-minute writes saved (warmCredit). Every turn's end starts it over; a fork that reads nothing stops it. */
-async function keepWarm($: EngineInterface, from: 'turn' | 'timer'): Promise<void> {
+/** keep-warm: on the 5-minute cache, while the chat is idle or waits on a long tool call (a test run, a helper agent),
+ * one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at most
+ * `max` in one pause, and only from what the 5-minute writes saved (warmCredit). Every turn's end and every tool call
+ * of the main thread starts it over; a fork that reads nothing stops it. */
+async function keepWarm($: EngineInterface, from: 'turn' | 'tool' | 'timer'): Promise<void> {
   warmTimer?.cancel()
   warmTimer = undefined
-  if (from === 'turn') warmCount = warmUntil = 0
+  if (from !== 'timer') warmCount = warmUntil = 0
   const rule = (await delivery($))?.keep_warm
   if (!rule) return
   const pc = (await $.session.usage()).promptCache
@@ -259,7 +261,7 @@ async function keepWarm($: EngineInterface, from: 'turn' | 'timer'): Promise<voi
   if (from === 'timer') {
     const state = (await $.session.info()).state?.status
     const isWarm = at > (await $.clock.now()) && (warmUntil > 0 || pc?.isWarm !== false)
-    const why = warmNext({ ttl: pc?.ttl, isWarm, state, count: warmCount,
+    const why = warmNext({ ttl: pc?.ttl, isWarm, state, tool: warmTools > 0, count: warmCount,
       max: rule.max || WARM_MAX, bank: warmBank, cost: warmCost })
     if (why) return void await warmLog($, { stop: why, n: warmCount, bank: Math.round(warmBank) })
     const sent = await $.clock.now()
@@ -293,6 +295,7 @@ let warmUntil = 0 // when the last refresh's read runs out
 let warmBank = 0 // warmCredit summed over the main conversation's requests, less what the refreshes cost
 let warmCost = 0 // the last refresh's cost, the estimate for the next one
 let warmContext = 0 // the main conversation's last request, in tokens
+let warmTools = 0 // the main thread's tool calls running now
 
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
@@ -412,9 +415,21 @@ export const register: Register = on => {
   })
 
   // startup-text left a server's notes out because your recent chats never used it: the first time a chat reaches for
-  // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread
+  // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread.
+  // keep-warm also bridges a long tool call of the main thread: its request waits for the result, and its cache could
+  // expire meanwhile. A call that ends sooner costs nothing: the timer goes with it.
   on('tool.call', async ($, e, next) => {
-    const r = await next(e)
+    const main = e.agentId === undefined
+    if (main && warmTools++ === 0) void keepWarm($, 'tool').catch(() => undefined)
+    let r: Awaited<ReturnType<typeof next>>
+    try {
+      r = await next(e)
+    } finally {
+      if (main && --warmTools === 0) {
+        warmTimer?.cancel() // the request that carries the result reads the cache itself
+        warmTimer = undefined
+      }
+    }
     if (!leftNotes.size || typeof r.deny === 'string') return r
     const query = e.tool === 'ToolSearch' ? String((e as { query?: unknown }).query ?? '') : ''
     const thread = e.agentId ?? 'main'

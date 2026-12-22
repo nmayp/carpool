@@ -93,6 +93,12 @@ def test_keep_warm_counts_only_the_refreshes_a_kind_of_session_can_make(tmp_path
     cloud = {**chat, "meta": {"entrypoint": "remote"}}
     assert S.simulate(cloud, S.Policy("w", ttl="5m", warm=True))["resends"] == 1 + 1  # one a pause, and the cache lapses
     assert saving(cloud, ttl="5m", warm=True) < saving(chat, ttl="5m", warm=True)
+    # a 20-minute tool call inside one turn: Claude Code waits for it, so every kind of session refreshes through it
+    run = S.load(write_log(tmp_path / "b.jsonl", [(0, 60000, None), (20, 64000, None)]))
+    run["calls"][0].end_turn = False
+    for entry, after in (("remote", 1), ("sdk-cli", 0)):  # and then the idle refreshes that kind can make
+        conv = {**run, "meta": {"entrypoint": entry}}
+        assert S.simulate(conv, S.Policy("w", ttl="5m", warm=True))["resends"] == 4 + after
 
 
 def test_keep_warm_spends_only_what_the_5_minute_writes_saved_and_stops_at_its_limit():

@@ -56,7 +56,15 @@ def test_replay_fits_a_warm_log_and_prices_lifetimes(tmp_path):
 def test_keepalive_bridges_a_break_over_an_hour(tmp_path):
     conv = S.load(write_log(tmp_path / "a.jsonl", [(0, 50000, None), (70, 52000, None)]))
     res = S.simulate(conv, S.Policy("k", ttl="1h", keepalive=True))
-    assert res["resends"] == 1 and saving(conv, ttl="1h", keepalive=True) > 0.3
+    trail = int(S.KEEP_MAX // S.KEEP_EVERY)  # after the last call too: nothing says it is the last
+    assert res["resends"] == 1 + trail and saving(conv, ttl="1h", keepalive=True) > 0.2
+
+
+def test_keepalive_past_its_longest_pause_pays_for_every_resend_and_still_finds_the_cache_gone(tmp_path):
+    conv = S.load(write_log(tmp_path / "a.jsonl", [(0, 50000, None), (300, 52000, None)]))
+    trail = int(S.KEEP_MAX // S.KEEP_EVERY)
+    res = S.simulate(conv, S.Policy("k", ttl="1h", keepalive=True))
+    assert res["resends"] == 2 * trail and saving(conv, ttl="1h", keepalive=True) < 0
 
 
 def test_trim_and_grouping(tmp_path):
@@ -103,7 +111,7 @@ def test_a_file_is_one_chat_per_memory_gap_and_the_replay_still_spans_the_gaps(t
     assert S.starts(conv) == [0, 2] and S.chats(conv) == 2
     keep = S.simulate(conv, S.Policy("k", ttl="1h", keepalive=True))
     base = S.simulate(conv, S.Policy("base"))
-    assert keep["resends"] == 1  # keep-warm still bridges the pause: the replay runs over the whole file
+    assert keep["resends"] == 1 + int(S.KEEP_MAX // S.KEEP_EVERY)  # bridges the pause: the replay spans the file
     for r in (keep, base):  # the chats' parts add up to the whole, the keep-warm counted in the chat it saved
         assert sum(p[0] for p in r["pieces"]) == pytest.approx(r["units"])
         assert sum(p[1] for p in r["pieces"]) == pytest.approx(r["plan_units"])

@@ -261,11 +261,15 @@ def simulate(conv: dict, policy: Policy) -> dict:
                 last_pause = gap
             avail = cached
             if gap > TTL[ttl_prev]:
-                if policy.keepalive and ttl_prev == "1h" and gap <= KEEP_MAX:
-                    n = int(gap // KEEP_EVERY)
+                if policy.keepalive and ttl_prev == "1h":
+                    # a resend every KEEP_EVERY while nobody writes, for KEEP_MAX at most: a longer pause pays for
+                    # them all and still finds the cache gone
+                    n = int(min(gap, KEEP_MAX) // KEEP_EVERY)
                     units["keepalive"] += n * cached * READ
                     plan += n * cached * PLAN_READ
                     resends += n
+                    if gap > KEEP_MAX:
+                        avail, cold = 0, True
                 else:
                     avail, cold = 0, True
             if c.new_segment:
@@ -301,6 +305,11 @@ def simulate(conv: dict, policy: Policy) -> dict:
         units["out"] += c.out * OUT
         plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
+    if policy.keepalive and calls and ttl_prev == "1h":  # after the last call the resends go on: nothing says it is the last
+        n = int(KEEP_MAX // KEEP_EVERY)
+        units["keepalive"] += n * cached * READ
+        plan += n * cached * PLAN_READ
+        resends += n
     ends = [p[:] for p in pieces[1:]] + [[sum(units.values()), plan]]
     pieces = [[e[0] - p[0], e[1] - p[1]] for p, e in zip(pieces, ends)]
     return {"units": sum(units.values()), "plan_units": plan, "parts": units, "resends": resends, "cleared": clearings,

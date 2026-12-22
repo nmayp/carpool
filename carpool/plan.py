@@ -285,6 +285,13 @@ def _register() -> None:
              "after a break past the cache, old thinking is not rewritten", shapes=("conversation",),
              quality="cost-only", states=("-", "opt-in --keepalive or --no-resends, or plan", "-", "-"),
              evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
+    _session("keep-warm", "refreshes of the 5-minute cache",
+             "while a chat is idle or waits on a long tool call, a fork just before the 5-minute cache expires reads "
+             "it, keeping it 5 minutes more",
+             shapes=("conversation",), quality="cost-only", states=("plan, by the plugin",) * 4,
+             evidence="a cloud check kept the cache; saving replayed until its paired check; at most 12 a pause, "
+                      "paid from what 5-minute writes saved",
+             replay=_policy_replay(ttl="5m", warm=True))
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",
              shapes=("conversation",), quality="needs-certify", states=("plan, by the plugin",) * 4,
@@ -452,17 +459,22 @@ def _combined(on: list, convs, ctx) -> tuple:
     """One policy with every chosen cost-only lever, replayed together; levers that do not combine are resolved
     by keeping the one that saved more."""
     names = {r["lever"]: r for r in on}
-    if "keepalive" in names and "cache-5m" in names:
-        drop = "keepalive" if names["cache-5m"]["saving_usd"] >= names["keepalive"]["saving_usd"] else "cache-5m"
-        names.pop(drop)
+    if "keep-warm" in names and "cache-5m" in names:  # both write for 5 minutes; keep-warm's replay includes that
+        names.pop("keep-warm" if names["cache-5m"]["saving_usd"] >= names["keep-warm"]["saving_usd"] else "cache-5m")
+    short = [n for n in ("keep-warm", "cache-5m") if n in names]  # each writes for 5 minutes; keepalive for an hour
+    if "keepalive" in names and short:
+        best = max(names[n]["saving_usd"] for n in short)
+        for n in (short if names["keepalive"]["saving_usd"] > best else ["keepalive"]):
+            names.pop(n)
     trim = 0
     if "trim" in names:
         trim = ctx.trim_tokens
     if "startup-audit" in names and ctx.startup_tokens:
         # parts that may overlap are counted once, as the larger; the MCP deferral and trim add up
         trim = max(trim, ctx.startup_tokens) if ctx.startup_overlaps_trim else trim + ctx.startup_tokens
-    pol = Policy("plan", ttl="5m" if "cache-5m" in names else ("1h" if "keepalive" in names else "base"),
-                 keepalive="keepalive" in names, trim=trim, group="group-output" in names)
+    five = "cache-5m" in names or "keep-warm" in names
+    pol = Policy("plan", ttl="5m" if five else ("1h" if "keepalive" in names else "base"),
+                 keepalive="keepalive" in names, warm="keep-warm" in names, trim=trim, group="group-output" in names)
     runs = [(simulate(c.conv, Policy("client default")), simulate(c.conv, pol)) for c in convs]
     pairs = [p for b, a in runs for p in _pairs(b, a)]
     plan_pairs = [p for b, a in runs for p in _pairs(b, a, 1)]
@@ -846,7 +858,7 @@ def install_cache(env=None) -> Optional[bool]:
     pol = store(env).get(holdout_arm.workflow(holdout_arm.ALL)) if holdout_arm.store_path(env).is_file() else None
     if pol is None or not pol.enabled or env.get(KILL_SWITCH) == "1":
         return None
-    return "cache-5m" in pol.plan[len("session:"):].split("+")
+    return bool({"cache-5m", "keep-warm"} & set(pol.plan[len("session:"):].split("+")))  # keep-warm needs it too
 
 
 # ------------------------------------------------------------------------------------------------ measure

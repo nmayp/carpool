@@ -58,15 +58,15 @@ Bounds come from a paired bootstrap over triples (10,000 draws). The bound on lo
 0 lost in n graded pairs.
 
 - **Where the saving comes from.** The first request of a control chat was about 108k tokens, with 67 tools; about
-  64.5k of it was read from the shared cache that other chats with the same start had written. \`text\` cut the
+  64.5k of it was read from the shared cache that other chats with the same start had written. `text` cut the
   start-up text after that shared part (skill listings, deferred tool names and server instructions for connectors
-  never used here), so the first request fell to 79k and kept the shared read. \`all\` also dropped 34 never-used
+  never used here), so the first request fell to 79k and kept the shared read. `all` also dropped 34 never-used
   tools, so the request fell to 51k, and it read 36k from the cache because the all-arm chats share that cut start.
 - **all depends on that sharing.** In v2, the first all-arm chat with a new cut read 0 from the cache and saved 3%.
   A person whose other sessions do not run the same cut pays that write each time the cache is cold. The replay
-  (\`carpool plan\`) now prices this and turns \`trim\` off on histories whose chats start warm.
+  (`carpool plan`) now prices this and turns `trim` off on histories whose chats start warm.
 - **This environment is heavy.** These cloud sessions carry many connectors and skills. A lean local install has less
-  start-up text to cut, so it saves less; it was not measured here. \`carpool code-bench\` measures it on your machine.
+  start-up text to cut, so it saves less; it was not measured here. `carpool code-bench` measures it on your machine.
 - **Charges.** List price is what the API would bill. On a subscription the marginal charge is 0, and use counts
   against plan limits. The plan-quota line weighs tokens by assumed limit weights; it is an estimate, not a reading.
 - **Gaps.** 7 queued chats (rows 1-5) were archived before they were graded. Those triples count for cost only and
@@ -80,11 +80,11 @@ Bounds come from a paired bootstrap over triples (10,000 draws). The bound on lo
 | 15-25% lower cost, lower bound >= 15% overall and per family, interactive and queued separately | met in this pilot, in this environment: all 44.4% overall, 40.4% in the lowest family |
 | cost per pass, lower bound >= 15% | met: 44.3% |
 | zero lost baseline passes | 0 of 17, too few to show |
-| upper bound on lost passes <= 2% | **not met**: 16.2%; needs >= 149 distinct projects with 0 lost |
+| upper bound on lost passes <= 2% | **not met**: 16.2%; needs >= 149 distinct projects with 0 lost in this pilot. The [full run](../claude-code-full/README.md) met it: 1.91% over 155 |
 | list price apart from actual charges and quota | reported above; quota is estimated, not read |
 | independent reproduction | pending until an unaffiliated person runs it |
 
-Under the frozen rule \`all\` is the arm that ships: both arms meet the pilot's gate, and \`all\` has the higher
+Under the frozen rule `all` is the arm that ships: both arms meet the pilot's gate, and `all` has the higher
 lower bound and lost no pass the other kept. The pilot cannot certify the goal by itself: 10 tasks, two projects, one
 model.
 
@@ -95,5 +95,5 @@ On your own machine, with Claude Code signed in (it spends plan quota or money; 
     carpool code-bench --model sonnet
 
 It runs every task in each arm and mode in a throwaway copy of this repository that holds the arm's file and no
-checks. It then grades the results here and prints the same comparison. \`--modes queued\` skips the 65-minute pauses,
-and \`--report\` prints the saved results again.
+checks. It then grades the results here and prints the same comparison. `--modes queued` skips the 65-minute pauses,
+and `--report` prints the saved results again.

@@ -14,8 +14,9 @@ quality bound the pilot was too small to settle.
   53 projects. The other 102 ran in queued mode (step 2 at once).
 - **Steps:** a chat saw the exercise's instructions, its starting code and two thirds of its tests. Step 1: solve it.
   Step 2: check the solution against every rule in the instructions and add tests.
-- **Hidden check:** after step 2, the full official tests ran on a temporary copy of the project
-  (`bench/claude-code/checks/`). The chat's checkout held no checks; it fetched them only for grading.
+- **Hidden check:** after step 2, an exercise's full official tests ran on a temporary copy of the project
+  (`bench/claude-code/checks/`). The pilot's tasks used their v3 checks, which run in the project folder and write
+  nothing there. The chat's checkout held no checks; it fetched them only for grading.
 - **Cost:** Claude Code's own list price (costUSD) of steps 1 and 2. The grading turn is left out. Each row passed a
   check that its tokens at Sonnet 5.6 list rates give its cost.
 

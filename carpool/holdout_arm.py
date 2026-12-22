@@ -29,7 +29,7 @@ CHARS_PER_TOKEN = 2.97
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
 # history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
 # connectors and skills it never used (carpool/start_text.py).
-MOD = ("trim", "startup-audit", "startup-text")
+MOD = ("trim", "startup-audit", "startup-text", "clear-cold")
 TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
@@ -109,6 +109,9 @@ def deliver(names, env=None) -> dict:
     text = used_text(env) if "startup-text" in names else None
     if text is not None:
         out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
+    if "clear-cold" in names:
+        from .plan import CLEAR_COLD_AT, CLEAR_COLD_KEEP
+        out["clear_cold"] = {"at": CLEAR_COLD_AT, "keep": CLEAR_COLD_KEEP}
     return out
 
 

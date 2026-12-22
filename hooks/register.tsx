@@ -190,7 +190,8 @@ async function clearCold($: EngineInterface, from: 'turn' | 'timer'): Promise<vo
       return
     }
   }
-  if (((await delivery($)) as { clear_cold?: boolean } | null)?.clear_cold !== true) return
+  const rule = (await delivery($))?.clear_cold
+  if (!rule) return
   const u = await $.session.usage()
   const at = u.promptCache?.expiresAt
   if (u.promptCache?.isWarm !== false) { // not expired yet: look again just after it does
@@ -198,7 +199,7 @@ async function clearCold($: EngineInterface, from: 'turn' | 'timer'): Promise<vo
     if (left >= 0) coldTimer = $.clock.after(left + 5000, () => { void clearCold($, 'timer').catch(() => undefined) })
     return
   }
-  if ((u.context.tokens ?? 0) < CLEAR_AT) return
+  if ((u.context.tokens ?? 0) < (rule.at || CLEAR_AT)) return
   await compactCold($)
 }
 
@@ -346,7 +347,7 @@ export const register: Register = on => {
     await logLine($, `compact: ${e.trigger} ${String(e.instructions ?? '').slice(0, 40)} ${e.agentId ?? 'main'} ${e.messages.length}`).catch(() => undefined)
     // started by clearCold through /compact (a plugin's own $.session.compact skips that plugin's own hooks)
     if (e.instructions?.trim() !== CLEAR_MARK || e.agentId !== undefined) return next(e)
-    const out = clearOld(e.messages, CLEAR_KEEP)
+    const out = clearOld(e.messages, (await delivery($))?.clear_cold?.keep ?? CLEAR_KEEP)
     await logLine($, `clear-cold: ${out.cleared} old tool results cleared`).catch(() => undefined)
     if (!out.cleared) return { skip: 'Carpool: no old tool output to clear' }
     return { messages: out.messages }
@@ -1029,7 +1030,8 @@ function textUsed(p: Plan | null): TextUsed | null {
 /** The plan's levers as the plugin applies them: trim, startup-audit when it has tools to keep loaded, startup-text
  * when the servers and skills your history used are recorded. */
 export function applies(d: Deliver | undefined): string[] {
-  return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : ''].filter(Boolean)
+  return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : '',
+    d?.clear_cold ? 'clear-cold' : ''].filter(Boolean)
 }
 
 async function delivery($: EngineInterface): Promise<Deliver | undefined> {
@@ -1061,7 +1063,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.1'
+export const BUILD = '2026-12-22.2'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

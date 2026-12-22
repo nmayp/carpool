@@ -49,7 +49,7 @@ export type Plan = {
 export type TextUsed = { servers: string[]; skills: string[] }
 
 export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] };
-  text?: TextUsed & { skill_chars: number } }
+  text?: TextUsed & { skill_chars: number }; clear_cold?: { at: number; keep: number } }
 
 /** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
 export type Base = { p0: number; w0: number; resetsAt?: string }

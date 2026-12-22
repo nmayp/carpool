@@ -75,7 +75,13 @@ def test_clearing_breaks_the_cache_unless_it_is_cold_anyway(tmp_path):
     assert saving(conv, clear=(80000, 0, 1, True)) == 0  # never cold: never cleared
     cold = [(0, 30000, None), (1, 90000, big), (2, 92000, None), (80, 94000, None), (81, 95000, None)]
     conv = S.load(write_log(tmp_path / "b.jsonl", cold))
-    assert saving(conv, clear=(80000, 0, 1, True)) > 0.2
+    charged = saving(conv, clear=(80000, 0, 1, True))
+    assert charged > 0.1
+    S.REREAD, kept = 0.0, S.REREAD
+    try:  # a cleared result fetched again in part is charged: without that charge the saving is larger
+        assert saving(conv, clear=(80000, 0, 1, True)) > charged + 0.01
+    finally:
+        S.REREAD = kept
 
 
 def test_subagent_logs_and_cli(tmp_path, capsys):

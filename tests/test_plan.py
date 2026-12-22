@@ -625,3 +625,9 @@ def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
     holdout_arm.store_path(home).unlink()
     (holdout_arm.folder(home) / "plan-first.lock").touch()
     assert plan.first(home) == "busy"
+
+
+def test_clear_cold_is_delivered_as_the_plugins_own_rule_and_replayed_as_that_rule():
+    assert holdout_arm.deliver(["clear-cold"], {}) == {"clear_cold": {"at": 60_000, "keep": 3}}
+    assert "clear-cold" in holdout_arm.MOD  # recorded by the plugin, so the arm counts it
+    assert [p.clear for _, p in plan.CLEAR_COLD] == [(60_000, 3, 1, True)]  # no best-of pick on the same chats

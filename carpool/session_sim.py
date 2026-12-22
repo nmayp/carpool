@@ -18,7 +18,8 @@ policy, so the percentages compare like with like:
 Model and limits, stated in every report: prices are ratios of the input price (read 0.1, 5-minute write 1.25,
 1-hour write 2, output 5, as for Claude Opus 5.5). A request's lifetime applies to its whole cached prefix. Tool
 result sizes are bytes / 3.6, capped by the context growth seen in the log. Compactions happen where the log has
-them. Nothing here measures quality: whether the model needed a cleared result again is not known.
+them. Nothing here measures quality; a cleared result is charged as fetched again in part (REREAD), the share the paired
+check saw when every cleared file was asked about.
 """
 from __future__ import annotations
 
@@ -37,6 +38,10 @@ TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
 CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
+# The share of cleared tool output the model fetches again, paid as one more request and that part written back. The
+# clear-cold paired check (results/clear-cold/README.md) asked about every cleared file: its three cleared chats fetched
+# back 38%, 48% and 54% of the cleared characters, counting what they re-read of files still whole; rounded up.
+REREAD = 0.5
 TRIM_TOKENS = 6380  # four tools and shorter skill descriptions: 6,383 tokens on real Claude Code 2.1.352 requests (holdout_arm)
 USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
 # The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
@@ -238,13 +243,14 @@ def simulate(conv: dict, policy: Policy) -> dict:
     plan = 0.0  # the same calls in plan-meter units
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
+    back = 0.0  # tokens of cleared results fetched again (REREAD), in the context until the next compaction
     heads = set(starts(conv))
     pieces: list = []  # each chat's [units, plan units]: what its calls cost, a keep-warm before its first call too
     for i, c in enumerate(calls):
         if i in heads:
             pieces.append([sum(units.values()), plan])
         if c.new_segment:
-            seg = []
+            seg, back = [], 0.0
         seg.extend(c.items)
         cold = i == 0 or c.new_segment
         if i == 0:
@@ -264,7 +270,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     avail, cold = 0, True
             if c.new_segment:
                 avail = min(avail, c.cr)  # after a compaction only the start-up block is still cached
-        size = c.context - trim - sum(gone(it, i) for it in seg)
+        size = c.context - trim - sum(gone(it, i) for it in seg) + back
         if size > trigger and (cold or not cold_only):
             open_items = [it for it in seg if id(it) not in cleared]
             open_items = open_items[:len(open_items) - keep] if keep else open_items
@@ -281,6 +287,11 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     cleared[id(it)] = i
                 size -= gain
                 clearings += 1
+                if REREAD:  # the model fetches part of it again: one more request, and that part back in the context
+                    units["read"] += size * READ
+                    plan += size * PLAN_READ
+                    back += REREAD * gain
+                    size += REREAD * gain
         size = max(size, 1)
         effective.append(size)
         read = min(avail, size)

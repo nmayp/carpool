@@ -218,8 +218,10 @@ def _queue_groups(convs):
 ALL = ("conversation", "queue", "fan-out")
 CLEAR = [(f"clear >{t // 1000}k, min {m // 1000}k", Policy("clear", clear=(t, 3, m, False)))
          for t in (60_000, 100_000, 150_000) for m in (20_000, 50_000)]
-CLEAR_COLD = [(f"clear on a cold cache >{t // 1000}k", Policy("clear", clear=(t, 3, 1, True)))
-              for t in (30_000, 60_000)]
+# The plugin's own rule (hooks/register.tsx CLEAR_AT, CLEAR_KEEP): one rule, so the replay scores what is delivered.
+CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3
+CLEAR_COLD = [(f"clear on a cold cache >{CLEAR_COLD_AT // 1000}k",
+               Policy("clear", clear=(CLEAR_COLD_AT, CLEAR_COLD_KEEP, 1, True)))]
 
 
 def _session(name, title, help, *, shapes, quality, states, evidence, replay=None):  # noqa: A002
@@ -285,8 +287,9 @@ def _register() -> None:
              evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",
-             shapes=("conversation",), quality="needs-certify", states=("-",) * 4,
-             evidence="replay only; Claude Code has no switch for it and the proxy does not serve Claude Code",
+             shapes=("conversation",), quality="needs-certify", states=("plan, by the plugin",) * 4,
+             evidence="replay charges a re-read of part of what was cleared; paired check, 3 pairs on Sonnet: 54 of 54 "
+                      "answers kept, the cleared chats fetched again what they needed",
              replay=_best_of(CLEAR_COLD))
     _session("clear", "clear old tool results always",
              "old tool results are dropped once the context passes a size; breaks the cache from there",

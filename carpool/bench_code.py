@@ -5,7 +5,10 @@ repository that holds that arm's bench/claude-code/arm file and no checks. Claud
 copy (CLAUDE_CODE_PLUGIN_DIRS), so the arm applies from the session's start, as a plan does. Step 1 and step 2 are
 two `claude -p` calls on one session; in interactive mode step 2 comes after a pause past the 1-hour cache. The
 hidden checks then run here, outside the chat. Cost is Claude Code's own list price (total_cost_usd) of the two
-steps. Every chat of a task gets the same prompts, tools and permission flags; the arms differ only in the file.
+steps. Every chat of a task gets the same prompts, tools and permission flags; the arms differ only in the file and
+in the prompt cache's lifetime, which every arm pins (`all5m` writes it for 5 minutes, the others for 1 hour) so
+your own settings cannot tip a comparison. `--plan` replays a frozen plan instead (bench/claude-code/plans): one line
+a chat, with its own prompts, arm, mode and the exercises it is graded on.
 """
 from __future__ import annotations
 
@@ -24,7 +27,13 @@ import uuid
 from pathlib import Path
 from typing import Callable, Optional
 
-ARMS = {"control": "control", "text": "policy startup-text clear-cold", "all": "policy"}
+ARMS = {"control": "control", "text": "policy startup-text clear-cold", "all": "policy",
+        "lean": "policy startup-audit startup-text", "all5m": "policy"}
+CACHE_5M = {"all5m": "1"}  # FORCE_PROMPT_CACHING_5M for the arm's chats; "0" (1 hour) for every other arm
+# what each arm is measured against: every arm against control, and all and all5m (Carpool as it ships) against lean (a
+# setup with nothing unused to cut, emulated)
+BASES = {"text": "control", "all": ("control", "lean"), "lean": "control", "all5m": ("control", "lean")}
+DEFAULT_ARMS = ("control", "text", "all")
 MODES = ("queued", "interactive")
 BENCH = Path("bench") / "claude-code"
 # the chats' tools: editing, reading, and running the project's own Python and read-only git; nothing else
@@ -50,11 +59,13 @@ def copy(repo: Path, arm: str, dest: Path) -> Path:
     return dest
 
 
-def ask(claude: str, cwd: Path, prompt: str, session: str, resume: bool, model: Optional[str] = None) -> dict:
-    """One `claude -p` turn; its JSON result (cost, usage, session)."""
+def ask(claude: str, cwd: Path, prompt: str, session: str, resume: bool, model: Optional[str] = None,
+        arm: str = "control") -> dict:
+    """One `claude -p` turn; its JSON result (cost, usage, session). --settings outranks your own settings."""
+    cache = json.dumps({"env": {"FORCE_PROMPT_CACHING_5M": CACHE_5M.get(arm, "0")}}, separators=(",", ":"))
     cmd = [claude, "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
            "--allowedTools", *TOOLS, *(["--resume", session] if resume else ["--session-id", session]),
-           *(["--model", model] if model else [])]
+           *(["--model", model] if model else []), "--settings", cache]
     env = {**os.environ, "CLAUDE_CODE_PLUGIN_DIRS": str(cwd)}
     out = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=3600)
     try:
@@ -115,6 +126,21 @@ def usage(results: list) -> dict:
     return tot
 
 
+def load_plan(path: Path) -> list:
+    """A frozen plan: one chat a line (pair, family, mode, arm, tasks, step1, step2); a pair's chats share a group."""
+    rows, groups = [], {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            g = groups.setdefault(r["pair"], len(groups) + 1)
+            rows.append({"mode": r["mode"], "task": r["pair"], "arm": r["arm"], "group": g, "family": r["family"],
+                         "tasks": r["tasks"], "step1": r["step1"], "step2": r["step2"]})
+    bad = sorted({r["arm"] for r in rows} - set(ARMS)) + sorted({r["mode"] for r in rows} - set(MODES))
+    if bad:
+        raise ValueError(f"unknown arm or mode in {path}: {', '.join(bad)}")
+    return rows
+
+
 def plan(task_ids: list, arms: list, modes: list) -> list:
     """Every (mode, task, arm), the arms' order rotating over their permutations from one task to the next."""
     orders = list(itertools.permutations(arms))
@@ -127,31 +153,37 @@ def plan(task_ids: list, arms: list, modes: list) -> list:
     return out
 
 
-def run(repo: Path, out: Path, *, arms=tuple(ARMS), modes=MODES, only=(), pause_min: float = 65, jobs: int = 6,
+def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=MODES, only=(), pause_min: float = 65, jobs: int = 6,
         claude: str = "claude", model: Optional[str] = None, sleep: Callable = time.sleep,
-        clock: Callable = time.time, work: Optional[Path] = None) -> list:
+        clock: Callable = time.time, work: Optional[Path] = None, plan_rows: Optional[list] = None) -> list:
     repo = repo.resolve()
     spec = {t["id"]: t for t in tasks(repo)}
-    rows = plan(pick(list(spec.values()), only), list(arms), list(modes))
+    rows = plan_rows if plan_rows is not None else plan(pick(list(spec.values()), only), list(arms), list(modes))
+    for r in rows:  # a task's own prompts, unless a plan gives the chat its own
+        r.setdefault("tasks", [r["task"]])
+        for k in ("step1", "step2"):
+            if k not in r:
+                r[k] = spec[r["task"]][k]
     work = Path(tempfile.mkdtemp(prefix="carpool-code-bench-")) if work is None else work
     lock = threading.Lock()
 
     def step1(r):
         r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}"))
         r["session"] = str(uuid.uuid4())
-        r["results"] = [ask(claude, Path(r["dir"]), spec[r["task"]]["step1"], r["session"], False, model)]
+        r["results"] = [ask(claude, Path(r["dir"]), r["step1"], r["session"], False, model, r["arm"])]
         r["t1"] = clock()
         return r
 
     def step2(r):
         if r["mode"] == "interactive":
             sleep(max(0.0, r["t1"] + pause_min * 60 - clock()))
-        r["results"].append(ask(claude, Path(r["dir"]), spec[r["task"]]["step2"], r["session"], True, model))
-        t = spec[r["task"]]
-        r["grade"] = grade(repo, r["task"], Path(r["dir"]) / project(t), t.get("kind", ""))
+        r["results"].append(ask(claude, Path(r["dir"]), r["step2"], r["session"], True, model, r["arm"]))
+        grades = {t: grade(repo, t, Path(r["dir"]) / project(spec[t]), spec[t].get("kind", "")) for t in r["tasks"]}
         row = {k: r[k] for k in ("group", "mode", "task", "arm")}
-        row["family"] = family(t)
-        row.update(usage=usage(r["results"]), passed=bool(r["grade"].get("pass")), failed=r["grade"].get("failed"),
+        row["family"] = r["family"] if "family" in r else family(spec[r["task"]])
+        row.update(usage=usage(r["results"]), passed=all(bool(g.get("pass")) for g in grades.values()),
+                   grades={t: bool(g.get("pass")) for t, g in grades.items()},
+                   failed=[f for g in grades.values() for f in g.get("failed") or []],
                    errors=sum(bool(x.get("is_error")) for x in r["results"]),
                    models=sorted({m for x in r["results"] for m in (x.get("modelUsage") or {})}))
         with lock, out.open("a", encoding="utf-8") as f:
@@ -181,7 +213,8 @@ def low95(pairs, f, draws=10000, seed=7):
 
 
 def report(path: Path) -> str:
-    """Each policy arm against control, group by group: list saving, cost per pass, lost passes, bounds."""
+    """Each arm against its base (BASES), group by group: list saving, cost per pass, lost passes, bounds. Passes
+    and losses count exercises, so a chat graded on five counts five."""
     rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     by: dict = {}
     for r in rows:
@@ -198,25 +231,38 @@ def report(path: Path) -> str:
             return None
         return 1 - (sum(p[1] for p in pick) / pp) / (sum(p[0] for p in pick) / pc)
 
-    for arm in [a for a in ARMS if a != "control"]:
-        pairs = [(v["control"]["usage"]["usd"], v[arm]["usage"]["usd"], int(v["control"]["passed"]),
-                  int(v[arm]["passed"]), k, v["control"].get("family") or k[1].rsplit("-", 1)[-1])
-                 for k, v in sorted(by.items()) if "control" in v and arm in v]
-        if not pairs:
-            continue
-        lost = [p[4] for p in pairs if p[2] and not p[3]]
-        lines.append(f"\n{arm} ({ARMS[arm]}) vs control: {len(pairs)} groups, passes {sum(p[2] for p in pairs)} vs "
-                     f"{sum(p[3] for p in pairs)}, lost {len(lost)}")
-        groups = {"overall": pairs}
-        for p in pairs:
-            groups.setdefault(p[4][2], []).append(p)
-            groups.setdefault(p[5], []).append(p)
-        for g, ps in groups.items():
-            lo = low95(ps, saving) if len(ps) > 2 else None
-            cp = per_pass(ps)
-            lines.append(f"  {g:<12} n={len(ps):<3} saving {saving(ps):6.1%}"
-                         + (f"  low95 {lo:6.1%}" if lo is not None else "")
-                         + (f"  cost/pass {cp:6.1%}" if cp is not None else ""))
-        if not lost:
-            lines.append(f"  any-loss upper bound (0 lost in {len(pairs)}): {1 - 0.05 ** (1 / len(pairs)):.1%}")
+    def label(arm):
+        return ARMS[arm] + (", 5-minute cache" if arm in CACHE_5M else "")
+
+    def grades(r):  # one pass or fail an exercise; a row from before grades were kept is one exercise
+        return r.get("grades") or {r["task"]: bool(r["passed"])}
+
+    for arm, bases in BASES.items():
+        for base in (bases,) if isinstance(bases, str) else bases:
+            pairs = []
+            for k, v in sorted(by.items()):
+                if base in v and arm in v:
+                    gb, ga = grades(v[base]), grades(v[arm])
+                    pairs.append((v[base]["usage"]["usd"], v[arm]["usage"]["usd"], sum(gb.values()),
+                                  sum(ga.get(t, False) for t in gb), k,
+                                  v[base].get("family") or k[1].rsplit("-", 1)[-1],
+                                  [(k, t) for t, ok in gb.items() if ok and not ga.get(t)], len(gb)))
+            if not pairs:
+                continue
+            lost = [x for p in pairs for x in p[6]]
+            lines.append(f"\n{arm} ({label(arm)}) vs {base}: {len(pairs)} groups, passes {sum(p[2] for p in pairs)} "
+                         f"vs {sum(p[3] for p in pairs)}, lost {len(lost)}")
+            groups = {"overall": pairs}
+            for p in pairs:
+                groups.setdefault(p[4][2], []).append(p)
+                groups.setdefault(p[5], []).append(p)
+            for g, ps in groups.items():
+                lo = low95(ps, saving) if len(ps) > 2 else None
+                cp = per_pass(ps)
+                lines.append(f"  {g:<12} n={len(ps):<3} saving {saving(ps):6.1%}"
+                             + (f"  low95 {lo:6.1%}" if lo is not None else "")
+                             + (f"  cost/pass {cp:6.1%}" if cp is not None else ""))
+            if not lost:
+                n = sum(p[7] for p in pairs)
+                lines.append(f"  any-loss upper bound (0 lost in {n} exercises): {1 - 0.05 ** (1 / n):.1%}")
     return "\n".join(lines)

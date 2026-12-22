@@ -204,6 +204,8 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     bench = {**home, "CARPOOL_ARM": "policy", "CARPOOL_BENCH": "1", "CARPOOL_BENCH_USED": str(used)}
     assert holdout_arm.levers("sid", "/work/alpha", bench) == ("policy", holdout_arm.MOD)
     assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_ARM": "control"}) == ("control", ())
+    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_BENCH": "clear-cold+startup-text+nope"}) == \
+        ("policy", ("startup-text", "clear-cold"))
     assert holdout_arm.used_tools(bench) == ["mcp__s__a"] and holdout_arm.used_text(bench)["servers"] == ["s"]
     # the plugin runs the file as a script (python3 -I): every lever's delivery must work there, clear-cold included
     out = subprocess.run([sys.executable, "-I", holdout_arm.__file__, "sid", "/work/alpha"], capture_output=True, text=True,

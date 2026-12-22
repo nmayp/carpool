@@ -271,8 +271,9 @@ def levers(session_id, cwd, env=None, shape: str = "") -> tuple:
     a = arm(session_id, cwd, env, shape)
     if a != "policy":
         return a, ()
-    if (os.environ if env is None else env).get("CARPOOL_BENCH") == "1":  # a paired benchmark: every plugin lever
-        return a, MOD
+    bench = (os.environ if env is None else env).get("CARPOOL_BENCH")
+    if bench:  # a paired benchmark: the levers it names ("startup-text+clear-cold"), every plugin lever for "1"
+        return a, MOD if bench == "1" else tuple(n for n in MOD if n in bench.split("+"))
     _, pol = policy_for(cwd, env, shape)
     names = str((pol or {}).get("plan", "session:"))[len("session:"):]
     return a, tuple(n for n in names.split("+") if n)

@@ -811,15 +811,16 @@ export function amount(x: number, unit: string): string {
 let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
 /** A paired benchmark's arm, read at session start from the checkout it runs (BENCH_ARM); null in ordinary use. */
-let bench: 'policy' | 'control' | null = null
-/** Only a benchmark's own commits carry this file: one names the policy arm, the other the control arm. It is read at
- * session start, before any request, as a plan is, so both arms start the way a chat with a plan does. */
+let bench: { arm: 'policy' | 'control'; levers: string[] } | null = null
+/** Only a benchmark's own commits carry this file: one names the policy arm (and, after it, the levers it tests; every
+ * lever when none is named), the other the control arm. It is read at session start, before any request, as a plan is,
+ * so both arms start the way a chat with a plan does. */
 export const BENCH_ARM = 'bench/claude-code/arm'
-async function benchArm($: EngineInterface): Promise<'policy' | 'control' | null> {
+async function benchArm($: EngineInterface): Promise<{ arm: 'policy' | 'control'; levers: string[] } | null> {
   const f = `${$.plugin.root}/${BENCH_ARM}`
   if (!(await $.fs.exists(f))) return null
-  const a = String(await $.fs.read(f).catch(() => '')).trim()
-  return a === 'policy' || a === 'control' ? a : null
+  const [a, ...levers] = String(await $.fs.read(f).catch(() => '')).trim().split(/\s+/)
+  return a === 'policy' || a === 'control' ? { arm: a, levers: a === 'policy' ? levers : [] } : null
 }
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
@@ -1133,7 +1134,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.11'
+export const BUILD = '2026-12-22.12'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'
@@ -1264,7 +1265,8 @@ async function planState($: EngineInterface): Promise<void> {
   bench = await benchArm($)
   for (const script of [`${root}/carpool/holdout_arm.py`, `${root}/holdout_arm.py`]) {
     if (!(await $.fs.exists(script))) continue
-    const env = bench ? { CARPOOL_ARM: bench, CARPOOL_BENCH: '1', CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` } : undefined
+    const env = bench ? { CARPOOL_ARM: bench.arm, CARPOOL_BENCH: bench.levers.join('+') || '1',
+      CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` } : undefined
     const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000, ...(env ? { env } : {}) })
     if (r.exitCode === 0) {
       const p = JSON.parse(r.stdout) as Plan

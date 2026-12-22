@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool code` keeps a permission mode set in Claude Code's own settings (user, project or local `permissions.defaultMode`) for queued tasks; acceptEdits is used only when no mode is set anywhere.
 - The replay no longer lets a chat with a cut tool list read the start-up block other chats cached: the cut changes that block, so nobody else has it cached (measured: paired cloud chats, both uncut ones read the same 64.5k on their first request, the cut one 0). Cut start-up text (startup-text) comes after the tool list and system prompt, so it keeps that read. On a history of chats that start warm, this turns trim and startup-audit off.
 - Benchmark checks ship encrypted in bench/claude-code/checks (one key per task, given to a chat only after its last step), so a chat is graded while its cache is warm.
 - Fix: with clear-cold among a plan's levers, the plugin could not read its plan (`holdout_arm.py` runs as a script, and its clear-cold settings came by a package import that fails there), so a chat in the plan's arm got no lever at all. The settings now live in `holdout_arm.py`; a test runs the file as the plugin does, with every lever.

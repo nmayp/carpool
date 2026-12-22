@@ -1281,7 +1281,7 @@ def main(argv=None):
     s = sub.add_parser("code", help="start an optimized Claude Code session with a local usage report",
                        description="Open Claude Code or queue tasks in a shared chat. Automatically group repeated "
                                    "tool output, check Python and JSON syntax after edits and report usage. "
-                                   "Queued tasks use acceptEdits and a smaller startup when appropriate. "
+                                   "Queued tasks use acceptEdits unless you set a permission mode, and a smaller startup when appropriate. "
                                    "No idle requests by default. Options after -- go to Claude Code.")
     s.add_argument("--verify-usd", type=float, metavar="USD",
                    help="run a separate paid, paired pilot with a target list-price budget. "

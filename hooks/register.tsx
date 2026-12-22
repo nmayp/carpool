@@ -216,10 +216,10 @@ let coldTimer: { cancel: () => void } | undefined
 
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
-async function firstPlan($: EngineInterface): Promise<void> {
+async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
   const root = $.plugin.root
   if (!(await $.fs.exists(`${root}/carpool/plan.py`))) return
-  const r = await $.process.run(['python3', '-I', '-c', 'import sys; sys.path.insert(0, sys.argv[1]); from carpool.plan import first; print(first())', root], { timeoutMs: 180000 })
+  const r = await $.process.run(['python3', '-I', '-c', `import sys; sys.path.insert(0, sys.argv[1]); from carpool.plan import first, auto; print(${call})`, root], { timeoutMs: 180000 })
   if (r.exitCode !== 0) return
   await planState($)
   await takeUp($, true)
@@ -1059,11 +1059,15 @@ async function measureStartup($: EngineInterface): Promise<void> {
     loaded += t.tokens
     if (canDefer.has(t.name) && !keep.has(t.name)) deferrable += t.tokens
   }
+  const old = await $.fs.read(p.files.app).then(t => JSON.parse(String(t)) as { deferrable?: number }).catch(() => null)
+  if (old && Math.abs((old.deferrable ?? 0) - deferrable) <= 0.05 * Math.max(deferrable, 1)) return // nothing new to plan on
   await $.fs.write(p.files.app, JSON.stringify({ mcp_tools: loaded, deferrable, at: await $.clock.now() }) + '\n')
+  // a new measurement is what the plan waits for to weigh startup-audit: re-plan now, not at a session end a day on
+  if (deferrable > 0) void firstPlan($, 'len(auto())').catch(() => undefined)
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.2'
+export const BUILD = '2026-12-22.3'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

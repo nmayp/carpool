@@ -777,7 +777,8 @@ def first(env=None, logs=None) -> str:
 
 def auto(env=None, *, force: bool = False, logs=None) -> list:
     """Re-plan from the Claude Code history and apply what changed: at `carpool install`, then at most daily from the
-    session-end hook, and only once a plan has been applied (or with `force`). Returns the policies written."""
+    session-end hook, at once when the plugin's start-up measurement is newer than the last plan, and only once a plan
+    has been applied (or with `force`). Returns the policies written."""
     import os
 
     from . import code
@@ -788,7 +789,13 @@ def auto(env=None, *, force: bool = False, logs=None) -> list:
         if not holdout_arm.store_path(env).is_file():
             return []
         try:
-            if time.time() - stamp.stat().st_mtime < REPLAN_EVERY:
+            # the plugin's measurement of the app's start-up came after the last plan: re-plan at once, since
+            # startup-audit is weighed on it (the plugin writes it only when it changes)
+            fresh = holdout_arm.app_path(env).stat().st_mtime > stamp.stat().st_mtime
+        except OSError:
+            fresh = False
+        try:
+            if not fresh and time.time() - stamp.stat().st_mtime < REPLAN_EVERY:
                 return []
         except OSError:
             pass

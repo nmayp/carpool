@@ -310,6 +310,19 @@ def test_replanning_keeps_evidence_and_uninstall_takes_the_plan_away(home, tmp_p
     assert {p.workflow for p in first} == {"claude-code:alpha", "claude-code:*"}
     version = plan.store(home).get("claude-code:alpha").version
     assert plan.auto(home, logs=[logs]) == []  # within a day: no re-plan
+    stamp = holdout_arm.folder(home) / "plan-replanned"
+    app = holdout_arm.app_path(home)
+    app.write_text(json.dumps({"mcp_tools": 9000, "deferrable": 6000}) + "\n")
+    now = stamp.stat().st_mtime
+    os.utime(stamp, (now - 100,) * 2)
+    os.utime(app, (now - 50,) * 2)  # the plugin measured the start-up after the last plan
+    plan.auto(home, logs=[logs])
+    replanned = stamp.stat().st_mtime
+    assert replanned > now - 50  # re-planned at once, not a day on
+    plan.auto(home, logs=[logs])
+    assert stamp.stat().st_mtime == replanned  # and only once
+    assert "startup-audit" in plan.store(home).get("claude-code:alpha").plan  # weighed on that measurement
+    version = plan.store(home).get("claude-code:alpha").version
     assert plan.auto(home, force=True, logs=[logs]) == []  # same levers: policies and their evidence untouched
     assert plan.store(home).get("claude-code:alpha").version == version
     plan.store(home).disable("claude-code:alpha", "guard: test")

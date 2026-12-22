@@ -203,10 +203,12 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     (tmp_path / "alpha").mkdir()
     monkeypatch.chdir(tmp_path / "alpha")
     seen = {}
-    for i in range(40):
+    for i in range(400):  # the salt is random: launch until both arms are seen (40 missed control 1.5% of runs)
         monkeypatch.setattr(automatic.uuid, "uuid4", lambda i=i: f"00000000-0000-0000-0000-{i:012}")
         args, env, sid = automatic.launch([], None, compact=True, env=home)
         seen.setdefault(env["CARPOOL_ARM"], (args, env))
+        if len(seen) == 2:
+            break
     args, env = seen["policy"]
     settings = [json.loads(args[i + 1]) for i, a in enumerate(args) if a == "--settings"]
     assert env[code.CACHE_5M] == "1" and any("permissions" in s or "disallowedTools" in json.dumps(s)

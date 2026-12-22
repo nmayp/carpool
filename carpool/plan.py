@@ -269,7 +269,7 @@ def _register() -> None:
              "for connectors and skills your history never used: their notes left out, their deferred tool names one "
              "line a server, their skill descriptions cut to 60 characters; all stay reachable", shapes=ALL,
              quality="needs-certify", states=("plan, by the plugin",) * 4,
-             evidence="replay only; sized from each chat's own start-up attachments", replay=_text_replay)
+             evidence="replay sized from each chat's own start-up attachments; skill-choice probe, 20 tasks with names hidden: cut descriptions picked a valid skill as often as full ones (results/startup-text)", replay=_text_replay)
     _session("queue", "same-chat queue", "later tasks reuse what earlier ones read instead of a new chat each",
              shapes=("queue",), quality="needs-certify", states=("on, 12 tasks per chat", "-", "-", "-"),
              evidence="savings meter v4: range held in 14 of 16 held-out chats", replay=_merge_replay(_queue_groups))

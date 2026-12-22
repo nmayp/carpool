@@ -3,8 +3,10 @@
 Each task in bench/claude-code (tasks.json, projects/, checks/) runs once per arm, in a throwaway copy of the
 repository that holds that arm's bench/claude-code/arm file and no checks. Claude Code loads the plugin from that
 copy (CLAUDE_CODE_PLUGIN_DIRS), so the arm applies from the session's start, as a plan does. Step 1 and step 2 are
-two `claude -p` calls on one session; in interactive mode step 2 comes after a pause past the 1-hour cache. The
-hidden checks then run here, outside the chat. Cost is Claude Code's own list price (total_cost_usd) of the two
+two `claude -p` calls on one session; in interactive mode step 2 comes after a pause past the 1-hour cache. In open
+mode both steps go through one Claude Code process kept open through a pause (30 minutes by default), as a
+terminal would be, so keep-warm's refreshes run in it; their cost, from the chat's own keep-warm log, is added to the
+chat's. The hidden checks then run here, outside the chat. Cost is Claude Code's own list price (total_cost_usd) of the two
 steps. Every chat of a task gets the same prompts, tools and permission flags; the arms differ only in the file and
 in the prompt cache's lifetime, which every arm pins (`all5m` writes it for 5 minutes, the others for 1 hour) so
 your own settings cannot tip a comparison. `--plan` replays a frozen plan instead (bench/claude-code/plans): one line
@@ -34,7 +36,8 @@ CACHE_5M = {"all5m": "1"}  # FORCE_PROMPT_CACHING_5M for the arm's chats; "0" (1
 # setup with nothing unused to cut, emulated)
 BASES = {"text": "control", "all": ("control", "lean"), "lean": "control", "all5m": ("control", "lean")}
 DEFAULT_ARMS = ("control", "text", "all")
-MODES = ("queued", "interactive")
+MODES = ("queued", "interactive", "open")
+DEFAULT_MODES = ("queued", "interactive")
 BENCH = Path("bench") / "claude-code"
 # the chats' tools: editing, reading, and running the project's own Python and read-only git; nothing else
 TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(python3:*)", "Bash(git status:*)", "Bash(git diff:*)",
@@ -153,9 +156,78 @@ def plan(task_ids: list, arms: list, modes: list) -> list:
     return out
 
 
-def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=MODES, only=(), pause_min: float = 65, jobs: int = 6,
+def converse(claude: str, cwd: Path, prompts: list, session: str, home: Path, between: Callable[[], None],
+             model: Optional[str] = None, arm: str = "control") -> list:
+    """Every step through one Claude Code process (stream-json in and out), kept open between them, as a terminal
+    would be: `between()` runs after each step but the last. Its own CARPOOL_HOME keeps its keep-warm log apart from
+    other chats'. Each step's result event, as `ask` returns it."""
+    cache = json.dumps({"env": {"FORCE_PROMPT_CACHING_5M": CACHE_5M.get(arm, "0")}}, separators=(",", ":"))
+    cmd = [claude, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+           "--permission-mode", "acceptEdits", "--allowedTools", *TOOLS, "--session-id", session,
+           *(["--model", model] if model else []), "--settings", cache]
+    home.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "CLAUDE_CODE_PLUGIN_DIRS": str(cwd), "CARPOOL_HOME": str(home)}
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, text=True)
+    results = []
+    try:
+        for k, prompt in enumerate(prompts):
+            if k:
+                between()
+            proc.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": prompt}}) + "\n")
+            proc.stdin.flush()
+            res = None
+            for line in proc.stdout:
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(e, dict) and e.get("type") == "result":
+                    res = e
+                    break
+            results.append(res or {"is_error": True, "result": "the process ended without a result"})
+            if res is None:
+                break
+    finally:
+        try:
+            proc.stdin.close()
+            proc.wait(timeout=600)
+        except (OSError, subprocess.TimeoutExpired):
+            proc.kill()
+    return results
+
+
+def refreshes(home: Path, results: list, arm: str) -> dict:
+    """keep-warm's refreshes in an open chat, from its own log (Claude Code's results leave them out), priced at the
+    chat's own list price per input token, taken from its results with Anthropic's ratios (cache read 0.1, 5-minute
+    write 1.25, 1-hour write 2, output 5)."""
+    cost = units = 0.0
+    for m in (results[-1].get("modelUsage") or {}).values() if results else ():
+        w = m.get("cacheCreationInputTokens", 0)
+        w5, w1 = m.get("cacheCreationEphemeral5mInputTokens"), m.get("cacheCreationEphemeral1hInputTokens")
+        if w5 is None and w1 is None:
+            w5, w1 = (w, 0) if arm in CACHE_5M else (0, w)
+        cost += float(m.get("costUSD") or 0)
+        units += (m.get("inputTokens", 0) + 0.1 * m.get("cacheReadInputTokens", 0) + 1.25 * (w5 or 0) + 2 * (w1 or 0)
+                  + 5 * m.get("outputTokens", 0))
+    price = cost / units if units else 0.0
+    n, usd = 0, 0.0
+    log = home / "keep-warm-log.jsonl"
+    for line in log.read_text(encoding="utf-8").splitlines() if log.exists() else ():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and "read" in e:
+            n += 1
+            usd += price * (e.get("in", 0) + 0.1 * e["read"] + 1.25 * e.get("write", 0) + 5 * e.get("out", 0))
+    return {"n": n, "usd": round(usd, 6)}
+
+
+def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=DEFAULT_MODES, only=(), pause_min: float = 65, jobs: int = 6,
         claude: str = "claude", model: Optional[str] = None, sleep: Callable = time.sleep,
-        clock: Callable = time.time, work: Optional[Path] = None, plan_rows: Optional[list] = None) -> list:
+        clock: Callable = time.time, work: Optional[Path] = None, plan_rows: Optional[list] = None,
+        open_min: float = 30) -> list:
     repo = repo.resolve()
     spec = {t["id"]: t for t in tasks(repo)}
     rows = plan_rows if plan_rows is not None else plan(pick(list(spec.values()), only), list(arms), list(modes))
@@ -178,10 +250,32 @@ def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=MODES, only=(), pause
         if r["mode"] == "interactive":
             sleep(max(0.0, r["t1"] + pause_min * 60 - clock()))
         r["results"].append(ask(claude, Path(r["dir"]), r["step2"], r["session"], True, model, r["arm"]))
+        return finish(r, usage(r["results"]))
+
+    def opened(r):  # both steps in one process, open through the pause, as a terminal would be
+        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}"))
+        home = work / f"{r['group']:02}-{r['arm']}-home"
+
+        def between():
+            r["t1"] = clock()
+            sleep(open_min * 60)
+
+        r["results"] = converse(claude, Path(r["dir"]), [r["step1"], r["step2"]], str(uuid.uuid4()), home, between,
+                                model, r["arm"])
+        u = usage(r["results"])
+        last = r["results"][-1].get("modelUsage") or {}
+        if last:  # one process: its last result's model usage is the whole chat's
+            u["usd"] = round(sum(float(m.get("costUSD") or 0) for m in last.values()), 6)
+        extra = refreshes(home, r["results"], r["arm"])
+        u["usd"] = round(u["usd"] + extra["usd"], 6)
+        return finish(r, u, refreshes=extra)
+
+    def finish(r, u, **more):
         grades = {t: grade(repo, t, Path(r["dir"]) / project(spec[t]), spec[t].get("kind", "")) for t in r["tasks"]}
         row = {k: r[k] for k in ("group", "mode", "task", "arm")}
         row["family"] = r["family"] if "family" in r else family(spec[r["task"]])
-        row.update(usage=usage(r["results"]), passed=all(bool(g.get("pass")) for g in grades.values()),
+        row.update(more)
+        row.update(usage=u, passed=all(bool(g.get("pass")) for g in grades.values()),
                    grades={t: bool(g.get("pass")) for t, g in grades.items()},
                    failed=[f for g in grades.values() for f in g.get("failed") or []],
                    errors=sum(bool(x.get("is_error")) for x in r["results"]),
@@ -191,11 +285,13 @@ def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=MODES, only=(), pause
         return row
 
     def whole(r):  # a queued chat's step 2 follows its step 1 at once; an interactive one waits for its pause
+        if r["mode"] == "open":
+            return opened(r)
         step1(r)
         return step2(r) if r["mode"] == "queued" else None
 
-    # interactive chats start first, so their pauses run while the queued chats work
-    rows.sort(key=lambda r: r["mode"] != "interactive")
+    # chats with a pause start first, so their pauses run while the queued chats work
+    rows.sort(key=lambda r: r["mode"] == "queued")
     with cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         done = [x for x in pool.map(whole, rows) if x]
         done += list(pool.map(step2, [r for r in rows if r["mode"] == "interactive"]))

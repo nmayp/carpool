@@ -190,3 +190,58 @@ def test_a_plan_with_an_unknown_arm_is_refused(tmp_path, capsys):
                                 "step1": "x", "step2": "y"}) + "\n")
     assert main(["code-bench", "--repo", str(repo(tmp_path)), "--plan", str(plan), "--yes"]) == 2
     assert "fast" in capsys.readouterr().err
+
+
+OPEN = r"""#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+a = sys.argv[1:]
+arm = Path("bench/claude-code/arm").read_text().split()
+with Path(os.environ["FAKE_LOG"]).open("a") as f:
+    f.write(json.dumps({"process": True, "args": a, "home": os.environ.get("CARPOOL_HOME")}) + "\n")
+turns = 0
+for line in sys.stdin:
+    msg = json.loads(line)
+    assert msg["type"] == "user" and msg["message"]["role"] == "user"
+    turns += 1
+    if turns == 1:
+        Path("bench/claude-code/projects/t-repair/x.txt").write_text("fixed\n")
+        if arm == ["policy"]:  # keep-warm refreshed once while the chat was idle
+            with (Path(os.environ["CARPOOL_HOME"]) / "keep-warm-log.jsonl").open("a") as f:
+                f.write(json.dumps({"at": "t", "n": 1, "read": 100000, "write": 0, "in": 50, "out": 10}) + "\n")
+    print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}]}}))
+    # one process: each result's model usage is the whole chat's so far
+    m = {"inputTokens": 0, "cacheReadInputTokens": 0, "cacheCreationEphemeral5mInputTokens": 0,
+         "cacheCreationEphemeral1hInputTokens": 0, "cacheCreationInputTokens": 0, "outputTokens": 0,
+         "costUSD": 0.1 * turns}
+    if arm == ["policy"]:
+        m.update(cacheCreationEphemeral5mInputTokens=40000 * turns, cacheCreationInputTokens=40000 * turns)
+    else:
+        m.update(cacheCreationEphemeral1hInputTokens=25000 * turns, cacheCreationInputTokens=25000 * turns)
+    print(json.dumps({"type": "result", "total_cost_usd": 0.1 * turns, "is_error": False,
+                      "usage": {"input_tokens": 1, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 10,
+                                "output_tokens": 5}, "modelUsage": {"claude-sonnet-5-6": m}}), flush=True)
+"""
+
+
+def test_an_open_chat_keeps_one_process_through_its_pause_and_counts_keep_warms_refreshes(tmp_path, monkeypatch):
+    fake = tmp_path / "claude"
+    fake.write_text(OPEN)
+    fake.chmod(0o755)
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log.jsonl"))
+    waits, out = [], tmp_path / "res.jsonl"
+    rows = bench_code.run(repo(tmp_path), out, arms=["lean", "all5m"], modes=["open"], claude=str(fake), jobs=2,
+                          sleep=waits.append, clock=lambda: 1000.0, work=tmp_path / "work", open_min=30)
+    log = [json.loads(l) for l in (tmp_path / "log.jsonl").read_text().splitlines()]
+    assert len(log) == 2 and all("stream-json" in x["args"] for x in log)  # one process a chat, both steps in it
+    assert len({x["home"] for x in log}) == 2  # each chat its own keep-warm log
+    assert waits == [30 * 60, 30 * 60]  # the pause runs with the process open
+    by = {r["arm"]: r for r in rows}
+    assert by["lean"]["refreshes"] == {"n": 0, "usd": 0.0} and by["lean"]["usage"]["usd"] == 0.2  # the last result's
+    # one refresh, priced at the chat's own rate per input token: $0.2 for 100,000 units (80,000 5-minute writes)
+    rate = 0.2 / (1.25 * 80000)
+    assert by["all5m"]["refreshes"]["n"] == 1
+    assert abs(by["all5m"]["refreshes"]["usd"] - rate * (50 + 10000 + 50)) < 1e-9
+    assert abs(by["all5m"]["usage"]["usd"] - (0.2 + rate * 10100)) < 1e-6
+    assert all(r["passed"] for r in rows)
+    assert "all5m" in bench_code.report(out)

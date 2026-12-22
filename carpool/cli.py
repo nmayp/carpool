@@ -288,11 +288,11 @@ def cmd_code_bench(a):
         return 2
     n = len(rows) if rows is not None else len(arms) * len(modes) * len(bench_code.pick(bench_code.tasks(repo), only))
     print(f"{n} chats, about ${n * bench_code.LIST_USD_PER_CHAT:.0f} at list price (Sonnet 5.6); interactive chats "
-          f"wait {a.pause:g} minutes between steps. Results: {out}")
+          f"wait {a.pause:g} minutes between steps, open ones {a.open_pause:g}. Results: {out}")
     if not a.yes and input("Start? [y/N] ").strip().lower() != "y":
         return 1
     bench_code.run(repo, out, arms=arms, modes=modes, only=only, pause_min=a.pause, jobs=a.jobs, claude=a.claude,
-                   model=a.model, plan_rows=rows)
+                   model=a.model, plan_rows=rows, open_min=a.open_pause)
     print(bench_code.report(out))
     return 0
 
@@ -1729,10 +1729,12 @@ def main(argv=None):
                    "startup-text only), all5m (every lever and a 5-minute cache, as Carpool ships)")
     s.add_argument("--plan", help="replay a frozen plan instead of --arms/--modes/--tasks, e.g. "
                    "bench/claude-code/plans/five-minute.jsonl")
-    s.add_argument("--modes", default="queued,interactive")
+    s.add_argument("--modes", default="queued,interactive", help="from queued, interactive and open")
     s.add_argument("--tasks", default="pilot", help="pilot (the two projects' 10 tasks), exercism (145 exercises), "
                    "all, or task ids, comma-separated")
     s.add_argument("--pause", type=float, default=65, help="minutes between an interactive chat's two steps")
+    s.add_argument("--open-pause", type=float, default=30, help="minutes an open chat (mode open: one Claude Code "
+                   "process for both steps, as a terminal) stays idle between them")
     s.add_argument("--jobs", type=int, default=6, help="chats at a time")
     s.add_argument("--claude", default="claude")
     s.add_argument("--model", help="model for every chat (default: your Claude Code default)")

@@ -176,6 +176,7 @@ export function clearOld(messages: readonly SessionMessage[], keep: number): { m
  * unless the plan delivers it. `~/.carpool/clear-next` holding `clear` clears at once at the end of a turn, whatever
  * the cache: the paired check's switch; its control arm writes `keep`, removed alike. */
 async function clearCold($: EngineInterface, from: 'turn' | 'timer'): Promise<void> {
+  if (METER_TEST) return
   const p = await read($, plan)
   if (!p?.files) return
   if (from === 'turn') {
@@ -242,6 +243,7 @@ export function warmNext(s: { ttl?: string; isWarm?: boolean; tool?: boolean; co
  * agent), one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at
  * most `max` in one call. A call that ends sooner costs nothing; a fork that reads nothing is the last. */
 async function keepWarm($: EngineInterface, from: 'tool' | 'timer'): Promise<void> {
+  if (METER_TEST) return
   warmTimer?.cancel()
   warmTimer = undefined
   if (from === 'tool') warmCount = warmUntil = 0
@@ -274,6 +276,24 @@ async function warmLog($: EngineInterface, line: Record<string, unknown>): Promi
   const file = p.files.app.replace(/[^/]*$/, 'keep-warm-log.jsonl')
   const old = String(await $.fs.read(file).catch(() => '')).split('\n').filter(Boolean).slice(-199)
   await $.fs.write(file, [...old, JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...line })].join('\n') + '\n')
+}
+
+// Meter test snapshot only (results/plan-meter): every request's tokens and the meter readings, one line each
+const METER_TEST = true
+type MeterUse = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number;
+  ephemeral_5m_input_tokens?: number; ephemeral_1h_input_tokens?: number; model?: string }
+async function meterLog($: EngineInterface, x: { t0?: number; agent?: string | null; u?: MeterUse | null; ev?: string }): Promise<void> {
+  const p = await read($, plan)
+  if (!p?.files) return
+  const file = p.files.app.replace(/[^/]*$/, 'meter-log.jsonl')
+  const s = await $.session.usage()
+  const u = x.u
+  const line = { at: await $.clock.now(), ...(x.ev ? { ev: x.ev } : { t0: x.t0, agent: x.agent, model: u?.model ?? null,
+    in: u?.input_tokens ?? 0, w: u?.cache_creation_input_tokens ?? 0, w5: u?.ephemeral_5m_input_tokens ?? null,
+    w1h: u?.ephemeral_1h_input_tokens ?? null, r: u?.cache_read_input_tokens ?? 0, o: u?.output_tokens ?? 0 }),
+    lim: s.rateLimits.map(l => [l.kind, l.percentUsed]) }
+  const old = String(await $.fs.read(file).catch(() => ''))
+  await $.fs.write(file, old + JSON.stringify(line) + '\n')
 }
 
 let warmTimer: { cancel: () => void } | undefined
@@ -454,6 +474,7 @@ export const register: Register = on => {
   })
 
   on('session.measure', async ($, e, next) => {
+    if (METER_TEST) await meterLog($, { ev: 'measure' }).catch(() => undefined)
     await measure($, 'measure')
     return next(e)
   })
@@ -461,8 +482,10 @@ export const register: Register = on => {
   // Every request, an agent's too, as the API counted it: what this session used, and on the main conversation's
   // requests what the text Carpool takes out would have added (read from the cache, or written where nothing was read).
   on('turn.step', async function* ($, e, next) {
+    const t0 = await $.clock.now()
     const r = yield* next(e)
     if (r.usage) await count($, r.usage, e.agentId === undefined)
+    if (METER_TEST) await meterLog($, { t0, agent: e.agentId ?? null, u: r.usage ?? null }).catch(() => undefined)
     return r
   })
 

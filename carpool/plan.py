@@ -437,6 +437,10 @@ def _row(lv, convs, ctx, spend_units) -> dict:
         row["state"] = "off: this work used a removed tool"
     elif row["saving_of_applied"] < MIN_SAVING:
         row["state"] = "off: saves nothing here"
+    elif row.get("saving_range") and row["saving_range"][0] < 0:
+        # the range's low end is a one-sided 95% bound: a lever that may cost more here (keep-warm resends, re-reads
+        # after a clearing) waits until the replay shows it saves
+        row["state"] = "off: may cost more here"
     elif not _deliverable(lv):
         row["state"] = "not deliverable in Claude Code"
     else:

@@ -644,3 +644,24 @@ def test_clear_cold_is_delivered_as_the_plugins_own_rule_and_replayed_as_that_ru
     assert holdout_arm.deliver(["clear-cold"], {}) == {"clear_cold": {"at": 60_000, "keep": 3}}
     assert "clear-cold" in holdout_arm.MOD  # recorded by the plugin, so the arm counts it
     assert [p.clear for _, p in plan.CLEAR_COLD] == [(60_000, 3, 1, True)]  # no best-of pick on the same chats
+
+
+def test_a_lever_whose_range_includes_a_loss_stays_off(monkeypatch):
+    """Keep-warm resends and re-reads can cost more than they save: a saving whose one-sided 95% bound is below zero
+    is not turned on, however good its point estimate."""
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(plan, "_applies", lambda lv, convs: convs)
+    monkeypatch.setattr(plan, "chats", len)
+
+    def row(pairs):
+        before, after = sum(b for b, _ in pairs), sum(a for _, a in pairs)
+        lv = SimpleNamespace(name="keepalive", title="t", shapes=("chat",), quality="cost-only", evidence="e",
+                             states=("plan",), replay=lambda applied, ctx: {"before": before, "after": after,
+                                                                            "worse": 0, "pairs": pairs})
+        return plan._row(lv, ["c1", "c2"], SimpleNamespace(trim_used=False), before)
+
+    mixed = row([(100, 40)] + [(100, 110)] * 4)  # saves 4% overall, but most chats pay more
+    assert mixed["saving_of_total"] > plan.MIN_SAVING and mixed["saving_range"][0] < 0
+    assert mixed["state"] == "off: may cost more here"
+    assert row([(100, 90), (100, 85), (100, 95)])["state"] == "on"

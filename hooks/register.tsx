@@ -344,7 +344,8 @@ export const register: Register = on => {
   // clear-cold: Carpool's own compaction, no model call. Every message stays; tool results older than the last few are
   // replaced by a line saying how to get them again. Only the compactions clearCold starts are answered here.
   on('session.compact', async ($, e, next) => {
-    await logLine($, `compact: ${e.trigger} ${String(e.instructions ?? '').slice(0, 40)} ${e.agentId ?? 'main'} ${e.messages.length}`).catch(() => undefined)
+    // never the user's own /compact text: the trace holds no prompts, only whether this is clear-cold's compaction
+    await logLine($, `compact: ${e.trigger} ${e.instructions?.trim() === CLEAR_MARK ? 'clear-cold' : 'other'} ${e.agentId ?? 'main'} ${e.messages.length}`).catch(() => undefined)
     // started by clearCold through /compact (a plugin's own $.session.compact skips that plugin's own hooks)
     if (e.instructions?.trim() !== CLEAR_MARK || e.agentId !== undefined) return next(e)
     const out = clearOld(e.messages, (await delivery($))?.clear_cold?.keep ?? CLEAR_KEEP)
@@ -1067,7 +1068,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.3'
+export const BUILD = '2026-12-22.4'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

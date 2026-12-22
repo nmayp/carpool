@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Plugin, not yet on for anyone: clear-cold. Once the main conversation's cache has expired (the next request writes the whole context anyway) and it is past 60k tokens, Carpool runs `/compact carpool:clear-cold` and answers that compaction itself, with no model call: every message stays, and tool results older than the latest three (and over 600 characters) become a line saying how to get them again. A plugin's own `$.session.compact` skips that plugin's hooks, hence `/compact`. `~/.carpool/clear-next` holding `clear` forces it at the end of a turn, for the paired check.
 - Plugin: one loaded into a chat that has sent nothing yet, or whose cache has gone cold, takes the levers up at once (a `/reload-plugins` before the first message used to read as a turn and wait for a pause). Only a chat with a warm cache waits.
 - Band: a draw that sees no limits (the desktop app after a reload drew dollars for minutes while readings had the limits) takes the last limits a reading saved in `~/.carpool/band-limits.json`, until they reset. Each log line names the load of the module that wrote it (`load`), and a draw gives the unit it showed (`shown`).
 - Plugin: it brings the SessionEnd hook of `carpool install`, so a chat with the plugin alone is logged for the plan's holdout (its measured saving) and the plan is re-made from your history at most daily. Where `carpool install` added the same hook, the plugin's leaves it to that one; it never changes your settings.

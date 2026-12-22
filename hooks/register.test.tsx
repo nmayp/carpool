@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, SKY, appPair, caps, counted, deferredSizes, instructionSizes } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, deferredSizes, instructionSizes } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -618,4 +618,22 @@ test('in the control arm startup-text changes nothing', async ($, on) => {
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const deferred = 'mcp__big__x\nmcp__big__y'
   expect((await $.prompt.attachment({ type: 'deferred_tools_delta', text: deferred } as any)).text).toBe(deferred)
+})
+
+test('clear-cold keeps every message and the latest tool results; older long ones become a stub', () => {
+  const big = 'x'.repeat(2000)
+  const msgs = [
+    { role: 'user' as const, text: 'go', toolUses: [], handle: 'h0' },
+    ...[1, 2, 3, 4, 5].flatMap(i => [
+      { role: 'assistant' as const, text: '', toolUses: [{ tool_use_id: `t${i}`, tool: 'Bash', input: { command: 'cat f' } }], handle: `a${i}` },
+      { role: 'user' as const, text: '', toolUses: [], toolResults: [{ tool_use_id: `t${i}`, text: i === 2 ? 'short' : big, isError: false }], handle: `u${i}` },
+    ]),
+  ]
+  const out = clearOld(msgs, CLEAR_KEEP)
+  expect(out.messages.length).toBe(msgs.length)
+  expect(out.cleared).toBe(1) // t1 cleared; t2 is short; t3 to t5 are the latest three
+  expect(out.messages[2].handle).toBeUndefined()
+  expect(out.messages[2].toolResults?.[0].text).toMatch(/cleared by Carpool/)
+  expect(out.messages[4]).toBe(msgs[4]) // left whole: the engine's own message, handle and all
+  expect(out.messages.slice(6).every((m, i) => m === msgs[6 + i])).toBe(true)
 })

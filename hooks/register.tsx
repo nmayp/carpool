@@ -2,7 +2,7 @@
 // what Carpool's plan does here (its levers, this session's arm, and what the plan's sessions realized so far).
 // The plan figures come from carpool/holdout_arm.py, the same code the hooks use; nothing leaves the machine.
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, Register, SessionMessage } from 'claude-code'
 
 import type { Base, Deliver, Limit, Meas, Plan, TextUsed, Usage } from '../types'
 
@@ -140,6 +140,79 @@ async function takeUp($: EngineInterface, late: boolean): Promise<void> {
   }
 }
 
+/** clear-cold's mark on the compaction it starts, so its own hook answers that one and no other. */
+export const CLEAR_MARK = 'carpool:clear-cold'
+/** clear-cold keeps this many of the latest tool results whole. */
+export const CLEAR_KEEP = 3
+/** A result shorter than this many characters stays: a stub would save next to nothing. */
+const CLEAR_MIN_CHARS = 600
+/** Context, in tokens, past which a cold cache is cleared (the replay's best rules cleared past 30k to 60k). */
+const CLEAR_AT = 60000
+const CLEAR_STUB = '[Old tool output cleared by Carpool to save tokens. Run the tool again if you need it.]'
+
+/** The transcript with tool results older than the last `keep` replaced by a stub; messages left whole keep their
+ * handle (the engine's own), a changed one is rebuilt from its role, text and tool results. */
+export function clearOld(messages: readonly SessionMessage[], keep: number): { messages: SessionMessage[]; cleared: number } {
+  const ids: string[] = []
+  for (const m of messages) for (const r of m.toolResults ?? []) ids.push(r.tool_use_id)
+  const old = new Set(ids.slice(0, Math.max(0, ids.length - keep)))
+  let cleared = 0
+  const out = messages.map(m => {
+    const rs = m.toolResults ?? []
+    if (!rs.some(r => old.has(r.tool_use_id) && r.text.length >= CLEAR_MIN_CHARS)) return m
+    const toolResults = rs.map(r => {
+      if (!old.has(r.tool_use_id) || r.text.length < CLEAR_MIN_CHARS) return { tool_use_id: r.tool_use_id, text: r.text, isError: r.isError }
+      cleared += 1
+      return { tool_use_id: r.tool_use_id, text: CLEAR_STUB, isError: r.isError }
+    })
+    return { role: m.role, text: m.text, toolUses: [], toolResults }
+  })
+  return { messages: out, cleared }
+}
+
+/** clear-cold: once the main conversation's cache has expired, the next request writes the whole context anyway, so
+ * Carpool clears old tool output first (its own compaction, no model call: nothing is paid for it). After each turn a
+ * timer waits for the expiry; it clears then if no turn is running and the context is past CLEAR_AT tokens. Off
+ * unless the plan delivers it. `~/.carpool/clear-next` holding `clear` clears at once at the end of a turn, whatever
+ * the cache: the paired check's switch; its control arm writes `keep`, removed alike. */
+async function clearCold($: EngineInterface, from: 'turn' | 'timer'): Promise<void> {
+  const p = await read($, plan)
+  if (!p?.files) return
+  if (from === 'turn') {
+    coldTimer?.cancel()
+    coldTimer = undefined
+    const flag = p.files.app.replace(/[^/]*$/, 'clear-next')
+    const said = String(await $.fs.read(flag).catch(() => '')).trim()
+    if (said) {
+      await $.fs.remove(flag).catch(() => undefined)
+      await logLine($, `clear-cold: switch says ${said}`).catch(() => undefined)
+      if (said === 'clear') return compactCold($)
+      return
+    }
+  }
+  if (((await delivery($)) as { clear_cold?: boolean } | null)?.clear_cold !== true) return
+  const u = await $.session.usage()
+  const at = u.promptCache?.expiresAt
+  if (u.promptCache?.isWarm !== false) { // not expired yet: look again just after it does
+    const left = at === undefined ? -1 : at - (await $.clock.now())
+    if (left >= 0) coldTimer = $.clock.after(left + 5000, () => { void clearCold($, 'timer').catch(() => undefined) })
+    return
+  }
+  if ((u.context.tokens ?? 0) < CLEAR_AT) return
+  await compactCold($)
+}
+
+async function compactCold($: EngineInterface): Promise<void> {
+  const before = (await $.session.usage()).context.tokens ?? 0
+  // queued, and run once the session is idle; the compaction it starts reaches this plugin's session.compact hook
+  const r = await $.command.run({ command: 'compact', args: CLEAR_MARK }).catch(async (err: unknown) => {
+    await logLine($, `clear-cold: refused (${String(err).slice(0, 160)})`).catch(() => undefined)
+    return null
+  })
+  if (r) await logLine($, `clear-cold: ran, ${before} tokens before`).catch(() => undefined)
+}
+let coldTimer: { cancel: () => void } | undefined
+
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
 async function firstPlan($: EngineInterface): Promise<void> {
@@ -267,6 +340,18 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // clear-cold: Carpool's own compaction, no model call. Every message stays; tool results older than the last few are
+  // replaced by a line saying how to get them again. Only the compactions clearCold starts are answered here.
+  on('session.compact', async ($, e, next) => {
+    await logLine($, `compact: ${e.trigger} ${String(e.instructions ?? '').slice(0, 40)} ${e.agentId ?? 'main'} ${e.messages.length}`).catch(() => undefined)
+    // started by clearCold through /compact (a plugin's own $.session.compact skips that plugin's own hooks)
+    if (e.instructions?.trim() !== CLEAR_MARK || e.agentId !== undefined) return next(e)
+    const out = clearOld(e.messages, CLEAR_KEEP)
+    await logLine($, `clear-cold: ${out.cleared} old tool results cleared`).catch(() => undefined)
+    if (!out.cleared) return { skip: 'Carpool: no old tool output to clear' }
+    return { messages: out.messages }
+  })
+
   on('session.measure', async ($, e, next) => {
     await measure($, 'measure')
     return next(e)
@@ -284,7 +369,9 @@ export const register: Register = on => {
     if (e.agentId === undefined) breakCache = false // the main conversation's request went: the rewrite is done
     if (e.agentId === undefined) await sizeChunk($).catch(() => undefined) // a tool ToolSearch loaded is no longer saved
     await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
-    return next(e)
+    const r = await next(e)
+    if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
+    return r
   })
 
   on('command.run', { command: 'carpool-band' }, async ($, e, next) => {
@@ -974,7 +1061,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-21.2'
+export const BUILD = '2026-12-22.1'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

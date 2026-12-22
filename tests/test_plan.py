@@ -574,6 +574,9 @@ def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_
     listing = "- carpool: " + "c" * 200 + "\n- tool-kit:pdf: " + "p" * 200
     assert start_text.cut_skills(listing, {"carpool"}).split("\n") == ["- carpool: " + "c" * 200,
                                                                     "- tool-kit:pdf: " + "p" * 59 + "…"]
+    pdf = "- pdf: Use this skill whenever the user wants to do anything with PDF files. This includes reading them."
+    assert start_text.cut_skills(pdf, set()) == "- pdf: Do anything with PDF files. This includes reading them."
+    assert start_text.cut_skills(pdf, set(), 30) == "- pdf: Do anything with PDF files. T…"  # what it is for, kept
     proj = tmp_path / ".claude" / "projects" / "-work-alpha"
     proj.mkdir(parents=True)
     for i in range(plan.MIN_PROJECT_CHATS):

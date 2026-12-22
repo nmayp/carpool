@@ -957,8 +957,19 @@ export function cutSkills(text: string, chars: number): string {
   return text.split('\n').map(line => {
     const m = SKILL_LINE.exec(line)
     const [, head = '', , desc = ''] = m ?? []
-    return m && desc.length > chars ? head + desc.slice(0, chars - 1).trimEnd() + '…' : line
+    return m && desc.length > chars ? head + shorten(desc, chars) : line
   }).join('\n')
+}
+
+// "Use this skill whenever the user wants to " and the like: dropped before a description is cut, so the characters
+// kept say what the skill is for (the PDF skill kept "Use this skill whenever the user wants to do anything with P…")
+const USE_WHEN = /^(?:Use|Read|Invoke|Load|Call|Apply|Trigger)\b[^.:;]{0,80}?\b(?:whenever|when|any time|anytime|if|for|before)\b\s*(?:the user|users|a user|someone|you)?\s*(?:wants?|asks?|needs?|is|are)?\s*(?:to|for|about)?\s*/i
+
+/** A description cut to `chars` characters, its opening use-when phrase dropped first (carpool/start_text.py alike). */
+export function shorten(desc: string, chars: number): string {
+  const rest = desc.replace(USE_WHEN, '')
+  const s = rest !== desc && rest.length >= 20 ? rest.charAt(0).toUpperCase() + rest.slice(1) : desc
+  return s.length > chars ? s.slice(0, chars - 1).trimEnd() + '…' : s
 }
 
 // `- name: description`, the name a plugin's `plugin:skill` too (carpool/start_text.py reads it the same way)
@@ -975,7 +986,7 @@ export function cutUnusedSkills(text: string, used: string[], chars: number): st
     const m = SKILL_LINE.exec(line)
     if (!m) return line
     const [, head = '', name = '', desc = ''] = m
-    return !skillUsed(name.trim(), used) && desc.length > chars ? head + desc.slice(0, chars - 1).trimEnd() + '…' : line
+    return !skillUsed(name.trim(), used) && desc.length > chars ? head + shorten(desc, chars) : line
   }).join('\n')
 }
 
@@ -1070,7 +1081,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.6'
+export const BUILD = '2026-12-22.7'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

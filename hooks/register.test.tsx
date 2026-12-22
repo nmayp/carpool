@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, deferredSizes, instructionSizes } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -638,4 +638,12 @@ test('clear-cold keeps every message and the latest tool results; older long one
   expect(out.messages[2].toolResults?.[0].text).toMatch(/cleared by Carpool/)
   expect(out.messages[4]).toBe(msgs[4]) // left whole: the engine's own message, handle and all
   expect(out.messages.slice(6).every((m, i) => m === msgs[6 + i])).toBe(true)
+})
+
+test('a cut skill description drops its opening use-when phrase, so what is kept says what the skill is for', async () => {
+  const pdf = '- pdf: Use this skill whenever the user wants to do anything with PDF files. This includes reading them.'
+  expect(cutSkills(pdf, 30)).toBe('- pdf: Do anything with PDF files. T…')
+  expect(cutSkills('- loop: Run a prompt or slash command on a recurring interval, e.g. every 5 minutes.', 30))
+    .toBe('- loop: Run a prompt or slash command…') // no such phrase: cut as before
+  expect(cutSkills('- x: Use when asked.', 30)).toBe('- x: Use when asked.') // short enough: left whole
 })

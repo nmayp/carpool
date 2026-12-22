@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- trim and startup-text: a skill description they cut drops its opening use-when phrase first ("Use this skill whenever the user wants to"), so the characters kept say what the skill is for. 15 of the 117 skills on a cloud machine open that way; the PDF skill kept "Use this skill whenever the user wants to do anything with P…" and now keeps "Do anything with PDF files. This includes reading or extrac…". Same length, so the saving is unchanged.
 - Band: in the app-wide 5-hour row, a side still reading "Counting" is drawn as an empty track, as in this chat's own pair, instead of a bar filled to the reading.
 - A plan made under older decision rules is re-planned at the next check instead of up to a day later (`carpool.plan.RULES`), and the plugin checks at each session start, so a fix such as the one below reaches every machine at once. Each band trace line now names the plugin build.
 - A lever whose replayed saving has a one-sided 95% lower bound below zero is no longer turned on: it shows "off: may cost more here". Keep-warm was on in a 6-chat history at 1.9% with a range of -2.8% to 20%; its resends cost money, so it waits for evidence that it saves.

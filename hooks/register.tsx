@@ -326,8 +326,25 @@ export const register: Register = on => {
     for (const [k, v] of instructionSizes(r.text, cut)) cutBy.instructions.set(k, v)
     sumCuts(p?.chars_per_token ?? CHARS_PER_TOKEN)
     await saveCuts($)
-    return (await delivery($))?.text ? { ...r, text: cut } : r
+    if (!(await delivery($))?.text) return r
+    for (const [k, v] of leftOut(r.text, cut)) leftNotes.set(k, v) // given back when a chat reaches for the server
+    return { ...r, text: cut }
   })
+
+  // startup-text left a server's notes out because your recent chats never used it: the first time a chat reaches for
+  // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread
+  on('tool.call', async ($, e, next) => {
+    const r = await next(e)
+    if (!leftNotes.size || typeof r.deny === 'string') return r
+    const query = e.tool === 'ToolSearch' ? String((e as { query?: unknown }).query ?? '') : ''
+    const thread = e.agentId ?? 'main'
+    const give = reached(e.tool, query, [...leftNotes.keys()]).filter(s => !notesGiven.has(`${thread}:${s}`))
+    if (!give.length) return r
+    for (const s of give) notesGiven.add(`${thread}:${s}`)
+    const notes = `Notes of the ${give.join(', ')} MCP server, left out at start-up because your recent chats never `
+      + `used it:\n\n${give.map(s => leftNotes.get(s)).join('\n\n')}`
+    return { ...r, context: [...(r.context ?? []), notes] }
+  }).catch(($, e, next) => next(e)) // a failure here passes the call on as it settled: nothing runs twice
 
   on('prompt.submit', async ($, e, next) => {
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
@@ -349,6 +366,7 @@ export const register: Register = on => {
     // never the user's own /compact text: the trace holds no prompts, only whether this is clear-cold's compaction
     await logLine($, `compact: ${e.trigger} ${e.instructions?.trim() === CLEAR_MARK ? 'clear-cold' : 'other'} ${e.agentId ?? 'main'} ${e.messages.length}`).catch(() => undefined)
     // started by clearCold through /compact (a plugin's own $.session.compact skips that plugin's own hooks)
+    if (e.agentId === undefined) for (const k of [...notesGiven]) if (k.startsWith('main:')) notesGiven.delete(k)
     if (e.instructions?.trim() !== CLEAR_MARK || e.agentId !== undefined) return next(e)
     const out = clearOld(e.messages, (await delivery($))?.clear_cold?.keep ?? CLEAR_KEEP)
     await logLine($, `clear-cold: ${out.cleared} old tool results cleared`).catch(() => undefined)
@@ -1019,6 +1037,29 @@ export function serverOf(name: string): string {
   return name.trim().replace(/[^A-Za-z0-9_-]/g, '_')
 }
 
+/** startup-text's left-out notes, by server, and the threads (`agentId:server`, `main:server`) they were given to. */
+const leftNotes = new Map<string, string>()
+const notesGiven = new Set<string>()
+
+/** The `## Server` sections of `text` that `cut` left out, by server. */
+export function leftOut(text: string, cut: string): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const part of text.split(/^(?=## )/m)) {
+    const name = /^## (.+)/.exec(part)?.[1]
+    if (name && !cut.includes(part.trim())) out.set(serverOf(name), part.trim())
+  }
+  return out
+}
+
+/** The servers among `servers` a tool call reaches: an MCP tool's own server, or those a ToolSearch query names. */
+export function reached(tool: string, query: string, servers: string[]): string[] {
+  if (tool.startsWith('mcp__')) return servers.filter(s => s === tool.split('__')[1])
+  if (!query) return []
+  const q = query.toLowerCase()
+  return servers.filter(s => q.includes(`mcp__${s.toLowerCase()}__`) || q.includes(`+${s.toLowerCase()}`)
+    || new RegExp(`(^|[^a-z0-9_])${s.toLowerCase().replace(/[^a-z0-9_]/g, '.')}([^a-z0-9_]|$)`).test(q))
+}
+
 /** startup-text: the `## Server` notes of servers your history never called left out, with one line naming them;
  * only servers with tools here (`known`), so a section that names no server stays. */
 export function cutInstructions(text: string, servers: string[], known: Set<string>): string {
@@ -1081,7 +1122,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.7'
+export const BUILD = '2026-12-22.8'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

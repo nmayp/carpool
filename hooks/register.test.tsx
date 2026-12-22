@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -646,4 +646,28 @@ test('a cut skill description drops its opening use-when phrase, so what is kept
   expect(cutSkills('- loop: Run a prompt or slash command on a recurring interval, e.g. every 5 minutes.', 30))
     .toBe('- loop: Run a prompt or slash command…') // no such phrase: cut as before
   expect(cutSkills('- x: Use when asked.', 30)).toBe('- x: Use when asked.') // short enough: left whole
+})
+
+test('startup-text gives a left-out server its notes the first time a chat reaches for it, once a thread', async ($, on) => {
+  engine(on, { ...SAVES, plan: ['startup-text'], deliver: { text: { servers: ['used'], skills: [], skill_chars: 60 } },
+    files: FILES })
+  levers(on, [])
+  on('tool.call', () => ({ result: { ok: true }, text: 'ok' }) as any)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.prompt.attachment({ type: 'deferred_tools_delta', text: 'mcp__used__a\nmcp__big_srv__x' } as any)
+  await $.prompt.attachment({ type: 'mcp_instructions_delta', text: '## used\nkeep\n\n## big srv\nAlways cite the ID.\n' } as any)
+  const call = (input: Record<string, unknown>) => $.tool.call(input as any) as Promise<{ context?: readonly string[] }>
+  expect((await call({ tool: 'mcp__used__a' })).context ?? []).toEqual([]) // a used server kept its notes
+  const first = await call({ tool: 'ToolSearch', query: 'select:mcp__big_srv__x' })
+  expect(first.context?.join('')).toContain('## big srv\nAlways cite the ID.')
+  expect((await call({ tool: 'mcp__big_srv__x' })).context ?? []).toEqual([]) // given once
+  expect((await call({ tool: 'mcp__big_srv__x', agentId: 'a1' })).context?.join('')).toContain('Always cite the ID.')
+})
+
+test('which left-out servers a call reaches', () => {
+  const s = ['big_srv', 'Claude_Docs']
+  expect(reached('mcp__big_srv__x', '', s)).toEqual(['big_srv'])
+  expect(reached('ToolSearch', '+claude_docs read', s)).toEqual(['Claude_Docs'])
+  expect(reached('ToolSearch', 'select:Read,Edit', s)).toEqual([])
+  expect(reached('Bash', '', s)).toEqual([])
 })

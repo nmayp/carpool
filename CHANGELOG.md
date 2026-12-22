@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- startup-text: the notes of an MCP server it left out (your recent chats never used it) are given back to the model the first time a chat reaches for that server, when ToolSearch names it or one of its tools is called, once a thread and again after a compaction. A chat that starts using a new server works with its guidance; the start-up text stays cut.
 - trim and startup-text: a skill description they cut drops its opening use-when phrase first ("Use this skill whenever the user wants to"), so the characters kept say what the skill is for. 15 of the 117 skills on a cloud machine open that way; the PDF skill kept "Use this skill whenever the user wants to do anything with P…" and now keeps "Do anything with PDF files. This includes reading or extrac…". Same length, so the saving is unchanged.
 - Band: in the app-wide 5-hour row, a side still reading "Counting" is drawn as an empty track, as in this chat's own pair, instead of a bar filled to the reading.
 - A plan made under older decision rules is re-planned at the next check instead of up to a day later (`carpool.plan.RULES`), and the plugin checks at each session start, so a fix such as the one below reaches every machine at once. Each band trace line now names the plugin build.

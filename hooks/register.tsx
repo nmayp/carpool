@@ -710,7 +710,7 @@ function plusMinusOf(v: number, saved: [number, number], text: (x: number) => st
  * and on the other side that reading moved by what Carpool saved (or would have) in this chat; never this chat's saving
  * spread over the other chats, which may run without Carpool. The saved part is inferred from whole-point steps of the
  * limit, so its range widens by one step over the points moved. Until this chat's part is known that side reads
- * 'Counting'. */
+ * 'Counting' over an empty track. */
 export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | null {
   const l = u.limits.find(x => x.kind === 'five_hour')
   if (!l) return null
@@ -723,7 +723,7 @@ export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | nul
   const pct = (x: number) => Math.max(0, Math.min(100, x))
   const label = 'Your 5-Hour Limit In The App, All Chats'
   if (!r || dp <= 0) {
-    const counting = { percent: pct(now), text: 'Counting' }
+    const counting = { percent: 0, text: 'Counting' } // an empty track, as this chat's own pair: no level drawn yet
     const read = { percent: pct(now), text: reading }
     return { key: 'app-counting', label, savedText: '', without: isSaved ? counting : read, withPlan: isSaved ? read : counting }
   }
@@ -1070,7 +1070,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.5'
+export const BUILD = '2026-12-22.6'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

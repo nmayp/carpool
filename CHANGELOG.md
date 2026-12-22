@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Band: in the app-wide 5-hour row, a side still reading "Counting" is drawn as an empty track, as in this chat's own pair, instead of a bar filled to the reading.
 - A plan made under older decision rules is re-planned at the next check instead of up to a day later (`carpool.plan.RULES`), and the plugin checks at each session start, so a fix such as the one below reaches every machine at once. Each band trace line now names the plugin build.
 - A lever whose replayed saving has a one-sided 95% lower bound below zero is no longer turned on: it shows "off: may cost more here". Keep-warm was on in a 6-chat history at 1.9% with a range of -2.8% to 20%; its resends cost money, so it waits for evidence that it saves.
 - The trace log no longer keeps the first 40 characters of a typed `/compact` instruction; it records only whether a compaction is clear-cold's own.

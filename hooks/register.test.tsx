@@ -397,7 +397,7 @@ test("the app's pair: the reading on the side this chat used, the other moved by
   const control = appPair(u, it, false)!
   expect([control.without.text, control.withPlan.text]).toEqual(['5%', '≈4.8%'])
   // a plan's reading before this chat's part is known
-  expect(appPair(u, { ...it, key: 'five_hour-counting' }, true)!.without.text).toBe('Counting')
+  expect(appPair(u, { ...it, key: 'five_hour-counting' }, true)!.without).toEqual({ percent: 0, text: 'Counting' }) // no level drawn
   expect(appPair({ ...u, limits: [] }, it, true)).toBe(null)
 })
 

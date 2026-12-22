@@ -84,6 +84,17 @@ def test_keep_warm_lets_a_chat_of_small_turns_and_long_pauses_go_cold_rather_tha
     assert saving(slow, ttl="5m", warm=True) < 0  # this chat is cheaper on the 1-hour cache, which the plan keeps
 
 
+def test_keep_warm_counts_only_the_refreshes_a_kind_of_session_can_make(tmp_path):
+    chat = S.load(write_log(tmp_path / "a.jsonl", [(0, 60000, None), (20, 64000, None)]))
+    assert S.warm_most(chat) == S.WARM_MAX  # no entrypoint recorded: an open terminal
+    for entry, most in (("cli", S.WARM_MAX), ("remote_mobile", 1), ("sdk-cli", 0)):
+        conv = {**chat, "meta": {**chat.get("meta", {}), "entrypoint": entry}}
+        assert S.warm_most(conv) == most
+    cloud = {**chat, "meta": {"entrypoint": "remote"}}
+    assert S.simulate(cloud, S.Policy("w", ttl="5m", warm=True))["resends"] == 1 + 1  # one a pause, and the cache lapses
+    assert saving(cloud, ttl="5m", warm=True) < saving(chat, ttl="5m", warm=True)
+
+
 def test_keep_warm_spends_only_what_the_5_minute_writes_saved_and_stops_at_its_limit():
     n, kept, bank = S._warm(30 * 60, 70000, 0.75 * 70000)
     assert (n, kept) == (6, True) and bank == pytest.approx(0.75 * 70000 - 6 * 7000)

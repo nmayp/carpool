@@ -217,12 +217,23 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
     return "1h" if (W1 - W5) * write < (W5 - READ) * effective[i] else "5m"
 
 
-def _warm(gap: float, cached: float, bank: float) -> tuple:
+def warm_most(conv: dict) -> int:
+    """keep-warm's refreshes a pause in this kind of session: none where Claude Code exits after each turn (headless,
+    the SDK); one in a cloud session, whose machine is let go about 5 minutes after a turn (paired cloud check: one
+    refresh at 4.5 minutes, then none); WARM_MAX where Claude Code stays open (terminal, desktop app, IDE)."""
+    entry = str(conv.get("meta", {}).get("entrypoint", "") or "")
+    if entry.startswith(("sdk", "print", "headless", "github-action")):
+        return 0
+    return 1 if entry.startswith("remote") else WARM_MAX
+
+
+def _warm(gap: float, cached: float, bank: float, most: int = WARM_MAX, known: bool = True) -> tuple:
     """keep-warm over one idle pause: (refreshes made, whether the cache is still there after `gap` seconds, the bank
     left). A refresh goes WARM_EVERY after the last read and keeps the cache 5 minutes more; it is made while the
-    bank holds its price (the first is paid before its price is known, as the plugin does)."""
+    bank holds its price (`known`: a refresh was made before; the chat's first is paid before its price is known, as
+    the plugin does)."""
     n, cost = 0, cached * READ
-    while n < WARM_MAX and gap > TTL["5m"] + n * WARM_EVERY and (n == 0 or bank >= cost):
+    while n < most and gap > TTL["5m"] + n * WARM_EVERY and bank >= (cost if known or n else 0):
         n += 1
         bank -= cost
     return n, gap <= TTL["5m"] + n * WARM_EVERY, bank
@@ -261,6 +272,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
     bank = 0.0  # keep-warm's: what the 5-minute writes saved so far, less its refreshes
+    most = warm_most(conv)
     back = 0.0  # tokens of cleared results fetched again (REREAD), in the context until the next compaction
     heads = set(starts(conv))
     pieces: list = []  # each chat's [units, plan units]: what its calls cost, a keep-warm before its first call too
@@ -292,7 +304,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     if gap > KEEP_MAX:
                         avail, cold = 0, True
                 elif policy.warm and ttl_prev == "5m" and calls[i - 1].end_turn:
-                    n, kept, bank = _warm(gap, cached, bank)
+                    n, kept, bank = _warm(gap, cached, bank, most, resends > 0)
                     units["keepalive"] += n * cached * READ
                     plan += n * cached * PLAN_READ
                     resends += n
@@ -341,7 +353,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
         plan += n * cached * PLAN_READ
         resends += n
     if policy.warm and calls and ttl_prev == "5m":  # a chat left open: keep-warm runs until its limit or the bank ends
-        n, _, bank = _warm(math.inf, cached, bank)
+        n, _, bank = _warm(math.inf, cached, bank, most, resends > 0)
         units["keepalive"] += n * cached * READ
         plan += n * cached * PLAN_READ
         resends += n

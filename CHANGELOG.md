@@ -4,6 +4,8 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- Paired benchmark mode for Claude Code: a new chat whose first prompt starts with `[carpool-bench policy]` or `[carpool-bench control]` takes that arm, and the model never sees the mark. The policy arm gets every plugin lever (trim, startup-audit, startup-text, clear-cold) with a fixed usage profile (bench/claude-code/used.json); the control arm gets none. Both arms see identical prompts and tools otherwise. Ten small fixture projects in bench/claude-code/projects; their hidden checks are kept apart until the run is graded.
+
 - The plugin no longer forces a cache rewrite when it takes up a plan in a session whose cache state it has not read yet (after a reload, or a re-plan mid-session): it waits until the cache is known to be cold, as the prompt-submit path already did. A forced rewrite costs the whole context at the write price, about 133k tokens in a long chat.
 - startup-text evidence: a skill-choice probe (results/startup-text): 20 tasks, 117 skills with their names hidden; descriptions cut to 60 characters picked a valid skill as often as full descriptions (20 of 20; one slip in one of two runs of the new cut, not repeated).
 - Test fix: `test_apply_writes_rollout_policies_and_a_session_holdout` launched 40 sessions and missed the 10% control arm in about 1.5% of runs; it now launches until both arms are seen.

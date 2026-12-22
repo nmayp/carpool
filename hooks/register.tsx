@@ -346,7 +346,20 @@ export const register: Register = on => {
     return { ...r, context: [...(r.context ?? []), notes] }
   }).catch(($, e, next) => next(e)) // a failure here passes the call on as it settled: nothing runs twice
 
-  on('prompt.submit', async ($, e, next) => {
+  on('prompt.submit', async ($, input, next) => {
+    let e = input
+    // a paired benchmark names the arm at the start of a new chat's first prompt; the model never sees the mark
+    const mark = BENCH_MARK.exec(e.text)
+    if (mark && (await $.session.turns()) === 0) {
+      bench = mark[1] as 'policy' | 'control'
+      e = { ...e, text: e.text.slice(mark[0].length) }
+      await planState($)
+      await takeUp($, true)
+      breakCache = true // the first request goes with the arm's own lists, whatever was asked for before
+      $.ui.invalidate('tool.offer')
+      $.ui.invalidate('tool.describe')
+      await logLine($, `bench: ${bench}`).catch(() => undefined)
+    }
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
       pending = false
       breakCache = true
@@ -810,6 +823,9 @@ export function amount(x: number, unit: string): string {
 
 let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
+/** A paired benchmark's arm, from the mark on a new chat's first prompt (BENCH_MARK); null in ordinary use. */
+let bench: 'policy' | 'control' | null = null
+export const BENCH_MARK = /^\[carpool-bench (policy|control)\][ \t]*\n?/
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
 // tokens Carpool takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
@@ -1122,7 +1138,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.9'
+export const BUILD = '2026-12-22.10'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'
@@ -1252,7 +1268,8 @@ async function planState($: EngineInterface): Promise<void> {
   const [id, cwd] = await Promise.all([$.session.id(), $.session.cwd()])
   for (const script of [`${root}/carpool/holdout_arm.py`, `${root}/holdout_arm.py`]) {
     if (!(await $.fs.exists(script))) continue
-    const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000 })
+    const env = bench ? { CARPOOL_ARM: bench, CARPOOL_BENCH: '1', CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` } : undefined
+    const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000, ...(env ? { env } : {}) })
     if (r.exitCode === 0) {
       const p = JSON.parse(r.stdout) as Plan
       await update($, plan, () => (pending ? { ...p, waiting: true } : p))

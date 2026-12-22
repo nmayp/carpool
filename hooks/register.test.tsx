@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_MARK } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -30,7 +30,10 @@ const PLAN = {
           control: { sessions: 12, tasks: 18, checked: 8, passed: 7, usd: 4.2 } },
 }
 
+const runs: { argv?: string[]; init?: { env?: Record<string, string> } }[] = []
+
 function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
+  runs.length = 0
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: turns }))
   on('clock.now', () => ({ value: 7 }))
@@ -39,8 +42,13 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('fs.exists', () => ({ value: true }))
   // the re-plan at session start prints how many policies it wrote: none, as the plan is current
-  on('process.run', (_: unknown, e: { argv?: string[] }) => ({ value: { exitCode: 0, stderr: '',
-    stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(plan) } }))
+  on('process.run', (_: unknown, e: { argv?: string[]; init?: { env?: Record<string, string> } }) => {
+    runs.push(e)
+    const bench = e.init?.env?.CARPOOL_ARM
+    const p = bench === 'control' ? { ...(plan as object), arm: 'control', deliver: {} } : plan
+    return { value: { exitCode: 0, stderr: '',
+      stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }
+  })
   on('session.usage', (_: unknown, e: unknown) => ({
     value: typeof usage === 'function' ? usage(e) : usage ?? {
       startedAt: 0,
@@ -180,12 +188,12 @@ const ENGINE = { name: 'engine', plugin: 'engine', tier: 'core' } as const
 
 const cached = (cache: { isWarm: boolean }) => () => ({ ...USAGE, promptCache: cache })
 
-function levers(on: any, writes: { path: string; text: string }[]) {
+function levers(on: any, writes: { path: string; text: string }[], seen: string[] = []) {
   on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
   on('tool.offer', () => ({ isOffered: true }))
   on('tool.describe', (_: unknown, e: { description: string }) => ({ description: e.description }))
   on('prompt.attachment', (_: unknown, e: { text: string }) => ({ text: e.text }))
-  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  on('prompt.submit', (_: unknown, e: { text: string }) => { seen.push(e.text); return { text: e.text } })
   on('turn.complete', () => ({ text: '' }))
 }
 
@@ -686,4 +694,30 @@ test('a session whose cache state is not known yet (after a reload) waits too: i
   await submit()
   expect(JSON.parse(writes.find(w => w.path === FILES.delivered)?.text ?? 'null')).toEqual(
     { levers: ['trim'], from_start: false, at: 7 })
+})
+
+test('a paired benchmark sets the arm with a mark on the first prompt, which the model never sees', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  const seen: string[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES })
+  levers(on, writes, seen)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit({ text: '[carpool-bench policy]\nFix the bug in p07.', origin: { kind: 'composer' } } as any)
+  expect(seen).toEqual(['Fix the bug in p07.'])
+  const bench = runs.filter(r => r.init?.env?.CARPOOL_BENCH === '1')
+  expect(bench.length).toBeGreaterThan(0)
+  expect(bench[0].init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
+  expect(bench[0].init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
+})
+
+test('the control arm of a benchmark gets no lever, and a mark later in a chat is only text', async ($, on) => {
+  const seen: string[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES })
+  levers(on, [], seen)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await $.prompt.submit({ text: '[carpool-bench control] Fix it.', origin: { kind: 'composer' } } as any)
+  expect(seen).toEqual(['Fix it.'])
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: true })
+  expect(BENCH_MARK.exec('see [carpool-bench policy]')).toBeNull() // only at the very start
 })

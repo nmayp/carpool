@@ -198,6 +198,13 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     assert 160 < arms.count("policy") < 196 and set(arms) == {"policy", "control"}
     assert holdout_arm.arm("sid", "/work/other", home) == "none"
     assert holdout_arm.arm("sid", "/work/alpha", {**home, "CARPOOL_KILL_SWITCH": "1"}) == "control"
+    # a paired benchmark names the arm; its policy arm gets every plugin lever, with the benchmark's usage profile
+    used = tmp_path / "bench-used.json"
+    used.write_text(json.dumps({"mcp_tools": ["mcp__s__a"], "mcp_servers": ["s"], "skills": []}))
+    bench = {**home, "CARPOOL_ARM": "policy", "CARPOOL_BENCH": "1", "CARPOOL_BENCH_USED": str(used)}
+    assert holdout_arm.levers("sid", "/work/alpha", bench) == ("policy", holdout_arm.MOD)
+    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_ARM": "control"}) == ("control", ())
+    assert holdout_arm.used_tools(bench) == ["mcp__s__a"] and holdout_arm.used_text(bench)["servers"] == ["s"]
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "alpha").mkdir()

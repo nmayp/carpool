@@ -54,8 +54,10 @@ def start_path(env=None) -> Path:
 
 
 def used_path(env=None) -> Path:
-    """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it)."""
-    return folder(env) / "startup-used.json"
+    """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it); in a paired
+    benchmark session, the benchmark's own usage profile (CARPOOL_BENCH_USED), the same in both arms."""
+    bench = (os.environ if env is None else env).get("CARPOOL_BENCH_USED")
+    return Path(bench) if bench else folder(env) / "startup-used.json"
 
 
 def app_path(env=None) -> Path:
@@ -269,6 +271,8 @@ def levers(session_id, cwd, env=None, shape: str = "") -> tuple:
     a = arm(session_id, cwd, env, shape)
     if a != "policy":
         return a, ()
+    if (os.environ if env is None else env).get("CARPOOL_BENCH") == "1":  # a paired benchmark: every plugin lever
+        return a, MOD
     _, pol = policy_for(cwd, env, shape)
     names = str((pol or {}).get("plan", "session:"))[len("session:"):]
     return a, tuple(n for n in names.split("+") if n)

@@ -214,6 +214,83 @@ async function compactCold($: EngineInterface): Promise<void> {
 }
 let coldTimer: { cancel: () => void } | undefined
 
+/** keep-warm's request: a fork over the conversation as the main thread last sent it, which reads it all from the
+ * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
+export const WARM_PROMPT = 'Automatic cache check from the Carpool plugin, not from the person. You have no tools. '
+  + 'Reply with the single word ok, at once, without thinking it over.'
+/** At most this many refreshes in one pause (about 59 minutes on the 5-minute cache), unless the plan says otherwise. */
+export const WARM_MAX = 12
+/** A refresh goes this long before the cache would expire. */
+const WARM_LEAD_S = 30
+const FIVE_MIN = 300_000
+
+/** What the 5-minute cache saved over the 1-hour one so far, in list units (an input token is 1): each token written
+ * for 5 minutes costs 1.25 instead of 2. keep-warm spends only from it, so a chat left open after its last turn costs
+ * at most what the 1-hour cache would have. */
+export function warmCredit(t: TurnTokens): number {
+  return 0.75 * Math.max(0, t.cache_creation_input_tokens - (t.ephemeral_1h_input_tokens ?? 0))
+}
+
+/** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, no turn is
+ * running, this pause has refreshes left and the bank holds the next one (about what the last refresh cost). */
+export function warmNext(s: { ttl?: string; isWarm?: boolean; state?: string; count: number; max: number; bank: number; cost: number }): string {
+  if (s.ttl !== '5m') return 'not the 5-minute cache'
+  if (s.isWarm === false) return 'cache already expired'
+  if (s.state === 'busy') return 'a turn is running'
+  if (s.count >= s.max) return 'pause past its refreshes'
+  if (s.bank < s.cost) return 'saving spent'
+  return ''
+}
+
+/** keep-warm: on the 5-minute cache, while the chat is idle, one fork just before the cache expires reads the
+ * conversation, which keeps it cached for 5 more minutes; at most `max` in one pause, and only from what the
+ * 5-minute writes saved (warmCredit). Every turn's end starts it over; a fork that reads nothing stops it. */
+async function keepWarm($: EngineInterface, from: 'turn' | 'timer'): Promise<void> {
+  warmTimer?.cancel()
+  warmTimer = undefined
+  if (from === 'turn') warmCount = warmUntil = 0
+  const rule = (await delivery($))?.keep_warm
+  if (!rule) return
+  const pc = (await $.session.usage()).promptCache
+  // the engine's expiry moves with the chat's own requests; a refresh's is kept here
+  let at = Math.max(pc?.expiresAt ?? 0, warmUntil)
+  if (from === 'timer') {
+    const state = (await $.session.info()).state?.status
+    const isWarm = at > (await $.clock.now()) && (warmUntil > 0 || pc?.isWarm !== false)
+    const why = warmNext({ ttl: pc?.ttl, isWarm, state, count: warmCount,
+      max: rule.max || WARM_MAX, bank: warmBank, cost: warmCost })
+    if (why) return void await warmLog($, { stop: why, n: warmCount, bank: Math.round(warmBank) })
+    const sent = await $.clock.now()
+    const r = await $.model.fork({ prompt: WARM_PROMPT })
+    warmCount += 1
+    const u = 'usage' in r ? r.usage : undefined
+    if (u) {
+      warmCost = listUnits(u)
+      warmBank -= warmCost
+    }
+    await warmLog($, { n: warmCount, read: u?.cache_read_input_tokens ?? 0, write: u?.cache_creation_input_tokens ?? 0,
+      in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, bank: Math.round(warmBank), ...(r.isAnswered ? {} : { reason: r.reason }) })
+    if (!u || u.cache_read_input_tokens === 0) return // nothing read: the cache was gone, or a fork cannot read it here
+    at = warmUntil = Math.max(at, sent + FIVE_MIN)
+  } else if (pc?.ttl !== '5m') return
+  const left = at - (await $.clock.now()) - (rule.lead_s || WARM_LEAD_S) * 1000
+  if (at > 0) warmTimer = $.clock.after(Math.max(0, left), () => { void keepWarm($, 'timer').catch(() => undefined) })
+}
+
+/** keep-warm's own trace, beside the band's: one line a refresh or stop (token counts only), the last 200 kept. */
+async function warmLog($: EngineInterface, line: Record<string, unknown>): Promise<void> {
+  const p = await read($, plan)
+  if (!p?.files) return
+  const file = p.files.app.replace(/[^/]*$/, 'keep-warm-log.jsonl')
+  const old = String(await $.fs.read(file).catch(() => '')).split('\n').filter(Boolean).slice(-199)
+  await $.fs.write(file, [...old, JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...line })].join('\n') + '\n')
+}
+let warmTimer: { cancel: () => void } | undefined
+let warmCount = 0 // refreshes in this pause
+let warmUntil = 0 // when the last refresh's read runs out
+let warmBank = 0 // warmCredit summed over the main conversation's requests, less what the refreshes cost
+let warmCost = 0 // the last refresh's cost, the estimate for the next one
+
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
 async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
@@ -347,6 +424,8 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e)) // a failure here passes the call on as it settled: nothing runs twice
 
   on('prompt.submit', async ($, e, next) => {
+    warmTimer?.cancel() // the turn this starts reads the cache itself; its end arms keep-warm again
+    warmTimer = undefined
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
       pending = false
       breakCache = true
@@ -384,6 +463,7 @@ export const register: Register = on => {
   on('turn.step', async function* ($, e, next) {
     const r = yield* next(e)
     if (r.usage) await count($, r.usage, e.agentId === undefined)
+    if (r.usage && e.agentId === undefined) warmBank += warmCredit(r.usage)
     return r
   })
 
@@ -393,6 +473,7 @@ export const register: Register = on => {
     await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
     const r = await next(e)
     if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
+    if (e.agentId === undefined) void keepWarm($, 'turn').catch(() => undefined)
     return r
   })
 
@@ -1098,7 +1179,7 @@ function textUsed(p: Plan | null): TextUsed | null {
  * when the servers and skills your history used are recorded. */
 export function applies(d: Deliver | undefined): string[] {
   return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : '',
-    d?.clear_cold ? 'clear-cold' : ''].filter(Boolean)
+    d?.clear_cold ? 'clear-cold' : '', d?.keep_warm ? 'keep-warm' : ''].filter(Boolean)
 }
 
 async function delivery($: EngineInterface): Promise<Deliver | undefined> {

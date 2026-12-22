@@ -1,6 +1,6 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmCredit, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -728,4 +728,106 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
   runs.length = 0
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === '1')).toBe(false)
+})
+
+/** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
+function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number } = {}) {
+  const clock = mock.clock(on, { now: 1_000_000 })
+  const forks: string[] = []
+  const lines: string[] = []
+  const p = { ...PLAN, plan: ['keep-warm'], trial: [], deliver, files: FILES }
+  let expires = 0
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('session.turns', () => ({ value: 1 }))
+  on('command.register', () => ({ value: { command: 'carpool-band' } }))
+  on('session.id', () => ({ value: 'abc' }))
+  on('session.cwd', () => ({ value: '/work/alpha' }))
+  on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: 'idle' } } }))
+  on('fs.exists', () => ({ value: true }))
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('keep-warm-log.jsonl') ? lines.join('\n') : '' }))
+  on('fs.write', (_: unknown, e: { path: string; text: string }) => {
+    if (e.path.endsWith('keep-warm-log.jsonl')) lines.splice(0, lines.length, ...e.text.trim().split('\n'))
+    return { value: undefined }
+  })
+  on('process.run', (_: unknown, e: { argv?: string[] }) => ({ value: { exitCode: 0, stderr: '',
+    stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }))
+  on('session.usage', () => ({ value: { ...USAGE,
+    promptCache: { isWarm: expires > clock.now(), ttl: opts.ttl ?? '5m', expiresAt: expires } } }))
+  on('model.fork', (_: unknown, e: { prompt: string }) => {
+    forks.push(e.prompt)
+    return { value: { isAnswered: true, text: 'ok', model: 'm', usage: { input_tokens: 40, output_tokens: 3,
+      cache_read_input_tokens: opts.read ?? 70000, cache_creation_input_tokens: 40 } } }
+  })
+  on('turn.step', async function* () {
+    expires = clock.now() + (opts.ttl === '1h' ? 3_600_000 : 300_000)
+    return { turnId: 't', index: 0, answer: '', toolUses: [], stopReason: 'end_turn', usage: { model: 'm',
+      input_tokens: 2, cache_creation_input_tokens: opts.wrote ?? 200000, cache_read_input_tokens: 0, output_tokens: 50 } }
+  })
+  on('turn.complete', () => ({ text: '' }))
+  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  return { clock, forks, lines }
+}
+
+async function turn($: any) {
+  await step($, 0)
+  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
+}
+
+test('keep-warm refreshes the 5-minute cache just before it expires, while the chat is idle, up to its limit a pause', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 3, lead_s: 30 } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  await w.clock.advance(269_000)
+  expect(w.forks).toEqual([]) // the cache has 31 seconds left: not yet
+  await w.clock.advance(2_000)
+  expect(w.forks).toEqual([WARM_PROMPT])
+  await w.clock.advance(270_000) // each refresh keeps it 5 more minutes: the next goes 30 seconds before that ends
+  await w.clock.advance(270_000)
+  expect(w.forks.length).toBe(3)
+  await w.clock.advance(600_000)
+  expect(w.forks.length).toBe(3) // three in this pause, then it lets the cache go
+  expect(JSON.parse(w.lines[0] ?? '{}')).toMatchObject({ n: 1, read: 70000, write: 40, in: 40, out: 3 })
+  expect(JSON.parse(w.lines[w.lines.length - 1] ?? '{}')).toMatchObject({ stop: 'pause past its refreshes', n: 3 })
+  await $.prompt.submit({ text: 'back', origin: { kind: 'composer' } } as any) // the next turn starts the count over
+  await turn($)
+  await w.clock.advance(271_000)
+  expect(w.forks.length).toBe(4)
+})
+
+test('keep-warm spends only what the 5-minute writes saved, so a chat left open costs no more than the 1-hour cache', async ($, on) => {
+  // 60,000 tokens written for 5 minutes saved 45,000 units; a refresh reading 70,000 costs 7,105: six fit
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { wrote: 60000 })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  for (let i = 0; i < 14; i++) await w.clock.advance(270_000)
+  expect(w.forks.length).toBe(6)
+  expect(JSON.parse(w.lines.find(l => l.includes('stop')) ?? '{}')).toMatchObject({ stop: 'saving spent', n: 6, bank: 2370 })
+  expect(warmCredit({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 1000,
+    ephemeral_1h_input_tokens: 1000 })).toBe(0) // written for an hour: nothing saved to spend
+})
+
+test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stops when a refresh reads nothing', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { ttl: '1h' })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  await w.clock.advance(3_700_000)
+  expect(w.forks).toEqual([])
+  expect(warmNext({ ttl: '5m', isWarm: true, state: 'busy', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('a turn is running')
+  expect(warmNext({ ttl: '5m', isWarm: true, state: 'waiting', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('')
+})
+
+test('a refresh that reads nothing from the cache is the last: a fork cannot keep this cache', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { read: 0 })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
+  expect(w.forks.length).toBe(1)
+})
+
+test('without keep-warm in the plan, the chat makes no refresh', async ($, on) => {
+  const w = warm(on, {})
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
+  expect(w.forks).toEqual([])
 })

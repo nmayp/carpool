@@ -29,8 +29,9 @@ CHARS_PER_TOKEN = 2.97
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
 # history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
 # connectors and skills it never used (carpool/start_text.py).
-MOD = ("trim", "startup-audit", "startup-text", "clear-cold")
+MOD = ("trim", "startup-audit", "startup-text", "clear-cold", "keep-warm")
 CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3  # clear-cold: clear when a cold context passes this size; keep this many results
+WARM_MAX, WARM_LEAD_S = 12, 30  # keep-warm: refreshes in one pause at most; how long before the 5-minute expiry each goes
 TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
@@ -114,6 +115,8 @@ def deliver(names, env=None) -> dict:
         out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
     if "clear-cold" in names:  # the plugin runs this file as a script: no import from the package here
         out["clear_cold"] = {"at": CLEAR_COLD_AT, "keep": CLEAR_COLD_KEEP}
+    if "keep-warm" in names:  # inert on the 1-hour cache: the plugin refreshes only a 5-minute one
+        out["keep_warm"] = {"max": WARM_MAX, "lead_s": WARM_LEAD_S}
     return out
 
 

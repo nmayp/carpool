@@ -224,11 +224,13 @@ export const WARM_MAX = 12
 const WARM_LEAD_S = 30
 const FIVE_MIN = 300_000
 
-/** What the 5-minute cache saved over the 1-hour one so far, in list units (an input token is 1): each token written
- * for 5 minutes costs 1.25 instead of 2. keep-warm spends only from it, so a chat left open after its last turn costs
- * at most what the 1-hour cache would have. */
-export function warmCredit(t: TurnTokens): number {
-  return 0.75 * Math.max(0, t.cache_creation_input_tokens - (t.ephemeral_1h_input_tokens ?? 0))
+/** What one request's 5-minute writes saved over 1-hour ones, in list units (an input token is 1): a token written for
+ * 5 minutes costs 1.25 instead of 2. Only what is new since the last request counts (`before`: its whole context), as
+ * the 1-hour cache writes that too; one written again after the cache expired is no saving. keep-warm spends only
+ * from these, so a chat left open after its last turn costs at most about what the 1-hour cache would have. */
+export function warmCredit(t: TurnTokens, before = 0): number {
+  const size = t.input_tokens + t.cache_read_input_tokens + t.cache_creation_input_tokens
+  return 0.75 * Math.min(Math.max(0, t.cache_creation_input_tokens - (t.ephemeral_1h_input_tokens ?? 0)), Math.max(0, size - before))
 }
 
 /** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, no turn is
@@ -290,6 +292,7 @@ let warmCount = 0 // refreshes in this pause
 let warmUntil = 0 // when the last refresh's read runs out
 let warmBank = 0 // warmCredit summed over the main conversation's requests, less what the refreshes cost
 let warmCost = 0 // the last refresh's cost, the estimate for the next one
+let warmContext = 0 // the main conversation's last request, in tokens
 
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
@@ -463,7 +466,10 @@ export const register: Register = on => {
   on('turn.step', async function* ($, e, next) {
     const r = yield* next(e)
     if (r.usage) await count($, r.usage, e.agentId === undefined)
-    if (r.usage && e.agentId === undefined) warmBank += warmCredit(r.usage)
+    if (r.usage && e.agentId === undefined) {
+      warmBank += warmCredit(r.usage, warmContext)
+      warmContext = r.usage.input_tokens + r.usage.cache_read_input_tokens + r.usage.cache_creation_input_tokens
+    }
     return r
   })
 

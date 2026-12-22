@@ -804,6 +804,9 @@ test('keep-warm spends only what the 5-minute writes saved, so a chat left open 
   expect(JSON.parse(w.lines.find(l => l.includes('stop')) ?? '{}')).toMatchObject({ stop: 'saving spent', n: 6, bank: 2370 })
   expect(warmCredit({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 1000,
     ephemeral_1h_input_tokens: 1000 })).toBe(0) // written for an hour: nothing saved to spend
+  // written again after the cache expired: only the 2,000 new tokens count, as the 1-hour cache would have read the rest
+  expect(warmCredit({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 70000 },
+    68000)).toBe(1500)
 })
 
 test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stops when a refresh reads nothing', async ($, on) => {

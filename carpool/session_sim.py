@@ -36,6 +36,9 @@ from .holdout_arm import TRIM_TOOLS
 READ, W5, W1, OUT = 0.1, 1.25, 2.0, 5.0
 TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
+# keep-warm (the plugin, on the 5-minute cache): a fork every WARM_EVERY while the chat is idle, WARM_MAX in one pause
+# at most, each paid from what the 5-minute writes saved over 1-hour ones (W1 - W5 a written token)
+WARM_EVERY, WARM_MAX = 270.0, 12
 CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
 # The share of cleared tool output the model fetches again, paid as one more request and that part written back. The
@@ -76,6 +79,7 @@ class Policy:
     name: str
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
+    warm: bool = False           # keep-warm: idle refreshes of the 5-minute cache (hooks/register.tsx keepWarm)
     trim: int = 0                # tokens off the tool list: the start-up block no longer matches what other chats cached
     group: bool = False
     text: int = 0                # tokens off the start-up text that follows the tool list and system prompt
@@ -213,6 +217,17 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
     return "1h" if (W1 - W5) * write < (W5 - READ) * effective[i] else "5m"
 
 
+def _warm(gap: float, cached: float, bank: float) -> tuple:
+    """keep-warm over one idle pause: (refreshes made, whether the cache is still there after `gap` seconds, the bank
+    left). A refresh goes WARM_EVERY after the last read and keeps the cache 5 minutes more; it is made while the
+    bank holds its price (the first is paid before its price is known, as the plugin does)."""
+    n, cost = 0, cached * READ
+    while n < WARM_MAX and gap > TTL["5m"] + n * WARM_EVERY and (n == 0 or bank >= cost):
+        n += 1
+        bank -= cost
+    return n, gap <= TTL["5m"] + n * WARM_EVERY, bank
+
+
 # A memory gap: where a chat starts over, its cache gone whatever the cache's lifetime (a pause past the longest one) or
 # its context compacted. The calls between two gaps are one chat for counting and for the replay's range; the replay
 # itself still runs over the whole file, so a lever that bridges a pause (keep-warm) keeps its saving.
@@ -245,6 +260,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
     plan = 0.0  # the same calls in plan-meter units
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
+    bank = 0.0  # keep-warm's: what the 5-minute writes saved so far, less its refreshes
     back = 0.0  # tokens of cleared results fetched again (REREAD), in the context until the next compaction
     heads = set(starts(conv))
     pieces: list = []  # each chat's [units, plan units]: what its calls cost, a keep-warm before its first call too
@@ -274,6 +290,13 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     plan += n * cached * PLAN_READ
                     resends += n
                     if gap > KEEP_MAX:
+                        avail, cold = 0, True
+                elif policy.warm and ttl_prev == "5m" and calls[i - 1].end_turn:
+                    n, kept, bank = _warm(gap, cached, bank)
+                    units["keepalive"] += n * cached * READ
+                    plan += n * cached * PLAN_READ
+                    resends += n
+                    if not kept:
                         avail, cold = 0, True
                 else:
                     avail, cold = 0, True
@@ -307,11 +330,18 @@ def simulate(conv: dict, policy: Policy) -> dict:
         ttl = _ttl(policy, base, calls, i, effective, last_pause)
         units["read"] += read * READ
         units["write"] += (size - read) * (W1 if ttl == "1h" else W5)
+        if ttl == "5m":  # only what is new since the last call: one written again after an expiry saves nothing
+            bank += min(size - read, max(size - cached, 0)) * (W1 - W5)
         units["out"] += c.out * OUT
         plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
     if policy.keepalive and calls and ttl_prev == "1h":  # after the last call the resends go on: nothing says it is the last
         n = int(KEEP_MAX // KEEP_EVERY)
+        units["keepalive"] += n * cached * READ
+        plan += n * cached * PLAN_READ
+        resends += n
+    if policy.warm and calls and ttl_prev == "5m":  # a chat left open: keep-warm runs until its limit or the bank ends
+        n, _, bank = _warm(math.inf, cached, bank)
         units["keepalive"] += n * cached * READ
         plan += n * cached * PLAN_READ
         resends += n

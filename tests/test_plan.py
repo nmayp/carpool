@@ -205,6 +205,11 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     assert holdout_arm.levers("sid", "/work/alpha", bench) == ("policy", holdout_arm.MOD)
     assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_ARM": "control"}) == ("control", ())
     assert holdout_arm.used_tools(bench) == ["mcp__s__a"] and holdout_arm.used_text(bench)["servers"] == ["s"]
+    # the plugin runs the file as a script (python3 -I): every lever's delivery must work there, clear-cold included
+    out = subprocess.run([sys.executable, "-I", holdout_arm.__file__, "sid", "/work/alpha"], capture_output=True, text=True,
+                         env={**os.environ, **bench}, timeout=60)
+    assert out.returncode == 0, out.stderr
+    assert sorted(json.loads(out.stdout)["deliver"]) == ["clear_cold", "defer", "text", "trim"]
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "alpha").mkdir()

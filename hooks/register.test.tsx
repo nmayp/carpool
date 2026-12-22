@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_MARK } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -696,28 +696,31 @@ test('a session whose cache state is not known yet (after a reload) waits too: i
     { levers: ['trim'], from_start: false, at: 7 })
 })
 
-test('a paired benchmark sets the arm with a mark on the first prompt, which the model never sees', async ($, on) => {
+test('a paired benchmark takes its arm from the checkout at session start, before the first request', async ($, on) => {
   const writes: { path: string; text: string }[] = []
   const seen: string[] = []
   engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES })
   levers(on, writes, seen)
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? 'policy\n' : '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await $.prompt.submit({ text: '[carpool-bench policy]\nFix the bug in p07.', origin: { kind: 'composer' } } as any)
-  expect(seen).toEqual(['Fix the bug in p07.'])
   const bench = runs.filter(r => r.init?.env?.CARPOOL_BENCH === '1')
   expect(bench.length).toBeGreaterThan(0)
   expect(bench[0].init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
   expect(bench[0].init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
+  await $.prompt.submit({ text: 'Fix the bug in p07.', origin: { kind: 'composer' } } as any)
+  expect(seen).toEqual(['Fix the bug in p07.'])
 })
 
-test('the control arm of a benchmark gets no lever, and a mark later in a chat is only text', async ($, on) => {
-  const seen: string[] = []
+test('a checkout naming the control arm gets no lever, and an ordinary one is not a benchmark', async ($, on) => {
   engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES })
-  levers(on, [], seen)
+  levers(on, [])
+  let arm = 'control'
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? arm : '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await $.prompt.submit({ text: '[carpool-bench control] Fix it.', origin: { kind: 'composer' } } as any)
-  expect(seen).toEqual(['Fix it.'])
-  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: true })
-  expect(BENCH_MARK.exec('see [carpool-bench policy]')).toBeNull() // only at the very start
+  expect(runs.filter(r => r.init?.env?.CARPOOL_ARM === 'control').length).toBeGreaterThan(0)
+  arm = 'anything else'
+  runs.length = 0
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === '1')).toBe(false)
 })

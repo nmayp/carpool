@@ -219,7 +219,7 @@ ALL = ("conversation", "queue", "fan-out")
 CLEAR = [(f"clear >{t // 1000}k, min {m // 1000}k", Policy("clear", clear=(t, 3, m, False)))
          for t in (60_000, 100_000, 150_000) for m in (20_000, 50_000)]
 # The plugin's own rule (hooks/register.tsx CLEAR_AT, CLEAR_KEEP): one rule, so the replay scores what is delivered.
-CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3
+CLEAR_COLD_AT, CLEAR_COLD_KEEP = holdout_arm.CLEAR_COLD_AT, holdout_arm.CLEAR_COLD_KEEP
 CLEAR_COLD = [(f"clear on a cold cache >{CLEAR_COLD_AT // 1000}k",
                Policy("clear", clear=(CLEAR_COLD_AT, CLEAR_COLD_KEEP, 1, True)))]
 

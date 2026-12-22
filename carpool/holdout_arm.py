@@ -30,6 +30,7 @@ CHARS_PER_TOKEN = 2.97
 # history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
 # connectors and skills it never used (carpool/start_text.py).
 MOD = ("trim", "startup-audit", "startup-text", "clear-cold")
+CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3  # clear-cold: clear when a cold context passes this size; keep this many results
 TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
@@ -111,8 +112,7 @@ def deliver(names, env=None) -> dict:
     text = used_text(env) if "startup-text" in names else None
     if text is not None:
         out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
-    if "clear-cold" in names:
-        from .plan import CLEAR_COLD_AT, CLEAR_COLD_KEEP
+    if "clear-cold" in names:  # the plugin runs this file as a script: no import from the package here
         out["clear_cold"] = {"at": CLEAR_COLD_AT, "keep": CLEAR_COLD_KEEP}
     return out
 

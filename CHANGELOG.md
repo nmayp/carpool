@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The plugin no longer forces a cache rewrite when it takes up a plan in a session whose cache state it has not read yet (after a reload, or a re-plan mid-session): it waits until the cache is known to be cold, as the prompt-submit path already did. A forced rewrite costs the whole context at the write price, about 133k tokens in a long chat.
 - startup-text evidence: a skill-choice probe (results/startup-text): 20 tasks, 117 skills with their names hidden; descriptions cut to 60 characters picked a valid skill as often as full descriptions (20 of 20; one slip in one of two runs of the new cut, not repeated).
 - Test fix: `test_apply_writes_rollout_policies_and_a_session_holdout` launched 40 sessions and missed the 10% control arm in about 1.5% of runs; it now launches until both arms are seen.
 - startup-text: the notes of an MCP server it left out (your recent chats never used it) are given back to the model the first time a chat reaches for that server, when ToolSearch names it or one of its tools is called, once a thread and again after a compaction. A chat that starts using a new server works with its guidance; the start-up text stays cut.

@@ -671,3 +671,19 @@ test('which left-out servers a call reaches', () => {
   expect(reached('ToolSearch', 'select:Read,Edit', s)).toEqual([])
   expect(reached('Bash', '', s)).toEqual([])
 })
+
+test('a session whose cache state is not known yet (after a reload) waits too: it never forces a rewrite', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  let cache: { isWarm: boolean } | undefined // no reading yet
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, missing: ['trim'] },
+    () => ({ ...USAGE, ...(cache ? { promptCache: cache } : {}) }), 3)
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const submit = () => $.prompt.submit({ text: 'go', origin: { kind: 'composer' } } as any)
+  await submit()
+  expect(writes.filter(w => w.path === FILES.delivered)).toEqual([]) // not known cold: nothing breaks the cache
+  cache = { isWarm: false }
+  await submit()
+  expect(JSON.parse(writes.find(w => w.path === FILES.delivered)?.text ?? 'null')).toEqual(
+    { levers: ['trim'], from_start: false, at: 7 })
+})

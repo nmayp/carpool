@@ -124,7 +124,7 @@ async function takeUp($: EngineInterface, late: boolean): Promise<void> {
   const isFresh = (await $.session.turns()) === 0 || !(u.cost?.usd ?? 0)
   if (!isFresh && !late && !names.some(n => p.missing?.includes(n))) {
     await update($, isApplied, () => true) // a reload: the session has had the levers from its start
-  } else if (isFresh || u.promptCache?.isWarm !== true) { // nothing cached to lose: take them up now
+  } else if (isFresh || u.promptCache?.isWarm === false) { // nothing cached to lose: take them up now
     await record($, p.files.delivered, names, isFresh)
     await update($, isApplied, () => true)
     // the status was read before this record: these levers reach the session after all
@@ -134,7 +134,7 @@ async function takeUp($: EngineInterface, late: boolean): Promise<void> {
       $.ui.invalidate('tool.offer')
       $.ui.invalidate('tool.describe')
     }
-  } else { // began before the plugin loaded, its cache still warm: wait for the cache to expire
+  } else { // its cache warm, or not known to be cold (no reading yet after a reload): wait until it is known cold
     pending = true
     await update($, plan, old => old && { ...old, waiting: true })
   }
@@ -1122,7 +1122,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.8'
+export const BUILD = '2026-12-22.9'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-19.5'

@@ -1,54 +1,118 @@
-# keep-warm: refreshing the 5-minute cache while a chat is idle (2026-12-22)
+# keep-warm: keeping the 5-minute cache alive (2026-12-22)
 
-On the 5-minute cache, a pause of 5 to 60 minutes makes the next message write the whole chat again. That rewrite
-is why a lean setup saved only 1 to 4% in such pauses ([results/claude-code-universal](../claude-code-universal/README.md)).
-keep-warm, a plan lever the plugin delivers, sends one fork 30 seconds before the cache would expire while the chat
-is idle (`hooks/register.tsx`, `keepWarm`). The fork asks for a one-word answer over the conversation as the main
-thread last sent it, so it reads the whole chat from the cache, which keeps it 5 minutes more. Limits:
+**Result: refreshing an idle chat lost, so it is gone.** keep-warm now refreshes the cache only while the main thread
+waits on a long tool call. A paired test with a 30-minute pause (v7, 10 lean pairs) found every lever with
+5-minute writes and idle refreshes **17.5% dearer** than the lean setup on the 1-hour cache. Its lower bound was
+-25.7%, and the rule needed +15%. No exercise was lost: 30 of 30 passed in both arms.
 
-- At most 12 refreshes in one pause, about 59 minutes. Twelve reads cost about what one rewrite at the 5-minute
-  price does.
-- It only spends what the 5-minute writes saved over 1-hour ones (0.75 of an input token per new token written).
-  So a chat left open after its last turn costs at most about what the 1-hour cache would have.
-- It does nothing on the 1-hour cache.
-- A refresh that reads nothing from the cache is the last.
-- Each refresh is logged with its token counts in `~/.carpool/keep-warm-log.jsonl`.
+## Why it was tried
 
-The plan turns it on per project only where the replay of your own chats (`carpool/session_sim.py`) says it saves.
-The replay counts the refreshes that kind of session can make: up to 12 where Claude Code stays open (terminal,
-desktop app, IDE), one in a cloud session, none in headless runs.
+On the 5-minute cache, a pause of 5 to 60 minutes makes the next message write the whole chat again. That is why a
+lean setup saved only 1 to 4% in such pauses ([claude-code-universal](../claude-code-universal/README.md)). The
+idea: one fork 30 seconds before the cache expires reads the whole chat from the cache, which keeps it 5 minutes
+more. It made at most 12 refreshes a pause, and spent only what the 5-minute writes had saved over 1-hour ones.
 
-## Checks in a Claude Code cloud session (Sonnet 5.6)
+## The paired test (v7)
 
-One chat, every lever and 5-minute writes, commit `bce601e` (v6's all5m tree plus keep-warm):
+- **Arms:** lean (commit `f7bd608`: start-up audit and start-up text, 1-hour cache, as in v5 and v6) against warm
+  (`fbc4f2c`: v6's every-lever tree with 5-minute writes, plus keep-warm). Within a pair, the arm started first
+  alternated.
+- **Tasks:** pairs 0 to 4 of v6's lean-long and lean-short families, with the same exercises and prompts.
+- **The pause:** a cloud session lets its machine go about 5 minutes after a turn, and keep-warm's timer with it.
+  So each chat held its own machine with a 30-minute background `sleep`, which stands in for a terminal left open.
+  The same message went to both arms. A probe checked this first: refreshes ran at 4.5, 9 and 13.5 minutes, each
+  read 52,025 tokens, and the next turn read them from the cache.
+- **Cost:** Claude Code's list price for steps 1 and 2 and the pause turns. Refreshes were added from each chat's
+  own log, because Claude Code's cost leaves them out.
+- **Frozen first:** design, plan and scripts were hashed before any chat started. The deviations are listed at the
+  end.
+
+| family | pairs | lean | warm | saving | 95% lower bound | refreshes ($) | passes (lean / warm) |
+|---|---|---|---|---|---|---|---|
+| lean-long | 5 | $2.21 | $2.62 | -18.8% | -28.6% | $0.083 | 25 / 25 |
+| lean-short | 5 | $1.57 | $1.81 | -15.7% | -30.2% | $0.067 | 5 / 5 |
+| overall | 10 | $3.78 | $4.44 | **-17.5%** | **-25.7%** | $0.150 | 30 / 30 |
+
+The cost per pass is the same as the total spend, as no pass differed. No exercise was lost. With none lost, the
+any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.85% pooled with v4 to v6 (350).
+Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.json).
+
+## Why it lost
+
+- **The budget ran out mid-pause.** Every warm chat stopped refreshing after 1 to 3 refreshes ("saving spent"). The
+  cache then expired before step 2, and the whole chat was written again.
+- **The budget was small** because the warm chats ran together and read their shared start-up block from each
+  other's cache. A chat's own new writes were only 20,000 to 30,000 tokens, so 0.75 of them paid for 2 or 3 reads
+  of a 60,000 to 80,000-token chat.
+- **The other levers' clear-cold compaction** then ran in the warm chats once the cache had expired. Its cost is in
+  the warm arm's cost.
+
+**Without the budget it would not have worked either.** These are estimates from the same chats, not measurements:
+
+- With 6 refreshes and no rewrite after the pause, the warm arm would have cost $3.09, an 18.0% saving.
+- A terminal left open after the last message would then pay 12 more refreshes for nothing. That brings the warm arm
+  to about $4.15, 10.0% dearer.
+
+Per token of context, holding the 5-minute cache costs 1.25 to write, then 0.1 every 4.5 minutes. The 1-hour cache
+costs 2 to write and nothing to hold. So past about 40 minutes, and for any chat left open, the 1-hour cache is
+cheaper, and a plugin cannot tell whether the person will come back. The idle refreshes were taken out.
+
+## What stays: long tool calls
+
+A test run, a build or a helper agent can outlast the 5-minute cache while the main thread's request waits for its
+result. The result always comes back to the conversation, so there a refresh (0.1 a token) always beats a rewrite
+(1.25 a token) while the call lasts under about 59 minutes.
+
+- keep-warm arms the timer while the main thread's tool calls run, and stops when the last one ends.
+- A call that ends within 4.5 minutes costs nothing.
+- It makes at most 12 refreshes a call. A refresh that reads nothing from the cache is the last.
+- It works the same in a terminal, the cloud and headless runs, as Claude Code waits for the call in all of them.
+- The plan turns it on, with the 5-minute cache, only where the replay of your own chats says it saves.
+- **Not measured:** this tool-call saving is replayed only. The v7 exercises have no long tool calls.
+
+## Cloud checks (Sonnet 5.6)
+
+One chat on commit `bce601e` (v6's every-lever tree plus keep-warm), first version:
 
 | when | what happened |
 |---|---|
 | 21:07:43 | step 1 ends; context 54,457 tokens |
-| 21:12:10 | refresh 1 (4.5 minutes later): read 54,635 from the cache, wrote 0, 54 in, 4 out |
-| about 21:12 | the cloud lets the session's machine go (its session-end record is from then) |
-| 21:17:54 | step 2 arrives on a new machine, 5 m 49 s after the refresh: the cache had expired and was written again |
+| 21:12:10 | refresh (4.5 minutes later): read 54,635 from the cache, wrote 0 |
+| about 21:12 | the cloud lets the session's machine go |
+| 21:17:54 | step 2 arrives on a new machine: the cache had expired and was written again |
 | 21:19:03 | a turn ends; context 71,531 tokens |
-| 21:23:31 | refresh (4.5 minutes later): read 71,531 from the cache, wrote 0 |
-| 21:26:3x | a message 7.5 minutes after the turn ended, on a new machine: its first request read 71,531 from the cache |
+| 21:23:31 | refresh: read 71,531, wrote 0 |
+| 21:26:3x | a message 7.5 minutes after the turn: its first request read 71,531 from the cache |
 
-- **The refresh keeps the chat's own cache.** Without it, the cache from 21:19:03 would have expired at 21:24:03.
-  The message at 21:26 read all 71,531 tokens the refresh had read.
-- **A cloud session allows one refresh a pause.** Its machine is let go about 5 minutes after a turn ends, and the
-  timer goes with it. So keep-warm bridges pauses up to about 9.5 minutes there, not 30 or 60. No refresh tries to
-  keep a machine alive.
-- **The session's reported cost leaves the refreshes out.** The result's `modelUsage` did not include them. A
-  refresh reading 71,531 tokens costs about $0.0073 at list price ($0.10 a million cache reads, plus 54 input and 4
-  output tokens).
-- **Cost of these checks:** $0.55 at list price for the chat's turns, plus about $0.013 for the two refreshes. They
-  ran on a subscription, so no money was charged per token.
+- A refresh keeps the chat's own cache.
+- A cloud machine is let go about 5 minutes after a turn, unless a background task runs.
+- Claude Code's reported cost leaves refreshes out. Each one cost about $0.006 to $0.008 at list price.
 
-## Not measured yet
+## Reproduce
 
-- **The paired test of a 30-minute pause** (10 pairs, lean against every lever with keep-warm) was not run. The
-  cloud lets the machine go after about 5 minutes, so it would have measured that rather than keep-warm. It needs
-  Claude Code left open through the pause, as in a terminal.
-- **The saving itself has not been measured.** The figures are from the replay, which assumes a chat's turns stay
-  the same with and without keep-warm.
-- **Plan quota:** whether a subscription's limits count a 5-minute write as cheaper than a 1-hour one is not
-  measured. If they count them alike, 5-minute writes and their refreshes save nothing on the limit.
+```bash
+git checkout ea0bde5   # the idle-refresh keep-warm the test ran, with code-bench's open mode
+carpool code-bench --plan bench/claude-code/plans/keep-warm.jsonl --out keep-warm.jsonl
+```
+
+`--modes open` (here set by the plan) sends both steps through one Claude Code process kept open through a
+30-minute pause (`--open-pause`), as a terminal would be. Each chat gets its own CARPOOL_HOME, and its keep-warm
+refreshes are added to its cost. About $10 at list price.
+
+- This open mode has been tested offline only, with a fake Claude Code. The v7 numbers come from cloud sessions.
+- On the current commit, the same command measures the 5-minute cache without idle refreshes.
+
+## Costs, charges and quota
+
+- **v7:** $8.22 at list price for the measured steps and refreshes. The probe cost $0.17, the first checks $0.55, and the grade
+  and log turns are not counted. Everything ran on a subscription, so no money was charged per token.
+- **Plan quota was not measured.** Every chat on an account draws on one usage meter, and it reads whole percents.
+  So whether a subscription's limits count a 5-minute write as cheaper than a 1-hour one could not be told apart
+  from the other chats running.
+
+## Deviations from the frozen design
+
+1. The design said 50 exercise pairs. Lean-short chats are graded on one exercise each, so there are 30.
+2. The helpers paged back through older events to find grade lines. These were read-only reads of their own chats.
+3. Three chats were refused at first by the account's limit on chats at once, and started 44 minutes later.
+4. The warm chats' clear-cold compaction ran during the pause. It is part of that arm.

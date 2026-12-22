@@ -76,8 +76,11 @@ By family and mode:
 
 ## Limits
 
-- **Pauses of 5 to 60 minutes were not run.** There, 5-minute writes cost more. Locally, Carpool switches them off
-  once your history shows such pauses, and a lean setup then saves what v5 measured (1 to 4%).
+- **Pauses of 5 to 60 minutes are the gap.** There, 5-minute writes cost more. Locally, Carpool switches them off
+  once your history shows such pauses, and a lean setup then saves what v5 measured (1 to 4%). Keeping the 5-minute
+  cache alive through the pause was tested and lost: 17.5% dearer over a 30-minute pause in 10 lean pairs
+  ([keep-warm](../keep-warm/README.md)). Through such a pause the 1-hour cache is the cheapest, so no cache setting
+  closes this gap.
 - **Cloud sessions:** `scripts/cloud-setup.sh` installs with `--minimal`, which leaves the cache setting alone, so a
   plain cloud session keeps 1-hour writes. v6 turned 5-minute writes on with the repository's `.claude/settings.json`
   (`env.FORCE_PROMPT_CACHING_5M`), which a person can commit, or by running `carpool install` without `--minimal`.

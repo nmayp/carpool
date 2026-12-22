@@ -285,12 +285,12 @@ def _register() -> None:
              "after a break past the cache, old thinking is not rewritten", shapes=("conversation",),
              quality="cost-only", states=("-", "opt-in --keepalive or --no-resends, or plan", "-", "-"),
              evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
-    _session("keep-warm", "refreshes of the 5-minute cache",
-             "while a chat is idle or waits on a long tool call, a fork just before the 5-minute cache expires reads "
-             "it, keeping it 5 minutes more",
+    _session("keep-warm", "5-minute cache kept through long tool calls",
+             "while the main thread waits on a tool call (a test run, a helper agent), a fork just before the "
+             "5-minute cache expires reads it, keeping it 5 minutes more; never while the chat is idle",
              shapes=("conversation",), quality="cost-only", states=("plan, by the plugin",) * 4,
-             evidence="a cloud check kept the cache; saving replayed until its paired check; at most 12 a pause, "
-                      "paid from what 5-minute writes saved",
+             evidence="cloud checks kept the cache; tool-call saving replayed only; idle refreshes lost a paired "
+                      "test (v7: 17.5% dearer over a 30-minute pause, 10 pairs) and were taken out",
              replay=_policy_replay(ttl="5m", warm=True))
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",

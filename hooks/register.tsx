@@ -218,62 +218,48 @@ let coldTimer: { cancel: () => void } | undefined
  * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
 export const WARM_PROMPT = 'Automatic cache check from the Carpool plugin, not from the person. You have no tools. '
   + 'Reply with the single word ok, at once, without thinking it over.'
-/** At most this many refreshes in one pause (about 59 minutes on the 5-minute cache), unless the plan says otherwise. */
+/** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise:
+ * twelve reads of the conversation cost about what writing it again once does. */
 export const WARM_MAX = 12
 /** A refresh goes this long before the cache would expire. */
 const WARM_LEAD_S = 30
 const FIVE_MIN = 300_000
 
-/** What one request's 5-minute writes saved over 1-hour ones, in list units (an input token is 1): a token written for
- * 5 minutes costs 1.25 instead of 2. Only what is new since the last request counts (`before`: its whole context), as
- * the 1-hour cache writes that too; one written again after the cache expired is no saving. keep-warm spends only
- * from these, so a chat left open after its last turn costs at most about what the 1-hour cache would have. */
-export function warmCredit(t: TurnTokens, before = 0): number {
-  const size = t.input_tokens + t.cache_read_input_tokens + t.cache_creation_input_tokens
-  return 0.75 * Math.min(Math.max(0, t.cache_creation_input_tokens - (t.ephemeral_1h_input_tokens ?? 0)), Math.max(0, size - before))
-}
-
-/** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, no turn is
- * running (or it waits on a tool: `tool`), this pause has refreshes left and the bank holds the next one (about what
- * the last refresh cost). */
-export function warmNext(s: { ttl?: string; isWarm?: boolean; state?: string; tool?: boolean; count: number; max: number; bank: number; cost: number }): string {
+/** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, a tool call of
+ * the main thread is still running, and this call has refreshes left. Only a tool call: its result always comes back
+ * to the conversation, so a refresh is never paid for a chat nobody returns to. Refreshing an idle chat was measured
+ * and lost (results/keep-warm): a terminal left open pays them for nothing, and past about 40 minutes holding the
+ * 5-minute cache costs more than the 1-hour cache would have. */
+export function warmNext(s: { ttl?: string; isWarm?: boolean; tool?: boolean; count: number; max: number }): string {
   if (s.ttl !== '5m') return 'not the 5-minute cache'
   if (s.isWarm === false) return 'cache already expired'
-  if (s.state === 'busy' && !s.tool) return 'a turn is running'
-  if (s.count >= s.max) return 'pause past its refreshes'
-  if (s.bank < s.cost) return 'saving spent'
+  if (!s.tool) return 'no tool call running'
+  if (s.count >= s.max) return 'call past its refreshes'
   return ''
 }
 
-/** keep-warm: on the 5-minute cache, while the chat is idle or waits on a long tool call (a test run, a helper agent),
- * one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at most
- * `max` in one pause, and only from what the 5-minute writes saved (warmCredit). Every turn's end and every tool call
- * of the main thread starts it over; a fork that reads nothing stops it. */
-async function keepWarm($: EngineInterface, from: 'turn' | 'tool' | 'timer'): Promise<void> {
+/** keep-warm: on the 5-minute cache, while the main thread waits on a long tool call (a test run, a build, a helper
+ * agent), one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at
+ * most `max` in one call. A call that ends sooner costs nothing; a fork that reads nothing is the last. */
+async function keepWarm($: EngineInterface, from: 'tool' | 'timer'): Promise<void> {
   warmTimer?.cancel()
   warmTimer = undefined
-  if (from !== 'timer') warmCount = warmUntil = 0
+  if (from === 'tool') warmCount = warmUntil = 0
   const rule = (await delivery($))?.keep_warm
   if (!rule) return
   const pc = (await $.session.usage()).promptCache
   // the engine's expiry moves with the chat's own requests; a refresh's is kept here
   let at = Math.max(pc?.expiresAt ?? 0, warmUntil)
   if (from === 'timer') {
-    const state = (await $.session.info()).state?.status
     const isWarm = at > (await $.clock.now()) && (warmUntil > 0 || pc?.isWarm !== false)
-    const why = warmNext({ ttl: pc?.ttl, isWarm, state, tool: warmTools > 0, count: warmCount,
-      max: rule.max || WARM_MAX, bank: warmBank, cost: warmCost })
-    if (why) return void await warmLog($, { stop: why, n: warmCount, bank: Math.round(warmBank) })
+    const why = warmNext({ ttl: pc?.ttl, isWarm, tool: warmTools > 0, count: warmCount, max: rule.max || WARM_MAX })
+    if (why) return void await warmLog($, { stop: why, n: warmCount })
     const sent = await $.clock.now()
     const r = await $.model.fork({ prompt: WARM_PROMPT })
     warmCount += 1
     const u = 'usage' in r ? r.usage : undefined
-    if (u) {
-      warmCost = listUnits(u)
-      warmBank -= warmCost
-    }
     await warmLog($, { n: warmCount, read: u?.cache_read_input_tokens ?? 0, write: u?.cache_creation_input_tokens ?? 0,
-      in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, bank: Math.round(warmBank), ...(r.isAnswered ? {} : { reason: r.reason }) })
+      in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, ...(r.isAnswered ? {} : { reason: r.reason }) })
     if (!u || u.cache_read_input_tokens === 0) return // nothing read: the cache was gone, or a fork cannot read it here
     at = warmUntil = Math.max(at, sent + FIVE_MIN)
   } else if (pc?.ttl !== '5m') return
@@ -289,12 +275,10 @@ async function warmLog($: EngineInterface, line: Record<string, unknown>): Promi
   const old = String(await $.fs.read(file).catch(() => '')).split('\n').filter(Boolean).slice(-199)
   await $.fs.write(file, [...old, JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...line })].join('\n') + '\n')
 }
+
 let warmTimer: { cancel: () => void } | undefined
-let warmCount = 0 // refreshes in this pause
+let warmCount = 0 // refreshes in this tool call
 let warmUntil = 0 // when the last refresh's read runs out
-let warmBank = 0 // warmCredit summed over the main conversation's requests, less what the refreshes cost
-let warmCost = 0 // the last refresh's cost, the estimate for the next one
-let warmContext = 0 // the main conversation's last request, in tokens
 let warmTools = 0 // the main thread's tool calls running now
 
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
@@ -442,8 +426,6 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e)) // a failure here passes the call on as it settled: nothing runs twice
 
   on('prompt.submit', async ($, e, next) => {
-    warmTimer?.cancel() // the turn this starts reads the cache itself; its end arms keep-warm again
-    warmTimer = undefined
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
       pending = false
       breakCache = true
@@ -481,10 +463,6 @@ export const register: Register = on => {
   on('turn.step', async function* ($, e, next) {
     const r = yield* next(e)
     if (r.usage) await count($, r.usage, e.agentId === undefined)
-    if (r.usage && e.agentId === undefined) {
-      warmBank += warmCredit(r.usage, warmContext)
-      warmContext = r.usage.input_tokens + r.usage.cache_read_input_tokens + r.usage.cache_creation_input_tokens
-    }
     return r
   })
 
@@ -494,7 +472,6 @@ export const register: Register = on => {
     await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
     const r = await next(e)
     if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
-    if (e.agentId === undefined) void keepWarm($, 'turn').catch(() => undefined)
     return r
   })
 

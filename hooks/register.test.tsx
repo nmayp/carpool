@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmCredit, warmNext } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -774,96 +774,117 @@ async function turn($: any) {
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
 }
 
-test('keep-warm refreshes the 5-minute cache just before it expires, while the chat is idle, up to its limit a pause', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 3, lead_s: 30 } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
-  await w.clock.advance(269_000)
-  expect(w.forks).toEqual([]) // the cache has 31 seconds left: not yet
-  await w.clock.advance(2_000)
-  expect(w.forks).toEqual([WARM_PROMPT])
-  await w.clock.advance(270_000) // each refresh keeps it 5 more minutes: the next goes 30 seconds before that ends
-  await w.clock.advance(270_000)
-  expect(w.forks.length).toBe(3)
-  await w.clock.advance(600_000)
-  expect(w.forks.length).toBe(3) // three in this pause, then it lets the cache go
-  expect(JSON.parse(w.lines[0] ?? '{}')).toMatchObject({ n: 1, read: 70000, write: 40, in: 40, out: 3 })
-  expect(JSON.parse(w.lines[w.lines.length - 1] ?? '{}')).toMatchObject({ stop: 'pause past its refreshes', n: 3 })
-  await $.prompt.submit({ text: 'back', origin: { kind: 'composer' } } as any) // the next turn starts the count over
-  await turn($)
-  await w.clock.advance(271_000)
-  expect(w.forks.length).toBe(4)
-})
+/** A main-thread tool call that runs until `done()`, as a long test run does. */
+function longCall(on: any) {
+  let done = () => {}
+  on('tool.call', () => new Promise(res => { done = () => res({ result: { ok: true }, text: 'ok' }) }) as any)
+  return (input: object) => {
+    const p = ($: any) => $.tool.call(input as any)
+    return { start: p, end: () => done() }
+  }
+}
 
-test('keep-warm spends only what the 5-minute writes saved, so a chat left open costs no more than the 1-hour cache', async ($, on) => {
-  // 60,000 tokens written for 5 minutes saved 45,000 units; a refresh reading 70,000 costs 7,105: six fit
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { wrote: 60000 })
+test('keep-warm makes no refresh while the chat is idle: a chat left open pays nothing for it', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   await turn($)
   for (let i = 0; i < 14; i++) await w.clock.advance(270_000)
-  expect(w.forks.length).toBe(6)
-  expect(JSON.parse(w.lines.find(l => l.includes('stop')) ?? '{}')).toMatchObject({ stop: 'saving spent', n: 6, bank: 2370 })
-  expect(warmCredit({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 1000,
-    ephemeral_1h_input_tokens: 1000 })).toBe(0) // written for an hour: nothing saved to spend
-  // written again after the cache expired: only the 2,000 new tokens count, as the 1-hour cache would have read the rest
-  expect(warmCredit({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 70000 },
-    68000)).toBe(1500)
-})
-
-test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stops when a refresh reads nothing', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { ttl: '1h' })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
-  await w.clock.advance(3_700_000)
   expect(w.forks).toEqual([])
-  expect(warmNext({ ttl: '5m', isWarm: true, state: 'busy', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('a turn is running')
-  expect(warmNext({ ttl: '5m', isWarm: true, state: 'waiting', count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('')
+  expect(warmNext({ ttl: '5m', isWarm: true, tool: false, count: 0, max: 12 })).toBe('no tool call running')
 })
 
 test('keep-warm bridges a long tool call of the main thread, and a short one costs nothing', async ($, on) => {
   const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
-  let done = () => {}
-  on('tool.call', () => new Promise(res => { done = () => res({ result: { ok: true }, text: 'ok' }) }) as any)
+  const call = longCall(on)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   await step($, 0) // the request that asked for the tool: its cache expires in 5 minutes
   w.state.status = 'busy'
-  const short = $.tool.call({ tool: 'Bash', command: 'true' } as any)
+  const short = call({ tool: 'Bash', command: 'true' })
+  const s1 = short.start($)
   await w.clock.advance(60_000)
-  done()
-  await short
+  short.end()
+  await s1
   await w.clock.advance(600_000)
-  expect(w.forks).toEqual([]) // it ended within a minute: no refresh, and none after it while the turn runs
+  expect(w.forks).toEqual([]) // it ended within a minute: no refresh, and none after it
   await step($, 0)
-  const tests = $.tool.call({ tool: 'Bash', command: 'npm test' } as any)
+  const tests = call({ tool: 'Bash', command: 'npm test' })
+  const t1 = tests.start($)
   await w.clock.advance(271_000)
   expect(w.forks).toEqual([WARM_PROMPT]) // a test run of 12 minutes: a refresh at 4.5 minutes, and at 9
   await w.clock.advance(270_000)
   expect(w.forks.length).toBe(2)
   await w.clock.advance(180_000)
-  done()
-  await tests
+  tests.end()
+  await t1
   await w.clock.advance(600_000)
   expect(w.forks.length).toBe(2) // the call ended: the next request reads the cache itself
-  const sub = $.tool.call({ tool: 'Read', file_path: '/a', agentId: 'helper' } as any)
+  expect(JSON.parse(w.lines[0] ?? '{}')).toMatchObject({ n: 1, read: 70000, write: 40, in: 40, out: 3 })
+  const sub = call({ tool: 'Read', file_path: '/a', agentId: 'helper' })
+  const s2 = sub.start($)
   await w.clock.advance(600_000)
   expect(w.forks.length).toBe(2) // a helper's own tool calls do not keep the main thread's cache
-  done()
-  await sub
-  expect(warmNext({ ttl: '5m', isWarm: true, state: 'busy', tool: true, count: 0, max: 12, bank: 1e6, cost: 0 })).toBe('')
+  sub.end()
+  await s2
+})
+
+test('keep-warm stops at its limit in one tool call, and the next call starts the count over', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 3, lead_s: 30 } })
+  const call = longCall(on)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  const build = call({ tool: 'Bash', command: 'make' })
+  const b = build.start($)
+  for (let i = 0; i < 8; i++) await w.clock.advance(270_000)
+  expect(w.forks.length).toBe(3)
+  expect(JSON.parse(w.lines[w.lines.length - 1] ?? '{}')).toMatchObject({ stop: 'call past its refreshes', n: 3 })
+  build.end()
+  await b
+  await step($, 0)
+  const again = call({ tool: 'Bash', command: 'make' })
+  const a = again.start($)
+  await w.clock.advance(271_000)
+  expect(w.forks.length).toBe(4)
+  again.end()
+  await a
+})
+
+test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stops when a refresh reads nothing', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { ttl: '1h' })
+  const call = longCall(on)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  const c = call({ tool: 'Bash', command: 'make' })
+  const p = c.start($)
+  await w.clock.advance(3_700_000)
+  expect(w.forks).toEqual([])
+  c.end()
+  await p
+  expect(warmNext({ ttl: '5m', isWarm: true, tool: true, count: 0, max: 12 })).toBe('')
+  expect(warmNext({ ttl: '5m', isWarm: false, tool: true, count: 0, max: 12 })).toBe('cache already expired')
 })
 
 test('a refresh that reads nothing from the cache is the last: a fork cannot keep this cache', async ($, on) => {
   const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { read: 0 })
+  const call = longCall(on)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
+  await step($, 0)
+  const c = call({ tool: 'Bash', command: 'make' })
+  const p = c.start($)
   for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
   expect(w.forks.length).toBe(1)
+  c.end()
+  await p
 })
 
 test('without keep-warm in the plan, the chat makes no refresh', async ($, on) => {
   const w = warm(on, {})
+  const call = longCall(on)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
+  await step($, 0)
+  const c = call({ tool: 'Bash', command: 'make' })
+  const p = c.start($)
   for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
   expect(w.forks).toEqual([])
+  c.end()
+  await p
 })

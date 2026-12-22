@@ -125,7 +125,7 @@ def _text_replay(convs, ctx):
     for c in convs:
         cut = ctx.text_tokens.get(str(c.path), 0) if c.path else 0
         b0 = simulate(c.conv, Policy("client default"))
-        a0 = simulate(c.conv, Policy("lever", trim=cut)) if cut else b0
+        a0 = simulate(c.conv, Policy("lever", text=cut)) if cut else b0
         res["before"] += b0["units"]
         res["after"] += a0["units"]
         res["n"] += 1

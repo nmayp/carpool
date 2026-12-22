@@ -76,8 +76,9 @@ class Policy:
     name: str
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
-    trim: int = 0
+    trim: int = 0                # tokens off the tool list: the start-up block no longer matches what other chats cached
     group: bool = False
+    text: int = 0                # tokens off the start-up text that follows the tool list and system prompt
     clear: Optional[tuple] = None  # (trigger tokens, keep last N results, clear at least tokens)
 
 
@@ -231,6 +232,7 @@ def chats(conv: dict) -> int:
 def simulate(conv: dict, policy: Policy) -> dict:
     calls, base = conv["calls"], conv["base_ttl"]
     trim = policy.trim if not conv["trimmed_tools_used"] else 0
+    trim_all = trim + policy.text
     trigger, keep, at_least, cold_only = policy.clear or (math.inf, 0, 0, False)
     cleared: dict = {}  # id(item) -> call index it was cleared at
 
@@ -254,7 +256,10 @@ def simulate(conv: dict, policy: Policy) -> dict:
         seg.extend(c.items)
         cold = i == 0 or c.new_segment
         if i == 0:
-            avail = c.cr  # the start-up block may already be cached by an earlier conversation
+            # the start-up block may already be cached by an earlier conversation; a chat whose tool list was cut
+            # sends another block, which nobody else cached (measured in paired cloud chats: one with a cut tool list
+            # read 0 of the 64.5k that the uncut chats read)
+            avail = 0 if trim else c.cr
         else:
             gap = c.t - calls[i - 1].t
             if calls[i - 1].end_turn:
@@ -274,7 +279,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     avail, cold = 0, True
             if c.new_segment:
                 avail = min(avail, c.cr)  # after a compaction only the start-up block is still cached
-        size = c.context - trim - sum(gone(it, i) for it in seg) + back
+        size = c.context - trim_all - sum(gone(it, i) for it in seg) + back
         if size > trigger and (cold or not cold_only):
             open_items = [it for it in seg if id(it) not in cleared]
             open_items = open_items[:len(open_items) - keep] if keep else open_items
@@ -286,7 +291,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                 chosen.append(it)
             if chosen and gain >= at_least:
                 first = min(it.pos for it in chosen)
-                avail = min(avail, max(first - trim - sum(gone(it, i) for it in seg if it.pos < first), 0))
+                avail = min(avail, max(first - trim_all - sum(gone(it, i) for it in seg if it.pos < first), 0))
                 for it in chosen:
                     cleared[id(it)] = i
                 size -= gain

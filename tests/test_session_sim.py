@@ -116,3 +116,14 @@ def test_a_file_is_one_chat_per_memory_gap_and_the_replay_still_spans_the_gaps(t
         assert sum(p[0] for p in r["pieces"]) == pytest.approx(r["units"])
         assert sum(p[1] for p in r["pieces"]) == pytest.approx(r["plan_units"])
     assert keep["pieces"][1][0] < base["pieces"][1][0] and keep["pieces"][0][0] == pytest.approx(base["pieces"][0][0])
+
+
+def test_a_cut_tool_list_loses_the_start_up_block_other_chats_cached(tmp_path):
+    # measured in a paired cloud check: both chats' first request read the same 64.5k block other chats had cached;
+    # a cut tool list sends another block, which nobody cached, while cut start-up text comes after it and keeps it
+    conv = S.load(write_log(tmp_path / "a.jsonl", [(0, 100000, None), (1, 101000, None), (2, 102000, None)]))
+    conv["calls"][0].cr = 60000
+    assert saving(conv, text=20000) > 0.3
+    assert saving(conv, trim=20000) < 0  # 20k fewer tokens a call does not pay for writing the 60k it could read
+    conv["calls"][0].cr = 0  # nothing cached before the chat: the same cut saves either way
+    assert saving(conv, trim=20000) == pytest.approx(saving(conv, text=20000)) and saving(conv, trim=20000) > 0

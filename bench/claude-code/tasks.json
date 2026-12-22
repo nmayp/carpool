@@ -1,0 +1,52 @@
+[
+ {
+  "id": "ledger-repair",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/ledger-repair/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\n`python3 -m ledger data/jan.csv` shows cash as 1,298.95, but the bank statement says 1,298.50. Find and fix the cause.",
+  "step2": "Step 2. A month-end check is off too: for data/jan.csv, the cash balance up to and including 2026-01-31 should equal the full balance, 1,298.50, but `Book.balance('cash', upto=date(2026, 1, 31))` gives 2,498.50. Fix it, and add tests for both fixes under tests/."
+ },
+ {
+  "id": "ledger-feature",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/ledger-feature/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nAdd `by_month(book, account)` to ledger/report.py: a list of (month, cents) pairs, month as 'YYYY-MM', oldest first, one pair per month in which the account has entries, cents being that month's total. Then add a `--month ACCOUNT` option to `python3 -m ledger` that prints one line per month, the month and the amount formatted by format_cents, separated by two spaces, instead of the trial balance; for example `python3 -m ledger --month cash data/jan.csv`.",
+  "step2": "Step 2. Give by_month a `running=False` parameter: with running=True each item is (month, cents, running_total), where running_total is the account's balance at the end of that month. `python3 -m ledger --month cash --running data/jan.csv` adds the running total, formatted the same way, as a third column."
+ },
+ {
+  "id": "ledger-tests",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/ledger-tests/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nWrite tests/test_importer.py: thorough unittest tests for `read_rows` in ledger/importer.py, covering its header handling, blank lines, amounts, the optional memo and its error messages. Do not change anything under ledger/.",
+  "step2": "Step 2. Also test `load()` in that file: that it adds the rows to a Book and returns how many it added (use a temporary file)."
+ },
+ {
+  "id": "ledger-refactor",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/ledger-refactor/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nRefactor ledger/importer.py so that `read_rows` returns `Row` objects instead of tuples: `Row` is a frozen dataclass defined in ledger/importer.py with the fields day, account, cents and memo, in that order. Update every caller. Behaviour, error messages and the output of `python3 -m ledger` must stay the same.",
+  "step2": "Step 2. Now rename `Book.entries` to `Book.history` everywhere in the project, leaving no trace of the old name."
+ },
+ {
+  "id": "ledger-explain",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/ledger-explain/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nAnswer three questions about this project in a new file answers.json, a JSON object with the keys q1, q2 and q3, without changing any other file. q1: what `parse_amount('(1,000)')` returns (a number). q2: the full message of the error `parse_amount('1.234')` raises (a string). q3: the amount on the TOTAL line that `python3 -m ledger data/jan.csv` prints (a string, exactly as printed).",
+  "step2": "Step 2. Add q4 and q5 to answers.json. q4: if the amount of the travel row in data/jan.csv were 312.2.0, the full message of the error `python3 -m ledger data/jan.csv` would raise (a string; leave data/jan.csv as it is). q5: what `format_cents(-5)` returns (a string)."
+ },
+ {
+  "id": "slots-repair",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-repair/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\n`python3 -m slots data/day.txt A B` fails with `slots.calendar.Clash: A is taken 09:00-10:00 by Ada`, but Grace's booking starts when Ada's ends, which should be allowed. Fix it.",
+  "step2": "Step 2. Now the output lists empty free slots, such as 10:00-10:00 for room A and 08:00-08:00 for room B. Fix that too, and add tests for both fixes under tests/."
+ },
+ {
+  "id": "slots-feature",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-feature/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nAdd `Calendar.move(room, start, new_start)` to slots/calendar.py: it moves the room's booking that starts at `start` so that it begins at `new_start`, keeping its length and person, and returns the new Booking. It raises KeyError when the room has no booking starting at `start`, and Clash when the new time overlaps another booking (overlapping its own old time is fine). When the calendar has rules, the new time must pass them. A move that fails leaves the calendar unchanged.",
+  "step2": "Step 2. Also add `Calendar.find(who)`: every booking of that person across all rooms, sorted by start time and then by room name."
+ },
+ {
+  "id": "slots-tests",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-tests/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nWrite tests/test_calendar.py: thorough unittest tests for `Calendar.book`, `Calendar.cancel` and `Calendar.free` in slots/calendar.py. Do not change anything under slots/.",
+  "step2": "Step 2. Also test `load` from slots/agenda.py, in tests/test_agenda.py: comments, blank lines and its error for a malformed line."
+ },
+ {
+  "id": "slots-refactor",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-refactor/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nTurn `Rules` in slots/rules.py into a frozen dataclass with the int fields opens, closes and longest, all in minutes. Move the parsing of times into a classmethod `Rules.parse(opens='08:00', closes='18:00', longest=120)` that returns a Rules. Update every caller; behaviour must stay the same.",
+  "step2": "Step 2. Now rename `Calendar.free` to `Calendar.gaps` everywhere in the project, leaving no trace of the old name."
+ },
+ {
+  "id": "slots-explain",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-explain/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nAnswer three questions about this project in a new file answers.json, a JSON object with the keys q1, q2 and q3, without changing any other file. q1: the full message of the error `span('9:05-9:5')` raises (a string). q2: whether `Calendar()`, with no rules, accepts a booking from 23:00 to 24:00 (true or false). q3: exactly what `python3 -m slots data/day.txt B` prints (a string).",
+  "step2": "Step 2. Add q4 and q5 to answers.json. q4: the full message of the error raised when `Calendar(Rules())` is asked to book 08:00-10:30 (a string). q5: if the line for Alan in data/day.txt had no name, the full message of the error `python3 -m slots data/day.txt A` would raise (a string; leave data/day.txt as it is)."
+ }
+]

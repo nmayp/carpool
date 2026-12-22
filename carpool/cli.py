@@ -267,6 +267,31 @@ def _code_session(a, meter):
     return 1 if any(c["failed"] for c in record["chats"]) else 0
 
 
+def cmd_code_bench(a):
+    from . import bench_code
+    out = Path(a.out)
+    if a.report:
+        print(bench_code.report(out))
+        return 0
+    repo = Path(a.repo)
+    arms = [x for x in a.arms.split(",") if x]
+    modes = [x for x in a.modes.split(",") if x]
+    only = [x for x in a.tasks.split(",") if x]
+    bad = [x for x in arms if x not in bench_code.ARMS] + [x for x in modes if x not in bench_code.MODES]
+    if bad:
+        print(f"unknown arm or mode: {', '.join(bad)}", file=sys.stderr)
+        return 2
+    n = len(arms) * len(modes) * len(only or bench_code.tasks(repo))
+    print(f"{n} chats, about ${n * bench_code.LIST_USD_PER_CHAT:.0f} at list price (Sonnet 5.6); interactive chats "
+          f"wait {a.pause:g} minutes between steps. Results: {out}")
+    if not a.yes and input("Start? [y/N] ").strip().lower() != "y":
+        return 1
+    bench_code.run(repo, out, arms=arms, modes=modes, only=only, pause_min=a.pause, jobs=a.jobs, claude=a.claude,
+                   model=a.model)
+    print(bench_code.report(out))
+    return 0
+
+
 def cmd_startup(a):
     import shlex
     import subprocess
@@ -1691,6 +1716,21 @@ def main(argv=None):
     s.add_argument("--json")
     s.add_argument("--yes", action="store_true")
     s.set_defaults(fn=cmd_drift)
+
+    s = sub.add_parser("code-bench", help="paid, paired benchmark of the Claude Code plugin on bench/claude-code: "
+                       "each task once per arm (control, text, all) in a throwaway copy, hidden checks run here")
+    s.add_argument("--repo", default=".", help="a checkout of this repository (default: here)")
+    s.add_argument("--arms", default="control,text,all")
+    s.add_argument("--modes", default="queued,interactive")
+    s.add_argument("--tasks", default="", help="task ids, comma-separated (default: all ten)")
+    s.add_argument("--pause", type=float, default=65, help="minutes between an interactive chat's two steps")
+    s.add_argument("--jobs", type=int, default=6, help="chats at a time")
+    s.add_argument("--claude", default="claude")
+    s.add_argument("--model", help="model for every chat (default: your Claude Code default)")
+    s.add_argument("--out", default="code-bench.jsonl", help="results, one line a chat; appended")
+    s.add_argument("--report", action="store_true", help="only print the report of --out")
+    s.add_argument("--yes", action="store_true", help="start without asking: this spends money or plan quota")
+    s.set_defaults(fn=cmd_code_bench)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

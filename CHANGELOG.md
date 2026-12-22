@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- `carpool code-bench`: the paired benchmark of the Claude Code plugin on your own machine. Each task in bench/claude-code runs once per arm (control; text: startup-text and clear-cold; all: every plugin lever) in a throwaway copy of the repository holding that arm's file and no checks; Claude Code loads the plugin from the copy, two `claude -p` steps share one session (interactive ones 65 minutes apart), and the hidden checks run outside the chat. It asks before spending; `--report` prints savings, cost per pass, lost passes and one-sided 95% bounds.
 - `carpool code` keeps a permission mode set in Claude Code's own settings (user, project or local `permissions.defaultMode`) for queued tasks; acceptEdits is used only when no mode is set anywhere.
 - The replay no longer lets a chat with a cut tool list read the start-up block other chats cached: the cut changes that block, so nobody else has it cached (measured: paired cloud chats, both uncut ones read the same 64.5k on their first request, the cut one 0). Cut start-up text (startup-text) comes after the tool list and system prompt, so it keeps that read. On a history of chats that start warm, this turns trim and startup-audit off.
 - Benchmark checks ship encrypted in bench/claude-code/checks (one key per task, given to a chat only after its last step), so a chat is graded while its cache is warm.

@@ -1,0 +1,193 @@
+"""`carpool code-bench`: the paired benchmark of the Claude Code plugin, run on your own machine.
+
+Each task in bench/claude-code (tasks.json, projects/, checks/) runs once per arm, in a throwaway copy of the
+repository that holds that arm's bench/claude-code/arm file and no checks. Claude Code loads the plugin from that
+copy (CLAUDE_CODE_PLUGIN_DIRS), so the arm applies from the session's start, as a plan does. Step 1 and step 2 are
+two `claude -p` calls on one session; in interactive mode step 2 comes after a pause past the 1-hour cache. The
+hidden checks then run here, outside the chat. Cost is Claude Code's own list price (total_cost_usd) of the two
+steps. Every chat of a task gets the same prompts, tools and permission flags; the arms differ only in the file.
+"""
+from __future__ import annotations
+
+import concurrent.futures as cf
+import itertools
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+from pathlib import Path
+from typing import Callable, Optional
+
+ARMS = {"control": "control", "text": "policy startup-text clear-cold", "all": "policy"}
+MODES = ("queued", "interactive")
+BENCH = Path("bench") / "claude-code"
+# the chats' tools: editing, reading, and running the project's own Python and read-only git; nothing else
+TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash(python3:*)", "Bash(git status:*)", "Bash(git diff:*)",
+         "Bash(ls:*)", "Bash(cat:*)"]
+LIST_USD_PER_CHAT = 0.35  # a control chat of these tasks on Sonnet 5.6, measured; the levers cost less
+
+
+def tasks(repo: Path) -> list:
+    return json.loads((repo / BENCH / "tasks.json").read_text(encoding="utf-8"))
+
+
+def copy(repo: Path, arm: str, dest: Path) -> Path:
+    """The repository's committed files, the arm file written, the checks taken out, committed as one snapshot."""
+    archive = subprocess.run(["git", "-C", str(repo), "archive", "HEAD"], capture_output=True, check=True).stdout
+    dest.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+    shutil.rmtree(dest / BENCH / "checks", ignore_errors=True)
+    (dest / BENCH / "arm").write_text(ARMS[arm] + "\n", encoding="utf-8")
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=bench", "-c", "user.email=bench@localhost",
+                                                 "commit", "-qm", "benchmark snapshot"]):
+        subprocess.run(["git", "-C", str(dest), *args], check=True, capture_output=True)
+    return dest
+
+
+def ask(claude: str, cwd: Path, prompt: str, session: str, resume: bool, model: Optional[str] = None) -> dict:
+    """One `claude -p` turn; its JSON result (cost, usage, session)."""
+    cmd = [claude, "-p", prompt, "--output-format", "json", "--permission-mode", "acceptEdits",
+           "--allowedTools", *TOOLS, *(["--resume", session] if resume else ["--session-id", session]),
+           *(["--model", model] if model else [])]
+    env = {**os.environ, "CLAUDE_CODE_PLUGIN_DIRS": str(cwd)}
+    out = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=3600)
+    try:
+        return json.loads(out.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"is_error": True, "result": (out.stderr or out.stdout)[-500:]}
+
+
+def grade(repo: Path, task: str, project: Path) -> dict:
+    """The hidden check, run here on the chat's finished project."""
+    checks = repo / BENCH / "checks"
+    src = (checks / "common.py").read_text(encoding="utf-8") + "\n" + (checks / f"{task}.py").read_text(encoding="utf-8")
+    out = subprocess.run([sys.executable, "-I", "-", str(project)], input=src, capture_output=True, text=True,
+                         timeout=900)
+    try:
+        return json.loads(out.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"task": task, "pass": False, "failed": ["check did not run"], "error": out.stderr[-300:]}
+
+
+def usage(results: list) -> dict:
+    """Tokens and list cost of the steps, from Claude Code's own results."""
+    tot = {"usd": 0.0, "in": 0, "read": 0, "write": 0, "out": 0}
+    for r in results:
+        u = r.get("usage") or {}
+        tot["usd"] += float(r.get("total_cost_usd") or 0)
+        tot["in"] += u.get("input_tokens", 0)
+        tot["read"] += u.get("cache_read_input_tokens", 0)
+        tot["write"] += u.get("cache_creation_input_tokens", 0)
+        tot["out"] += u.get("output_tokens", 0)
+    tot["usd"] = round(tot["usd"], 6)
+    return tot
+
+
+def plan(task_ids: list, arms: list, modes: list) -> list:
+    """Every (mode, task, arm), the arms' order rotating over their permutations from one task to the next."""
+    orders = list(itertools.permutations(arms))
+    out, k = [], 0
+    for mode in modes:
+        for tid in task_ids:
+            for arm in orders[k % len(orders)]:
+                out.append({"mode": mode, "task": tid, "arm": arm, "group": k + 1})
+            k += 1
+    return out
+
+
+def run(repo: Path, out: Path, *, arms=tuple(ARMS), modes=MODES, only=(), pause_min: float = 65, jobs: int = 6,
+        claude: str = "claude", model: Optional[str] = None, sleep: Callable = time.sleep,
+        clock: Callable = time.time, work: Optional[Path] = None) -> list:
+    repo = repo.resolve()
+    spec = {t["id"]: t for t in tasks(repo)}
+    rows = plan([t for t in spec if not only or t in only], list(arms), list(modes))
+    work = Path(tempfile.mkdtemp(prefix="carpool-code-bench-")) if work is None else work
+    lock = threading.Lock()
+
+    def step1(r):
+        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}"))
+        r["session"] = str(uuid.uuid4())
+        r["results"] = [ask(claude, Path(r["dir"]), spec[r["task"]]["step1"], r["session"], False, model)]
+        r["t1"] = clock()
+        return r
+
+    def step2(r):
+        if r["mode"] == "interactive":
+            sleep(max(0.0, r["t1"] + pause_min * 60 - clock()))
+        r["results"].append(ask(claude, Path(r["dir"]), spec[r["task"]]["step2"], r["session"], True, model))
+        r["grade"] = grade(repo, r["task"], Path(r["dir"]) / BENCH / "projects" / r["task"])
+        row = {k: r[k] for k in ("group", "mode", "task", "arm")}
+        row.update(usage=usage(r["results"]), passed=bool(r["grade"].get("pass")), failed=r["grade"].get("failed"),
+                   errors=sum(bool(x.get("is_error")) for x in r["results"]),
+                   models=sorted({m for x in r["results"] for m in (x.get("modelUsage") or {})}))
+        with lock, out.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        return row
+
+    def whole(r):  # a queued chat's step 2 follows its step 1 at once; an interactive one waits for its pause
+        step1(r)
+        return step2(r) if r["mode"] == "queued" else None
+
+    # interactive chats start first, so their pauses run while the queued chats work
+    rows.sort(key=lambda r: r["mode"] != "interactive")
+    with cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        done = [x for x in pool.map(whole, rows) if x]
+        done += list(pool.map(step2, [r for r in rows if r["mode"] == "interactive"]))
+    return done
+
+
+def low95(pairs, f, draws=10000, seed=7):
+    rng, vals = random.Random(seed), []
+    for _ in range(draws):
+        v = f([pairs[rng.randrange(len(pairs))] for _ in pairs])
+        if v is not None:
+            vals.append(v)
+    vals.sort()
+    return vals[int(0.05 * (len(vals) - 1))] if vals else None
+
+
+def report(path: Path) -> str:
+    """Each policy arm against control, group by group: list saving, cost per pass, lost passes, bounds."""
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    by: dict = {}
+    for r in rows:
+        by.setdefault((r["group"], r["task"], r["mode"]), {})[r["arm"]] = r
+    lines = [f"{len(rows)} chats in {len(by)} groups; list price from Claude Code's own results"]
+
+    def saving(pick):
+        c = sum(p[0] for p in pick)
+        return 1 - sum(p[1] for p in pick) / c if c else None
+
+    def per_pass(pick):
+        pc, pp = sum(p[2] for p in pick), sum(p[3] for p in pick)
+        if not pc or not pp:
+            return None
+        return 1 - (sum(p[1] for p in pick) / pp) / (sum(p[0] for p in pick) / pc)
+
+    for arm in [a for a in ARMS if a != "control"]:
+        pairs = [(v["control"]["usage"]["usd"], v[arm]["usage"]["usd"], int(v["control"]["passed"]),
+                  int(v[arm]["passed"]), k) for k, v in sorted(by.items()) if "control" in v and arm in v]
+        if not pairs:
+            continue
+        lost = [p[4] for p in pairs if p[2] and not p[3]]
+        lines.append(f"\n{arm} ({ARMS[arm]}) vs control: {len(pairs)} groups, passes {sum(p[2] for p in pairs)} vs "
+                     f"{sum(p[3] for p in pairs)}, lost {len(lost)}")
+        groups = {"overall": pairs}
+        for p in pairs:
+            groups.setdefault(p[4][2], []).append(p)
+            groups.setdefault(p[4][1].rsplit("-", 1)[-1], []).append(p)
+        for g, ps in groups.items():
+            lo = low95(ps, saving) if len(ps) > 2 else None
+            cp = per_pass(ps)
+            lines.append(f"  {g:<12} n={len(ps):<3} saving {saving(ps):6.1%}"
+                         + (f"  low95 {lo:6.1%}" if lo is not None else "")
+                         + (f"  cost/pass {cp:6.1%}" if cp is not None else ""))
+        if not lost:
+            lines.append(f"  any-loss upper bound (0 lost in {len(pairs)}): {1 - 0.05 ** (1 / len(pairs)):.1%}")
+    return "\n".join(lines)

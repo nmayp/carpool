@@ -88,3 +88,58 @@ def test_the_command_asks_before_spending(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("builtins.input", lambda _: "n")
     assert main(["code-bench", "--repo", str(repo(tmp_path)), "--out", str(tmp_path / "o.jsonl")]) == 1
     assert "6 chats, about $2" in capsys.readouterr().out
+
+
+HIDDEN = '''import unittest
+from two import double
+
+
+class DoubleTest(unittest.TestCase):
+    def test_one(self):
+        self.assertEqual(double(1), 2)
+
+    def test_zero(self):
+        self.assertEqual(double(0), 0)
+
+    def test_negative(self):
+        self.assertEqual(double(-3), -6)
+'''
+
+
+def test_an_exercise_is_graded_on_its_full_tests_in_a_copy(tmp_path):
+    root = Path(__file__).resolve().parent.parent
+    proj, hidden = tmp_path / "proj", tmp_path / "hidden"
+    proj.mkdir()
+    hidden.mkdir()
+    (hidden / "two_test.py").write_text(HIDDEN)
+    (proj / "two_test.py").write_text(HIDDEN.split("    def test_negative")[0])  # the chat saw two of three
+    (proj / "two.py").write_text("def double(n):\n    return n + n if n >= 0 else 0\n")  # passes what it saw
+    run = [sys.executable, "-I", str(root / "bench/claude-code/checks/exercism_run.py"), str(proj), "ex-two",
+           str(hidden)]
+    out = json.loads(subprocess.run(run, capture_output=True, text=True).stdout)
+    assert out == {"task": "ex-two", "pass": False, "failed": ["two_test.DoubleTest.test_negative"]}
+    assert (proj / "two_test.py").read_text() != HIDDEN  # the project itself is left as it was
+    (proj / "two.py").write_text("def double(n):\n    return 2 * n\n")
+    assert json.loads(subprocess.run(run, capture_output=True, text=True).stdout)["pass"] is True
+
+
+def test_tasks_pick_the_pilot_by_default():
+    specs = [{"id": "ledger-repair"}, {"id": "ex-two", "kind": "exercism", "family": "easy"}]
+    assert bench_code.pick(specs, ()) == ["ledger-repair"]
+    assert bench_code.pick(specs, ["exercism"]) == ["ex-two"]
+    assert bench_code.pick(specs, ["all"]) == ["ledger-repair", "ex-two"]
+    assert [bench_code.family(s) for s in specs] == ["repair", "easy"]
+
+
+def test_code_bench_grades_an_exercise_from_the_repos_hidden_tests(tmp_path):
+    root = Path(__file__).resolve().parent.parent
+    checks = tmp_path / "bench/claude-code/checks"
+    (checks / "exercism/two").mkdir(parents=True)
+    (checks / "exercism_run.py").write_text((root / "bench/claude-code/checks/exercism_run.py").read_text())
+    (checks / "exercism/two/two_test.py").write_text(HIDDEN)
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "two.py").write_text("def double(n):\n    return n\n")
+    got = bench_code.grade(tmp_path, "ex-two", proj, "exercism")
+    assert got["pass"] is False and set(got["failed"]) == {"two_test.DoubleTest.test_one",
+                                                            "two_test.DoubleTest.test_negative"}

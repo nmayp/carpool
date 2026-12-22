@@ -1,0 +1,167 @@
+# These tests are auto-generated with test data from:
+# File last updated on 2026-01-30
+
+import unittest
+
+from relative_distance import (
+    RelativeDistance,
+)
+
+
+class RelativeDistanceTest(unittest.TestCase):
+    def test_direct_parent_child_relation(self):
+        family_tree = {
+            "Vera": ["Tomoko"],
+            "Tomoko": ["Aditi"],
+        }
+        self.assertEqual(
+            RelativeDistance(family_tree).degree_of_separation("Vera", "Tomoko"), 1
+        )
+
+    def test_sibling_relationship(self):
+        family_tree = {
+            "Dalia": ["Olga", "Yassin"],
+        }
+        self.assertEqual(
+            RelativeDistance(family_tree).degree_of_separation("Olga", "Yassin"), 1
+        )
+
+
+    def test_complex_graph_cousins(self):
+        family_tree = {
+            "Aiko": ["Bao", "Carlos"],
+            "Bao": ["Dalia", "Elias"],
+            "Carlos": ["Fatima", "Gustavo"],
+            "Dalia": ["Hassan", "Isla"],
+            "Elias": ["Javier"],
+            "Fatima": ["Khadija", "Liam"],
+            "Gustavo": ["Mina"],
+            "Hassan": ["Noah", "Olga"],
+            "Isla": ["Pedro"],
+            "Javier": ["Quynh", "Ravi"],
+            "Khadija": ["Sofia"],
+            "Liam": ["Tariq", "Uma"],
+            "Mina": ["Viktor", "Wang"],
+            "Noah": ["Xiomara"],
+            "Olga": ["Yuki"],
+            "Pedro": ["Zane", "Aditi"],
+            "Quynh": ["Boris"],
+            "Ravi": ["Celine"],
+            "Sofia": ["Diego", "Elif"],
+            "Tariq": ["Farah"],
+            "Uma": ["Giorgio"],
+            "Viktor": ["Hana", "Ian"],
+            "Wang": ["Jing"],
+            "Xiomara": ["Kaito"],
+            "Yuki": ["Leila"],
+            "Zane": ["Mateo"],
+            "Aditi": ["Nia"],
+            "Boris": ["Oscar"],
+            "Celine": ["Priya"],
+            "Diego": ["Qi"],
+            "Elif": ["Rami"],
+            "Farah": ["Sven"],
+            "Giorgio": ["Tomoko"],
+            "Hana": ["Umar"],
+            "Ian": ["Vera"],
+            "Jing": ["Wyatt"],
+            "Kaito": ["Xia"],
+            "Leila": ["Yassin"],
+            "Mateo": ["Zara"],
+            "Nia": ["Antonio"],
+            "Oscar": ["Bianca"],
+            "Priya": ["Cai"],
+            "Qi": ["Dimitri"],
+            "Rami": ["Ewa"],
+            "Sven": ["Fabio"],
+            "Tomoko": ["Gabriela"],
+            "Umar": ["Helena"],
+            "Vera": ["Igor"],
+            "Wyatt": ["Jun"],
+            "Xia": ["Kim"],
+            "Yassin": ["Lucia"],
+            "Zara": ["Mohammed"],
+        }
+        self.assertEqual(
+            RelativeDistance(family_tree).degree_of_separation("Dimitri", "Fabio"), 9
+        )
+
+    def test_complex_graph_no_shortcut_far_removed_nephew(self):
+        family_tree = {
+            "Aiko": ["Bao", "Carlos"],
+            "Bao": ["Dalia", "Elias"],
+            "Carlos": ["Fatima", "Gustavo"],
+            "Dalia": ["Hassan", "Isla"],
+            "Elias": ["Javier"],
+            "Fatima": ["Khadija", "Liam"],
+            "Gustavo": ["Mina"],
+            "Hassan": ["Noah", "Olga"],
+            "Isla": ["Pedro"],
+            "Javier": ["Quynh", "Ravi"],
+            "Khadija": ["Sofia"],
+            "Liam": ["Tariq", "Uma"],
+            "Mina": ["Viktor", "Wang"],
+            "Noah": ["Xiomara"],
+            "Olga": ["Yuki"],
+            "Pedro": ["Zane", "Aditi"],
+            "Quynh": ["Boris"],
+            "Ravi": ["Celine"],
+            "Sofia": ["Diego", "Elif"],
+            "Tariq": ["Farah"],
+            "Uma": ["Giorgio"],
+            "Viktor": ["Hana", "Ian"],
+            "Wang": ["Jing"],
+            "Xiomara": ["Kaito"],
+            "Yuki": ["Leila"],
+            "Zane": ["Mateo"],
+            "Aditi": ["Nia"],
+            "Boris": ["Oscar"],
+            "Celine": ["Priya"],
+            "Diego": ["Qi"],
+            "Elif": ["Rami"],
+            "Farah": ["Sven"],
+            "Giorgio": ["Tomoko"],
+            "Hana": ["Umar"],
+            "Ian": ["Vera"],
+            "Jing": ["Wyatt"],
+            "Kaito": ["Xia"],
+            "Leila": ["Yassin"],
+            "Mateo": ["Zara"],
+            "Nia": ["Antonio"],
+            "Oscar": ["Bianca"],
+            "Priya": ["Cai"],
+            "Qi": ["Dimitri"],
+            "Rami": ["Ewa"],
+            "Sven": ["Fabio"],
+            "Tomoko": ["Gabriela"],
+            "Umar": ["Helena"],
+            "Vera": ["Igor"],
+            "Wyatt": ["Jun"],
+            "Xia": ["Kim"],
+            "Yassin": ["Lucia"],
+            "Zara": ["Mohammed"],
+        }
+        self.assertEqual(
+            RelativeDistance(family_tree).degree_of_separation("Lucia", "Jun"), 14
+        )
+
+
+    # Additional track-specific tests
+    def test_person_a_not_in_tree(self):
+        family_tree = {
+            "Priya": ["Rami"],
+        }
+        with self.assertRaises(ValueError) as err:
+            RelativeDistance(family_tree).degree_of_separation("Kaito", "Priya")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Person A not in family tree.")
+
+    def test_person_b_not_in_tree(self):
+        family_tree = {
+            "Priya": ["Rami"],
+        }
+        with self.assertRaises(ValueError) as err:
+            RelativeDistance(family_tree).degree_of_separation("Priya", "Kaito")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Person B not in family tree.")
+

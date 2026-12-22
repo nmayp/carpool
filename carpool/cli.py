@@ -281,7 +281,7 @@ def cmd_code_bench(a):
     if bad:
         print(f"unknown arm or mode: {', '.join(bad)}", file=sys.stderr)
         return 2
-    n = len(arms) * len(modes) * len(only or bench_code.tasks(repo))
+    n = len(arms) * len(modes) * len(bench_code.pick(bench_code.tasks(repo), only))
     print(f"{n} chats, about ${n * bench_code.LIST_USD_PER_CHAT:.0f} at list price (Sonnet 5.6); interactive chats "
           f"wait {a.pause:g} minutes between steps. Results: {out}")
     if not a.yes and input("Start? [y/N] ").strip().lower() != "y":
@@ -1722,7 +1722,8 @@ def main(argv=None):
     s.add_argument("--repo", default=".", help="a checkout of this repository (default: here)")
     s.add_argument("--arms", default="control,text,all")
     s.add_argument("--modes", default="queued,interactive")
-    s.add_argument("--tasks", default="", help="task ids, comma-separated (default: all ten)")
+    s.add_argument("--tasks", default="pilot", help="pilot (the two projects' 10 tasks), exercism (145 exercises), "
+                   "all, or task ids, comma-separated")
     s.add_argument("--pause", type=float, default=65, help="minutes between an interactive chat's two steps")
     s.add_argument("--jobs", type=int, default=6, help="chats at a time")
     s.add_argument("--claude", default="claude")

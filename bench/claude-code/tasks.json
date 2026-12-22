@@ -48,5 +48,1601 @@
   "id": "slots-explain",
   "step1": "This is a benchmark task. Work only inside bench/claude-code/projects/slots-explain/ in this checkout: a small Python project of its own (run its tests with `python3 -m unittest` from that folder). Do not commit, push or open anything, and leave every file outside that folder alone.\n\nAnswer three questions about this project in a new file answers.json, a JSON object with the keys q1, q2 and q3, without changing any other file. q1: the full message of the error `span('9:05-9:5')` raises (a string). q2: whether `Calendar()`, with no rules, accepts a booking from 23:00 to 24:00 (true or false). q3: exactly what `python3 -m slots data/day.txt B` prints (a string).",
   "step2": "Step 2. Add q4 and q5 to answers.json. q4: the full message of the error raised when `Calendar(Rules())` is asked to book 08:00-10:30 (a string). q5: if the line for Alan in data/day.txt had no name, the full message of the error `python3 -m slots data/day.txt A` would raise (a string; leave data/day.txt as it is)."
+ },
+ {
+  "id": "ex-accumulate",
+  "kind": "exercism",
+  "project": "exercism/accumulate",
+  "tests": [
+   "accumulate_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/accumulate/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing accumulate.py. Its tests are in accumulate_test.py (run them with `python3 -m unittest accumulate_test` from that folder).",
+  "step2": "Step 2. Check accumulate.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to accumulate_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-acronym",
+  "kind": "exercism",
+  "project": "exercism/acronym",
+  "tests": [
+   "acronym_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/acronym/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing acronym.py. Its tests are in acronym_test.py (run them with `python3 -m unittest acronym_test` from that folder).",
+  "step2": "Step 2. Check acronym.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to acronym_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-affine-cipher",
+  "kind": "exercism",
+  "project": "exercism/affine-cipher",
+  "tests": [
+   "affine_cipher_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/affine-cipher/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing affine_cipher.py. Its tests are in affine_cipher_test.py (run them with `python3 -m unittest affine_cipher_test` from that folder).",
+  "step2": "Step 2. Check affine_cipher.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to affine_cipher_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-all-your-base",
+  "kind": "exercism",
+  "project": "exercism/all-your-base",
+  "tests": [
+   "all_your_base_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/all-your-base/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing all_your_base.py. Its tests are in all_your_base_test.py (run them with `python3 -m unittest all_your_base_test` from that folder).",
+  "step2": "Step 2. Check all_your_base.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to all_your_base_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-allergies",
+  "kind": "exercism",
+  "project": "exercism/allergies",
+  "tests": [
+   "allergies_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/allergies/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing allergies.py. Its tests are in allergies_test.py (run them with `python3 -m unittest allergies_test` from that folder).",
+  "step2": "Step 2. Check allergies.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to allergies_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-alphametics",
+  "kind": "exercism",
+  "project": "exercism/alphametics",
+  "tests": [
+   "alphametics_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/alphametics/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing alphametics.py. Its tests are in alphametics_test.py (run them with `python3 -m unittest alphametics_test` from that folder).",
+  "step2": "Step 2. Check alphametics.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to alphametics_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-anagram",
+  "kind": "exercism",
+  "project": "exercism/anagram",
+  "tests": [
+   "anagram_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/anagram/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing anagram.py. Its tests are in anagram_test.py (run them with `python3 -m unittest anagram_test` from that folder).",
+  "step2": "Step 2. Check anagram.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to anagram_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-armstrong-numbers",
+  "kind": "exercism",
+  "project": "exercism/armstrong-numbers",
+  "tests": [
+   "armstrong_numbers_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/armstrong-numbers/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing armstrong_numbers.py. Its tests are in armstrong_numbers_test.py (run them with `python3 -m unittest armstrong_numbers_test` from that folder).",
+  "step2": "Step 2. Check armstrong_numbers.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to armstrong_numbers_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-atbash-cipher",
+  "kind": "exercism",
+  "project": "exercism/atbash-cipher",
+  "tests": [
+   "atbash_cipher_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/atbash-cipher/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing atbash_cipher.py. Its tests are in atbash_cipher_test.py (run them with `python3 -m unittest atbash_cipher_test` from that folder).",
+  "step2": "Step 2. Check atbash_cipher.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to atbash_cipher_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-baffling-birthdays",
+  "kind": "exercism",
+  "project": "exercism/baffling-birthdays",
+  "tests": [
+   "baffling_birthdays_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/baffling-birthdays/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing baffling_birthdays.py. Its tests are in baffling_birthdays_test.py (run them with `python3 -m unittest baffling_birthdays_test` from that folder).",
+  "step2": "Step 2. Check baffling_birthdays.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to baffling_birthdays_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-bank-account",
+  "kind": "exercism",
+  "project": "exercism/bank-account",
+  "tests": [
+   "bank_account_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/bank-account/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing bank_account.py. Its tests are in bank_account_test.py (run them with `python3 -m unittest bank_account_test` from that folder).",
+  "step2": "Step 2. Check bank_account.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to bank_account_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-beer-song",
+  "kind": "exercism",
+  "project": "exercism/beer-song",
+  "tests": [
+   "beer_song_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/beer-song/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing beer_song.py. Its tests are in beer_song_test.py (run them with `python3 -m unittest beer_song_test` from that folder).",
+  "step2": "Step 2. Check beer_song.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to beer_song_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-binary",
+  "kind": "exercism",
+  "project": "exercism/binary",
+  "tests": [
+   "binary_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/binary/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing binary.py. Its tests are in binary_test.py (run them with `python3 -m unittest binary_test` from that folder).",
+  "step2": "Step 2. Check binary.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to binary_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-binary-search",
+  "kind": "exercism",
+  "project": "exercism/binary-search",
+  "tests": [
+   "binary_search_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/binary-search/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing binary_search.py. Its tests are in binary_search_test.py (run them with `python3 -m unittest binary_search_test` from that folder).",
+  "step2": "Step 2. Check binary_search.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to binary_search_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-binary-search-tree",
+  "kind": "exercism",
+  "project": "exercism/binary-search-tree",
+  "tests": [
+   "binary_search_tree_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/binary-search-tree/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing binary_search_tree.py. Its tests are in binary_search_tree_test.py (run them with `python3 -m unittest binary_search_tree_test` from that folder).",
+  "step2": "Step 2. Check binary_search_tree.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to binary_search_tree_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-bob",
+  "kind": "exercism",
+  "project": "exercism/bob",
+  "tests": [
+   "bob_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/bob/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing bob.py. Its tests are in bob_test.py (run them with `python3 -m unittest bob_test` from that folder).",
+  "step2": "Step 2. Check bob.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to bob_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-book-store",
+  "kind": "exercism",
+  "project": "exercism/book-store",
+  "tests": [
+   "book_store_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/book-store/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing book_store.py. Its tests are in book_store_test.py (run them with `python3 -m unittest book_store_test` from that folder).",
+  "step2": "Step 2. Check book_store.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to book_store_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-bottle-song",
+  "kind": "exercism",
+  "project": "exercism/bottle-song",
+  "tests": [
+   "bottle_song_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/bottle-song/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing bottle_song.py. Its tests are in bottle_song_test.py (run them with `python3 -m unittest bottle_song_test` from that folder).",
+  "step2": "Step 2. Check bottle_song.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to bottle_song_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-bowling",
+  "kind": "exercism",
+  "project": "exercism/bowling",
+  "tests": [
+   "bowling_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/bowling/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing bowling.py. Its tests are in bowling_test.py (run them with `python3 -m unittest bowling_test` from that folder).",
+  "step2": "Step 2. Check bowling.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to bowling_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-camicia",
+  "kind": "exercism",
+  "project": "exercism/camicia",
+  "tests": [
+   "camicia_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/camicia/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing camicia.py. Its tests are in camicia_test.py (run them with `python3 -m unittest camicia_test` from that folder).",
+  "step2": "Step 2. Check camicia.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to camicia_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-change",
+  "kind": "exercism",
+  "project": "exercism/change",
+  "tests": [
+   "change_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/change/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing change.py. Its tests are in change_test.py (run them with `python3 -m unittest change_test` from that folder).",
+  "step2": "Step 2. Check change.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to change_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-circular-buffer",
+  "kind": "exercism",
+  "project": "exercism/circular-buffer",
+  "tests": [
+   "circular_buffer_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/circular-buffer/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing circular_buffer.py. Its tests are in circular_buffer_test.py (run them with `python3 -m unittest circular_buffer_test` from that folder).",
+  "step2": "Step 2. Check circular_buffer.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to circular_buffer_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-clock",
+  "kind": "exercism",
+  "project": "exercism/clock",
+  "tests": [
+   "clock_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/clock/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing clock.py. Its tests are in clock_test.py (run them with `python3 -m unittest clock_test` from that folder).",
+  "step2": "Step 2. Check clock.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to clock_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-collatz-conjecture",
+  "kind": "exercism",
+  "project": "exercism/collatz-conjecture",
+  "tests": [
+   "collatz_conjecture_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/collatz-conjecture/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing collatz_conjecture.py. Its tests are in collatz_conjecture_test.py (run them with `python3 -m unittest collatz_conjecture_test` from that folder).",
+  "step2": "Step 2. Check collatz_conjecture.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to collatz_conjecture_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-complex-numbers",
+  "kind": "exercism",
+  "project": "exercism/complex-numbers",
+  "tests": [
+   "complex_numbers_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/complex-numbers/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing complex_numbers.py. Its tests are in complex_numbers_test.py (run them with `python3 -m unittest complex_numbers_test` from that folder).",
+  "step2": "Step 2. Check complex_numbers.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to complex_numbers_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-connect",
+  "kind": "exercism",
+  "project": "exercism/connect",
+  "tests": [
+   "connect_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/connect/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing connect.py. Its tests are in connect_test.py (run them with `python3 -m unittest connect_test` from that folder).",
+  "step2": "Step 2. Check connect.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to connect_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-crypto-square",
+  "kind": "exercism",
+  "project": "exercism/crypto-square",
+  "tests": [
+   "crypto_square_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/crypto-square/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing crypto_square.py. Its tests are in crypto_square_test.py (run them with `python3 -m unittest crypto_square_test` from that folder).",
+  "step2": "Step 2. Check crypto_square.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to crypto_square_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-custom-set",
+  "kind": "exercism",
+  "project": "exercism/custom-set",
+  "tests": [
+   "custom_set_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/custom-set/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing custom_set.py. Its tests are in custom_set_test.py (run them with `python3 -m unittest custom_set_test` from that folder).",
+  "step2": "Step 2. Check custom_set.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to custom_set_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-darts",
+  "kind": "exercism",
+  "project": "exercism/darts",
+  "tests": [
+   "darts_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/darts/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing darts.py. Its tests are in darts_test.py (run them with `python3 -m unittest darts_test` from that folder).",
+  "step2": "Step 2. Check darts.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to darts_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-diamond",
+  "kind": "exercism",
+  "project": "exercism/diamond",
+  "tests": [
+   "diamond_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/diamond/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing diamond.py. Its tests are in diamond_test.py (run them with `python3 -m unittest diamond_test` from that folder).",
+  "step2": "Step 2. Check diamond.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to diamond_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-difference-of-squares",
+  "kind": "exercism",
+  "project": "exercism/difference-of-squares",
+  "tests": [
+   "difference_of_squares_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/difference-of-squares/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing difference_of_squares.py. Its tests are in difference_of_squares_test.py (run them with `python3 -m unittest difference_of_squares_test` from that folder).",
+  "step2": "Step 2. Check difference_of_squares.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to difference_of_squares_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-diffie-hellman",
+  "kind": "exercism",
+  "project": "exercism/diffie-hellman",
+  "tests": [
+   "diffie_hellman_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/diffie-hellman/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing diffie_hellman.py. Its tests are in diffie_hellman_test.py (run them with `python3 -m unittest diffie_hellman_test` from that folder).",
+  "step2": "Step 2. Check diffie_hellman.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to diffie_hellman_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-dnd-character",
+  "kind": "exercism",
+  "project": "exercism/dnd-character",
+  "tests": [
+   "dnd_character_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/dnd-character/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing dnd_character.py. Its tests are in dnd_character_test.py (run them with `python3 -m unittest dnd_character_test` from that folder).",
+  "step2": "Step 2. Check dnd_character.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to dnd_character_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-dominoes",
+  "kind": "exercism",
+  "project": "exercism/dominoes",
+  "tests": [
+   "dominoes_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/dominoes/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing dominoes.py. Its tests are in dominoes_test.py (run them with `python3 -m unittest dominoes_test` from that folder).",
+  "step2": "Step 2. Check dominoes.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to dominoes_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-dot-dsl",
+  "kind": "exercism",
+  "project": "exercism/dot-dsl",
+  "tests": [
+   "dot_dsl_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/dot-dsl/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing dot_dsl.py. Its tests are in dot_dsl_test.py (run them with `python3 -m unittest dot_dsl_test` from that folder).",
+  "step2": "Step 2. Check dot_dsl.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to dot_dsl_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-eliuds-eggs",
+  "kind": "exercism",
+  "project": "exercism/eliuds-eggs",
+  "tests": [
+   "eliuds_eggs_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/eliuds-eggs/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing eliuds_eggs.py. Its tests are in eliuds_eggs_test.py (run them with `python3 -m unittest eliuds_eggs_test` from that folder).",
+  "step2": "Step 2. Check eliuds_eggs.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to eliuds_eggs_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-error-handling",
+  "kind": "exercism",
+  "project": "exercism/error-handling",
+  "tests": [
+   "error_handling_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/error-handling/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing error_handling.py. Its tests are in error_handling_test.py (run them with `python3 -m unittest error_handling_test` from that folder).",
+  "step2": "Step 2. Check error_handling.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to error_handling_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-etl",
+  "kind": "exercism",
+  "project": "exercism/etl",
+  "tests": [
+   "etl_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/etl/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing etl.py. Its tests are in etl_test.py (run them with `python3 -m unittest etl_test` from that folder).",
+  "step2": "Step 2. Check etl.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to etl_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-flatten-array",
+  "kind": "exercism",
+  "project": "exercism/flatten-array",
+  "tests": [
+   "flatten_array_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/flatten-array/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing flatten_array.py. Its tests are in flatten_array_test.py (run them with `python3 -m unittest flatten_array_test` from that folder).",
+  "step2": "Step 2. Check flatten_array.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to flatten_array_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-flower-field",
+  "kind": "exercism",
+  "project": "exercism/flower-field",
+  "tests": [
+   "flower_field_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/flower-field/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing flower_field.py. Its tests are in flower_field_test.py (run them with `python3 -m unittest flower_field_test` from that folder).",
+  "step2": "Step 2. Check flower_field.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to flower_field_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-food-chain",
+  "kind": "exercism",
+  "project": "exercism/food-chain",
+  "tests": [
+   "food_chain_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/food-chain/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing food_chain.py. Its tests are in food_chain_test.py (run them with `python3 -m unittest food_chain_test` from that folder).",
+  "step2": "Step 2. Check food_chain.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to food_chain_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-forth",
+  "kind": "exercism",
+  "project": "exercism/forth",
+  "tests": [
+   "forth_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/forth/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing forth.py. Its tests are in forth_test.py (run them with `python3 -m unittest forth_test` from that folder).",
+  "step2": "Step 2. Check forth.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to forth_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-game-of-life",
+  "kind": "exercism",
+  "project": "exercism/game-of-life",
+  "tests": [
+   "game_of_life_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/game-of-life/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing game_of_life.py. Its tests are in game_of_life_test.py (run them with `python3 -m unittest game_of_life_test` from that folder).",
+  "step2": "Step 2. Check game_of_life.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to game_of_life_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-gigasecond",
+  "kind": "exercism",
+  "project": "exercism/gigasecond",
+  "tests": [
+   "gigasecond_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/gigasecond/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing gigasecond.py. Its tests are in gigasecond_test.py (run them with `python3 -m unittest gigasecond_test` from that folder).",
+  "step2": "Step 2. Check gigasecond.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to gigasecond_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-go-counting",
+  "kind": "exercism",
+  "project": "exercism/go-counting",
+  "tests": [
+   "go_counting_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/go-counting/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing go_counting.py. Its tests are in go_counting_test.py (run them with `python3 -m unittest go_counting_test` from that folder).",
+  "step2": "Step 2. Check go_counting.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to go_counting_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-grade-school",
+  "kind": "exercism",
+  "project": "exercism/grade-school",
+  "tests": [
+   "grade_school_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/grade-school/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing grade_school.py. Its tests are in grade_school_test.py (run them with `python3 -m unittest grade_school_test` from that folder).",
+  "step2": "Step 2. Check grade_school.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to grade_school_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-grains",
+  "kind": "exercism",
+  "project": "exercism/grains",
+  "tests": [
+   "grains_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/grains/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing grains.py. Its tests are in grains_test.py (run them with `python3 -m unittest grains_test` from that folder).",
+  "step2": "Step 2. Check grains.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to grains_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-grep",
+  "kind": "exercism",
+  "project": "exercism/grep",
+  "tests": [
+   "grep_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/grep/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing grep.py. Its tests are in grep_test.py (run them with `python3 -m unittest grep_test` from that folder).",
+  "step2": "Step 2. Check grep.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to grep_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-hamming",
+  "kind": "exercism",
+  "project": "exercism/hamming",
+  "tests": [
+   "hamming_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/hamming/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing hamming.py. Its tests are in hamming_test.py (run them with `python3 -m unittest hamming_test` from that folder).",
+  "step2": "Step 2. Check hamming.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to hamming_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-hangman",
+  "kind": "exercism",
+  "project": "exercism/hangman",
+  "tests": [
+   "hangman_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/hangman/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing hangman.py. Its tests are in hangman_test.py (run them with `python3 -m unittest hangman_test` from that folder).",
+  "step2": "Step 2. Check hangman.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to hangman_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-hello-world",
+  "kind": "exercism",
+  "project": "exercism/hello-world",
+  "tests": [
+   "hello_world_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/hello-world/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing hello_world.py. Its tests are in hello_world_test.py (run them with `python3 -m unittest hello_world_test` from that folder).",
+  "step2": "Step 2. Check hello_world.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to hello_world_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-hexadecimal",
+  "kind": "exercism",
+  "project": "exercism/hexadecimal",
+  "tests": [
+   "hexadecimal_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/hexadecimal/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing hexadecimal.py. Its tests are in hexadecimal_test.py (run them with `python3 -m unittest hexadecimal_test` from that folder).",
+  "step2": "Step 2. Check hexadecimal.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to hexadecimal_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-high-scores",
+  "kind": "exercism",
+  "project": "exercism/high-scores",
+  "tests": [
+   "high_scores_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/high-scores/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing high_scores.py. Its tests are in high_scores_test.py (run them with `python3 -m unittest high_scores_test` from that folder).",
+  "step2": "Step 2. Check high_scores.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to high_scores_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-house",
+  "kind": "exercism",
+  "project": "exercism/house",
+  "tests": [
+   "house_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/house/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing house.py. Its tests are in house_test.py (run them with `python3 -m unittest house_test` from that folder).",
+  "step2": "Step 2. Check house.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to house_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-isbn-verifier",
+  "kind": "exercism",
+  "project": "exercism/isbn-verifier",
+  "tests": [
+   "isbn_verifier_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/isbn-verifier/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing isbn_verifier.py. Its tests are in isbn_verifier_test.py (run them with `python3 -m unittest isbn_verifier_test` from that folder).",
+  "step2": "Step 2. Check isbn_verifier.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to isbn_verifier_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-isogram",
+  "kind": "exercism",
+  "project": "exercism/isogram",
+  "tests": [
+   "isogram_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/isogram/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing isogram.py. Its tests are in isogram_test.py (run them with `python3 -m unittest isogram_test` from that folder).",
+  "step2": "Step 2. Check isogram.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to isogram_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-killer-sudoku-helper",
+  "kind": "exercism",
+  "project": "exercism/killer-sudoku-helper",
+  "tests": [
+   "killer_sudoku_helper_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/killer-sudoku-helper/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing killer_sudoku_helper.py. Its tests are in killer_sudoku_helper_test.py (run them with `python3 -m unittest killer_sudoku_helper_test` from that folder).",
+  "step2": "Step 2. Check killer_sudoku_helper.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to killer_sudoku_helper_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-kindergarten-garden",
+  "kind": "exercism",
+  "project": "exercism/kindergarten-garden",
+  "tests": [
+   "kindergarten_garden_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/kindergarten-garden/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing kindergarten_garden.py. Its tests are in kindergarten_garden_test.py (run them with `python3 -m unittest kindergarten_garden_test` from that folder).",
+  "step2": "Step 2. Check kindergarten_garden.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to kindergarten_garden_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-knapsack",
+  "kind": "exercism",
+  "project": "exercism/knapsack",
+  "tests": [
+   "knapsack_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/knapsack/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing knapsack.py. Its tests are in knapsack_test.py (run them with `python3 -m unittest knapsack_test` from that folder).",
+  "step2": "Step 2. Check knapsack.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to knapsack_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-largest-series-product",
+  "kind": "exercism",
+  "project": "exercism/largest-series-product",
+  "tests": [
+   "largest_series_product_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/largest-series-product/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing largest_series_product.py. Its tests are in largest_series_product_test.py (run them with `python3 -m unittest largest_series_product_test` from that folder).",
+  "step2": "Step 2. Check largest_series_product.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to largest_series_product_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-leap",
+  "kind": "exercism",
+  "project": "exercism/leap",
+  "tests": [
+   "leap_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/leap/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing leap.py. Its tests are in leap_test.py (run them with `python3 -m unittest leap_test` from that folder).",
+  "step2": "Step 2. Check leap.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to leap_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-line-up",
+  "kind": "exercism",
+  "project": "exercism/line-up",
+  "tests": [
+   "line_up_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/line-up/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing line_up.py. Its tests are in line_up_test.py (run them with `python3 -m unittest line_up_test` from that folder).",
+  "step2": "Step 2. Check line_up.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to line_up_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-linked-list",
+  "kind": "exercism",
+  "project": "exercism/linked-list",
+  "tests": [
+   "linked_list_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/linked-list/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing linked_list.py. Its tests are in linked_list_test.py (run them with `python3 -m unittest linked_list_test` from that folder).",
+  "step2": "Step 2. Check linked_list.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to linked_list_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-list-ops",
+  "kind": "exercism",
+  "project": "exercism/list-ops",
+  "tests": [
+   "list_ops_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/list-ops/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing list_ops.py. Its tests are in list_ops_test.py (run them with `python3 -m unittest list_ops_test` from that folder).",
+  "step2": "Step 2. Check list_ops.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to list_ops_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-luhn",
+  "kind": "exercism",
+  "project": "exercism/luhn",
+  "tests": [
+   "luhn_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/luhn/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing luhn.py. Its tests are in luhn_test.py (run them with `python3 -m unittest luhn_test` from that folder).",
+  "step2": "Step 2. Check luhn.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to luhn_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-matching-brackets",
+  "kind": "exercism",
+  "project": "exercism/matching-brackets",
+  "tests": [
+   "matching_brackets_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/matching-brackets/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing matching_brackets.py. Its tests are in matching_brackets_test.py (run them with `python3 -m unittest matching_brackets_test` from that folder).",
+  "step2": "Step 2. Check matching_brackets.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to matching_brackets_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-matrix",
+  "kind": "exercism",
+  "project": "exercism/matrix",
+  "tests": [
+   "matrix_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/matrix/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing matrix.py. Its tests are in matrix_test.py (run them with `python3 -m unittest matrix_test` from that folder).",
+  "step2": "Step 2. Check matrix.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to matrix_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-meetup",
+  "kind": "exercism",
+  "project": "exercism/meetup",
+  "tests": [
+   "meetup_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/meetup/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing meetup.py. Its tests are in meetup_test.py (run them with `python3 -m unittest meetup_test` from that folder).",
+  "step2": "Step 2. Check meetup.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to meetup_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-minesweeper",
+  "kind": "exercism",
+  "project": "exercism/minesweeper",
+  "tests": [
+   "minesweeper_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/minesweeper/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing minesweeper.py. Its tests are in minesweeper_test.py (run them with `python3 -m unittest minesweeper_test` from that folder).",
+  "step2": "Step 2. Check minesweeper.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to minesweeper_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-nth-prime",
+  "kind": "exercism",
+  "project": "exercism/nth-prime",
+  "tests": [
+   "nth_prime_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/nth-prime/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing nth_prime.py. Its tests are in nth_prime_test.py (run them with `python3 -m unittest nth_prime_test` from that folder).",
+  "step2": "Step 2. Check nth_prime.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to nth_prime_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-nucleotide-count",
+  "kind": "exercism",
+  "project": "exercism/nucleotide-count",
+  "tests": [
+   "nucleotide_count_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/nucleotide-count/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing nucleotide_count.py. Its tests are in nucleotide_count_test.py (run them with `python3 -m unittest nucleotide_count_test` from that folder).",
+  "step2": "Step 2. Check nucleotide_count.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to nucleotide_count_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-ocr-numbers",
+  "kind": "exercism",
+  "project": "exercism/ocr-numbers",
+  "tests": [
+   "ocr_numbers_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/ocr-numbers/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing ocr_numbers.py. Its tests are in ocr_numbers_test.py (run them with `python3 -m unittest ocr_numbers_test` from that folder).",
+  "step2": "Step 2. Check ocr_numbers.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to ocr_numbers_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-octal",
+  "kind": "exercism",
+  "project": "exercism/octal",
+  "tests": [
+   "octal_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/octal/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing octal.py. Its tests are in octal_test.py (run them with `python3 -m unittest octal_test` from that folder).",
+  "step2": "Step 2. Check octal.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to octal_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-paasio",
+  "kind": "exercism",
+  "project": "exercism/paasio",
+  "tests": [
+   "paasio_test.py",
+   "test_utils.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/paasio/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing paasio.py. Its tests are in paasio_test.py (run them with `python3 -m unittest paasio_test` from that folder).",
+  "step2": "Step 2. Check paasio.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to paasio_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-palindrome-products",
+  "kind": "exercism",
+  "project": "exercism/palindrome-products",
+  "tests": [
+   "palindrome_products_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/palindrome-products/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing palindrome_products.py. Its tests are in palindrome_products_test.py (run them with `python3 -m unittest palindrome_products_test` from that folder).",
+  "step2": "Step 2. Check palindrome_products.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to palindrome_products_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-pangram",
+  "kind": "exercism",
+  "project": "exercism/pangram",
+  "tests": [
+   "pangram_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/pangram/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing pangram.py. Its tests are in pangram_test.py (run them with `python3 -m unittest pangram_test` from that folder).",
+  "step2": "Step 2. Check pangram.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to pangram_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-parallel-letter-frequency",
+  "kind": "exercism",
+  "project": "exercism/parallel-letter-frequency",
+  "tests": [
+   "parallel_letter_frequency_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/parallel-letter-frequency/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing parallel_letter_frequency.py. Its tests are in parallel_letter_frequency_test.py (run them with `python3 -m unittest parallel_letter_frequency_test` from that folder).",
+  "step2": "Step 2. Check parallel_letter_frequency.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to parallel_letter_frequency_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-pascals-triangle",
+  "kind": "exercism",
+  "project": "exercism/pascals-triangle",
+  "tests": [
+   "pascals_triangle_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/pascals-triangle/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing pascals_triangle.py. Its tests are in pascals_triangle_test.py (run them with `python3 -m unittest pascals_triangle_test` from that folder).",
+  "step2": "Step 2. Check pascals_triangle.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to pascals_triangle_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-perfect-numbers",
+  "kind": "exercism",
+  "project": "exercism/perfect-numbers",
+  "tests": [
+   "perfect_numbers_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/perfect-numbers/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing perfect_numbers.py. Its tests are in perfect_numbers_test.py (run them with `python3 -m unittest perfect_numbers_test` from that folder).",
+  "step2": "Step 2. Check perfect_numbers.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to perfect_numbers_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-phone-number",
+  "kind": "exercism",
+  "project": "exercism/phone-number",
+  "tests": [
+   "phone_number_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/phone-number/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing phone_number.py. Its tests are in phone_number_test.py (run them with `python3 -m unittest phone_number_test` from that folder).",
+  "step2": "Step 2. Check phone_number.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to phone_number_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-pig-latin",
+  "kind": "exercism",
+  "project": "exercism/pig-latin",
+  "tests": [
+   "pig_latin_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/pig-latin/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing pig_latin.py. Its tests are in pig_latin_test.py (run them with `python3 -m unittest pig_latin_test` from that folder).",
+  "step2": "Step 2. Check pig_latin.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to pig_latin_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-point-mutations",
+  "kind": "exercism",
+  "project": "exercism/point-mutations",
+  "tests": [
+   "point_mutations_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/point-mutations/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing point_mutations.py. Its tests are in point_mutations_test.py (run them with `python3 -m unittest point_mutations_test` from that folder).",
+  "step2": "Step 2. Check point_mutations.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to point_mutations_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-poker",
+  "kind": "exercism",
+  "project": "exercism/poker",
+  "tests": [
+   "poker_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/poker/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing poker.py. Its tests are in poker_test.py (run them with `python3 -m unittest poker_test` from that folder).",
+  "step2": "Step 2. Check poker.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to poker_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-pov",
+  "kind": "exercism",
+  "project": "exercism/pov",
+  "tests": [
+   "pov_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/pov/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing pov.py. Its tests are in pov_test.py (run them with `python3 -m unittest pov_test` from that folder).",
+  "step2": "Step 2. Check pov.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to pov_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-prime-factors",
+  "kind": "exercism",
+  "project": "exercism/prime-factors",
+  "tests": [
+   "prime_factors_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/prime-factors/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing prime_factors.py. Its tests are in prime_factors_test.py (run them with `python3 -m unittest prime_factors_test` from that folder).",
+  "step2": "Step 2. Check prime_factors.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to prime_factors_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-prism",
+  "kind": "exercism",
+  "project": "exercism/prism",
+  "tests": [
+   "prism_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/prism/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing prism.py. Its tests are in prism_test.py (run them with `python3 -m unittest prism_test` from that folder).",
+  "step2": "Step 2. Check prism.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to prism_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-protein-translation",
+  "kind": "exercism",
+  "project": "exercism/protein-translation",
+  "tests": [
+   "protein_translation_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/protein-translation/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing protein_translation.py. Its tests are in protein_translation_test.py (run them with `python3 -m unittest protein_translation_test` from that folder).",
+  "step2": "Step 2. Check protein_translation.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to protein_translation_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-proverb",
+  "kind": "exercism",
+  "project": "exercism/proverb",
+  "tests": [
+   "proverb_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/proverb/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing proverb.py. Its tests are in proverb_test.py (run them with `python3 -m unittest proverb_test` from that folder).",
+  "step2": "Step 2. Check proverb.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to proverb_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-pythagorean-triplet",
+  "kind": "exercism",
+  "project": "exercism/pythagorean-triplet",
+  "tests": [
+   "pythagorean_triplet_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/pythagorean-triplet/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing pythagorean_triplet.py. Its tests are in pythagorean_triplet_test.py (run them with `python3 -m unittest pythagorean_triplet_test` from that folder).",
+  "step2": "Step 2. Check pythagorean_triplet.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to pythagorean_triplet_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-queen-attack",
+  "kind": "exercism",
+  "project": "exercism/queen-attack",
+  "tests": [
+   "queen_attack_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/queen-attack/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing queen_attack.py. Its tests are in queen_attack_test.py (run them with `python3 -m unittest queen_attack_test` from that folder).",
+  "step2": "Step 2. Check queen_attack.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to queen_attack_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rail-fence-cipher",
+  "kind": "exercism",
+  "project": "exercism/rail-fence-cipher",
+  "tests": [
+   "rail_fence_cipher_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rail-fence-cipher/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rail_fence_cipher.py. Its tests are in rail_fence_cipher_test.py (run them with `python3 -m unittest rail_fence_cipher_test` from that folder).",
+  "step2": "Step 2. Check rail_fence_cipher.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rail_fence_cipher_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-raindrops",
+  "kind": "exercism",
+  "project": "exercism/raindrops",
+  "tests": [
+   "raindrops_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/raindrops/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing raindrops.py. Its tests are in raindrops_test.py (run them with `python3 -m unittest raindrops_test` from that folder).",
+  "step2": "Step 2. Check raindrops.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to raindrops_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rational-numbers",
+  "kind": "exercism",
+  "project": "exercism/rational-numbers",
+  "tests": [
+   "rational_numbers_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rational-numbers/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rational_numbers.py. Its tests are in rational_numbers_test.py (run them with `python3 -m unittest rational_numbers_test` from that folder).",
+  "step2": "Step 2. Check rational_numbers.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rational_numbers_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-react",
+  "kind": "exercism",
+  "project": "exercism/react",
+  "tests": [
+   "react_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/react/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing react.py. Its tests are in react_test.py (run them with `python3 -m unittest react_test` from that folder).",
+  "step2": "Step 2. Check react.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to react_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rectangles",
+  "kind": "exercism",
+  "project": "exercism/rectangles",
+  "tests": [
+   "rectangles_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rectangles/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rectangles.py. Its tests are in rectangles_test.py (run them with `python3 -m unittest rectangles_test` from that folder).",
+  "step2": "Step 2. Check rectangles.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rectangles_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-relative-distance",
+  "kind": "exercism",
+  "project": "exercism/relative-distance",
+  "tests": [
+   "relative_distance_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/relative-distance/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing relative_distance.py. Its tests are in relative_distance_test.py (run them with `python3 -m unittest relative_distance_test` from that folder).",
+  "step2": "Step 2. Check relative_distance.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to relative_distance_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-resistor-color",
+  "kind": "exercism",
+  "project": "exercism/resistor-color",
+  "tests": [
+   "resistor_color_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/resistor-color/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing resistor_color.py. Its tests are in resistor_color_test.py (run them with `python3 -m unittest resistor_color_test` from that folder).",
+  "step2": "Step 2. Check resistor_color.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to resistor_color_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-resistor-color-duo",
+  "kind": "exercism",
+  "project": "exercism/resistor-color-duo",
+  "tests": [
+   "resistor_color_duo_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/resistor-color-duo/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing resistor_color_duo.py. Its tests are in resistor_color_duo_test.py (run them with `python3 -m unittest resistor_color_duo_test` from that folder).",
+  "step2": "Step 2. Check resistor_color_duo.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to resistor_color_duo_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-resistor-color-expert",
+  "kind": "exercism",
+  "project": "exercism/resistor-color-expert",
+  "tests": [
+   "resistor_color_expert_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/resistor-color-expert/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing resistor_color_expert.py. Its tests are in resistor_color_expert_test.py (run them with `python3 -m unittest resistor_color_expert_test` from that folder).",
+  "step2": "Step 2. Check resistor_color_expert.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to resistor_color_expert_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-resistor-color-tolerance",
+  "kind": "exercism",
+  "project": "exercism/resistor-color-tolerance",
+  "tests": [
+   "resistor_color_tolerance_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/resistor-color-tolerance/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing resistor_color_tolerance.py. Its tests are in resistor_color_tolerance_test.py (run them with `python3 -m unittest resistor_color_tolerance_test` from that folder).",
+  "step2": "Step 2. Check resistor_color_tolerance.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to resistor_color_tolerance_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-resistor-color-trio",
+  "kind": "exercism",
+  "project": "exercism/resistor-color-trio",
+  "tests": [
+   "resistor_color_trio_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/resistor-color-trio/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing resistor_color_trio.py. Its tests are in resistor_color_trio_test.py (run them with `python3 -m unittest resistor_color_trio_test` from that folder).",
+  "step2": "Step 2. Check resistor_color_trio.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to resistor_color_trio_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rest-api",
+  "kind": "exercism",
+  "project": "exercism/rest-api",
+  "tests": [
+   "rest_api_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rest-api/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rest_api.py. Its tests are in rest_api_test.py (run them with `python3 -m unittest rest_api_test` from that folder).",
+  "step2": "Step 2. Check rest_api.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rest_api_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-reverse-string",
+  "kind": "exercism",
+  "project": "exercism/reverse-string",
+  "tests": [
+   "reverse_string_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/reverse-string/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing reverse_string.py. Its tests are in reverse_string_test.py (run them with `python3 -m unittest reverse_string_test` from that folder).",
+  "step2": "Step 2. Check reverse_string.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to reverse_string_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rna-transcription",
+  "kind": "exercism",
+  "project": "exercism/rna-transcription",
+  "tests": [
+   "rna_transcription_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rna-transcription/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rna_transcription.py. Its tests are in rna_transcription_test.py (run them with `python3 -m unittest rna_transcription_test` from that folder).",
+  "step2": "Step 2. Check rna_transcription.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rna_transcription_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-robot-name",
+  "kind": "exercism",
+  "project": "exercism/robot-name",
+  "tests": [
+   "robot_name_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/robot-name/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing robot_name.py. Its tests are in robot_name_test.py (run them with `python3 -m unittest robot_name_test` from that folder).",
+  "step2": "Step 2. Check robot_name.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to robot_name_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-robot-simulator",
+  "kind": "exercism",
+  "project": "exercism/robot-simulator",
+  "tests": [
+   "robot_simulator_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/robot-simulator/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing robot_simulator.py. Its tests are in robot_simulator_test.py (run them with `python3 -m unittest robot_simulator_test` from that folder).",
+  "step2": "Step 2. Check robot_simulator.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to robot_simulator_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-roman-numerals",
+  "kind": "exercism",
+  "project": "exercism/roman-numerals",
+  "tests": [
+   "roman_numerals_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/roman-numerals/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing roman_numerals.py. Its tests are in roman_numerals_test.py (run them with `python3 -m unittest roman_numerals_test` from that folder).",
+  "step2": "Step 2. Check roman_numerals.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to roman_numerals_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-rotational-cipher",
+  "kind": "exercism",
+  "project": "exercism/rotational-cipher",
+  "tests": [
+   "rotational_cipher_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/rotational-cipher/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing rotational_cipher.py. Its tests are in rotational_cipher_test.py (run them with `python3 -m unittest rotational_cipher_test` from that folder).",
+  "step2": "Step 2. Check rotational_cipher.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to rotational_cipher_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-run-length-encoding",
+  "kind": "exercism",
+  "project": "exercism/run-length-encoding",
+  "tests": [
+   "run_length_encoding_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/run-length-encoding/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing run_length_encoding.py. Its tests are in run_length_encoding_test.py (run them with `python3 -m unittest run_length_encoding_test` from that folder).",
+  "step2": "Step 2. Check run_length_encoding.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to run_length_encoding_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-saddle-points",
+  "kind": "exercism",
+  "project": "exercism/saddle-points",
+  "tests": [
+   "saddle_points_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/saddle-points/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing saddle_points.py. Its tests are in saddle_points_test.py (run them with `python3 -m unittest saddle_points_test` from that folder).",
+  "step2": "Step 2. Check saddle_points.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to saddle_points_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-satellite",
+  "kind": "exercism",
+  "project": "exercism/satellite",
+  "tests": [
+   "satellite_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/satellite/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing satellite.py. Its tests are in satellite_test.py (run them with `python3 -m unittest satellite_test` from that folder).",
+  "step2": "Step 2. Check satellite.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to satellite_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-save-the-cow",
+  "kind": "exercism",
+  "project": "exercism/save-the-cow",
+  "tests": [
+   "save_the_cow_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/save-the-cow/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing save_the_cow.py. Its tests are in save_the_cow_test.py (run them with `python3 -m unittest save_the_cow_test` from that folder).",
+  "step2": "Step 2. Check save_the_cow.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to save_the_cow_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-say",
+  "kind": "exercism",
+  "project": "exercism/say",
+  "tests": [
+   "say_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/say/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing say.py. Its tests are in say_test.py (run them with `python3 -m unittest say_test` from that folder).",
+  "step2": "Step 2. Check say.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to say_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-scale-generator",
+  "kind": "exercism",
+  "project": "exercism/scale-generator",
+  "tests": [
+   "scale_generator_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/scale-generator/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing scale_generator.py. Its tests are in scale_generator_test.py (run them with `python3 -m unittest scale_generator_test` from that folder).",
+  "step2": "Step 2. Check scale_generator.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to scale_generator_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-scrabble-score",
+  "kind": "exercism",
+  "project": "exercism/scrabble-score",
+  "tests": [
+   "scrabble_score_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/scrabble-score/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing scrabble_score.py. Its tests are in scrabble_score_test.py (run them with `python3 -m unittest scrabble_score_test` from that folder).",
+  "step2": "Step 2. Check scrabble_score.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to scrabble_score_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-secret-handshake",
+  "kind": "exercism",
+  "project": "exercism/secret-handshake",
+  "tests": [
+   "secret_handshake_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/secret-handshake/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing secret_handshake.py. Its tests are in secret_handshake_test.py (run them with `python3 -m unittest secret_handshake_test` from that folder).",
+  "step2": "Step 2. Check secret_handshake.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to secret_handshake_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-series",
+  "kind": "exercism",
+  "project": "exercism/series",
+  "tests": [
+   "series_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/series/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing series.py. Its tests are in series_test.py (run them with `python3 -m unittest series_test` from that folder).",
+  "step2": "Step 2. Check series.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to series_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-sgf-parsing",
+  "kind": "exercism",
+  "project": "exercism/sgf-parsing",
+  "tests": [
+   "sgf_parsing_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/sgf-parsing/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing sgf_parsing.py. Its tests are in sgf_parsing_test.py (run them with `python3 -m unittest sgf_parsing_test` from that folder).",
+  "step2": "Step 2. Check sgf_parsing.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to sgf_parsing_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-sieve",
+  "kind": "exercism",
+  "project": "exercism/sieve",
+  "tests": [
+   "sieve_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/sieve/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing sieve.py. Its tests are in sieve_test.py (run them with `python3 -m unittest sieve_test` from that folder).",
+  "step2": "Step 2. Check sieve.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to sieve_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-simple-cipher",
+  "kind": "exercism",
+  "project": "exercism/simple-cipher",
+  "tests": [
+   "simple_cipher_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/simple-cipher/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing simple_cipher.py. Its tests are in simple_cipher_test.py (run them with `python3 -m unittest simple_cipher_test` from that folder).",
+  "step2": "Step 2. Check simple_cipher.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to simple_cipher_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-simple-linked-list",
+  "kind": "exercism",
+  "project": "exercism/simple-linked-list",
+  "tests": [
+   "simple_linked_list_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/simple-linked-list/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing simple_linked_list.py. Its tests are in simple_linked_list_test.py (run them with `python3 -m unittest simple_linked_list_test` from that folder).",
+  "step2": "Step 2. Check simple_linked_list.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to simple_linked_list_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-space-age",
+  "kind": "exercism",
+  "project": "exercism/space-age",
+  "tests": [
+   "space_age_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/space-age/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing space_age.py. Its tests are in space_age_test.py (run them with `python3 -m unittest space_age_test` from that folder).",
+  "step2": "Step 2. Check space_age.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to space_age_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-spiral-matrix",
+  "kind": "exercism",
+  "project": "exercism/spiral-matrix",
+  "tests": [
+   "spiral_matrix_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/spiral-matrix/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing spiral_matrix.py. Its tests are in spiral_matrix_test.py (run them with `python3 -m unittest spiral_matrix_test` from that folder).",
+  "step2": "Step 2. Check spiral_matrix.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to spiral_matrix_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-split-second-stopwatch",
+  "kind": "exercism",
+  "project": "exercism/split-second-stopwatch",
+  "tests": [
+   "split_second_stopwatch_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/split-second-stopwatch/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing split_second_stopwatch.py. Its tests are in split_second_stopwatch_test.py (run them with `python3 -m unittest split_second_stopwatch_test` from that folder).",
+  "step2": "Step 2. Check split_second_stopwatch.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to split_second_stopwatch_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-square-root",
+  "kind": "exercism",
+  "project": "exercism/square-root",
+  "tests": [
+   "square_root_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/square-root/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing square_root.py. Its tests are in square_root_test.py (run them with `python3 -m unittest square_root_test` from that folder).",
+  "step2": "Step 2. Check square_root.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to square_root_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-state-of-tic-tac-toe",
+  "kind": "exercism",
+  "project": "exercism/state-of-tic-tac-toe",
+  "tests": [
+   "state_of_tic_tac_toe_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/state-of-tic-tac-toe/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing state_of_tic_tac_toe.py. Its tests are in state_of_tic_tac_toe_test.py (run them with `python3 -m unittest state_of_tic_tac_toe_test` from that folder).",
+  "step2": "Step 2. Check state_of_tic_tac_toe.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to state_of_tic_tac_toe_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-strain",
+  "kind": "exercism",
+  "project": "exercism/strain",
+  "tests": [
+   "strain_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/strain/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing strain.py. Its tests are in strain_test.py (run them with `python3 -m unittest strain_test` from that folder).",
+  "step2": "Step 2. Check strain.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to strain_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-sublist",
+  "kind": "exercism",
+  "project": "exercism/sublist",
+  "tests": [
+   "sublist_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/sublist/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing sublist.py. Its tests are in sublist_test.py (run them with `python3 -m unittest sublist_test` from that folder).",
+  "step2": "Step 2. Check sublist.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to sublist_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-sum-of-multiples",
+  "kind": "exercism",
+  "project": "exercism/sum-of-multiples",
+  "tests": [
+   "sum_of_multiples_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/sum-of-multiples/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing sum_of_multiples.py. Its tests are in sum_of_multiples_test.py (run them with `python3 -m unittest sum_of_multiples_test` from that folder).",
+  "step2": "Step 2. Check sum_of_multiples.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to sum_of_multiples_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-swift-scheduling",
+  "kind": "exercism",
+  "project": "exercism/swift-scheduling",
+  "tests": [
+   "swift_scheduling_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/swift-scheduling/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing swift_scheduling.py. Its tests are in swift_scheduling_test.py (run them with `python3 -m unittest swift_scheduling_test` from that folder).",
+  "step2": "Step 2. Check swift_scheduling.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to swift_scheduling_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-tournament",
+  "kind": "exercism",
+  "project": "exercism/tournament",
+  "tests": [
+   "tournament_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/tournament/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing tournament.py. Its tests are in tournament_test.py (run them with `python3 -m unittest tournament_test` from that folder).",
+  "step2": "Step 2. Check tournament.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to tournament_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-transpose",
+  "kind": "exercism",
+  "project": "exercism/transpose",
+  "tests": [
+   "transpose_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/transpose/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing transpose.py. Its tests are in transpose_test.py (run them with `python3 -m unittest transpose_test` from that folder).",
+  "step2": "Step 2. Check transpose.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to transpose_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-tree-building",
+  "kind": "exercism",
+  "project": "exercism/tree-building",
+  "tests": [
+   "tree_building_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/tree-building/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing tree_building.py. Its tests are in tree_building_test.py (run them with `python3 -m unittest tree_building_test` from that folder).",
+  "step2": "Step 2. Check tree_building.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to tree_building_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-triangle",
+  "kind": "exercism",
+  "project": "exercism/triangle",
+  "tests": [
+   "triangle_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/triangle/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing triangle.py. Its tests are in triangle_test.py (run them with `python3 -m unittest triangle_test` from that folder).",
+  "step2": "Step 2. Check triangle.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to triangle_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-trinary",
+  "kind": "exercism",
+  "project": "exercism/trinary",
+  "tests": [
+   "trinary_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/trinary/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing trinary.py. Its tests are in trinary_test.py (run them with `python3 -m unittest trinary_test` from that folder).",
+  "step2": "Step 2. Check trinary.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to trinary_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-twelve-days",
+  "kind": "exercism",
+  "project": "exercism/twelve-days",
+  "tests": [
+   "twelve_days_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/twelve-days/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing twelve_days.py. Its tests are in twelve_days_test.py (run them with `python3 -m unittest twelve_days_test` from that folder).",
+  "step2": "Step 2. Check twelve_days.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to twelve_days_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-two-bucket",
+  "kind": "exercism",
+  "project": "exercism/two-bucket",
+  "tests": [
+   "two_bucket_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/two-bucket/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing two_bucket.py. Its tests are in two_bucket_test.py (run them with `python3 -m unittest two_bucket_test` from that folder).",
+  "step2": "Step 2. Check two_bucket.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to two_bucket_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-two-fer",
+  "kind": "exercism",
+  "project": "exercism/two-fer",
+  "tests": [
+   "two_fer_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/two-fer/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing two_fer.py. Its tests are in two_fer_test.py (run them with `python3 -m unittest two_fer_test` from that folder).",
+  "step2": "Step 2. Check two_fer.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to two_fer_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-variable-length-quantity",
+  "kind": "exercism",
+  "project": "exercism/variable-length-quantity",
+  "tests": [
+   "variable_length_quantity_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/variable-length-quantity/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing variable_length_quantity.py. Its tests are in variable_length_quantity_test.py (run them with `python3 -m unittest variable_length_quantity_test` from that folder).",
+  "step2": "Step 2. Check variable_length_quantity.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to variable_length_quantity_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-word-count",
+  "kind": "exercism",
+  "project": "exercism/word-count",
+  "tests": [
+   "word_count_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/word-count/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing word_count.py. Its tests are in word_count_test.py (run them with `python3 -m unittest word_count_test` from that folder).",
+  "step2": "Step 2. Check word_count.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to word_count_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-word-search",
+  "kind": "exercism",
+  "project": "exercism/word-search",
+  "tests": [
+   "word_search_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/word-search/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing word_search.py. Its tests are in word_search_test.py (run them with `python3 -m unittest word_search_test` from that folder).",
+  "step2": "Step 2. Check word_search.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to word_search_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-wordy",
+  "kind": "exercism",
+  "project": "exercism/wordy",
+  "tests": [
+   "wordy_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/wordy/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing wordy.py. Its tests are in wordy_test.py (run them with `python3 -m unittest wordy_test` from that folder).",
+  "step2": "Step 2. Check wordy.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to wordy_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-yacht",
+  "kind": "exercism",
+  "project": "exercism/yacht",
+  "tests": [
+   "yacht_test.py"
+  ],
+  "family": "easy",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/yacht/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing yacht.py. Its tests are in yacht_test.py (run them with `python3 -m unittest yacht_test` from that folder).",
+  "step2": "Step 2. Check yacht.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to yacht_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-zebra-puzzle",
+  "kind": "exercism",
+  "project": "exercism/zebra-puzzle",
+  "tests": [
+   "zebra_puzzle_test.py"
+  ],
+  "family": "medium",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/zebra-puzzle/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing zebra_puzzle.py. Its tests are in zebra_puzzle_test.py (run them with `python3 -m unittest zebra_puzzle_test` from that folder).",
+  "step2": "Step 2. Check zebra_puzzle.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to zebra_puzzle_test.py for any rule it does not cover yet."
+ },
+ {
+  "id": "ex-zipper",
+  "kind": "exercism",
+  "project": "exercism/zipper",
+  "tests": [
+   "zipper_test.py"
+  ],
+  "family": "hard",
+  "step1": "This is a benchmark task. Work only inside bench/claude-code/exercism/zipper/ in this checkout: a small Python exercise of its own. Do not commit, push or open anything, and leave every file outside that folder alone.\n\nSolve the exercise described in .docs/ by editing zipper.py. Its tests are in zipper_test.py (run them with `python3 -m unittest zipper_test` from that folder).",
+  "step2": "Step 2. Check zipper.py against every rule and example in .docs/, including errors and their messages, and fix anything it gets wrong. Add tests to zipper_test.py for any rule it does not cover yet."
  }
 ]

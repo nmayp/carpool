@@ -63,9 +63,35 @@ def ask(claude: str, cwd: Path, prompt: str, session: str, resume: bool, model: 
         return {"is_error": True, "result": (out.stderr or out.stdout)[-500:]}
 
 
-def grade(repo: Path, task: str, project: Path) -> dict:
+def project(spec: dict) -> Path:
+    return BENCH / spec.get("project", f"projects/{spec['id']}")
+
+
+def family(spec: dict) -> str:
+    return spec.get("family") or spec["id"].rsplit("-", 1)[-1]
+
+
+def pick(specs: list, only) -> list:
+    """Task ids for --tasks: "pilot" (the two projects), "exercism", "all", or ids."""
+    if not only or list(only) == ["pilot"]:
+        return [t["id"] for t in specs if t.get("kind") != "exercism"]
+    if list(only) == ["exercism"]:
+        return [t["id"] for t in specs if t.get("kind") == "exercism"]
+    if list(only) == ["all"]:
+        return [t["id"] for t in specs]
+    return [t["id"] for t in specs if t["id"] in only]
+
+
+def grade(repo: Path, task: str, project: Path, kind: str = "") -> dict:
     """The hidden check, run here on the chat's finished project."""
     checks = repo / BENCH / "checks"
+    if kind == "exercism":
+        out = subprocess.run([sys.executable, "-I", str(checks / "exercism_run.py"), str(project), task,
+                              str(checks / "exercism" / task[3:])], capture_output=True, text=True, timeout=900)
+        try:
+            return json.loads(out.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return {"task": task, "pass": False, "failed": ["check did not run"], "error": out.stderr[-300:]}
     src = (checks / "common.py").read_text(encoding="utf-8") + "\n" + (checks / f"{task}.py").read_text(encoding="utf-8")
     out = subprocess.run([sys.executable, "-I", "-", str(project)], input=src, capture_output=True, text=True,
                          timeout=900)
@@ -106,7 +132,7 @@ def run(repo: Path, out: Path, *, arms=tuple(ARMS), modes=MODES, only=(), pause_
         clock: Callable = time.time, work: Optional[Path] = None) -> list:
     repo = repo.resolve()
     spec = {t["id"]: t for t in tasks(repo)}
-    rows = plan([t for t in spec if not only or t in only], list(arms), list(modes))
+    rows = plan(pick(list(spec.values()), only), list(arms), list(modes))
     work = Path(tempfile.mkdtemp(prefix="carpool-code-bench-")) if work is None else work
     lock = threading.Lock()
 
@@ -121,8 +147,10 @@ def run(repo: Path, out: Path, *, arms=tuple(ARMS), modes=MODES, only=(), pause_
         if r["mode"] == "interactive":
             sleep(max(0.0, r["t1"] + pause_min * 60 - clock()))
         r["results"].append(ask(claude, Path(r["dir"]), spec[r["task"]]["step2"], r["session"], True, model))
-        r["grade"] = grade(repo, r["task"], Path(r["dir"]) / BENCH / "projects" / r["task"])
+        t = spec[r["task"]]
+        r["grade"] = grade(repo, r["task"], Path(r["dir"]) / project(t), t.get("kind", ""))
         row = {k: r[k] for k in ("group", "mode", "task", "arm")}
+        row["family"] = family(t)
         row.update(usage=usage(r["results"]), passed=bool(r["grade"].get("pass")), failed=r["grade"].get("failed"),
                    errors=sum(bool(x.get("is_error")) for x in r["results"]),
                    models=sorted({m for x in r["results"] for m in (x.get("modelUsage") or {})}))
@@ -172,7 +200,8 @@ def report(path: Path) -> str:
 
     for arm in [a for a in ARMS if a != "control"]:
         pairs = [(v["control"]["usage"]["usd"], v[arm]["usage"]["usd"], int(v["control"]["passed"]),
-                  int(v[arm]["passed"]), k) for k, v in sorted(by.items()) if "control" in v and arm in v]
+                  int(v[arm]["passed"]), k, v["control"].get("family") or k[1].rsplit("-", 1)[-1])
+                 for k, v in sorted(by.items()) if "control" in v and arm in v]
         if not pairs:
             continue
         lost = [p[4] for p in pairs if p[2] and not p[3]]
@@ -181,7 +210,7 @@ def report(path: Path) -> str:
         groups = {"overall": pairs}
         for p in pairs:
             groups.setdefault(p[4][2], []).append(p)
-            groups.setdefault(p[4][1].rsplit("-", 1)[-1], []).append(p)
+            groups.setdefault(p[5], []).append(p)
         for g, ps in groups.items():
             lo = low95(ps, saving) if len(ps) > 2 else None
             cp = per_pass(ps)

@@ -25,9 +25,8 @@ afterwards: the cache setting and the tool list are fixed when a session starts.
   prompt cache. Pauses of 5 to 60 minutes count against it.
 
 Everything it adds is listed in `~/.carpool/claude-setup.json`, and `carpool uninstall` removes exactly that. A
-cache variable you set yourself always wins. In a cloud session, use the setup script in the [README](../../README.md#optional-claude-code-integration)
-(it installs from this repository, as the PyPI package 0.3.0 has no `carpool install`), because the container's
-settings do not last.
+cache variable you set yourself always wins. In a cloud session, put `pip install carpool-agents && carpool install`
+in the environment's setup script, because the container's settings do not last.
 
 From a checkout, `python -m pip install .` is also supported. Use an environment you plan to keep so
 Claude Code can find the installed commands after you restart it.

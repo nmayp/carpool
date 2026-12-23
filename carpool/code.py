@@ -365,7 +365,7 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
             env.pop(CACHE_5M, None)
             record.update(trim=False, cache="client default")
         elif arm == "policy":
-            if not {"cache-5m", "keep-warm"} & set(plan_levers) and not any(k in os.environ for k in (CACHE_5M,
+            if "cache-5m" not in plan_levers and not any(k in os.environ for k in (CACHE_5M,
                                                                                     "CLAUDE_CODE_PROMPT_CACHE_TTL")):
                 env.pop(CACHE_5M, None)
                 record.update(cache="client default")

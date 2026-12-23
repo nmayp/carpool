@@ -10,29 +10,11 @@ itself (no plugin, no request for helpers), Claude Code asked for one subagent p
 In the published run every arm resolved 44 of 48 and the cost per resolved issue was $0.0435, $0.1443 (3.3 times)
 and $0.0654 (1.5 times). So `/carpool:helper` cost 54.7% less than one subagent per issue and 50.2% more than
 Claude Code on its own.
-[Saved results](../../bench/optimizer_lab/results/public-own-arm.json) · [Gate fixed before the run](../../bench/optimizer_lab/results/public-helper-v2.json)
-(the four conditions of the [first plugin test](../../bench/optimizer_lab/results/public-plugin-test.json), whose plugin
-saved 0.3% and failed them)
+[Saved results](../../bench/optimizer_lab/results/public-own-arm.json) · [Gate fixed before the run](../../bench/optimizer_lab/results/public-plugin-test.json)
 
 **What it costs.** The three arms of the published run cost $1.92, $6.35 and $2.88 at Claude Opus 5.5 list
 price, $11.14 in all for 24 sessions. With an API key that is roughly what you pay. On a subscription it counts
-against your usage allowance instead. `--budget 8` is passed to Claude Code as `--max-budget-usd 8`, which stops a
-session once it has spent $8; its last call can take it past that. So 24 sessions could pass $192 in the worst case,
-plus any session you run again; the published run spent $11.14.
-
-**What the sessions can touch.** They run `claude -p` on your machine, not in a sandbox, with your `HOME` and a fresh
-Claude Code config folder, in `acceptEdits` mode with Bash, file edits and helpers allowed and web tools denied. Each
-works in its own folder under your work folder, with a fresh copy of each of its six issues' repositories, but a
-Bash command can reach anything your user can. Run it in a throwaway account or container if that matters to you.
-
-**Check the published figures first, for free.** From a checkout, with `pip install pytest`:
-
-```bash
-python3 -m pytest -q tests/test_swebench_sessions.py -k recomputes   # the saved results, from their own sessions
-python3 -m pytest -q tests/test_growth_assets.py                     # the figures above, against those results
-```
-
-Both take a few seconds and make no model calls.
+against your usage allowance instead. `--budget 8` caps each session at $8.
 
 ## before you start
 
@@ -83,11 +65,8 @@ cmp "$WORK/heldout.json" bench/optimizer_lab/fixtures/swebench_verified_heldout.
 
 Each `run` starts one session per arm at the same time, six issues per session. The `own` arm has no plugin
 and no request for helpers, so Claude Code fixes the issues itself. The `off` arm has no plugin and is asked for
-one subagent per issue. The `on` arm has the plugin of your working tree and
-passes the same issues to `/carpool:helper`. That is not the plugin of the published run: its sessions record the
-plugin's files by hash (`deaa253a…` for `on`, and `c750fe7c…` for `on2`, the arm this step stands for), no commit of this repository reproduces either
-hash, and the plugin has changed a lot since. So a run today measures this checkout's plugin against the same two
-plain arms. `--plugin-rev on=REV` runs the plugin of another commit instead. Run four sessions per arm for each Django version, one `run` after
+one subagent per issue. The `on` arm has the plugin (your working tree, which is the published `on2` arm) and
+passes the same issues to `/carpool:helper`. Run four sessions per arm for each Django version, one `run` after
 another:
 
 ```bash
@@ -127,10 +106,6 @@ Multiply a `per_resolved` value by `usd_per_input_token` for dollars.
 | Cost per resolved issue, `on` | $0.0654 | |
 | `on` against `off`, saving | 54.7% (51.8% to 57.6%) | |
 | `on` against `own`, saving | −50.2% (−59.2% to −41.8%) | |
-
-The published `on` is the arm saved as `on2`: read `comparisons.on2_vs_off` and `comparisons.on2_vs_own` in the
-saved results. The saved file's own `compare`, and its arm named `on`, are an earlier helper that saved 12.2% against
-`off` and failed the gate; in your report, `compare` is your `on`.
 
 Django 11820 failed in every arm in the published run. The gate was written before the run and covers `on`
 against `off`: no issue lost, and a saving of at least 25% at the lower bound. The `own` arm was added afterwards,

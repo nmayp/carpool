@@ -104,8 +104,8 @@ def test_estimate_matches_the_formula(tmp_path):
     cal = sv.load_calibration()
     res = sv.estimate(rows, cal)
     c0, w0 = rows[0]["ctx1"], rows[0]["cw1"]
-    G = sum(r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"] for r in rows[1:])
-    R = sum(r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"]
+    G = sum(1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"] for r in rows[1:])
+    R = sum(1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"]
             - 0.05 * r["k"] * (r["ctx1"] - c0) + 1.2 * (w0 - r["cw1"]) for r in rows[1:])
     L, q, m = sv.calibration_factor(cal, "usd")
     assert m == 11
@@ -222,12 +222,9 @@ def test_one_hour_writes_cost_more_and_get_a_note(tmp_path):
     assert hour["cache_writes_1h_share"] == 1 and five["cache_writes_1h_share"] == 0
     assert any("1-hour" in n for n in hour["notes"]) and not any("1-hour" in n for n in five["notes"])
     assert hour["dollars"]["saving"] != five["dollars"]["saving"]
-    assert hour["plan"] != five["plan"]  # the plan counts a 1-hour write at its measured weight (results/plan-meter)
-    assert any("on the plan" in n for n in hour["notes"])
+    assert hour["plan"] == five["plan"]  # plan weights do not tell the two apart
     r = {"inp": 0, "cw": 100, "cw1h": 40, "cr": 0, "out": 0}
     assert sv._cost(r, "usd") == pytest.approx(1.25 * 60 + 2.0 * 40)
-    assert sv._cost(r, sv.plan_name([0.03, 4])) == pytest.approx(60 + sv.PLAN_WRITE_1H * 40)
-    assert sv.PLAN_WRITE_1H == sv.load_calibration()["plan_write_1h"][0]
 
 
 @pytest.mark.parametrize("method", ["v4", "v3"])
@@ -243,7 +240,7 @@ def test_the_meter_shows_the_compute_based_estimate(tmp_path, method):
     c0, w0 = rows[0]["ctx1"], rows[0]["cw1"]
     r0 = max(0, rows[0]["cw2"] - statistics.median(r["cw2"] for r in rows[1:]))
     assert r0 == 13_500
-    cost = lambda r: r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"]
+    cost = lambda r: 1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"]
     R = [cost(r) - 0.05 * r["k"] * (r["ctx1"] - c0) + 1.2 * (w0 - r["cw1"] + r0) for r in rows[1:]]
     own = [max(x - 1.2 * (w0 + r0) - 0.05 * c0, 0) for x in R]
     first = cost(rows[0]) - 1.2 * (w0 + r0) - 0.05 * c0

@@ -44,12 +44,6 @@
   0.03,
   4
  ],
- "plan_write_1h": [
-  1.86,
-  0.57,
-  2.29
- ],
- "about_plan_write_1h": "A 1-hour cache write in the same units (input and 5-minute writes 1), measured once, in steps of 0.01. If the use the block did not log ran at a steady rate, 1.86 is the weight the most settings of the fit meet, 1.72 to 2.01 if a 5-minute write counts the same in every chat and 1.35 to 2.28 if one chat's 5-minute writes weigh 0.5 to 2 times as much. If that rate changed once, 0.57 to 2.29 fit, equal counting included; this is the range carried. List price is 1.6. See results/plan-meter/README.md.",
  "sessions": [
   {
    "id": "r25-01",

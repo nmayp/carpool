@@ -1,6 +1,6 @@
-import { expect, mock, test } from 'claude-code/testing'
+import { expect, test } from 'claude-code/testing'
 
-import { BLUE, BUILD, CLEAR_KEEP, COUNT, FOLLOW_MS, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, listUnits, readRatio, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -32,7 +32,7 @@ const PLAN = {
 
 const runs: { argv?: string[]; init?: { env?: Record<string, string> } }[] = []
 
-function engine(on: any, plan: unknown, usage?: unknown, turns = 0, exists: (path: string) => boolean = () => true) {
+function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   runs.length = 0
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: turns }))
@@ -40,11 +40,10 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0, exists: (pat
   on('command.register', () => ({ value: { command: 'carpool-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
-  on('fs.exists', (_: unknown, e: { path: string }) => ({ value: exists(e.path) }))
+  on('fs.exists', () => ({ value: true }))
   // the re-plan at session start prints how many policies it wrote: none, as the plan is current
   on('process.run', (_: unknown, e: { argv?: string[]; init?: { env?: Record<string, string> } }) => {
     runs.push(e)
-    if (e.argv?.[0] === 'bash') return { value: { exitCode: 0, stderr: '', stdout: '' } } // the copy is current
     const bench = e.init?.env?.CARPOOL_ARM
     const p = bench === 'control' ? { ...(plan as object), arm: 'control', deliver: {} } : plan
     return { value: { exitCode: 0, stderr: '',
@@ -304,7 +303,7 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
     return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
       rateLimits: n === 1 ? [{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }, { kind: 'seven_day', percentUsed: 24, resetsAt: 'b' }] : [] }
   })
-  on('session.measure', (_, e) => ({ changed: e.changed }))
+  on('session.measure', (_: unknown, e: { changed: string[] }) => ({ changed: e.changed }))
   await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
   const at = (rateLimits: unknown[]) => ({ context: { window: 200000, percent: 10 }, rateLimits, changed: ['rateLimits'] }) as any
   await $.session.measure(at([{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }]))
@@ -365,57 +364,8 @@ test('a draw that sees no limits (the app after a reload) shows the last limits 
     return w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))
   }
   expect(await draw()).toBe(true)
-  resetsAt = '1960-01-01T00:00:00.000Z' // reset since: still a plan's band, never dollars for want of a reading
-  expect(await draw()).toBe(true)
-})
-
-test('the band keeps one unit: a claude.ai login is a plan before any reading, an API key is dollars', async ($, on) => {
-  on('session.identity', () => ({ value: { kind: 'claude.ai' } as any }))
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },
-    () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }))
-  on('fs.read', (_: unknown, e: { path: string }) => (e.path.endsWith('band-limits.json')
-    ? { value: JSON.stringify({ limits: [{ kind: 'five_hour', percentUsed: 3, resetsAt: '1960-01-01T00:00:00.000Z' }], on_plan: true }) }
-    : { value: '' }))
-  on('fs.write', () => ({ value: undefined }))
-  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
-  const w = await words(ui)
-  await ui.unmount()
-  expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
-  expect(w.some(x => x.includes('$'))).toBe(false)
-})
-
-test('the log names the unit the band draws: a claude.ai login is a plan before its first reading', async ($, on) => {
-  on('session.identity', () => ({ value: { kind: 'claude.ai' } as any }))
-  let reads = 0 // the engine reports no usage at first (the chat has made no request yet), then a reading with no limits
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, () => {
-    reads += 1
-    if (reads <= 2) throw new Error('no usage yet')
-    return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }
-  })
-  const writes: { path: string; text: string }[] = []
-  on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
-  await ui.unmount()
-  const log = writes.filter(x => x.path.endsWith('band-trace-log.jsonl')).at(-1)!.text.trim().split('\n').map(x => JSON.parse(x))
-  expect(log.some(x => x.why === 'not drawn: no reading')).toBe(true)
-  expect(log.map(x => x.unit)).toEqual(log.map(() => 'plan'))
-})
-
-test('an API-key login shows dollars, whatever an earlier plan login on this machine kept', async ($, on) => {
-  on('session.identity', () => ({ value: { kind: 'api-key' } as any }))
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },
-    () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }))
-  on('fs.read', (_: unknown, e: { path: string }) => (e.path.endsWith('band-limits.json')
-    ? { value: JSON.stringify({ limits: [], on_plan: true }) } : { value: '' }))
-  on('fs.write', () => ({ value: undefined }))
-  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
-  const w = await words(ui)
-  await ui.unmount()
-  expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(false)
-  expect(w.some(x => x.includes('$'))).toBe(true)
+  resetsAt = '1960-01-01T00:00:00.000Z' // reset since: dollars, as for a chat billed in dollars
+  expect(await draw()).toBe(false)
 })
 
 /** A chat whose stored count was made by build `b`: how many requests the count holds after one more. */
@@ -436,15 +386,11 @@ async function carried($: any, on: any, b: string): Promise<number> {
 }
 
 test('a new build keeps the count an earlier build made under the same counting rule', async ($, on) => {
-  expect(await carried($, on, COUNT)).toBe(6)
+  expect(await carried($, on, '2026-12-19.7')).toBe(6)
 })
 
 test('a count made under another counting rule starts over', async ($, on) => {
   expect(await carried($, on, '2026-12-19.4')).toBe(1)
-})
-
-test('a count made before 1-hour writes were weighed (results/plan-meter) starts over too', async ($, on) => {
-  expect(await carried($, on, '2026-12-19.7')).toBe(1)
 })
 
 test("the app's pair: the reading on the side this chat used, the other moved by this chat's saving, never divided", () => {
@@ -696,8 +642,8 @@ test('clear-cold keeps every message and the latest tool results; older long one
   const out = clearOld(msgs, CLEAR_KEEP)
   expect(out.messages.length).toBe(msgs.length)
   expect(out.cleared).toBe(1) // t1 cleared; t2 is short; t3 to t5 are the latest three
-  expect(out.messages[2]!.handle).toBeUndefined()
-  expect(out.messages[2]!.toolResults?.[0]!.text).toMatch(/cleared by Carpool/)
+  expect(out.messages[2].handle).toBeUndefined()
+  expect(out.messages[2].toolResults?.[0].text).toMatch(/cleared by Carpool/)
   expect(out.messages[4]).toBe(msgs[4]) // left whole: the engine's own message, handle and all
   expect(out.messages.slice(6).every((m, i) => m === msgs[6 + i])).toBe(true)
 })
@@ -764,8 +710,8 @@ test('a paired benchmark takes its arm from the checkout at session start, befor
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const bench = runs.filter(r => r.init?.env?.CARPOOL_BENCH === '1')
   expect(bench.length).toBeGreaterThan(0)
-  expect(bench[0]!.init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
-  expect(bench[0]!.init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
+  expect(bench[0].init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
+  expect(bench[0].init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
   await $.prompt.submit({ text: 'Fix the bug in p07.', origin: { kind: 'composer' } } as any)
   expect(seen).toEqual(['Fix the bug in p07.'])
@@ -782,361 +728,4 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
   runs.length = 0
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === '1')).toBe(false)
-})
-
-/** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
-function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number; copies?: string } = {}) {
-  const clock = mock.clock(on, { now: 1_000_000 })
-  runs.length = 0
-  const forks: string[] = []
-  const lines: string[] = []
-  const p = { ...PLAN, plan: ['keep-warm'], trial: [], deliver, files: FILES }
-  let expires = 0
-  const state = { status: 'idle' }
-  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
-  on('session.turns', () => ({ value: 1 }))
-  on('command.register', () => ({ value: { command: 'carpool-band' } }))
-  on('session.id', () => ({ value: 'abc' }))
-  on('session.cwd', () => ({ value: '/work/alpha' }))
-  on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: state.status } } }))
-  on('fs.exists', () => ({ value: true }))
-  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('keep-warm-log.jsonl') ? lines.join('\n')
-    : e.path.endsWith('band-copies.json') ? opts.copies ?? '' : '' }))
-  on('fs.write', (_: unknown, e: { path: string; text: string }) => {
-    if (e.path.endsWith('keep-warm-log.jsonl')) lines.splice(0, lines.length, ...e.text.trim().split('\n'))
-    return { value: undefined }
-  })
-  on('process.run', (_: unknown, e: { argv?: string[] }) => {
-    runs.push(e)
-    return { value: { exitCode: 0, stderr: '', stdout: e.argv?.[0] === 'bash' ? ''
-      : (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }
-  })
-  on('session.usage', () => ({ value: { ...USAGE,
-    promptCache: { isWarm: expires > clock.now(), ttl: opts.ttl ?? '5m', expiresAt: expires } } }))
-  on('model.fork', (_: unknown, e: { prompt: string }) => {
-    forks.push(e.prompt)
-    return { value: { isAnswered: true, text: 'ok', model: 'm', usage: { input_tokens: 40, output_tokens: 3,
-      cache_read_input_tokens: opts.read ?? 70000, cache_creation_input_tokens: 40 } } }
-  })
-  on('turn.step', async function* () {
-    expires = clock.now() + (opts.ttl === '1h' ? 3_600_000 : 300_000)
-    const wrote = opts.wrote ?? 200000
-    return { turnId: 't', index: 0, answer: '', toolUses: [], stopReason: 'end_turn', usage: { model: 'm',
-      input_tokens: 2, cache_creation_input_tokens: wrote, cache_read_input_tokens: 0, output_tokens: 50,
-      ephemeral_5m_input_tokens: opts.ttl === '1h' ? 0 : wrote, ephemeral_1h_input_tokens: opts.ttl === '1h' ? wrote : 0 } }
-  })
-  on('turn.complete', () => ({ text: '' }))
-  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
-  return { clock, forks, lines, state }
-}
-
-async function turn($: any) {
-  await step($, 0)
-  await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
-}
-
-/** A main-thread tool call that runs until `done()`, as a long test run does. */
-function longCall(on: any) {
-  let done = () => {}
-  on('tool.call', () => new Promise(res => { done = () => res({ result: { ok: true }, text: 'ok' }) }) as any)
-  return (input: object) => {
-    const p = ($: any) => $.tool.call(input as any)
-    return { start: p, end: () => done() }
-  }
-}
-
-test('keep-warm makes no refresh while the chat is idle: a chat left open pays nothing for it', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
-  for (let i = 0; i < 14; i++) await w.clock.advance(270_000)
-  expect(w.forks).toEqual([])
-  expect(warmNext({ ttl: '5m', isWarm: true, tool: false, count: 0, max: 12 })).toBe('no tool call running')
-})
-
-test('keep-warm bridges a long tool call of the main thread, and a short one costs nothing', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0) // the request that asked for the tool: its cache expires in 5 minutes
-  w.state.status = 'busy'
-  const short = call({ tool: 'Bash', command: 'true' })
-  const s1 = short.start($)
-  await w.clock.advance(60_000)
-  short.end()
-  await s1
-  await w.clock.advance(600_000)
-  expect(w.forks).toEqual([]) // it ended within a minute: no refresh, and none after it
-  await step($, 0)
-  const tests = call({ tool: 'Bash', command: 'npm test' })
-  const t1 = tests.start($)
-  await w.clock.advance(271_000)
-  expect(w.forks).toEqual([WARM_PROMPT]) // a test run of 12 minutes: a refresh at 4.5 minutes, and at 9
-  await w.clock.advance(270_000)
-  expect(w.forks.length).toBe(2)
-  await w.clock.advance(180_000)
-  tests.end()
-  await t1
-  await w.clock.advance(600_000)
-  expect(w.forks.length).toBe(2) // the call ended: the next request reads the cache itself
-  expect(JSON.parse(w.lines[0] ?? '{}')).toMatchObject({ n: 1, read: 70000, write: 40, in: 40, out: 3 })
-  const sub = call({ tool: 'Read', file_path: '/a', agentId: 'helper' })
-  const s2 = sub.start($)
-  await w.clock.advance(600_000)
-  expect(w.forks.length).toBe(2) // a helper's own tool calls do not keep the main thread's cache
-  sub.end()
-  await s2
-})
-
-test('keep-warm stops at its limit in one tool call, and the next call starts the count over', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 3, lead_s: 30 } })
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0)
-  const build = call({ tool: 'Bash', command: 'make' })
-  const b = build.start($)
-  for (let i = 0; i < 8; i++) await w.clock.advance(270_000)
-  expect(w.forks.length).toBe(3)
-  expect(JSON.parse(w.lines[w.lines.length - 1] ?? '{}')).toMatchObject({ stop: 'call past its refreshes', n: 3 })
-  build.end()
-  await b
-  await step($, 0)
-  const again = call({ tool: 'Bash', command: 'make' })
-  const a = again.start($)
-  await w.clock.advance(271_000)
-  expect(w.forks.length).toBe(4)
-  again.end()
-  await a
-})
-
-test('keep-warm does nothing on the 1-hour cache, nor without the plan, and stops when a refresh reads nothing', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { ttl: '1h' })
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0)
-  const c = call({ tool: 'Bash', command: 'make' })
-  const p = c.start($)
-  await w.clock.advance(3_700_000)
-  expect(w.forks).toEqual([])
-  c.end()
-  await p
-  expect(warmNext({ ttl: '5m', isWarm: true, tool: true, count: 0, max: 12 })).toBe('')
-  expect(warmNext({ ttl: '5m', isWarm: false, tool: true, count: 0, max: 12 })).toBe('cache already expired')
-})
-
-test('a refresh that reads nothing from the cache is the last: a fork cannot keep this cache', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } }, { read: 0 })
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0)
-  const c = call({ tool: 'Bash', command: 'make' })
-  const p = c.start($)
-  for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
-  expect(w.forks.length).toBe(1)
-  c.end()
-  await p
-})
-
-test('without keep-warm in the plan, the chat makes no refresh', async ($, on) => {
-  const w = warm(on, {})
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0)
-  const c = call({ tool: 'Bash', command: 'make' })
-  const p = c.start($)
-  for (let i = 0; i < 5; i++) await w.clock.advance(270_000)
-  expect(w.forks).toEqual([])
-  c.end()
-  await p
-})
-
-const near = (x: number, y: number) => Math.abs(x - y) < 1e-9
-
-test('a 1-hour cache write counts at its measured plan weight: the text taken out of it is worth more', () => {
-  // 1000 of 10,000 tokens taken out, all written: on the 5-minute cache the share is 1000/10000
-  const m = { a: 10000, cr: 0, o: 0, cw: 1000, cr2: 0, wu: 12500, su: 1250, n: 3 }
-  expect(near(counted(m, 'control', true)!.share, 0.1)).toBe(true)
-  // the same chat on the 1-hour cache: every write weighs W1H, so the share is the same on the plan
-  const h = { ...m, a: 0, a1: 10000, cw: 0, cw1: 1000 }
-  expect(near(counted(h, 'control', true)!.share, 0.1)).toBe(true)
-  // a chat that writes for an hour but whose cut text went on 5-minute writes: the hour-long writes weigh more
-  const mix = { ...m, a: 0, a1: 10000 }
-  expect(near(counted(mix, 'control', true)!.share, 1000 / (W1H[0] * 10000))).toBe(true)
-  // the range runs over W1H's low and high as well
-  const r = counted(mix, 'control', true)!.range
-  expect(r[0]).toBeLessThan(1000 / (W1H[2] * 10000))
-  expect(r[1]).toBeGreaterThan(1000 / (W1H[1] * 10000))
-})
-
-test('the 5-minute cache lever counts what it saved on writes, and a lapse or a keep-warm refresh against it', () => {
-  // policy arm: 100k written on the 5-minute cache, which the hour-long one would have written too
-  const base = { a: 100000, cr: 0, o: 0, cw: 0, cr2: 0, wu: 125000, su: 0, n: 2, wW5: 100000, wR: 0, oW1: 100000, oR: 0 }
-  const saved = W1H[0] * 100000 - 100000
-  expect(near(counted(base, 'policy', true)!.share, saved / (100000 + saved))).toBe(true)
-  // at list price: 2x against 1.25x input
-  expect(near(counted(base, 'policy', false)!.share, 75000 / 200000)).toBe(true)
-  // a pause past 5 minutes: the 5-minute cache wrote 100k again, the hour-long one read it
-  const lapse = { ...base, a: 200000, wW5: 200000, oR: 100000 }
-  const cost = W1H[0] * 100000 + 0.03 * 100000 - 200000
-  expect(cost).toBeLessThan(0)
-  const k = counted(lapse, 'policy', true)!
-  expect(near(k.share, cost / (200000 + cost))).toBe(true)
-  expect(k.range[0]).toBeLessThan(k.share) // a cost keeps its range below zero
-  // keep-warm's refresh is paid out of the lever: 70k read, 40 written
-  const warmed = { ...base, kw: [40, 40, 70000, 3] as [number, number, number, number] }
-  const used = 100000 + 80 + 0.03 * 70000 + 12
-  expect(near(counted(warmed, 'policy', true)!.share, (saved - (used - 100000)) / (used + saved - (used - 100000)))).toBe(true)
-})
-
-test("a cache read is priced at its own model's list price, in units of that model's input price", () => {
-  // platform.claude.com pricing: Sonnet 5.6 $0.10 on $2, Opus 5.5 $0.20 on $4, Fable 5.2 $0.20 on $8, Haiku 5.5
-  // $0.01 on $0.10, Opus 5 $0.50 on $5; the ids Claude Code reports, a cloud prefix and a context suffix included
-  for (const [m, r] of [['claude-sonnet-5-6', 0.05], ['claude-sonnet-5-5', 0.05], ['claude-opus-5-6', 0.05],
-    ['us.anthropic.claude-opus-5-5', 0.05], ['claude-opus-5-5[1m]', 0.05], ['claude-fable-5-2', 0.025],
-    ['claude-mythos-5-1', 0.025], ['claude-fable-5', 0.1], ['claude-opus-5', 0.1], ['claude-sonnet-5', 0.1],
-    ['claude-haiku-5-5', 0.1], ['claude-opus-4-8', 0.1], [undefined, 0.1]] as [string | undefined, number][]) {
-    expect(readRatio(m)).toBe(r)
-  }
-  const t = { input_tokens: 10, cache_creation_input_tokens: 400, ephemeral_1h_input_tokens: 100, cache_read_input_tokens: 100000, output_tokens: 20 }
-  expect(near(listUnits({ ...t, model: 'claude-sonnet-5-6' }), 10 + 1.25 * 300 + 2 * 100 + 5000 + 100)).toBe(true)
-  expect(near(listUnits({ ...t, model: 'claude-opus-4-8' }), 10 + 1.25 * 300 + 2 * 100 + 10000 + 100)).toBe(true)
-  // the 5-minute lever's reads and keep-warm's refreshes take the chat's model's price too
-  const base = { a: 100000, cr: 0, o: 0, cw: 0, cr2: 0, wu: 125000, su: 0, n: 2, wW5: 100000, wR: 0, oW1: 100000, oR: 0 }
-  const warmed = { ...base, kw: [0, 0, 70000, 0] as [number, number, number, number] }
-  expect(near(counted({ ...warmed, rr: 0.05 }, 'policy', false)!.share, (75000 - 3500) / (125000 + 3500 + 75000 - 3500))).toBe(true)
-  expect(near(counted(warmed, 'policy', false)!.share, (75000 - 7000) / (125000 + 7000 + 75000 - 7000))).toBe(true)
-})
-
-test('the band counts a 5-minute cache that lapsed, and keep-warm refreshes, on the chat it shows', async ($, on) => {
-  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
-  let last: any
-  on('state.set', (_: unknown, e: any, next: any) => {
-    if (e.key === 'usage') last = e.value
-    return next(e)
-  })
-  const call = longCall(on)
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await step($, 0)
-  await w.clock.advance(600_000) // ten minutes idle: the 5-minute cache is gone, the hour-long one would hold
-  await step($, 0)
-  const m = last?.value?.meas ?? last?.meas
-  expect([m.wW5, m.wR, m.oW1, m.oR]).toEqual([400000, 0, 200000, 200000])
-  w.state.status = 'busy'
-  const tests = call({ tool: 'Bash', command: 'npm test' })
-  const t1 = tests.start($)
-  await w.clock.advance(271_000)
-  expect(w.forks.length).toBe(1)
-  tests.end()
-  await t1
-  const k = last?.value?.meas ?? last?.meas
-  expect(k.kw).toEqual([40, 40, 70000, 3])
-})
-
-test('builds compare by date, then by their number that day', () => {
-  expect(newerBuild('2026-12-23.2', '2026-12-23.1')).toBe(true)
-  expect(newerBuild('2026-12-23.10', '2026-12-23.9')).toBe(true)
-  expect(newerBuild('2026-12-22.12', '2026-12-23.1')).toBe(false)
-  expect(newerBuild(BUILD, BUILD)).toBe(false)
-})
-
-/** The band's words with the copies file holding `copies`, as another copy of the band in a chat would write it. */
-async function withCopies($: any, on: any, copies: object[]): Promise<boolean> {
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }) // its clock reads 7
-  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('band-copies.json') ? JSON.stringify({ copies }) : '' }))
-  on('fs.write', () => ({ value: undefined }))
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
-  const w = await words(ui)
-  await ui.unmount()
-  return w.some(x => x.includes('Limit') || x.includes('Cost') || x.includes('Chat'))
-}
-
-test('a chat with two copies of the band shows one: an older copy draws nothing while a newer one runs', async ($, on) => {
-  expect(await withCopies($, on, [{ s: 'abc', b: '2999-01-01.1', l: 'zzzz', at: 0, f: 0 }])).toBe(false)
-})
-
-test('a newer copy that stopped, or one in another chat, leaves this copy drawing', async ($, on) => {
-  expect(await withCopies($, on, [{ s: 'abc', b: '2999-01-01.1', l: 'zzzz', at: 7 - 600_000, f: 0 },
-    { s: 'other', b: '2999-01-01.1', l: 'yyyy', at: 7, f: 0 }, { s: 'abc', b: '2000-01-01.1', l: 'xxxx', at: 7, f: 0 }])).toBe(true)
-})
-
-test('of two copies of one build in a chat, the first loaded draws', async ($, on) => {
-  expect(await withCopies($, on, [{ s: 'abc', b: BUILD, l: 'zzzz', at: 0, f: 1 }])).toBe(false)
-})
-
-test('an open chat reloads its plugins once a newer build of the band is installed, once, after the turn', async ($, on) => {
-  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2999-01-01.1' }) })
-  const ran: string[] = []
-  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true }) // no screen draws it
-  w.state.status = 'busy'
-  await turn($)
-  await w.clock.advance(3000)
-  expect(ran).toEqual([]) // never while the chat is working
-  w.state.status = 'idle'
-  await turn($)
-  await w.clock.advance(3000)
-  expect(ran).toEqual(['reload-plugins'])
-  await turn($)
-  await w.clock.advance(3000)
-  expect(ran).toEqual(['reload-plugins']) // once for that build: a reload that cannot load it does not repeat
-})
-
-test('a chat that runs the newest build makes no reload', async ($, on) => {
-  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2000-01-01.1' }) })
-  const ran: string[] = []
-  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
-  await ui.unmount()
-  await turn($)
-  await w.clock.advance(3000)
-  expect(ran).toEqual([])
-})
-
-test('over a remote connection, where Claude Code offers no /reload-plugins, the band does not try it', async ($, on) => {
-  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2999-01-01.1' }) })
-  const ran: string[] = []
-  on('command.list', () => ({ value: [{ name: 'compact', description: '', source: 'builtin' }] }))
-  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await turn($)
-  await w.clock.advance(3000)
-  expect(ran).toEqual([])
-})
-
-/** Lets a hook's background work (started with void) run to its end. */
-const settle = async () => { for (let i = 0; i < 100; i++) await Promise.resolve() }
-const follows = () => runs.filter(r => r.argv?.[0] === 'bash' && r.argv[1]?.endsWith('/scripts/follow.sh')).length
-
-test("Carpool's own copy (marked .carpool-follow) looks for a newer commit of its branch when a chat starts", async ($, on) => {
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } })
-  on('fs.read', () => ({ value: '' }))
-  on('fs.write', () => ({ value: undefined }))
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await settle()
-  expect(follows()).toBe(1)
-})
-
-test('a checkout someone works in, with no mark, is never fetched or moved', async ($, on) => {
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, undefined, 0, p => !p.endsWith('.carpool-follow'))
-  on('fs.read', () => ({ value: '' }))
-  on('fs.write', () => ({ value: undefined }))
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await settle()
-  expect(follows()).toBe(0)
-})
-
-test('after turns it looks again at most every 30 minutes, never on every turn', async ($, on) => {
-  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2000-01-01.1' }) })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await settle()
-  expect(follows()).toBe(1)
-  await turn($)
-  await w.clock.advance(3000)
-  expect(follows()).toBe(1)
-  await w.clock.advance(FOLLOW_MS)
-  await turn($)
-  await w.clock.advance(3000)
-  expect(follows()).toBe(2)
 })

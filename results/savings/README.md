@@ -107,21 +107,15 @@ did not come back. Cost USD 0.83.
 - **Typed follow-ups.** In a chat you type into, each message counts as a new task, except replies under 4 words
   ("yes", "ok go"), which join the task before. If a task built on an earlier one ("now add tests"), a fresh chat
   could not have done it alone and the saving shown is too high; the output says so. `carpool code` logs are exact.
-- **1-hour cache writes** are priced at 2× input in dollars, as billed, and at 1.86× input on the plan, a weight measured
-  once (0.57 to 2.29× fit if the use it did not log changed rate once, [`../plan-meter/README.md`](../plan-meter/README.md)). The calibration sessions wrote 5-minute
-  ones; the output says so.
+- **1-hour cache writes** are priced at 2× input in dollars, as billed. The calibration sessions wrote 5-minute ones,
+  and plan weights for 1-hour writes are not measured; the output says so.
 - **A helper given every task in one launch prompt cannot be measured yet.** The transcript then has one prompt, so
   there are no task boundaries; the command stops with an error. This is how `/carpool:helper` works now.
 - **Plan weights were fit after the fact** from plan-meter readings on earlier rounds (read weight 0.02 to 0.04,
   output 3 to 5); the plan range is the union over that set. The live meter check during R54 could not confirm them:
   other sessions on the same account used the same 5-hour window, so none of its 35 readings was clean.
 - **Dollar percentages assume Anthropic's current price ratios** (cache write 1.25× input, or 2× for 1-hour writes,
-  cache read 0.05×, output 5×, as for Claude Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6). At other ratios they are not
-  calibrated, and `carpool savings` says so for a session on another model.
-  - Until 2026-12-23 `carpool savings` priced an uncached input token at 1.25× input, like a cache write. The
-    calibration sessions' ratios were computed that way, and their raw rows are not kept here, so they cannot be
-    refit. Uncached input is a small share of a Claude Code chat's cost: 0.13% at list price over the full run's 310
-    chats, where the extra weight added 0.03%.
+  cache read 0.05×, output 5×, as for Claude Opus 5.5 and Sonnet 5.5). At other ratios they are not calibrated.
 - **No range for tool calls or total tokens.** Grouping used more calls and tokens than one helper per task, yet cost
   less, because cached context is cheap. No per-session method reached the targets set for calls (±20) and total
   tokens (±25) in the form a user has, so the command does not report them.

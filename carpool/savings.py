@@ -13,8 +13,6 @@ import statistics
 from pathlib import Path
 from typing import Iterable, Optional
 
-from . import claude_prices as prices
-
 FORMAT = "carpool-savings/1"
 CALIBRATION = Path(__file__).parent / "data" / "savings_calibration.json"
 CALIBRATION_V3 = Path(__file__).parent / "data" / "savings_calibration_v3.json"
@@ -22,9 +20,8 @@ CALIBRATION_V4 = Path(__file__).parent / "data" / "savings_calibration_v4.json"
 TESTED_MODELS = ("claude-sonnet-5-5",)
 TESTED_TASKS = (6, 12)
 FOLLOW_UP_WORDS = 4  # a typed prompt of fewer words is a reply to the task before it, not a new task
-# Dollars in units of the input price, on the models the grouping estimate prices (PRICED_MODELS): input 1, 5-minute
-# cache write 1.25, cache read 0.05, output 5 (carpool/claude_prices.py).
-USD = {"input": 1.0, "cache_write": 1.25, "cache_read": 0.05, "output": 5.0}
+# Dollars in units of the input price: input and 5-minute cache write 1.25, cache read 0.05, output 5.
+USD = {"input": 1.25, "cache_write": 1.25, "cache_read": 0.05, "output": 5.0}
 USD_WRITE_1H = 2.0  # a 1-hour cache write, in the same units
 SYNTHETIC = "<synthetic>"
 CHECK_MARK = "[carpool check]"  # starts the message `carpool code --check` sends when a check fails: not a new task
@@ -180,22 +177,13 @@ def load_calibration(path: Path | str = CALIBRATION) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def plan_write_1h() -> float:
-    """A 1-hour cache write in plan-meter units (input and a 5-minute write 1), measured once (results/plan-meter)."""
-    return float((load_calibration().get("plan_write_1h") or [1.86])[0])
-
-
-PLAN_WRITE_1H = plan_write_1h()
-W1H_RANGE = "{:g} to {:g}x fit the readings".format(*(load_calibration().get("plan_write_1h") or [1.86, 0.57, 2.29])[1:3])
-
-
 def _cost(r: dict, cur: str) -> float:
-    h = r.get("cw1h", 0)
     if cur == "usd":
+        h = r.get("cw1h", 0)
         return (USD["input"] * r["inp"] + USD["cache_write"] * (r["cw"] - h) + USD_WRITE_1H * h
                 + USD["cache_read"] * r["cr"] + USD["output"] * r["out"])
     rho_r, rho_o = _weights(cur)
-    return r["inp"] + r["cw"] - h + PLAN_WRITE_1H * h + rho_r * r["cr"] + rho_o * r["out"]
+    return r["inp"] + r["cw"] + rho_r * r["cr"] + rho_o * r["out"]
 
 
 def _replay(r: dict, cur: str, c0: float, w0: float, share_1h: float = 0.0) -> float:
@@ -203,9 +191,8 @@ def _replay(r: dict, cur: str, c0: float, w0: float, share_1h: float = 0.0) -> f
     read, and the fresh first call's uncached input w0 is written instead of the task's own first write. In dollars
     that write is priced at the session's mix of 5-minute and 1-hour writes (share_1h of them 1-hour)."""
     write_usd = USD["cache_write"] + share_1h * (USD_WRITE_1H - USD["cache_write"])
-    write_plan = 1 + share_1h * (PLAN_WRITE_1H - 1)
     read, write = (USD["cache_read"], write_usd - USD["cache_read"]) if cur == "usd" else \
-                  (_weights(cur)[0], write_plan - _weights(cur)[0])
+                  (_weights(cur)[0], 1 - _weights(cur)[0])
     return _cost(r, cur) - read * r["k"] * (r["ctx1"] - c0) + write * (w0 - r["cw1"])
 
 
@@ -282,9 +269,8 @@ def estimate(rows: list[dict], cal: Optional[dict] = None, *, models: Iterable[s
     if cold:
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
-        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
-                     f"{PLAN_WRITE_1H:g}x on the plan (measured once; {W1H_RANGE}); the range was calibrated on "
-                     "5-minute chats")
+        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars; the range "
+                     "was calibrated on 5-minute chats, and plan weights for 1-hour writes are not measured")
     if sent_tasks is not None:
         if sent_tasks != len(rows):
             notes.append(f"carpool code sent {sent_tasks} tasks but the log shows {len(rows)}, so the range may be off")
@@ -309,7 +295,7 @@ def _prices(cur: str, share_1h: float = 0.0) -> tuple[float, float]:
     """(read, write) price per token in a currency; in dollars the write is priced at the session's 1-hour share."""
     if cur == "usd":
         return USD["cache_read"], USD["cache_write"] + share_1h * (USD_WRITE_1H - USD["cache_write"])
-    return _weights(cur)[0], 1 + share_1h * (PLAN_WRITE_1H - 1)
+    return _weights(cur)[0], 1.0
 
 
 def fresh_chat(rows: list[dict], kappa: float) -> tuple[float, float, float, bool]:
@@ -369,8 +355,8 @@ def _v3_notes(n_tasks: int, models: list[str], cold: bool, share_1h: float, c0: 
     if cold:
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
-        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
-                     f"{PLAN_WRITE_1H:g}x on the plan (measured once; {W1H_RANGE}); tested on 5-minute chats only")
+        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars; tested on "
+                     "5-minute chats only, and plan weights for 1-hour writes are not measured")
     if sent_tasks is not None:
         if sent_tasks != n_tasks:
             notes.append(f"carpool code sent {sent_tasks} tasks but the log shows {n_tasks}, so the range may be off")
@@ -481,11 +467,6 @@ def plus_minus_text(r: dict) -> str:
     return f"{s:.1f}% ± {u:.1f}"
 
 
-def _priced(model: str) -> bool:
-    """The grouping estimate's dollar weights hold for this model: its list prices are those USD gives."""
-    return prices.read_ratio(model) == USD["cache_read"] and prices.input_usd(model) is not None
-
-
 def report(path: Path | str, sent_tasks: Optional[int] = None) -> dict:
     """Local usage plus separate comparisons. Only the grouping estimate uses the v4 calibration."""
     info = read_transcript(path, merge_followups=sent_tasks is None)
@@ -503,7 +484,7 @@ def report(path: Path | str, sent_tasks: Optional[int] = None) -> dict:
         result["reason"] = "One task. No conversation reuse to estimate."
     elif sent_tasks is not None and n != sent_tasks:
         result["reason"] = "Task count differs from the saved run. No grouping estimate."
-    elif len(models) != 1 or not _priced(models[0]):
+    elif len(models) != 1 or models[0] not in TESTED_MODELS + ("claude-opus-5-5",):
         result["reason"] = "Mixed, unknown or unsupported model prices. No grouping estimate."
     else:
         try:
@@ -520,8 +501,8 @@ def report(path: Path | str, sent_tasks: Optional[int] = None) -> dict:
     if unknown and result["dollars"]:
         result["notes"].append("write lifetime missing for some tokens, priced as five-minute writes")
     # Reprice only confirmed 5m writes. Cache expirations and an already-short default can erase this difference.
-    usd = prices.input_usd(models[0]) if len(models) == 1 and _priced(models[0]) else None
-    price = round(usd * 1e6, 6) if usd else None
+    per_million = {"claude-opus-5-5": 4.0, "claude-sonnet-5-5": 2.0}
+    price = per_million.get(models[0]) if len(models) == 1 else None
     result["cache_scenario"] = None
     if price and totals["cw5m"]:
         measured_mix = (totals["inp"] + USD["cache_read"] * totals["cr"] + USD["output"] * totals["out"]

@@ -21,6 +21,3 @@ examples/logs/*.jsonl
 
 # written by Claude Code when it loads the plugin
 /tsconfig.json
-# marks Carpool's own copy, which follows its branch (scripts/cloud-setup.sh)
-/.carpool-follow
-/.carpool-mods

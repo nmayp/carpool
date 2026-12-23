@@ -1,0 +1,1 @@
+{ "name": "meter", "version": "0.1.0", "description": "Meter test (results/plan-meter): each request's tokens and the plan meter, one line each in /tmp/meter-log.jsonl" }

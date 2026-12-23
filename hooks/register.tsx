@@ -500,6 +500,11 @@ export const register: Register = on => {
       return next(e)
     }
     const isDemo = await read($, demo)
+    const other = isDemo ? null : await newerCopy($, await read($, plan)).catch(() => null)
+    if (other) {
+      await logLine($, `not drawn: a newer copy of the band (${other}) runs in this chat`).catch(() => undefined)
+      return next(e)
+    }
     // no reading kept yet (a reload, or a start whose reading failed): read one now rather than draw nothing
     if (!isDemo && (await read($, usage)) === null) await measure($, 'render').catch(() => undefined)
     const p = isDemo ? DEMO_PLAN : await read($, plan)
@@ -508,9 +513,13 @@ export const register: Register = on => {
     // last: a plan's band must not turn to dollars for want of a reading
     if (!isDemo && u && !u.limits.length) {
       const kept = await keptLimits($, p)
-      if (kept.length) u = { ...u, limits: kept }
+      const login = await planLogin($)
+      if (kept.limits.length) u = { ...u, limits: kept.limits }
+      // a plan's band stays one with no reading: the login says so, or (where the engine withholds the login) an
+      // earlier reading on this machine had the limits
+      if (!u.onPlan && (login === true || (login === undefined && kept.onPlan))) u = { ...u, onPlan: true }
     }
-    if (u === null || (u.usd === null && !u.limits.length)) {
+    if (u === null || (u.usd === null && !isPlan(u))) {
       await logLine($, u === null ? 'not drawn: no reading' : 'not drawn: no cost or limits reported yet').catch(() => undefined)
       return next(e)
     }
@@ -543,7 +552,7 @@ export const register: Register = on => {
     // The rows it may take: fewer while the prompt grows as it is typed in. What goes first as they shrink: the cars and
     // the big mark (the mark joins the title line), then the app's pair, then the note; the saving and the bars stay.
     const rows = Math.max(1, e.props.maxRows || 3)
-    const unit = u.limits.length > 0 ? 'plan' : 'usd'
+    const unit = isPlan(u) ? 'plan' : 'usd'
     const drew = (q: typeof e.props) => ({ surface: e.surface, maxRows: q.maxRows, bodyRows: q.scroll?.bodyRows,
       isWorking: q.isWorking, isCollapsed: q.isCollapsed, keys: Object.keys(q) })
     lastRoom = { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, unit }
@@ -719,7 +728,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   // Counted on this chat's own requests once one went: the share Carpool saved, a row for the chat, and on a claude.ai
   // plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before that, the
   // replay on your past chats.
-  const isPlanMeter = u.limits.length > 0
+  const isPlanMeter = isPlan(u)
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   // The saving in both currencies, as `carpool savings` gives it: API dollars at list prices and plan usage at the
   // plan's weights, each with ± its 90% range, both from the same count (or the same replay before one)
@@ -840,7 +849,7 @@ export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | nul
 export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; appNote: string; bars: Item | null;
   rangeOn: 'without' | 'withPlan'; app: Item | null } {
   const m = model(u, p)
-  const isPlanMeter = u.limits.length > 0
+  const isPlanMeter = isPlan(u)
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   const by = (key: string) => m.items.find(i => i.key === key)
   // on a plan, the 5-hour limit only: before this chat's part of it is known, the bars keep the saving's proportion
@@ -1275,7 +1284,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.1'
+export const BUILD = '2026-12-23.2'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1295,7 +1304,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const m = model(u, p)
   const out = { build: BUILD, count: COUNT, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
-    room: lastRoom, unit: u.limits.length > 0 ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    room: lastRoom, unit: isPlan(u) ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
@@ -1308,7 +1317,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!p?.files) return
-  const entry = { why, build: BUILD, load: LOAD, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+  const entry = { why, build: BUILD, load: LOAD, unit: isPlan(u) ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
     rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
   const key = JSON.stringify(entry)
   if (key === lastLine) return
@@ -1329,6 +1338,61 @@ const LOAD = Math.random().toString(36).slice(2, 6)
 let ringRead = false
 let lastLine = ''
 let lastRateLimits: unknown = null
+/** Whether the login is a claude.ai plan's (true), billed in dollars (false), or not known (undefined, as when the
+ * engine withholds it): read once a module load. */
+let loginPlan: Promise<boolean | undefined> | undefined
+
+/** A build is newer than another: its date, then its number of that day ('2026-12-23.1'). */
+export function newerBuild(a: string, b: string): boolean {
+  const [da = '', na = '0'] = a.split('.')
+  const [db = '', nb = '0'] = b.split('.')
+  return da !== db ? da > db : Number(na) > Number(nb)
+}
+
+/** Copies of the band seen this long ago still count as running. */
+const ALIVE_MS = 120_000
+/** Which copy draws, kept a little so a draw does not read the file each time. */
+let copyCheck: { at: number; other: string | null } | undefined
+
+/** The newer copy of the band in this same chat, if one runs: then this copy draws nothing, so a chat with two copies
+ * loaded (an installed plugin and a plugin folder, or two versions) shows one band, the newest, never older wording
+ * by turns. Each copy names itself in ~/.carpool/band-copies.json (its build, its load and the chat, no path) every
+ * half minute; of two copies of one build the first loaded draws. Null when this copy draws. */
+export async function newerCopy($: EngineInterface, p: Plan | null): Promise<string | null> {
+  if (!p?.files) return null
+  const now = await $.clock.now()
+  if (copyCheck && now - copyCheck.at < 30_000) return copyCheck.other
+  const file = p.files.app.replace(/[^/]*$/, 'band-copies.json')
+  const chat = await $.session.id().catch(() => '')
+  type Copy = { s: string; b: string; l: string; at: number; f: number }
+  let copies: Copy[] = []
+  try {
+    copies = (JSON.parse(String(await $.fs.read(file))) as { copies?: Copy[] }).copies ?? []
+  } catch { /* none yet */ }
+  const alive = copies.filter(c => now - c.at < ALIVE_MS && !(c.s === chat && c.l === LOAD))
+  const mine = copies.find(c => c.s === chat && c.l === LOAD)
+  const first = mine?.f ?? now
+  const rival = alive.find(c => c.s === chat && (newerBuild(c.b, BUILD) || (c.b === BUILD && c.f < first)))
+  const other = rival ? rival.b : null
+  const kept = copies.filter(c => now - c.at < 10 * 60_000 && !(c.s === chat && c.l === LOAD))
+  await $.fs.write(file, JSON.stringify({ copies: [...kept, { s: chat, b: BUILD, l: LOAD, at: now, f: first }] }) + '\n')
+    .catch(() => undefined)
+  copyCheck = { at: now, other }
+  return other
+}
+
+/** The band's unit: a plan's limits once the session is known to count against them, else dollars. Kept once known, so
+ * a draw or reading with no limits (before the first, or after the kept ones reset) never turns the band to dollars. */
+export const isPlan = (u: Usage | null | undefined): boolean => !!u && (u.limits.length > 0 || u.onPlan === true)
+
+async function planLogin($: EngineInterface): Promise<boolean | undefined> {
+  loginPlan ??= $.session.identity().then(i => {
+    const kind = i?.kind ?? ''
+    return kind === 'claude.ai' || kind === 'oauth-token' ? true
+      : ['console', 'api-key', 'bedrock', 'vertex', 'foundry'].includes(kind) ? false : undefined
+  }).catch(() => undefined)
+  return loginPlan
+}
 let lastView: Record<string, unknown> | null = null
 /** The room the band was last given (surface, rows, columns) and its unit, in every trace write. */
 let lastRoom: Record<string, unknown> | null = null
@@ -1344,6 +1408,7 @@ async function measure($: EngineInterface, from: string): Promise<void> {
   const u = await $.session.usage()
   lastRateLimits = u.rateLimits
   const usd = u.cost?.usd ?? null
+  const login = await planLogin($)
   await update($, usage, old => {
     const units = old?.units ?? 0
     const base = { ...(old?.base ?? {}) }
@@ -1363,6 +1428,7 @@ async function measure($: EngineInterface, from: string): Promise<void> {
       usd,
       units,
       base,
+      ...(old?.onPlan || u.rateLimits.length > 0 || login === true ? { onPlan: true } : {}),
     }
   })
   if (u.rateLimits.length) await keepLimits($).catch(() => undefined)
@@ -1374,18 +1440,21 @@ async function measure($: EngineInterface, from: string): Promise<void> {
 async function keepLimits($: EngineInterface): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!u?.limits.length || !p?.files) return
-  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-limits.json'), JSON.stringify({ limits: u.limits }) + '\n')
+  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-limits.json'), JSON.stringify({ limits: u.limits, on_plan: true }) + '\n')
 }
 
-async function keptLimits($: EngineInterface, p: Plan | null): Promise<Limit[]> {
-  if (!p?.files) return []
+/** The kept limits that have not reset, and whether a reading on this machine ever had a plan's limits (kept after
+ * they reset: the plan does not end with its window). */
+async function keptLimits($: EngineInterface, p: Plan | null): Promise<{ limits: Limit[]; onPlan: boolean }> {
+  if (!p?.files) return { limits: [], onPlan: false }
   try {
     const raw = await $.fs.read(p.files.app.replace(/[^/]*$/, 'band-limits.json'))
     const now = await $.clock.now()
-    const limits = (JSON.parse(String(raw)) as { limits?: Limit[] }).limits ?? []
-    return limits.filter(l => !l.resetsAt || Date.parse(l.resetsAt) > now)
+    const kept = JSON.parse(String(raw)) as { limits?: Limit[]; on_plan?: boolean }
+    const limits = kept.limits ?? []
+    return { limits: limits.filter(l => !l.resetsAt || Date.parse(l.resetsAt) > now), onPlan: kept.on_plan === true || limits.length > 0 }
   } catch {
-    return []
+    return { limits: [], onPlan: false }
   }
 }
 

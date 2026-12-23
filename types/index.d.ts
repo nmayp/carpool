@@ -72,9 +72,12 @@ export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; 
   a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number; kw?: [number, number, number, number]
   t5?: number; c5?: number; l1?: boolean; tl?: '5m' | '1h' }
 
-/** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
+/** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights).
+ * `onPlan`: the session counts against a claude.ai plan's limits (a reading had them, or the login says so): the band
+ * keeps the plan's unit from then on, with or without a reading of the limits. */
 export type Usage = {
   limits: Limit[]; contextPercent: number | null; usd: number | null; units?: number; base?: Record<string, Base>; meas?: Meas
+  onPlan?: boolean
 }
 
 /** The sizes, in tokens, of the text Carpool took out of this chat (or would, in the control arm), and the MCP tools it

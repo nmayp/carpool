@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, COUNT, SKY, W1H, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, BUILD, CLEAR_KEEP, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -364,8 +364,39 @@ test('a draw that sees no limits (the app after a reload) shows the last limits 
     return w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))
   }
   expect(await draw()).toBe(true)
-  resetsAt = '1960-01-01T00:00:00.000Z' // reset since: dollars, as for a chat billed in dollars
-  expect(await draw()).toBe(false)
+  resetsAt = '1960-01-01T00:00:00.000Z' // reset since: still a plan's band, never dollars for want of a reading
+  expect(await draw()).toBe(true)
+})
+
+test('the band keeps one unit: a claude.ai login is a plan before any reading, an API key is dollars', async ($, on) => {
+  on('session.identity', () => ({ value: { kind: 'claude.ai' } as any }))
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },
+    () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }))
+  on('fs.read', (_: unknown, e: { path: string }) => (e.path.endsWith('band-limits.json')
+    ? { value: JSON.stringify({ limits: [{ kind: 'five_hour', percentUsed: 3, resetsAt: '1960-01-01T00:00:00.000Z' }], on_plan: true }) }
+    : { value: '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
+  const w = await words(ui)
+  await ui.unmount()
+  expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(true)
+  expect(w.some(x => x.includes('$'))).toBe(false)
+})
+
+test('an API-key login shows dollars, whatever an earlier plan login on this machine kept', async ($, on) => {
+  on('session.identity', () => ({ value: { kind: 'api-key' } as any }))
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },
+    () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }))
+  on('fs.read', (_: unknown, e: { path: string }) => (e.path.endsWith('band-limits.json')
+    ? { value: JSON.stringify({ limits: [], on_plan: true }) } : { value: '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
+  const w = await words(ui)
+  await ui.unmount()
+  expect(w.some(x => x.startsWith("This Chat's Part Of Your 5-Hour Limit"))).toBe(false)
+  expect(w.some(x => x.includes('$'))).toBe(true)
 })
 
 /** A chat whose stored count was made by build `b`: how many requests the count holds after one more. */
@@ -956,4 +987,36 @@ test('the band counts a 5-minute cache that lapsed, and keep-warm refreshes, on 
   await t1
   const k = last?.value?.meas ?? last?.meas
   expect(k.kw).toEqual([40, 40, 70000, 3])
+})
+
+test('builds compare by date, then by their number that day', () => {
+  expect(newerBuild('2026-12-23.2', '2026-12-23.1')).toBe(true)
+  expect(newerBuild('2026-12-23.10', '2026-12-23.9')).toBe(true)
+  expect(newerBuild('2026-12-22.12', '2026-12-23.1')).toBe(false)
+  expect(newerBuild(BUILD, BUILD)).toBe(false)
+})
+
+/** The band's words with the copies file holding `copies`, as another copy of the band in a chat would write it. */
+async function withCopies($: any, on: any, copies: object[]): Promise<boolean> {
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }) // its clock reads 7
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('band-copies.json') ? JSON.stringify({ copies }) : '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
+  const w = await words(ui)
+  await ui.unmount()
+  return w.some(x => x.includes('Limit') || x.includes('Cost') || x.includes('Chat'))
+}
+
+test('a chat with two copies of the band shows one: an older copy draws nothing while a newer one runs', async ($, on) => {
+  expect(await withCopies($, on, [{ s: 'abc', b: '2999-01-01.1', l: 'zzzz', at: 0, f: 0 }])).toBe(false)
+})
+
+test('a newer copy that stopped, or one in another chat, leaves this copy drawing', async ($, on) => {
+  expect(await withCopies($, on, [{ s: 'abc', b: '2999-01-01.1', l: 'zzzz', at: 7 - 600_000, f: 0 },
+    { s: 'other', b: '2999-01-01.1', l: 'yyyy', at: 7, f: 0 }, { s: 'abc', b: '2000-01-01.1', l: 'xxxx', at: 7, f: 0 }])).toBe(true)
+})
+
+test('of two copies of one build in a chat, the first loaded draws', async ($, on) => {
+  expect(await withCopies($, on, [{ s: 'abc', b: BUILD, l: 'zzzz', at: 0, f: 1 }])).toBe(false)
 })

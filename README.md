@@ -82,7 +82,7 @@ claude plugin install carpool@carpool
 
 In a cloud session (Claude Code on the web), plugins come from your claude.ai account: add the marketplace `nmayp/carpool` and the plugin at claude.ai/customize/plugins once, and new sessions start with it, with no setup script.
 
-That is the whole setup for the plugin: on its first session it writes the plan itself, from your Claude Code history or, with none, the starting plan. Installed into a chat that is already running, it starts after `/reload-plugins` and saves from that chat's next pause, so the cached chat is not paid for twice.
+That is the whole setup for the plugin: on its first session it writes the plan itself, from your Claude Code history or, with none, the starting plan. Installed into a chat that is already running, it starts after `/reload-plugins` (no model tokens; the conversation is kept) and saves from that chat's next pause, so the cached chat is not paid for twice. From then on an update reaches every open chat by itself: when one chat on the machine loads a newer build, each other chat that runs the band reloads its plugins once, between turns, at no token cost. A chat with two copies of the band loaded shows only the newest, and a chat on a claude.ai plan keeps showing its plan's limits, never dollars, while the limits reload.
 
 ## how it works
 

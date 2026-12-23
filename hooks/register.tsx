@@ -1287,7 +1287,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.3'
+export const BUILD = '2026-12-23.4'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1361,6 +1361,8 @@ let newestSeen: string | undefined
  * model tokens and keeps the conversation; so an update reaches every open chat that runs the band, not only new
  * ones. A chat whose reload cannot load that build (it runs from another folder) tries once and stays as it is. */
 export async function reloadForNewer($: EngineInterface): Promise<string | null> {
+  // read the copies file here too: a chat no screen draws (the app closed) still hears of an update
+  await newerCopy($, await read($, plan)).catch(() => null)
   const n = newestSeen
   if (!n || !newerBuild(n, BUILD) || (await read($, reloadedFor)) === n) return null
   const info = await $.session.info().catch(() => undefined)

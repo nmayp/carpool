@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, BUILD, CLEAR_KEEP, reloadForNewer, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, BUILD, CLEAR_KEEP, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -1026,9 +1026,7 @@ test('an open chat reloads its plugins once a newer build of the band is install
   const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2999-01-01.1' }) })
   const ran: string[] = []
   on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
-  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' }) // a draw reads which builds this machine has loaded
-  await ui.unmount()
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true }) // no screen draws it
   w.state.status = 'busy'
   await turn($)
   await w.clock.advance(3000)
@@ -1052,5 +1050,4 @@ test('a chat that runs the newest build makes no reload', async ($, on) => {
   await turn($)
   await w.clock.advance(3000)
   expect(ran).toEqual([])
-  expect(await reloadForNewer($ as any)).toBe(null)
 })

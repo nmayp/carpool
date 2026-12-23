@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, BUILD, CLEAR_KEEP, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, BUILD, CLEAR_KEEP, COUNT, FOLLOW_MS, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -32,7 +32,7 @@ const PLAN = {
 
 const runs: { argv?: string[]; init?: { env?: Record<string, string> } }[] = []
 
-function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
+function engine(on: any, plan: unknown, usage?: unknown, turns = 0, exists: (path: string) => boolean = () => true) {
   runs.length = 0
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: turns }))
@@ -40,10 +40,11 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0) {
   on('command.register', () => ({ value: { command: 'carpool-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
-  on('fs.exists', () => ({ value: true }))
+  on('fs.exists', (_: unknown, e: { path: string }) => ({ value: exists(e.path) }))
   // the re-plan at session start prints how many policies it wrote: none, as the plan is current
   on('process.run', (_: unknown, e: { argv?: string[]; init?: { env?: Record<string, string> } }) => {
     runs.push(e)
+    if (e.argv?.[0] === 'bash') return { value: { exitCode: 0, stderr: '', stdout: '' } } // the copy is current
     const bench = e.init?.env?.CARPOOL_ARM
     const p = bench === 'control' ? { ...(plan as object), arm: 'control', deliver: {} } : plan
     return { value: { exitCode: 0, stderr: '',
@@ -768,6 +769,7 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
 /** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
 function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number; copies?: string } = {}) {
   const clock = mock.clock(on, { now: 1_000_000 })
+  runs.length = 0
   const forks: string[] = []
   const lines: string[] = []
   const p = { ...PLAN, plan: ['keep-warm'], trial: [], deliver, files: FILES }
@@ -786,8 +788,11 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
     if (e.path.endsWith('keep-warm-log.jsonl')) lines.splice(0, lines.length, ...e.text.trim().split('\n'))
     return { value: undefined }
   })
-  on('process.run', (_: unknown, e: { argv?: string[] }) => ({ value: { exitCode: 0, stderr: '',
-    stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }))
+  on('process.run', (_: unknown, e: { argv?: string[] }) => {
+    runs.push(e)
+    return { value: { exitCode: 0, stderr: '', stdout: e.argv?.[0] === 'bash' ? ''
+      : (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }
+  })
   on('session.usage', () => ({ value: { ...USAGE,
     promptCache: { isWarm: expires > clock.now(), ttl: opts.ttl ?? '5m', expiresAt: expires } } }))
   on('model.fork', (_: unknown, e: { prompt: string }) => {
@@ -1061,4 +1066,40 @@ test('over a remote connection, where Claude Code offers no /reload-plugins, the
   await turn($)
   await w.clock.advance(3000)
   expect(ran).toEqual([])
+})
+
+/** Lets a hook's background work (started with void) run to its end. */
+const settle = async () => { for (let i = 0; i < 100; i++) await Promise.resolve() }
+const follows = () => runs.filter(r => r.argv?.[0] === 'bash' && r.argv[1]?.endsWith('/scripts/follow.sh')).length
+
+test("Carpool's own copy (marked .carpool-follow) looks for a newer commit of its branch when a chat starts", async ($, on) => {
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } })
+  on('fs.read', () => ({ value: '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await settle()
+  expect(follows()).toBe(1)
+})
+
+test('a checkout someone works in, with no mark, is never fetched or moved', async ($, on) => {
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, undefined, 0, p => !p.endsWith('.carpool-follow'))
+  on('fs.read', () => ({ value: '' }))
+  on('fs.write', () => ({ value: undefined }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await settle()
+  expect(follows()).toBe(0)
+})
+
+test('after turns it looks again at most every 30 minutes, never on every turn', async ($, on) => {
+  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2000-01-01.1' }) })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await settle()
+  expect(follows()).toBe(1)
+  await turn($)
+  await w.clock.advance(3000)
+  expect(follows()).toBe(1)
+  await w.clock.advance(FOLLOW_MS)
+  await turn($)
+  await w.clock.advance(3000)
+  expect(follows()).toBe(2)
 })

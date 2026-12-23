@@ -327,6 +327,7 @@ export const register: Register = on => {
       sumCuts(CHARS_PER_TOKEN)
     }
     await sizeChunk($).catch(() => undefined)
+    void follow($).catch(() => undefined) // Carpool's own copy looks for a newer commit, in the background
     return result
   })
 
@@ -476,7 +477,10 @@ export const register: Register = on => {
     const r = await next(e)
     if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
     // a newer build installed: reload once the turn has ended, never inside it
-    if (e.agentId === undefined) $.clock.after(3000, () => { void reloadForNewer($).catch(() => undefined) })
+    if (e.agentId === undefined) $.clock.after(3000, () => {
+      void reloadForNewer($).catch(() => undefined)
+      void follow($).catch(() => undefined)
+    })
     return r
   })
 
@@ -1287,7 +1291,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.5'
+export const BUILD = '2026-12-23.6'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1386,6 +1390,27 @@ export async function reloadForNewer($: EngineInterface): Promise<string | null>
     return null
   }
   return r ? n : null
+}
+
+/** How long Carpool's own copy waits between looks for a newer commit, after the look at a chat's start. */
+export const FOLLOW_MS = 30 * 60_000
+let followedAt = -Infinity
+
+/** Carpool's own copy (the one a cloud environment's setup script clones to /opt/carpool, marked by .carpool-follow)
+ * follows its branch with scripts/follow.sh: at a chat's start and at most every FOLLOW_MS after a main turn. A newer
+ * commit lands in the watched plugin folder, which reloads the band, so a container restored from a saved setup and a
+ * chat open for days both run the newest build. A checkout someone works in carries no mark and is never touched. */
+export async function follow($: EngineInterface): Promise<string | null> {
+  const now = await $.clock.now()
+  if (now - followedAt < FOLLOW_MS) return null
+  followedAt = now
+  const root = $.plugin.root
+  if (!(await $.fs.exists(`${root}/.carpool-follow`)) || !(await $.fs.exists(`${root}/scripts/follow.sh`))) return null
+  const r = await $.process.run(['bash', `${root}/scripts/follow.sh`], { timeoutMs: 120000 })
+  const moved = r.stdout.trim().split('\n').pop() ?? ''
+  if (r.exitCode !== 0) await logLine($, 'follow: could not fetch the branch; the band stays as it is').catch(() => undefined)
+  else if (moved) await logLine($, `follow: moved to ${moved}; the watched folder reloads the band`).catch(() => undefined)
+  return r.exitCode === 0 && moved ? moved : null
 }
 
 /** Copies of the band seen this long ago still count as running. */

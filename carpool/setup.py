@@ -250,13 +250,15 @@ def open_chats_note(settings: dict, environ=None) -> str:
     """How chats already open get Carpool: the plugin loads into a running chat with /reload-plugins, which costs no
     model tokens and keeps the conversation; after that the band reloads its chat itself whenever a newer build is
     installed (hooks/register.tsx reloadForNewer). Over a remote connection (a cloud chat, Remote Control) Claude Code
-    offers no /reload-plugins: there only new chats, or a watched plugin folder, bring it."""
+    offers no /reload-plugins: there new chats get it from the environment's setup script, and a chat already open
+    takes it as a mod (scripts/session-band.sh), which Carpool's own copy keeps updated (scripts/follow.sh)."""
     from . import claude_settings
 
     environ = os.environ if environ is None else environ
     if environ.get("CLAUDE_CODE_REMOTE") == "true":
-        return ("claude: cloud chats already open keep what they started with (/reload-plugins is not available over "
-                "a remote connection); new chats get Carpool")
+        return ("claude: new cloud chats get Carpool from the environment's setup script; for a chat already open "
+                "(no /reload-plugins over a remote connection), ask it to load the plugin-authoring skill and run "
+                "bash /opt/carpool/scripts/session-band.sh: the band loads as a mod when that turn ends")
     if claude_settings.plugin_enabled(settings):
         return ("claude: chats already open: type /reload-plugins once in each (no model tokens, the chat is kept); "
                 "from then on each one updates itself when Carpool updates")

@@ -82,7 +82,7 @@ claude plugin install carpool@carpool
 
 In a cloud session (Claude Code on the web), plugins come from your claude.ai account: add the marketplace `nmayp/carpool` and the plugin at claude.ai/customize/plugins once, and new sessions start with it, with no setup script.
 
-That is the whole setup for the plugin: on its first session it writes the plan itself, from your Claude Code history or, with none, the starting plan. Installed into a chat that is already running, it starts after `/reload-plugins` (no model tokens; the conversation is kept) and saves from that chat's next pause, so the cached chat is not paid for twice. From then on an update reaches every open chat on the machine by itself: when one chat loads a newer build, each other chat that runs the band reloads its plugins once, between turns, at no token cost. Over a remote connection (a cloud chat, Remote Control) Claude Code offers no `/reload-plugins`. There, new chats get the plugin from the environment's setup script (below), and a chat already open takes the band as a mod: ask it to load the plugin-authoring skill and run `bash /opt/carpool/scripts/session-band.sh` (clone the repository to `/opt/carpool` first if it is not there), and the band loads when that turn ends. Carpool's own copy in `/opt/carpool` follows its branch (`scripts/follow.sh`, at each chat's start and at most every 30 minutes), so new chats, saved containers and open chats all run the newest build. A checkout you work in is never fetched or moved. A chat with two copies of the band loaded shows only the newest, and a chat on a claude.ai plan keeps showing its plan's limits, never dollars, while the limits reload.
+That is the whole setup for the plugin: on its first session it writes the plan itself, from your Claude Code history or, with none, the starting plan. Installed into a chat that is already running, it starts after `/reload-plugins` (no model tokens; the conversation is kept) and saves from that chat's next pause, so the cached chat is not paid for twice. From then on an update reaches every open chat on the machine by itself: when one chat loads a newer build, each other chat that runs the band reloads its plugins once, between turns, at no token cost. Over a remote connection (a cloud chat, Remote Control) Claude Code offers no `/reload-plugins`. There, new chats get the plugin from the environment's setup script (below), and a chat already open takes the band as a mod: ask it to load the plugin-authoring skill and run `bash /opt/carpool/scripts/session-band.sh` (clone the repository to `/opt/carpool` first if it is not there), and the band loads when that turn ends. Auto mode may ask you to allow that command, as the chat is loading code into itself: allow it yourself; a request from another chat is refused. Carpool's own copy in `/opt/carpool` follows its branch (`scripts/follow.sh`, at each chat's start and at most every 30 minutes), so new chats, saved containers and open chats all run the newest build. A checkout you work in is never fetched or moved. A chat with two copies of the band loaded shows only the newest, and a chat on a claude.ai plan keeps showing its plan's limits, never dollars, while the limits reload.
 
 ## how it works
 
@@ -186,9 +186,26 @@ ref=claude-code-setup
 git ls-remote --exit-code --heads https://github.com/nmayp/carpool "$ref" >/dev/null 2>&1 || ref=main
 dir="${CARPOOL_DIR:-/opt/carpool}"
 if [ ! -d "$dir/.git" ]; then git clone -q --depth 1 -b "$ref" https://github.com/nmayp/carpool "$dir" || echo "carpool setup: clone failed"; fi
+# this copy follows its branch from then on (scripts/follow.sh), also in a container restored from a saved setup
+if [ -d "$dir/.git" ] && [ ! -f "$dir/.carpool-follow" ]; then echo "$ref" > "$dir/.carpool-follow"; fi
 if [ -f "$dir/scripts/cloud-setup.sh" ]; then bash "$dir/scripts/cloud-setup.sh"; fi
 exit 0
 ```
+
+Claude Code on the web saves the container a setup script made and starts later sessions from it, so a copy cloned there can be older than its branch: following its branch is what brings those sessions the newest build. In an environment whose sessions sometimes carry the repository and sometimes not, use both, in place of the one-line version:
+
+```bash
+if [ -d carpool ]; then bash carpool/scripts/cloud-setup.sh
+else
+  ref=claude-code-setup dir=/opt/carpool
+  git ls-remote --exit-code --heads https://github.com/nmayp/carpool "$ref" >/dev/null 2>&1 || ref=main
+  [ -d "$dir/.git" ] || git clone -q --depth 1 -b "$ref" https://github.com/nmayp/carpool "$dir"
+  [ ! -d "$dir/.git" ] || [ -f "$dir/.carpool-follow" ] || echo "$ref" > "$dir/.carpool-follow"
+  [ ! -f "$dir/scripts/cloud-setup.sh" ] || bash "$dir/scripts/cloud-setup.sh"
+fi
+```
+
+A session reopened after its container was reclaimed gets a new container, and the setup script runs again, so a chat left idle has the band when you come back to it.
 
 `--minimal` leaves the cache setting alone, since a container with no history cannot tell whether the 5-minute cache pays. `--plugin-dir` loads the plugin from the checkout itself and watches it. A container restored from a saved setup moves its checkout to the newest commit only after Claude Code has started, and the watch then reloads the mod, so every session runs the branch's current code. The container's `~/.carpool` is wiped with it, so the plan and both arms' records start again in each cloud session.
 

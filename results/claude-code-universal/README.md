@@ -38,7 +38,7 @@ setup full of unused connectors.
 | lean-short | v5, lean → all (1-hour writes) | $2.47 → $2.36 | 4.4% | 2.5% | 10 / 10 both |
 | lean-long | v6, lean → all5m | $4.05 → $3.11 | **23.2%** | 16.4% | 49 / 50 both |
 | lean-short | v6, lean → all5m | $2.41 → $1.80 | **25.3%** | 22.4% | 10 / 10 both |
-| three families as shipped (long v5, lean v6) | | $12.62 → $8.88 | **29.6%** | 25.9% | |
+| three families as shipped (long v5, lean v6; mixed after both tests) | | $12.62 → $8.88 | **29.6%** | 25.9% | |
 | queued (18 pairs) | | | 29.8% | 25.0% | |
 | interactive (12 pairs) | | | 29.5% | 23.1% | |
 
@@ -59,15 +59,16 @@ By family and mode:
   saving. Five-minute writes lose only when a chat pauses 5 to 60 minutes and must write its context again. `carpool
   code` and `carpool install` learn that from your past chats and then switch it off.
 - **List price, charges and quota:** every chat ran on a Claude subscription, so no money was charged per token.
-  Measured steps came to $22.93 at list price in v5 and $11.37 in v6. Grading turns (about $0.10 to $0.19 each) and a
+  Measured steps came to $22.93 at list price in v5 and $11.38 in v6. Grading turns (about $0.10 to $0.19 each) and a
   $0.18 smoke check are not in those sums. Plan quota was not read from the account.
 
 ## Verdict per goal
 
 | goal | result |
 |---|---|
-| lower bound ≥ 15% on total spend, overall and per family | **met**: overall 25.9%, long 31.4%, lean-long 16.4%, lean-short 22.4% |
-| lower bound ≥ 15% on cost per pass, overall and per family | **met**: the same figures |
+| lower bound ≥ 15% on total spend, per family | **met**, each family under its own test's frozen rule: long 31.4% (v5); lean-long 16.4% and lean-short 22.4% (v6, whose frozen rule is this, for the lean families). v5's own rule, all three families at once, was **not met**: with 1-hour writes its lean families gave −5.5% and 2.5% |
+| lower bound ≥ 15% on total spend, overall | 25.9% for the three families as shipped. This mix of the two tests was chosen after both had run; neither frozen design names it |
+| lower bound ≥ 15% on cost per pass | the same figures as total spend, family by family and for the mix |
 | no lost baseline pass | **met**: 0 of 170 |
 | any-loss upper bound ≤ 2% | **met pooled** (0.92% over 325); not by either test alone (2.69%, 4.87%) |
 | interactive and queued apart | measured: queued 25.0%, interactive 23.1% overall; lean-long interactive alone 8.2% (4 pairs) |
@@ -98,28 +99,50 @@ By family and mode:
 
 ## Reproduce
 
-From the saved chats, free, in a few seconds, with no network or model calls:
+### Check the published numbers (free)
+
+Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/claude-code-universal/analyze.py
 ```
 
-It checks both designs' hashes against `frozen/` (each design, plan and build script byte for byte as frozen), checks
-every chat's tokens against its reported cost, recomputes every figure above by the frozen rule, and exits 1 if any
-differs. `chats-v5.jsonl` and `chats-v6.jsonl` hold one line a chat, with session ids removed. Earlier versions of
-this page printed two figures rounded twice (32.6% for 32.5%, and $12.61 → $8.87 for $12.62 → $8.88); the script
-caught both.
+It checks both designs' hashes against `frozen/` (each design, plan and build script byte for byte), checks every
+chat's tokens against its reported cost, and recomputes from `chats-v5.jsonl` and `chats-v6.jsonl` (one line a chat,
+session ids removed) every figure and verdict on this page that comes from the chats. It exits 1 if any differs. The
+grading-turn costs, the smoke check and the client versions are not in the chats, so it cannot check them. Earlier
+versions of this page printed three figures rounded twice (32.6% for 32.5%, $12.61 → $8.87 for $12.62 → $8.88, and
+$11.37 for $11.38); the script caught all three.
 
-To run the chats again:
+**What the hashes prove, and what they do not.** Each hash was written down before the test's first chat, but it was
+first committed together with the results. A match shows that the files in `frozen/` are the ones the hash names,
+not that they came before the results: git cannot show that order here. The order rests on this account of it until a
+test commits its hash before it starts.
 
-The two frozen plans are in `bench/claude-code/plans` (`universal.jsonl` for v5, `five-minute.jsonl` for v6). Each
-line is one chat, with its prompts, arm, mode and the exercises it is graded on. To replay one on your own machine
-(it asks before spending, about $14 at list price for v6, and interactive chats wait 65 minutes):
+### Run the chats again (paid)
+
+With Claude Code installed and signed in, and this checkout installed (`pip install -e .`). Each command asks before
+it spends. List price at Sonnet 5.6 is about $23 for v5 (60 chats) and $11 for v6 (40 chats). The 24 interactive
+chats of v5, and the 16 of v6, each wait 65 minutes between their steps.
 
 ```bash
-carpool code-bench --plan bench/claude-code/plans/five-minute.jsonl --out five-minute.jsonl
+carpool code-bench --plan results/claude-code-universal/frozen/v6/runplan-v6.jsonl --published-code --model claude-sonnet-5-6 --out v6.jsonl
+carpool code-bench --plan results/claude-code-universal/frozen/v5/runplan-univ.jsonl --published-code --model claude-sonnet-5-6 --out v5.jsonl
+carpool code-bench --report --out v6.jsonl
 ```
 
-Every arm pins the cache lifetime: `all5m` uses 5 minutes and the others use 1 hour, whatever your own settings say.
-The chats get the benchmark's fixed tool list, and the hidden checks run outside them. `--report` prints each arm against its base, with savings, bounds and lost
-exercises.
+- `--published-code` runs each chat on the commit its frozen plan names, with that arm's file (`f7bd608` lean,
+  `07777c6` all5m; v5 also `5adbf7d` control and `9fae28c` all). The bench fetches any commit a shallow clone lacks.
+  `5adbf7d` and `9fae28c` are on no branch, so if GitHub ever drops them the bench uses `c33f550`: with their arm file
+  written and the checks taken out, as the bench does, it has their exact file tree
+  (`tests/test_bench_code.py` checks this).
+- Leave out `--published-code` to measure this checkout's plugin on the same chats.
+  `bench/claude-code/plans/universal.jsonl` and `five-minute.jsonl` are the same plans without the commits.
+- Every arm pins the cache lifetime: `all5m` uses 5 minutes and the others use 1 hour, whatever your own settings say.
+  The chats get the benchmark's fixed tool list, and the hidden checks run on your machine, outside the chats.
+- `--report` prints each arm against its base, with the saving, its lower bound and any lost exercise.
+- **It will not give the same numbers.** The published chats ran as Claude Code cloud sessions in an environment with
+  many connectors. A Claude Code session started them, with its own session tools, and that orchestration is not a
+  script in this repository. The bench runs `claude -p` on your machine instead, so your start-up block (your MCP
+  servers, plugins and skills) sets how much `long` saves. The `lean` arm stands in for a setup with nothing unused.

@@ -23,7 +23,7 @@ The estimate compares later tasks with **one fresh chat per task**. If you alrea
 
 ## start here
 
-The standalone launcher needs Python 3.10+ and Claude Code. Run `python3 carpool.pyz` from your project. It needs no package install, plugin, proxy or background service. The source build is in [scripts/build_launcher.py](scripts/build_launcher.py).
+The standalone launcher needs Python 3.10+ and Claude Code. Build it once from a checkout with `python3 scripts/build_launcher.py`, which writes `dist/carpool.pyz`. Then run `python3 dist/carpool.pyz` from your project. It needs no package install, plugin, proxy or background service. The PyPI package (0.3.0) predates `carpool code`, `carpool install` and the plugin's benchmark, so install from this repository for those.
 
 For a development checkout with [uv](https://docs.astral.sh/uv/), the offline demo needs no Claude Code account.
 
@@ -145,6 +145,22 @@ The Claude Code skill and MCP tools help you send less repeated work to the mode
 
 ## results
 
+### Claude Code plugin: paired tests
+
+Fresh Claude Code cloud chats in pairs, one with Carpool's levers and one without, the same task and model (Sonnet 5.6) in both, each graded by hidden tests. Each design was frozen before its first chat.
+
+| test | chats | saving at list price (one-sided 95% lower bound) | baseline passes lost |
+| --- | ---: | --- | --- |
+| [Full run](results/claude-code-full/README.md): 155 short projects, on a setup with many unused connectors | 310 | **46.9%** (46.4%); queued 46.6%, interactive 47.2% | 0 of 155 |
+| [Long chains](results/claude-code-universal/README.md), five exercises a chat, same setup (v5) | 20 | **35.6%** (31.4%) | 0 of 50 |
+| Lean setup, every lever, 1-hour cache writes (v5) | 40 | 1.4% (−5.5%) long, 4.4% (2.5%) short | 0 of 60 |
+| Lean setup, every lever, 5-minute cache writes as `carpool code` sets them (v6) | 40 | **23.2%** (16.4%) long, **25.3%** (22.4%) short | 0 of 60 |
+
+- No money was charged: the chats ran on a subscription. Plan quota was not read from the account; estimated from the tokens it is 47.3% for the full run.
+- On a lean setup the saving comes from the 5-minute cache, which costs more in pauses of 5 to 60 minutes. Carpool turns it off where your history shows such pauses, and then a lean setup saves 1 to 4%.
+- One model, and public exercises that are likely in its training data. Independent reproduction is pending until someone unaffiliated runs it.
+- Check every figure for free, in seconds, with Python 3.9 or later and nothing to install: `python3 results/claude-code-full/analyze.py`, `python3 results/claude-code-universal/analyze.py`, `python3 results/keep-warm/analyze.py` and `python3 results/plan-meter/fit.py`. Each checks its frozen design's hash and exits 1 if any published figure differs. Each hash was first committed with or after its results, so git cannot show that the design came first. The pages give the paid replay commands.
+
 ### What is known about the defaults
 
 | Change | Evidence | Where it can fail |
@@ -211,7 +227,7 @@ A session reopened after its container was reclaimed gets a new container, and t
 
 On this repository's own cloud session (one long chat and 15 subagents, $87 at list price): 72% conversation, 28% fan-out, 0.2% lookup. The plan was startup trim only, at 1.9% replayed. The 5-minute cache cost 8.5% more, because the chat's pauses outlast five minutes. Merging the subagents into one helper cost more too, because each task then carried all the earlier ones.
 
-These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](docs/BOARD.md)
+These results use different comparisons. Adding the percentages would double count some effects. For these plan levers, overall savings and unchanged quality across task families remain open questions. The plugin's start-up levers were measured that way in the [paired tests](#claude-code-plugin-paired-tests) above. [Results board](docs/BOARD.md)
 
 ### public benchmark checks
 
@@ -245,7 +261,7 @@ The first version of the command sent the issues to the helper one at a time. Ag
 | Cost per resolved issue, at list price | $0.0527 | $0.0525 |
 | Helpers launched | 0 | 0 |
 
-Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So the plugin changes nothing unless helpers are in play, and when they are, the 54.7% above is a saving against one helper per task, not against doing the tasks yourself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json)
+Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So in this test, run on 2026-12-10, the plugin changed nothing unless helpers were in play. Its start-up levers were first tested later, from 2026-12-22, in the [paired tests](#claude-code-plugin-paired-tests) above. When helpers are in play, the 54.7% above is a saving against one helper per task, not against doing the tasks yourself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](bench/optimizer_lab/results/public-plugin-test.json)
 
 ### live Claude Code subagent tests
 

@@ -7,7 +7,7 @@ removed): its project, family, mode and arm, its hidden check, the tokens and li
 steps 1 and 2, and whether it, or its project's other chat, got an extra message before step 2 ended (the check
 without disturbed projects). frozen/design-v4.md is the design as frozen, byte for byte (sha256 prefix
 ba290f686d017cfb); frozen/after-freeze.md is what was written after it, and frozen/runplan.jsonl is the plan as run
-(Deviation 1 changed only its grading message). The rule is the design's: paired bootstrap over projects, 10,000 draws, seed 7. Exits 1 if the hash, a token
+(Deviation 1 changed only its grading message). chats-discarded.jsonl holds the 2 chats set aside. The rule is the design's: paired bootstrap over projects, 10,000 draws, seed 7. Exits 1 if the hash, a token
 check, a published figure or a row of the per-project table does not match.
 """
 import hashlib
@@ -142,8 +142,16 @@ def main():
         print(f"{name}: {val}" + ("" if ok else f"  MISMATCH, published {pub}"))
     print(f"gained: {gained}")
     w = {h: saving(build(rows, {**PLAN_V3, "w1h": h})[1], "plan") for h in W1H_MEASURED}
-    print(f"plan quota with the measured 1-hour weight: {100 * w[1.8]:.1f}% "
-          f"({100 * min(w.values()):.1f}% to {100 * max(w.values()):.1f}% over weights 1.4 to 1.95)")
+    found = (round(100 * w[1.8], 1), round(100 * min(w.values()), 1), round(100 * max(w.values()), 1))
+    ok = found == (47.3, 46.4, 47.6)
+    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.3, 46.4, 47.6)"]
+    print(f"plan quota with the measured 1-hour weight: {found[0]}% ({found[1]}% to {found[2]}% over weights 1.4 to "
+          f"1.95)" + ("" if ok else "  MISMATCH, published 47.3% (46.4% to 47.6%)"))
+    gone = [json.loads(line) for line in open(HERE / "chats-discarded.jsonl")]
+    spent = round(sum(v["cost"] for r in gone for v in r["with_grading"].values()), 2)
+    bad += [] if (len(gone), spent) == (2, 1.02) else [f"discarded chats: {len(gone)}, ${spent}, published 2, $1.02"]
+    print(f"discarded chats: {len(gone)}, ${spent} with their grading turns" + ("" if (len(gone), spent) == (2, 1.02) else "  MISMATCH"))
+    print("not in the chats, so not checked here: the measured chats' grading turns (about $30)")
 
     readme = [l for l in (HERE / "README.md").read_text().splitlines() if re.match(r"\| \d+ \| (queued|interactive) \|", l)]
     mine = table(by)

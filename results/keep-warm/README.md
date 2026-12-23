@@ -31,10 +31,11 @@ more. It made at most 12 refreshes a pause, and spent only what the 5-minute wri
 |---|---|---|---|---|---|---|---|
 | lean-long | 5 | $2.21 | $2.62 | -18.8% | -28.6% | $0.083 | 25 / 25 |
 | lean-short | 5 | $1.57 | $1.81 | -15.7% | -30.2% | $0.067 | 5 / 5 |
-| overall | 10 | $3.78 | $4.44 | **-17.5%** | **-25.7%** | $0.150 | 30 / 30 |
+| overall | 10 | $3.78 | $4.44 | **-17.5%** | **-25.7%** | $0.149 | 30 / 30 |
 
 The cost per pass is the same as the total spend, as no pass differed. No exercise was lost. With none lost, the
-any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.85% pooled with v4 to v6 (350).
+any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.84% pooled with v4 to v6 (355). The
+frozen analyzer counted v4 to v6 as 320, as v6's design did (it said 55 exercise pairs for its 60), and printed 0.85%.
 Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.json).
 
 ## Why it lost
@@ -90,9 +91,26 @@ One chat on commit `bce601e` (v6's every-lever tree plus keep-warm), first versi
 
 ## Reproduce
 
+Check the published figures, free, in a few seconds (Python 3.9 or later, nothing to install):
+
 ```bash
-git checkout ea0bde5   # the idle-refresh keep-warm the test ran, with code-bench's open mode
-carpool code-bench --plan bench/claude-code/plans/keep-warm.jsonl --out keep-warm.jsonl
+python3 results/keep-warm/analyze.py
+```
+
+It checks the hashes of the four frozen files published in `frozen/` (`frozen/SHA256SUMS` lists all six hashed at
+22:03:38Z, before the first chat; the helpers' brief and the recorder name private paths, so only their hashes are
+public). It then runs the frozen analyzer unchanged on `results-v7.jsonl` (the 20 chats as recorded, session ids
+removed) and compares every figure on this page. It exits 1 if any differs. The hashes were not committed before the
+test; they are published here only after its results, so git cannot show that the files came first. An earlier version of this page gave $0.150 for the
+refreshes, rounded twice from $0.1495; the check caught it.
+
+To run the test again (paid), check out the commit it ran, which has code-bench's open mode and the idle refreshes,
+and install it:
+
+```bash
+git fetch --depth 1 origin ea0bde58e87c93e127a8f100f48b710d3a8cef3b && git checkout ea0bde58e87c93e127a8f100f48b710d3a8cef3b
+pip install -e .
+carpool code-bench --plan bench/claude-code/plans/keep-warm.jsonl --model claude-sonnet-5-6 --out keep-warm.jsonl
 ```
 
 `--modes open` (here set by the plan) sends both steps through one Claude Code process kept open through a

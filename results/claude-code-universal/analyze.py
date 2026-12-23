@@ -116,14 +116,38 @@ def main():
               f"{100 * f['cpp_low']:.1f}% | {f['passed'][0]} / {f['passed'][1]} | {len(f['lost'])} |"
               + ("" if ok else f" MISMATCH, published {pub_s}% / {pub_low}%"))
     n5, n6 = found[("v5", "exercise pairs")], found[("v6", "exercise pairs")]
-    lost = sum(len(found[(t, fam)]["lost"]) for t, fam in [("v5", "long"), ("v5", "lean-long"), ("v5", "lean-short"),
-                                                        ("v6", "lean-long"), ("v6", "lean-short")])
-    print(f"\nlost baseline passes: {lost} of {n5 + n6} exercise pairs (v5 {n5}, v6 {n6})")
-    for label, n in (("v5 alone", n5), ("v6 alone", n6), ("pooled with the full run's 155", n5 + n6 + 155)):
-        print(f"  with none lost, the one-sided 95% upper bound on the loss rate, {label}: {100 * (1 - 0.05 ** (1 / n)):.2f}%")
-    rule = all(found[k]["low"] >= 0.15 and found[k]["cpp_low"] >= 0.15 and not found[k]["lost"]
-               for k in [("v5", "long"), ("v6", "lean-long"), ("v6", "lean-short"), ("shipped", "all")])
-    print(f"frozen rule met for every family as shipped and overall: {rule}")
+    fams = [("v5", "long"), ("v5", "lean-long"), ("v5", "lean-short"), ("v6", "lean-long"), ("v6", "lean-short")]
+    lost = sum(len(found[k]["lost"]) for k in fams)
+    bound = {label: round(100 * (1 - 0.05 ** (1 / n)), 2) for label, n in
+             (("v5 alone", n5), ("v6 alone", n6), ("pooled with the full run's 155", n5 + n6 + 155))}
+    # every other figure on the page that comes from the chats: (what, computed, as published)
+    money = {f"{t} {fam} list price, base -> Carpool": (round(found[(t, fam)]["base"], 2), round(found[(t, fam)]["carpool"], 2))
+             for t, fam in fams + [("shipped", "all")]}
+    checks = [(k, v, pub) for (k, v), pub in zip(money.items(), [(6.15, 3.96), (4.02, 3.97), (2.47, 2.36), (4.05, 3.11),
+                                                                  (2.41, 1.80), (12.62, 8.88)])]
+    checks += [(f"{t} {fam} exercises passed, base / Carpool", found[(t, fam)]["passed"], pub)
+               for (t, fam), pub in zip(fams, [(50, 50), (50, 50), (10, 10), (49, 49), (10, 10)])]
+    checks += [("pairs, queued / interactive, as shipped", (found[("shipped", "queued")]["pairs"],
+                                                            found[("shipped", "interactive")]["pairs"]), (18, 12)),
+               ("lost baseline passes", lost, 0), ("exercise pairs, v5 / v6", (n5, n6), (110, 60)),
+               ("lost-pass bound, v5 alone", bound["v5 alone"], 2.69), ("lost-pass bound, v6 alone", bound["v6 alone"], 4.87),
+               ("lost-pass bound, pooled over 325", bound["pooled with the full run's 155"], 0.92),
+               ("list price of the measured steps, v5", round(sum(cost(r) for r in rows("v5")), 2), 22.93),
+               ("list price of the measured steps, v6", round(sum(cost(r) for r in rows("v6")), 2), 11.38),
+               ("cost per pass has the same lower bound as total spend in every family",
+                all(round(found[k]["cpp_low"], 6) == round(found[k]["low"], 6) for k in fams), True)]
+    # the verdicts: each family under its own test's frozen rule, and the mix of the two tests (made after both)
+    rule = lambda k: found[k]["low"] >= 0.15 and found[k]["cpp_low"] >= 0.15 and not found[k]["lost"]
+    checks += [("v5 rule (every family >= 15%, none lost) met", all(rule(("v5", f)) for f in ("long", "lean-long", "lean-short")), False),
+               ("v5 rule met by long", rule(("v5", "long")), True),
+               ("v6 rule (both lean families >= 15%, none lost) met", all(rule(("v6", f)) for f in ("lean-long", "lean-short")), True),
+               ("the mix as shipped (long from v5, lean from v6) clears 15%, made after both tests", rule(("shipped", "all")), True)]
+    print()
+    for what, val, pub in checks:
+        ok = val == pub
+        bad += [] if ok else [f"{what}: {val}, published {pub}"]
+        print(f"{what}: {val}" + ("" if ok else f"  MISMATCH, published {pub}"))
+    print("not from the chats, so not checked here: grading-turn costs, the smoke check's cost, the client versions")
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

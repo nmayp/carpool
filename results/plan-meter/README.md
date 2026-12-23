@@ -87,6 +87,8 @@ $0.50. It used 6 points of the 5-hour limit, and the weekly limit ended at 77%.
 python3 results/plan-meter/fit.py
 ```
 
-It reads `requests.csv` and `readings.csv` (times in seconds from the block's start; no ids or paths) and prints both
-tables in about two minutes. Running a block again needs a claude.ai plan, about $8 of usage at list price, and a
+It reads `requests.csv` and `readings.csv` (times in seconds from the block's start; no ids or paths), prints both
+tables in a few seconds, checks them, the counts and the design's hash against this page, and exits 1 if any
+differs. Python 3.9 or later, nothing to install. The hash was first committed with the result, so git cannot show
+that the design came first. Running a block again needs a claude.ai plan, about $8 of usage at list price, and a
 quiet account. That run is the independent reproduction still pending.

@@ -1291,7 +1291,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.6'
+export const BUILD = '2026-12-23.7'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1311,7 +1311,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const m = model(u, p)
   const out = { build: BUILD, count: COUNT, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
-    room: lastRoom, unit: isPlan(u) ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    room: lastRoom, unit: await unitOf($, u), view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
@@ -1324,7 +1324,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!p?.files) return
-  const entry = { why, build: BUILD, load: LOAD, unit: isPlan(u) ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+  const entry = { why, build: BUILD, load: LOAD, unit: await unitOf($, u), limits: u?.limits.length ?? 0,
     rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
   const key = JSON.stringify(entry)
   if (key === lastLine) return
@@ -1452,6 +1452,10 @@ export async function newerCopy($: EngineInterface, p: Plan | null): Promise<str
 /** The band's unit: a plan's limits once the session is known to count against them, else dollars. Kept once known, so
  * a draw or reading with no limits (before the first, or after the kept ones reset) never turns the band to dollars. */
 export const isPlan = (u: Usage | null | undefined): boolean => !!u && (u.limits.length > 0 || u.onPlan === true)
+/** The unit the band draws in, for the log and the trace: a plan's login counts before its first reading, as in the draw. */
+async function unitOf($: EngineInterface, u: Usage | null | undefined): Promise<'plan' | 'usd'> {
+  return isPlan(u) || (await planLogin($)) === true ? 'plan' : 'usd'
+}
 
 async function planLogin($: EngineInterface): Promise<boolean | undefined> {
   loginPlan ??= $.session.identity().then(i => {

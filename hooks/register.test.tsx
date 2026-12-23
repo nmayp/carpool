@@ -385,6 +385,24 @@ test('the band keeps one unit: a claude.ai login is a plan before any reading, a
   expect(w.some(x => x.includes('$'))).toBe(false)
 })
 
+test('the log names the unit the band draws: a claude.ai login is a plan before its first reading', async ($, on) => {
+  on('session.identity', () => ({ value: { kind: 'claude.ai' } as any }))
+  let reads = 0 // the engine reports no usage at first (the chat has made no request yet), then a reading with no limits
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, () => {
+    reads += 1
+    if (reads <= 2) throw new Error('no usage yet')
+    return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 }, rateLimits: [] }
+  })
+  const writes: { path: string; text: string }[] = []
+  on('fs.write', (_: unknown, e: { path: string; text: string }) => { writes.push(e); return { value: undefined } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
+  await ui.unmount()
+  const log = writes.filter(x => x.path.endsWith('band-trace-log.jsonl')).at(-1)!.text.trim().split('\n').map(x => JSON.parse(x))
+  expect(log.some(x => x.why === 'not drawn: no reading')).toBe(true)
+  expect(log.map(x => x.unit)).toEqual(log.map(() => 'plan'))
+})
+
 test('an API-key login shows dollars, whatever an earlier plan login on this machine kept', async ($, on) => {
   on('session.identity', () => ({ value: { kind: 'api-key' } as any }))
   engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } },

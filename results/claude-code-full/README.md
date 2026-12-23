@@ -251,21 +251,47 @@ Limits:
 
 ## Reproduce
 
-From the saved chats, free, in a few seconds, with no network or model calls:
+### Check the published numbers (free)
+
+Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/claude-code-full/analyze.py
 ```
 
-It checks the design's hash against `frozen/design-v4.md` (the design as frozen; what was written after it is in
-`frozen/after-freeze.md`, and `frozen/runplan.jsonl` is the plan as run, which differs from the frozen one only in the grading message, as Deviation 1 there says), checks every chat's tokens against its
-reported cost, recomputes every figure on this page and every row of the table below by the design's rule, and exits
-1 if any differs. `chats.jsonl` holds one line a chat, with session ids removed.
+It checks the design's hash against `frozen/design-v4.md`, checks every chat's tokens against its reported cost, and
+recomputes from `chats.jsonl` (one line a chat, session ids removed) every figure on this page that comes from the
+chats and every row of the per-project table. It exits 1 if any differs.
 
-To run the chats again, on your own machine, with Claude Code signed in (it spends plan quota or money and asks first):
+- `frozen/design-v4.md` is the design byte for byte as frozen. What was written after it (two deviations, a note and
+  the run log) is in `frozen/after-freeze.md`.
+- `frozen/runplan.jsonl` is the plan as run. It differs from the frozen plan only in the grading message (Deviation 1).
+- `chats-discarded.jsonl` holds the 2 chats set aside, with their grading turns ($1.02).
+- The grading turns of the 310 measured chats were not saved with them, so the "about $30" for grading is not checked.
+- **What the hash proves, and what it does not.** The hash was written down before the first chat, but it was first
+  committed together with the results. A match shows that `frozen/design-v4.md` is the file the hash names, not that
+  it came before the results: git cannot show that order here.
 
-    carpool code-bench --tasks all --arms control,all --model sonnet
+### Run the chats again (paid)
 
-It runs every project in each arm and mode (620 chats; `--modes queued` halves it and skips the 65-minute pauses).
-Each chat runs in a throwaway copy of this repository that holds the arm's file and no checks. It then grades the
-results here and prints the same comparison; `--report` prints the saved results again.
+With Claude Code installed and signed in, and this checkout installed (`pip install -e .`):
+
+```bash
+carpool code-bench --plan results/claude-code-full/frozen/runplan.jsonl --published-code --model claude-sonnet-5-6 --out full.jsonl
+carpool code-bench --report --out full.jsonl
+```
+
+- It replays the 310 chats as run: each project once per arm, in its one mode, with the same prompts.
+  The published run came to $102.88 at list price for the measured steps. The bench asks before it spends.
+  The 106 interactive chats each wait 65 minutes between their steps. The bench runs 6 chats at a time (`--jobs`).
+- `--published-code` runs each chat on the commit the plan names: `5adbf7d` (control) and `9fae28c` (all). No branch
+  holds them. The bench fetches them, and if GitHub ever drops them it uses `c33f550`: with the arm file written and
+  the checks taken out, as the bench does, it has their exact file tree (`tests/test_bench_code.py` checks this).
+  Leave the flag out to measure this checkout's plugin on the same chats.
+- Each chat runs in a throwaway copy that holds the arm's file and no checks. The hidden checks then run on your
+  machine, outside the chats. The bench pins the 1-hour cache for both arms, as in the published run.
+- **It will not give the same numbers.** The published chats ran as Claude Code cloud sessions in an environment with
+  many connectors. A Claude Code session started them, with its own session tools, and that orchestration is not a
+  script in this repository. The bench runs `claude -p` on your machine instead. Most of the saving came from that
+  environment's large start-up block, so a machine with fewer MCP servers, plugins and skills saves less.

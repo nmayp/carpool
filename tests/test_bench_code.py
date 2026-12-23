@@ -245,3 +245,75 @@ def test_an_open_chat_keeps_one_process_through_its_pause_and_counts_keep_warms_
     assert abs(by["all5m"]["usage"]["usd"] - (0.2 + rate * 10100)) < 1e-6
     assert all(r["passed"] for r in rows)
     assert "all5m" in bench_code.report(out)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_every_published_frozen_plan_loads_with_its_pairs_and_commits():
+    """The full run's plan names one task a line and no pair; v5's and v6's name a pair and its exercises."""
+    for path, chats, pairs in (("results/claude-code-full/frozen/runplan.jsonl", 310, 155),
+                               ("results/claude-code-universal/frozen/v5/runplan-univ.jsonl", 60, 30),
+                               ("results/claude-code-universal/frozen/v6/runplan-v6.jsonl", 40, 20)):
+        rows = bench_code.load_plan(ROOT / path)
+        assert len(rows) == chats and len({r["group"] for r in rows}) == pairs, path
+        assert all(r["sha"] and r["tasks"] and r["step1"] and r["step2"] for r in rows), path
+        assert all(sorted(r["arm"] for r in rows if r["group"] == g) != [] for g in {r["group"] for r in rows})
+        assert {len({r["arm"] for r in rows if r["group"] == g}) for g in {r["group"] for r in rows}} == {2}, path
+
+
+def test_published_code_copies_the_commit_a_plan_names(tmp_path, monkeypatch):
+    fake = tmp_path / "claude"
+    fake.write_text(FAKE)
+    fake.chmod(0o755)
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "log.jsonl"))
+    r = repo(tmp_path)
+    old = subprocess.run(["git", "-C", str(r), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    (r / "bench" / "claude-code" / "projects" / "t-repair" / "new.txt").write_text("only in the newer commit\n")
+    for args in (["add", "-A"], ["-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qm", "newer"]):
+        subprocess.run(["git", "-C", str(r), *args], check=True, capture_output=True)
+    plan = tmp_path / "plan.jsonl"
+    plan.write_text("".join(json.dumps({"chat": i + 1, "task": "t-repair", "family": "project", "mode": "queued",
+                                        "arm": arm, "sha": old, "step1": "look", "step2": "fix it"}) + "\n"
+                            for i, arm in enumerate(("control", "all"))))
+    chats = bench_code.load_plan(plan)
+    rows = bench_code.run(r, tmp_path / "res.jsonl", claude=str(fake), jobs=2, sleep=lambda s: None,
+                          clock=lambda: 1000.0, work=tmp_path / "work", plan_rows=chats, published_code=True)
+    assert {x["arm"] for x in rows} == {"control", "all"} and {x["commit"] for x in rows} == {old}
+    for x in chats:
+        d = Path(x["dir"]) / "bench" / "claude-code"
+        assert not (d / "projects" / "t-repair" / "new.txt").exists()  # the plan's commit, not HEAD
+        assert not (d / "checks").exists()
+    chats = bench_code.load_plan(plan)
+    rows = bench_code.run(r, tmp_path / "res2.jsonl", claude=str(fake), jobs=2, sleep=lambda s: None,
+                          clock=lambda: 1000.0, work=tmp_path / "work2", plan_rows=chats)
+    assert all((Path(x["dir"]) / "bench/claude-code/projects/t-repair/new.txt").exists() for x in chats)  # HEAD
+    assert all("commit" not in x for x in rows)
+
+
+def test_published_code_needs_a_plan_that_names_commits(tmp_path, capsys):
+    plan = tmp_path / "plan.jsonl"
+    plan.write_text(json.dumps({"pair": "p", "family": "f", "mode": "queued", "arm": "lean", "tasks": ["t"],
+                                "step1": "a", "step2": "b"}) + "\n")
+    from carpool.cli import main
+    assert main(["code-bench", "--plan", str(plan), "--published-code", "--out", str(tmp_path / "o.jsonl")]) == 2
+    assert "names each chat's commit" in capsys.readouterr().err
+
+
+def test_the_unbranched_arm_snapshots_have_the_tree_of_a_public_commit(tmp_path):
+    """5adbf7d (control) and 9fae28c (all) are no branch's: a copy of c33f550 with their arm has their exact tree."""
+    def have(c):
+        return subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{c}^{{commit}}"],
+                              capture_output=True).returncode == 0
+    import pytest
+    if not all(have(c) for c in [*bench_code.SAME_TREE, *bench_code.SAME_TREE.values()]):
+        pytest.skip("this checkout lacks the published commits (a shallow clone)")
+    for sha, base in bench_code.SAME_TREE.items():
+        arm = subprocess.run(["git", "-C", str(ROOT), "show", f"{sha}:bench/claude-code/arm"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+        name = {"control": "control", "policy": "all"}[arm]
+        d = bench_code.copy(ROOT, name, tmp_path / name, base)
+        tree = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True).stdout
+        want = subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"{sha}^{{tree}}"], capture_output=True,
+                              text=True).stdout
+        assert tree == want, sha

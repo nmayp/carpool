@@ -9,8 +9,9 @@ terminal would be, so keep-warm's refreshes run in it; their cost, from the chat
 chat's. The hidden checks then run here, outside the chat. Cost is Claude Code's own list price (total_cost_usd) of the two
 steps. Every chat of a task gets the same prompts, tools and permission flags; the arms differ only in the file and
 in the prompt cache's lifetime, which every arm pins (`all5m` writes it for 5 minutes, the others for 1 hour) so
-your own settings cannot tip a comparison. `--plan` replays a frozen plan instead (bench/claude-code/plans): one line
-a chat, with its own prompts, arm, mode and the exercises it is graded on.
+your own settings cannot tip a comparison. `--plan` replays a frozen plan instead (bench/claude-code/plans, or a results folder's frozen/ plan): one line
+a chat, with its own prompts, arm, mode and the exercises it is graded on. With `--published-code` each chat of a
+frozen plan runs on the commit the plan names for it, as published, instead of this checkout's code.
 """
 from __future__ import annotations
 
@@ -49,9 +50,28 @@ def tasks(repo: Path) -> list:
     return json.loads((repo / BENCH / "tasks.json").read_text(encoding="utf-8"))
 
 
-def copy(repo: Path, arm: str, dest: Path) -> Path:
+# Two arm commits of the published runs (results/claude-code-full, v5 in results/claude-code-universal) are snapshots
+# that no branch holds: each is this public commit with its arm file written and the checks taken out, which is what
+# copy() does, so a copy made from it has the same tree (0933ec7 control, 545b94b all; tests/test_bench_code.py).
+SAME_TREE = {"5adbf7de4c50ec0c1b05188d80fb1cd0bb60073f": "c33f550f5bcccb6ed0269522f8340f69f743d172",
+             "9fae28c34baeac5edfb7ec116cc0fb7d31d4660d": "c33f550f5bcccb6ed0269522f8340f69f743d172"}
+
+
+def published(repo: Path, sha: str) -> str:
+    """The commit to copy for a plan's sha: itself, or the public commit with the same tree; fetched if missing."""
+    def have(c):
+        return subprocess.run(["git", "-C", str(repo), "cat-file", "-e", f"{c}^{{commit}}"],
+                              capture_output=True).returncode == 0
+    for c in (sha, SAME_TREE.get(sha)):
+        if c and (have(c) or subprocess.run(["git", "-C", str(repo), "fetch", "-q", "--depth", "1", "origin", c],
+                                            capture_output=True).returncode == 0 and have(c)):
+            return c
+    raise ValueError(f"commit {sha[:12]} is not in this checkout and could not be fetched from origin")
+
+
+def copy(repo: Path, arm: str, dest: Path, commit: str = "HEAD") -> Path:
     """The repository's committed files, the arm file written, the checks taken out, committed as one snapshot."""
-    archive = subprocess.run(["git", "-C", str(repo), "archive", "HEAD"], capture_output=True, check=True).stdout
+    archive = subprocess.run(["git", "-C", str(repo), "archive", commit], capture_output=True, check=True).stdout
     dest.mkdir(parents=True, exist_ok=True)
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
     shutil.rmtree(dest / BENCH / "checks", ignore_errors=True)
@@ -130,14 +150,17 @@ def usage(results: list) -> dict:
 
 
 def load_plan(path: Path) -> list:
-    """A frozen plan: one chat a line (pair, family, mode, arm, tasks, step1, step2); a pair's chats share a group."""
+    """A frozen plan: one chat a line (pair, family, mode, arm, tasks, step1, step2, and the commit it ran on, sha, if
+    the plan names one); a pair's chats share a group. A line of the full run's plan names one task and no pair."""
     rows, groups = [], {}
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             r = json.loads(line)
-            g = groups.setdefault(r["pair"], len(groups) + 1)
-            rows.append({"mode": r["mode"], "task": r["pair"], "arm": r["arm"], "group": g, "family": r["family"],
-                         "tasks": r["tasks"], "step1": r["step1"], "step2": r["step2"]})
+            pair = r.get("pair", r.get("task"))
+            g = groups.setdefault(pair, len(groups) + 1)
+            rows.append({"mode": r["mode"], "task": pair, "arm": r["arm"], "group": g, "family": r["family"],
+                         "tasks": r.get("tasks", [r.get("task")]), "step1": r["step1"], "step2": r["step2"],
+                         **({"sha": r["sha"]} if r.get("sha") else {})})
     bad = sorted({r["arm"] for r in rows} - set(ARMS)) + sorted({r["mode"] for r in rows} - set(MODES))
     if bad:
         raise ValueError(f"unknown arm or mode in {path}: {', '.join(bad)}")
@@ -227,10 +250,16 @@ def refreshes(home: Path, results: list, arm: str) -> dict:
 def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=DEFAULT_MODES, only=(), pause_min: float = 65, jobs: int = 6,
         claude: str = "claude", model: Optional[str] = None, sleep: Callable = time.sleep,
         clock: Callable = time.time, work: Optional[Path] = None, plan_rows: Optional[list] = None,
-        open_min: float = 30) -> list:
+        open_min: float = 30, published_code: bool = False) -> list:
     repo = repo.resolve()
     spec = {t["id"]: t for t in tasks(repo)}
     rows = plan_rows if plan_rows is not None else plan(pick(list(spec.values()), only), list(arms), list(modes))
+    if published_code:
+        if any(not r.get("sha") for r in rows):
+            raise ValueError("--published-code needs a plan that names each chat's commit (a results folder's frozen plan)")
+        at = {sha: published(repo, sha) for sha in {r["sha"] for r in rows}}
+        for r in rows:
+            r["commit"] = at[r["sha"]]
     for r in rows:  # a task's own prompts, unless a plan gives the chat its own
         r.setdefault("tasks", [r["task"]])
         for k in ("step1", "step2"):
@@ -240,7 +269,7 @@ def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=DEFAULT_MODES, only=(
     lock = threading.Lock()
 
     def step1(r):
-        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}"))
+        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}", r.get("commit", "HEAD")))
         r["session"] = str(uuid.uuid4())
         r["results"] = [ask(claude, Path(r["dir"]), r["step1"], r["session"], False, model, r["arm"])]
         r["t1"] = clock()
@@ -253,7 +282,7 @@ def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=DEFAULT_MODES, only=(
         return finish(r, usage(r["results"]))
 
     def opened(r):  # both steps in one process, open through the pause, as a terminal would be
-        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}"))
+        r["dir"] = str(copy(repo, r["arm"], work / f"{r['group']:02}-{r['arm']}", r.get("commit", "HEAD")))
         home = work / f"{r['group']:02}-{r['arm']}-home"
 
         def between():
@@ -274,6 +303,8 @@ def run(repo: Path, out: Path, *, arms=DEFAULT_ARMS, modes=DEFAULT_MODES, only=(
         grades = {t: grade(repo, t, Path(r["dir"]) / project(spec[t]), spec[t].get("kind", "")) for t in r["tasks"]}
         row = {k: r[k] for k in ("group", "mode", "task", "arm")}
         row["family"] = r["family"] if "family" in r else family(spec[r["task"]])
+        if "commit" in r:  # --published-code: the commit the chat ran on
+            row["commit"] = r["commit"]
         row.update(more)
         row.update(usage=u, passed=all(bool(g.get("pass")) for g in grades.values()),
                    grades={t: bool(g.get("pass")) for t, g in grades.items()},

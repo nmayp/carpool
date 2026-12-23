@@ -89,6 +89,8 @@ declare module 'claude-code' {
   interface PluginState {
     carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean
       /** what Carpool took out of this chat's text, kept across a reload of the plugin */
-      cuts: Cuts | null }
+      cuts: Cuts | null
+      /** the newer build this chat last reloaded its plugins for, so it reloads once a build */
+      reloadedFor: string | null }
   }
 }

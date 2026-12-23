@@ -16,6 +16,7 @@ const demo = atom({ plugin: 'carpool', key: 'isDemo' } as const, false)
 // what Carpool took out of this chat's text, kept across a reload of the plugin (its module's own variables start over,
 // and a chat's skill listing, connector notes and tool list are sent once)
 const cuts = atom({ plugin: 'carpool', key: 'cuts' } as const, null)
+const reloadedFor = atom({ plugin: 'carpool', key: 'reloadedFor' } as const, null)
 
 const LABEL: Record<string, string> = { five_hour: '5-Hour', seven_day: 'weekly', spend_limit: 'spend' }
 
@@ -474,6 +475,8 @@ export const register: Register = on => {
     await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
     const r = await next(e)
     if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
+    // a newer build installed: reload once the turn has ended, never inside it
+    if (e.agentId === undefined) $.clock.after(3000, () => { void reloadForNewer($).catch(() => undefined) })
     return r
   })
 
@@ -1284,7 +1287,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.2'
+export const BUILD = '2026-12-23.3'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1349,6 +1352,26 @@ export function newerBuild(a: string, b: string): boolean {
   return da !== db ? da > db : Number(na) > Number(nb)
 }
 
+const newestOf = (...builds: string[]) => builds.reduce((a, b) => (newerBuild(b, a) ? b : a))
+/** The newest build of the band any chat on this machine has loaded, as the copies file last said. */
+let newestSeen: string | undefined
+
+/** After a main turn, at a quiet moment: where a chat on this machine has loaded a newer build of the band than this
+ * chat runs (an update was installed), this chat runs /reload-plugins itself, once for that build. A reload costs no
+ * model tokens and keeps the conversation; so an update reaches every open chat that runs the band, not only new
+ * ones. A chat whose reload cannot load that build (it runs from another folder) tries once and stays as it is. */
+export async function reloadForNewer($: EngineInterface): Promise<string | null> {
+  const n = newestSeen
+  if (!n || !newerBuild(n, BUILD) || (await read($, reloadedFor)) === n) return null
+  const info = await $.session.info().catch(() => undefined)
+  if (info?.state?.status && info.state.status !== 'idle') return null
+  await update($, reloadedFor, () => n)
+  await logLine($, `reload: build ${n} is installed, this chat runs ${BUILD}`).catch(() => undefined)
+  await $.command.run({ command: 'reload-plugins' })
+    .catch(err => logLine($, `reload: refused (${String(err).slice(0, 160)})`).catch(() => undefined))
+  return n
+}
+
 /** Copies of the band seen this long ago still count as running. */
 const ALIVE_MS = 120_000
 /** Which copy draws, kept a little so a draw does not read the file each time. */
@@ -1366,17 +1389,21 @@ export async function newerCopy($: EngineInterface, p: Plan | null): Promise<str
   const chat = await $.session.id().catch(() => '')
   type Copy = { s: string; b: string; l: string; at: number; f: number }
   let copies: Copy[] = []
+  let seenNewest = BUILD
   try {
-    copies = (JSON.parse(String(await $.fs.read(file))) as { copies?: Copy[] }).copies ?? []
+    const f = JSON.parse(String(await $.fs.read(file))) as { copies?: Copy[]; newest?: string }
+    copies = f.copies ?? []
+    seenNewest = typeof f.newest === 'string' ? f.newest : BUILD
   } catch { /* none yet */ }
+  newestSeen = newestOf(seenNewest, ...copies.map(c => c.b))
   const alive = copies.filter(c => now - c.at < ALIVE_MS && !(c.s === chat && c.l === LOAD))
   const mine = copies.find(c => c.s === chat && c.l === LOAD)
   const first = mine?.f ?? now
   const rival = alive.find(c => c.s === chat && (newerBuild(c.b, BUILD) || (c.b === BUILD && c.f < first)))
   const other = rival ? rival.b : null
   const kept = copies.filter(c => now - c.at < 10 * 60_000 && !(c.s === chat && c.l === LOAD))
-  await $.fs.write(file, JSON.stringify({ copies: [...kept, { s: chat, b: BUILD, l: LOAD, at: now, f: first }] }) + '\n')
-    .catch(() => undefined)
+  await $.fs.write(file, JSON.stringify({ copies: [...kept, { s: chat, b: BUILD, l: LOAD, at: now, f: first }],
+    newest: newestOf(seenNewest, BUILD) }) + '\n').catch(() => undefined)
   copyCheck = { at: now, other }
   return other
 }

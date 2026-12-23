@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, BUILD, CLEAR_KEEP, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, BUILD, CLEAR_KEEP, reloadForNewer, COUNT, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -766,7 +766,7 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
 })
 
 /** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
-function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number } = {}) {
+function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number; copies?: string } = {}) {
   const clock = mock.clock(on, { now: 1_000_000 })
   const forks: string[] = []
   const lines: string[] = []
@@ -780,7 +780,8 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: state.status } } }))
   on('fs.exists', () => ({ value: true }))
-  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('keep-warm-log.jsonl') ? lines.join('\n') : '' }))
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith('keep-warm-log.jsonl') ? lines.join('\n')
+    : e.path.endsWith('band-copies.json') ? opts.copies ?? '' : '' }))
   on('fs.write', (_: unknown, e: { path: string; text: string }) => {
     if (e.path.endsWith('keep-warm-log.jsonl')) lines.splice(0, lines.length, ...e.text.trim().split('\n'))
     return { value: undefined }
@@ -1019,4 +1020,37 @@ test('a newer copy that stopped, or one in another chat, leaves this copy drawin
 
 test('of two copies of one build in a chat, the first loaded draws', async ($, on) => {
   expect(await withCopies($, on, [{ s: 'abc', b: BUILD, l: 'zzzz', at: 0, f: 1 }])).toBe(false)
+})
+
+test('an open chat reloads its plugins once a newer build of the band is installed, once, after the turn', async ($, on) => {
+  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2999-01-01.1' }) })
+  const ran: string[] = []
+  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' }) // a draw reads which builds this machine has loaded
+  await ui.unmount()
+  w.state.status = 'busy'
+  await turn($)
+  await w.clock.advance(3000)
+  expect(ran).toEqual([]) // never while the chat is working
+  w.state.status = 'idle'
+  await turn($)
+  await w.clock.advance(3000)
+  expect(ran).toEqual(['reload-plugins'])
+  await turn($)
+  await w.clock.advance(3000)
+  expect(ran).toEqual(['reload-plugins']) // once for that build: a reload that cannot load it does not repeat
+})
+
+test('a chat that runs the newest build makes no reload', async ($, on) => {
+  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2000-01-01.1' }) })
+  const ran: string[] = []
+  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
+  await ui.unmount()
+  await turn($)
+  await w.clock.advance(3000)
+  expect(ran).toEqual([])
+  expect(await reloadForNewer($ as any)).toBe(null)
 })

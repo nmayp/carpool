@@ -898,8 +898,9 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
 
 /** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */
 const DEMO_PLAN = {
-  format: 'carpool-band/1', project: 'demo', arm: 'policy', workflow: 'claude-code:*', levers: ['trim', 'startup-audit', 'startup-text'],
-  plan: ['trim', 'startup-audit', 'startup-text'], trial: ['startup-text'], enabled: true, share_pct: 50, reason: '', saving: null,
+  format: 'carpool-band/1', project: 'demo', arm: 'policy', workflow: 'claude-code:*',
+  levers: ['clear-cold', 'startup-audit', 'startup-text', 'trim'],
+  plan: ['clear-cold', 'startup-audit', 'startup-text', 'trim'], trial: [], enabled: true, share_pct: 95, reason: '', saving: null,
   kill_switch: false, arms: {}, missing: [], estimate: { saving: 0.19, range: [0.18, 0.27], source: 'replay', n: 17, plan_saving: 0.23, plan_range: [0.21, 0.37] },
 } as unknown as Plan
 const DEMO_USAGE: Usage = {
@@ -1324,7 +1325,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.11'
+export const BUILD = '2026-12-23.12'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.2'

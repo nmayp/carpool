@@ -110,7 +110,10 @@ def first_run_notice(event) -> str | None:
     left_out = f"It leaves out {', '.join(tools)} until you ask for one, shortens" if tools else "It shortens"
     kept = " Tools you used in the last 30 days stay as they were." if used.get("sessions") else ""
     return (f"Carpool now makes new chats start smaller. {left_out} long skill descriptions, and keeps unused MCP tools behind "
-            f"tool search, where Claude still finds them.{kept} See the saving: /carpool:status. Undo: turn Carpool off in /plugin.")
+            f"tool search, where Claude still finds them. Once it has seen which connectors and skills you use, it also shortens "
+            f"the start-up notes of the others. When a long chat's cache has expired, it drops old tool results before the "
+            f"cache is written again.{kept} 1 chat in 20 runs plain, to measure the saving: /carpool:status. "
+            f"Undo: turn Carpool off in /plugin.")
 
 
 def main() -> int:

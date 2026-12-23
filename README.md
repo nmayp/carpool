@@ -35,7 +35,9 @@ If you mostly work in long chats, `/clear` when you change subject saves more. H
 
 **What changes after you install it.** A new chat starts with 14,698 tokens instead of 20,967 in an empty setup (Claude Code 2.1.357). Claude Code sends that
 start again with every request. The plugin leaves out four built-in tools until you ask for one (`Workflow`, `ScheduleWakeup`, `ReportFindings`, `ListAgents`),
-shortens long skill descriptions, and keeps unused MCP tools behind tool search. Tools you used in the last 30 days stay. It tells you once what it changed.
+shortens long skill descriptions, and keeps unused MCP tools behind tool search. Tools you used in the last 30 days stay. Once it has seen which connectors and
+skills you use, it also shortens the start-up notes of the others. When a long chat's cache has expired anyway, it drops old tool results before the cache is
+written again. The full run below tested these four together. One chat in 20 runs plain, so `/carpool:status` can measure the saving. It tells you once what it changed.
 
 **Subagents.** When Claude starts a third subagent within three minutes, it suggests one shared pass. It never blocks a subagent. Current Claude Code may not need this:
 [in 16 test sessions](docs/RESULTS.md) with ten small tasks each, none started one.

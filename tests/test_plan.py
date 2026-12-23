@@ -191,11 +191,11 @@ def decided(on, trial=(), project="alpha"):
 
 def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, monkeypatch):
     written = plan.apply(decided(["cache-5m", "trim"]), home)
-    assert [p.workflow for p in written] == ["claude-code:alpha"] and written[0].rollout_pct == 90.0
+    assert [p.workflow for p in written] == ["claude-code:alpha"] and written[0].rollout_pct == 95.0
     with pytest.raises(ValueError):
         rollout.PolicyStore(str(holdout_arm.store_path(home))).set(rollout.Policy("x", "session:nope"))
     arms = [holdout_arm.arm(f"sid{i}", "/work/alpha", home) for i in range(200)]
-    assert 160 < arms.count("policy") < 196 and set(arms) == {"policy", "control"}
+    assert 175 < arms.count("policy") < 200 and set(arms) == {"policy", "control"}
     assert holdout_arm.arm("sid", "/work/other", home) == "none"
     assert holdout_arm.arm("sid", "/work/alpha", {**home, "CARPOOL_KILL_SWITCH": "1"}) == "control"
     # a paired benchmark names the arm; its policy arm gets every plugin lever, with the benchmark's usage profile
@@ -244,7 +244,7 @@ def test_hooks_stay_silent_in_the_control_arm(home):
                                      capture_output=True, text=True, env={**home, **env}).stdout
     assert "carpool" in run({})
     assert run({"CARPOOL_ARM": "control"}) == ""
-    plan.apply(decided(["trim"], trial=["fanout"]), home)  # a 50% trial: some sessions are control
+    plan.apply(decided(["trim"], trial=["fanout"]), home, trial=True)  # a 50% trial: some sessions are control
     for sid in (f"x{i}" for i in range(20)):
         if holdout_arm.arm(sid, "/work/alpha", home) == "control":
             event["session_id"] = sid
@@ -269,7 +269,7 @@ def session_log(tmp_path, sid, passed, cwd="/work/alpha"):
 def test_outcomes_certify_a_trial_and_the_guard_withdraws_a_bad_plan(home, tmp_path):
     assert plan.last_check(session_log(tmp_path, "z0", False)) is False
     assert plan.last_check(session_log(tmp_path, "z1", True)) is True
-    plan.apply(decided(["group-output"], trial=["fanout"]), home)  # hook levers: silent in the holdout itself
+    plan.apply(decided(["group-output"], trial=["fanout"]), home, trial=True)  # hook levers: silent in the holdout
     store = plan.store(home)
     assert store.get("claude-code:alpha").trial == "fanout" and store.get("claude-code:alpha").rollout_pct == 50
     n = 0
@@ -277,7 +277,7 @@ def test_outcomes_certify_a_trial_and_the_guard_withdraws_a_bad_plan(home, tmp_p
         plan.record_session(session_log(tmp_path, f"ok{n}", True), f"ok{n}", "/work/alpha", home)
         n += 1
     pol = store.get("claude-code:alpha")
-    assert pol.enabled and pol.trial == "" and pol.rollout_pct == 90 and "certified" in pol.source
+    assert pol.enabled and pol.trial == "" and pol.rollout_pct == 95 and "certified" in pol.source
     assert 200 < n < 400
     st = plan.status(home)["workflows"]["claude-code:alpha"]
     assert st["arms"]["policy"]["sessions"] + st["arms"]["control"]["sessions"] == 0  # a new version starts clean
@@ -432,7 +432,7 @@ def test_a_withdrawn_plan_restores_the_startup_audit(home, tmp_path, monkeypatch
 
 def test_the_band_reads_the_arm_the_plan_and_both_realized_arms(home):
     assert holdout_arm.status("sid", "/work/alpha", home)["arm"] == "none"
-    pol = plan.apply(decided(["cache-5m", "trim"], trial=["fanout"]), home)[0]
+    pol = plan.apply(decided(["cache-5m", "trim"], trial=["fanout"]), home, trial=True)[0]
     rows = [{"workflow": pol.workflow, "policy_version": pol.version, "arm": a, "sessions": 1, "tasks": 2,
              "checked": 1, "checks_passed": 1, "cost_usd": usd}
             for a, usd in [("policy", 0.6), ("policy", 0.6), ("control", 0.8), ("control", 0.8)]]
@@ -568,7 +568,8 @@ def test_what_the_plugin_measured_of_the_app_start_up_lets_the_plan_replay_the_d
 
 def test_a_starting_plan_for_a_machine_with_no_history(home):
     written = plan.start((0.18, 0.16, 0.36), home, plan_estimate=(0.17, 0.14, 0.33))
-    assert [p.workflow for p in written] == ["claude-code:*"] and written[0].rollout_pct == 90.0
+    assert [p.workflow for p in written] == ["claude-code:*"] and written[0].rollout_pct == 95.0
+    assert written[0].plan == "session:" + "+".join(sorted(plan.START)) and not written[0].trial  # all four, no trial
     sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/any", home) == "policy")
     st = holdout_arm.status(sid, "/work/any", home)
     assert st["deliver"]["defer"] == {"keep": []} and "trim" in st["deliver"]  # every MCP tool behind ToolSearch
@@ -578,7 +579,7 @@ def test_a_starting_plan_for_a_machine_with_no_history(home):
     assert plan.start(None, home) == []  # a plan already there is left as it is
 
 
-def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_trial(home, tmp_path):
+def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed(home, tmp_path):
     from carpool import start_text
 
     deferred = ["Bash", "mcp__used__a", "mcp__used__b"] + [f"mcp__big_srv__t{i}: tool {i}" for i in range(40)]
@@ -614,8 +615,8 @@ def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed_as_a_
         {"type": "tool_use", "id": "x", "name": "mcp__used__a", "input": {}}]}}) + "\n")
     p = plan.report([proj], env=home)["projects"]["alpha"]
     row = next(r for r in p["rows"] if r["lever"] == "startup-text")
-    assert row["state"] == "trial" and row["saving_of_applied"] > 0.1  # about 10,000 tokens of a 60,000 one
-    assert "startup-text" in p["plan"]["trial"]
+    assert row["state"] == "on" and row["saving_of_applied"] > 0.1  # about 10,000 tokens of a 60,000 one
+    assert "startup-text" in p["plan"]["on"] and not p["plan"]["trial"]  # tested in paired chats: no trial
     plan.apply({"projects": {"alpha": p}}, home)
     sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
     st = holdout_arm.status(sid, "/work/alpha", home)
@@ -637,16 +638,17 @@ def test_a_project_with_too_few_chats_follows_the_all_projects_plan(home):
 
 def test_the_starting_estimate_stands_until_the_machine_has_chats_enough(home):
     plan.start((0.19, 0.18, 0.27), home, plan_estimate=(0.19, 0.17, 0.37))
-    one = {"conversations": 1, "rows": [], "plan": {"on": ["trim"], "trial": ["startup-text"],
+    one = {"conversations": 1, "rows": [], "plan": {"on": ["trim"], "trial": ["fanout"],
                                                      "replayed_saving": 0.37, "replayed_range": None}}
     plan.apply({"projects": {}, "all_projects": one}, home)  # a replay on one chat has no range
     sid = next(f"s{i}" for i in range(80) if holdout_arm.arm(f"s{i}", "/work/x", home) == "policy")
     e = holdout_arm.status(sid, "/work/x", home)["estimate"]
     assert (e["saving"], e["range"], e["plan_range"], e["source"]) == (0.19, [0.18, 0.27], [0.17, 0.37], "start")
-    # and the starting plan's levers stay, which one chat cannot replay
-    assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
+    # and the starting plan's levers stay, which one chat cannot replay; a trial lever stays out without --trial
+    kept = "session:" + "+".join(sorted(plan.START))
+    assert plan.store(home).get("claude-code:*").plan == kept and plan.store(home).get("claude-code:*").rollout_pct == 95
     plan.start((0.19, 0.18, 0.27), home)  # run again, as the cloud setup does at every start: no new plan
-    assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
+    assert plan.store(home).get("claude-code:*").plan == kept
 
 
 def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
@@ -654,7 +656,7 @@ def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
     replayed estimate cloud-setup.sh passes; then it leaves the plan alone, and a second session waits for the first."""
     assert plan.first(home, logs=[tmp_path / "no-history"]) == "started"
     s = holdout_arm.status("one", str(tmp_path), env=home)
-    assert s["plan"] == ["startup-audit", "trim"] and s["enabled"]
+    assert s["plan"] == sorted(plan.START) and s["enabled"] and s["share_pct"] == 95.0
     assert json.loads(holdout_arm.start_path(home).read_text())["saving"] == plan.START_ESTIMATE[0]
     assert plan.first(home) == "kept"
     holdout_arm.store_path(home).unlink()
@@ -735,3 +737,37 @@ def test_every_part_uses_the_same_price_for_a_cache_read():
     assert session_sim.READ == claude_prices.STANDARD_READ == claude_prices.read_ratio(None)
     band = (ROOT / "hooks/register.tsx").read_text(encoding="utf-8")
     assert "readRatio(t.model) * t.cache_read_input_tokens" in band
+
+
+def test_a_lever_without_a_paired_test_joins_the_plan_only_when_asked(home):
+    """Tested levers reach all but the holdout; an untested one runs, in half of sessions, only with --apply --trial,
+    and that choice holds for later re-plans until --no-trial."""
+    pol = plan.apply(decided(["trim"], trial=["fanout"]), home)[0]
+    assert pol.plan == "session:trim" and pol.trial == "" and pol.rollout_pct == 95.0
+    st = holdout_arm.status("s", "/work/alpha", home)
+    why = {i["title"]: i["why"] for g in holdout_arm.view({**st, "estimate": {"levers": [
+        {"lever": "fanout", "title": "merge", "state": "trial"}]}}) for i in g["items"]}
+    assert "carpool plan --apply --trial" in why["merge"]
+    pol = plan.apply(decided(["trim"], trial=["fanout"]), home, trial=True)[0]
+    assert pol.trial == "fanout" and pol.rollout_pct == plan.TRIAL_SHARE
+    assert plan.apply(decided(["trim"], trial=["fanout"]), home) == []  # remembered: the same plan, left alone
+    pol = plan.apply(decided(["trim"], trial=["fanout"]), home, trial=False)[0]
+    assert pol.plan == "session:trim" and pol.rollout_pct == 95.0
+    assert plan.apply(decided(["trim"], trial=["fanout"]), home) == []
+
+
+def test_tested_levers_go_on_and_keep_warm_waits_for_a_paired_test(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(plan, "_applies", lambda lv, convs: convs)
+    monkeypatch.setattr(plan, "chats", len)
+    pairs = [(100, 90), (100, 85), (100, 95)]
+    lv = SimpleNamespace(name="keep-warm", title="t", shapes=("chat",), quality="cost-only", evidence="e",
+                         states=("plan",), replay=lambda applied, ctx: {"before": 300, "after": 270, "worse": 0,
+                                                                        "pairs": pairs})
+    row = plan._row(lv, ["c1", "c2"], SimpleNamespace(trim_used=False), 300)
+    assert row["saving_of_applied"] > plan.MIN_SAVING and row["state"] == plan.NOT_AUTO["keep-warm"]
+    q = {lv.name: lv.quality for lv in plan.session_levers()}
+    assert q["startup-text"] == q["clear-cold"] == "paired" and q["fanout"] == "needs-certify"
+    assert set(plan.START) == {"trim", "startup-audit", "startup-text", "clear-cold"} <= set(holdout_arm.MOD)
+    assert plan.NOT_AUTO["keep-warm"].startswith("off: not yet tested")

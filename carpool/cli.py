@@ -443,7 +443,7 @@ def cmd_plan(a):
         rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices, days=a.days)
         print(json.dumps(rep, indent=1) if a.json else plan.render(rep))
         if a.apply:
-            written = plan.apply(rep, holdout=a.holdout)
+            written = plan.apply(rep, holdout=a.holdout, trial=a.trial)
             for pol in written:
                 share = f"{pol.rollout_pct:.0f}% of sessions"
                 names = pol.plan[len("session:"):].split("+")
@@ -1700,15 +1700,19 @@ def main(argv=None):
     s.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
     s.add_argument("--prices", help="price table JSON for usage logs without costs")
     s.add_argument("--apply", action="store_true", help="deliver the plan: rollout policies and a per-session holdout")
-    s.add_argument("--holdout", type=float, default=10.0,
-                   help="percent of sessions kept plain once certified, to keep measuring (default 10)")
+    s.add_argument("--holdout", type=float, default=5.0,
+                   help="percent of sessions kept plain, so the saving and the pass rate are measured (default 5)")
+    s.add_argument("--trial", action="store_true", default=None,
+                   help="with --apply, also run the levers not yet tested in paired chats, in half of sessions, until "
+                        "their pass rate is certified (remembered for later re-plans)")
+    s.add_argument("--no-trial", dest="trial", action="store_false", help="with --apply, stop running trial levers")
     s.add_argument("--detail", action="store_true", help="every replayed policy variant (as carpool session simulate)")
     s.add_argument("--status", action="store_true", help="realized cost and quality per arm of an applied plan")
     s.add_argument("--now", action="store_true", help="this session's cost without and with Carpool's plan, as "
                    "/carpool:status shows it")
     s.add_argument("--levers", action="store_true", help="with --now: every lever, its saving, range and why")
     s.add_argument("--start", action="store_true", help="a starting plan for a machine with no history (a fresh cloud "
-                   "container): trim and the start-up deferral, with the holdout")
+                   "container): the plugin's four levers, with the holdout")
     s.add_argument("--estimate", help="with --start: SAVING,LOW,HIGH replayed elsewhere, shown until both arms measure")
     s.add_argument("--plan-estimate", help="with --start: the same replay in plan-meter units, for claude.ai plans")
     s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")

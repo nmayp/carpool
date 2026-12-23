@@ -9,9 +9,11 @@ Pipeline: any source -> CallLog (carpool/calllog.py) -> shapes -> levers (one re
 decision -> delivery -> meter and guard. Every setup is only a source of calls and a way to deliver:
 
 * Cost-only levers are decided from the offline replay of your own conversations (carpool/session_sim.py).
-* Levers that can change answers ("needs-certify") go on trial: with `--apply` they run in a randomized half of your
-  sessions and are kept only once the realized check pass rate is certified non-inferior to plain Claude Code
-  (`certify.newcombe_unpaired`). The rollout guard and `drift` switch the plan off when quality drops.
+* Levers that can change answers but passed Carpool's paired tests with hidden checks ("paired": startup-text and
+  clear-cold, no baseline pass lost over 153 distinct projects) are decided the same way.
+* Other levers that can change answers ("needs-certify") go on trial only with `--apply --trial`: they run in a
+  randomized half of your sessions and are kept only once the realized check pass rate is certified non-inferior to
+  plain Claude Code (`certify.newcombe_unpaired`). The rollout guard and `drift` switch the plan off when quality drops.
 * Plain Claude Code (`direct`) is always the fallback: a project whose replay saves nothing gets no plan.
 
 The session levers are registered here, in the same registry as the record and conversation levers. The lever table
@@ -40,8 +42,11 @@ MARGIN = 0.02               # a trial lever may lose at most this much check pas
 MIN_ARM_SESSIONS = 10
 NOTHING_SAVED = "carpool plan: the replay saves nothing"
 CHUNK = 12                  # tasks per chat, as `carpool code`
-DEFAULT_HOLDOUT = 10.0      # percent of sessions kept plain after a plan is certified, so the meter stays honest
-TRIAL_SHARE = 50.0
+DEFAULT_HOLDOUT = 5.0       # percent of sessions kept plain, so the meter and the quality guard have a comparison
+TRIAL_SHARE = 50.0          # with --trial: share of sessions that run the plan while a trial lever is uncertified
+ON_QUALITY = ("cost-only", "paired")  # levers the plan turns on where the replay shows a saving
+# A lever the replay could pick but no paired test has checked: left off, with the reason, until one does
+NOT_AUTO = {"keep-warm": "off: not yet tested in paired chats (replayed only)"}
 # a project's own plan needs this many of its chats; with fewer its sessions follow the all-projects plan, as one or two
 # chats give no range and a saving that rests on them alone
 MIN_PROJECT_CHATS = 5
@@ -269,8 +274,11 @@ def _register() -> None:
     _session("startup-text", "start-up text cut",
              "for connectors and skills your history never used: their notes left out, their deferred tool names one "
              "line a server, their skill descriptions cut to 60 characters; all stay reachable", shapes=ALL,
-             quality="needs-certify", states=("plan, by the plugin",) * 4,
-             evidence="replay sized from each chat's own start-up attachments; skill-choice probe, 20 tasks with names hidden: cut descriptions picked a valid skill as often as full ones (results/startup-text)", replay=_text_replay)
+             quality="paired", states=("plan, by the plugin",) * 4,
+             evidence="paired cloud tests with hidden checks, with every plugin lever: no baseline pass lost over 153 "
+                      "distinct projects (results/claude-code-full, results/claude-code-concept); replay sized from each "
+                      "chat's own start-up attachments; skill-choice probe, 20 tasks with names hidden: cut descriptions "
+                      "picked a valid skill as often as full ones (results/startup-text)", replay=_text_replay)
     _session("queue", "same-chat queue", "later tasks reuse what earlier ones read instead of a new chat each",
              shapes=("queue",), quality="needs-certify", states=("on, 12 tasks per chat", "-", "-", "-"),
              evidence="savings meter v4: range held in 14 of 16 held-out chats", replay=_merge_replay(_queue_groups))
@@ -295,9 +303,11 @@ def _register() -> None:
              replay=_policy_replay(ttl="5m", warm=True))
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",
-             shapes=("conversation",), quality="needs-certify", states=("plan, by the plugin",) * 4,
-             evidence="replay charges a re-read of part of what was cleared; paired check, 3 pairs on Sonnet: 54 of 54 "
-                      "answers kept, the cleared chats fetched again what they needed",
+             shapes=("conversation",), quality="paired", states=("plan, by the plugin",) * 4,
+             evidence="paired cloud tests with hidden checks, with every plugin lever: no baseline pass lost over 153 "
+                      "distinct projects (results/claude-code-full, results/claude-code-concept); paired check, 3 pairs "
+                      "on Sonnet: 54 of 54 answers kept, the cleared chats fetched again what they needed; the replay "
+                      "charges a re-read of part of what was cleared",
              replay=_best_of(CLEAR_COLD))
     _session("clear", "clear old tool results always",
              "old tool results are dropped once the context passes a size; breaks the cache from there",
@@ -451,8 +461,10 @@ def _row(lv, convs, ctx, spend_units) -> dict:
         row["state"] = "off: may cost more here"
     elif not _deliverable(lv):
         row["state"] = "not deliverable in Claude Code"
+    elif lv.name in NOT_AUTO:
+        row["state"] = NOT_AUTO[lv.name]
     else:
-        row["state"] = "on" if lv.quality == "cost-only" else "trial"
+        row["state"] = "on" if lv.quality in ON_QUALITY else "trial"
     return row
 
 
@@ -582,9 +594,11 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
     return {"format": "carpool-plan/1", "shapes": calllog.shapes(log), "projects": projects,
             "share_of_cost": {k: spent[k] / total for k in ("main_chats", "subagents")} if total else None,
             "all_projects": everything, "records": decide_records(log, prices),
-            "limits": ("Replayed on your own logs at Claude Opus 5.5 list-price ratios, cost only. 'on' levers cannot "
-                       "change answers and were decided from the replay; 'trial' levers can, and are kept only once "
-                       "a randomized half of your sessions certifies their check pass rate (carpool plan status). "
+            "limits": ("Replayed on your own logs at each model's list prices, cost only. 'on' levers cannot change "
+                       "answers, or passed Carpool's paired tests with hidden checks, and were decided from the "
+                       "replay; 'trial' levers can change answers and have no such test: they run only with "
+                       "--apply --trial, in a randomized half of your sessions, until that half's check pass rate is "
+                       "certified (carpool plan --status). "
                        "Clearing rules are the best of their family on the same logs: an optimistic pick. "
                        "A merged helper keeps every task's full context, so its replay overstates the context.")}
 
@@ -612,8 +626,8 @@ def render(rep: dict) -> str:
                        f"replayed saving {q['replayed_saving']:.1%} on {d['queue']['conversations']} conversations")
         plan = " + ".join(p["on"]) if p["on"] else "direct (plain Claude Code)"
         out.append(f"   plan: {plan}; replayed saving {p['replayed_saving']:.1%}"
-                   + (f"; on trial: {', '.join(p['trial'])} (up to {p['trial_saving_bound']:.1%} more, "
-                      "if certified)" if p["trial"] else ""))
+                   + (f"; untested, run only with --apply --trial: {', '.join(p['trial'])} "
+                      f"(up to {p['trial_saving_bound']:.1%} more, if certified)" if p["trial"] else ""))
         out.append("")
     if rep["records"]:
         out.append("== usage-log workflows (certify with carpool replay)")
@@ -638,12 +652,22 @@ def log_path(env=None) -> Path:
     return holdout_arm.folder(env) / LOG_NAME
 
 
-def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
-    """Write each project's plan (and the all-projects plan) as a rollout policy. Returns the policies written."""
+def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT, trial: Optional[bool] = None) -> list:
+    """Write each project's plan (and the all-projects plan) as a rollout policy. Returns the policies written.
+    Levers on trial join a plan only with `trial` (`carpool plan --apply --trial`, remembered for later re-plans):
+    a plan with one runs in TRIAL_SHARE of sessions, so without it every tested lever reaches all but `holdout`."""
     from .rollout import Policy as RolloutPolicy
 
     if not 0.0 <= holdout < 100.0:
         raise ValueError("holdout must be at least 0 and below 100 percent")
+    opted = holdout_arm.folder(env) / "plan-trial"
+    if trial is None:
+        trial = opted.is_file()
+    elif trial:
+        opted.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        opted.write_text("carpool plan --apply --trial\n", encoding="utf-8")
+    else:
+        opted.unlink(missing_ok=True)
     salt = holdout_arm.salt_path(env)
     if not salt.is_file():
         salt.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -658,6 +682,8 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
     young = holdout_arm.start_path(env).is_file()
     for wf, d in items:
         p = d["plan"]
+        if not trial and p.get("trial"):  # shown in the report, left out of the plan
+            p = d["plan"] = {**p, "trial": [], "left_out": list(p["trial"])}
         old = st.get(wf)
         if young and wf == holdout_arm.workflow(holdout_arm.ALL) and (d.get("conversations") or 0) < MIN_PROJECT_CHATS:
             # too few chats to replay the start-up levers on: keep those the starting plan has, which need no history
@@ -699,12 +725,14 @@ def _json_file(path):
     return v if isinstance(v, dict) else None
 
 
-START = ("startup-audit", "trim")  # cost-only levers that need no history to apply
+# the plugin's four levers, which need no history to apply: startup-text acts once a plan has recorded which connectors
+# and skills your chats use, and clear-cold only on a cold cache past 60k tokens
+START = ("startup-audit", "trim", "startup-text", "clear-cold")
 
 
 def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_estimate=None) -> list:
-    """A starting plan for a machine with no history, such as a fresh cloud container: trim and the start-up deferral
-    for every project, each session placed by the same coin (`holdout` percent run plain). With no history the
+    """A starting plan for a machine with no history, such as a fresh cloud container: the plugin's four levers
+    (START) for every project, each session placed by the same coin (`holdout` percent run plain). With no history the
     deferral keeps no MCP tool loaded; every one stays reachable through ToolSearch. `estimate` is (saving, low, high)
     replayed elsewhere, shown by /carpool:status as the replay, and `plan_estimate` the same replay in plan-meter units;
     nothing is written where a plan already is."""
@@ -764,7 +792,7 @@ def _replay_entry(version: str, d: dict) -> dict:
 REPLAN_EVERY = 24 * 3600.0
 # Bumped with each change to how levers are decided: a plan made under other rules is re-planned at the next check,
 # not a day on, so a fix reaches every machine at once (the plugin checks at each session start).
-RULES = "2026-12-22.4"
+RULES = "2026-12-23.1"
 
 
 # The replay `carpool plan --start` shows on a machine with no chats of its own yet (saving, then its 90% range), in

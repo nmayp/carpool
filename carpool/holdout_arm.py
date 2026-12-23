@@ -176,6 +176,11 @@ def view(st: dict) -> list:
             groups[NOT_APPLIED].append({**item, "why": "Claude Code has no setting for it"})
         elif state.startswith("off: this work used"):
             groups[OFF].append({**item, "why": "your work used a tool it removes"})
+        elif state.startswith("off: not yet tested"):
+            groups[NOT_APPLIED].append({**item, "why": state[len("off: "):]})
+        elif state == "trial" and name not in st.get("trial", []):
+            groups[NOT_APPLIED].append({**item, "why": "not yet tested in paired chats: carpool plan --apply --trial "
+                                                       "runs it in half of sessions until its pass rate is certified"})
         elif state.startswith("off") or state in ("on", "trial"):
             costs = (lv.get("saving") or 0) < 0
             groups[OFF].append({**item, "why": COSTS_MORE.get(name, "costs more here") if costs else "saves almost nothing here"})

@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, CLEAR_KEEP, SKY, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, CLEAR_KEEP, COUNT, SKY, W1H, appPair, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -386,11 +386,15 @@ async function carried($: any, on: any, b: string): Promise<number> {
 }
 
 test('a new build keeps the count an earlier build made under the same counting rule', async ($, on) => {
-  expect(await carried($, on, '2026-12-19.7')).toBe(6)
+  expect(await carried($, on, COUNT)).toBe(6)
 })
 
 test('a count made under another counting rule starts over', async ($, on) => {
   expect(await carried($, on, '2026-12-19.4')).toBe(1)
+})
+
+test('a count made before 1-hour writes were weighed (results/plan-meter) starts over too', async ($, on) => {
+  expect(await carried($, on, '2026-12-19.7')).toBe(1)
 })
 
 test("the app's pair: the reading on the side this chat used, the other moved by this chat's saving, never divided", () => {
@@ -761,8 +765,10 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
   })
   on('turn.step', async function* () {
     expires = clock.now() + (opts.ttl === '1h' ? 3_600_000 : 300_000)
+    const wrote = opts.wrote ?? 200000
     return { turnId: 't', index: 0, answer: '', toolUses: [], stopReason: 'end_turn', usage: { model: 'm',
-      input_tokens: 2, cache_creation_input_tokens: opts.wrote ?? 200000, cache_read_input_tokens: 0, output_tokens: 50 } }
+      input_tokens: 2, cache_creation_input_tokens: wrote, cache_read_input_tokens: 0, output_tokens: 50,
+      ephemeral_5m_input_tokens: opts.ttl === '1h' ? 0 : wrote, ephemeral_1h_input_tokens: opts.ttl === '1h' ? wrote : 0 } }
   })
   on('turn.complete', () => ({ text: '' }))
   on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
@@ -887,4 +893,67 @@ test('without keep-warm in the plan, the chat makes no refresh', async ($, on) =
   expect(w.forks).toEqual([])
   c.end()
   await p
+})
+
+const near = (x: number, y: number) => Math.abs(x - y) < 1e-9
+
+test('a 1-hour cache write counts at its measured plan weight: the text taken out of it is worth more', () => {
+  // 1000 of 10,000 tokens taken out, all written: on the 5-minute cache the share is 1000/10000
+  const m = { a: 10000, cr: 0, o: 0, cw: 1000, cr2: 0, wu: 12500, su: 1250, n: 3 }
+  expect(near(counted(m, 'control', true)!.share, 0.1)).toBe(true)
+  // the same chat on the 1-hour cache: every write weighs W1H, so the share is the same on the plan
+  const h = { ...m, a: 0, a1: 10000, cw: 0, cw1: 1000 }
+  expect(near(counted(h, 'control', true)!.share, 0.1)).toBe(true)
+  // a chat that writes for an hour but whose cut text went on 5-minute writes: the hour-long writes weigh more
+  const mix = { ...m, a: 0, a1: 10000 }
+  expect(near(counted(mix, 'control', true)!.share, 1000 / (W1H[0] * 10000))).toBe(true)
+  // the range runs over W1H's low and high as well
+  const r = counted(mix, 'control', true)!.range
+  expect(r[0]).toBeLessThan(1000 / (W1H[2] * 10000))
+  expect(r[1]).toBeGreaterThan(1000 / (W1H[1] * 10000))
+})
+
+test('the 5-minute cache lever counts what it saved on writes, and a lapse or a keep-warm refresh against it', () => {
+  // policy arm: 100k written on the 5-minute cache, which the hour-long one would have written too
+  const base = { a: 100000, cr: 0, o: 0, cw: 0, cr2: 0, wu: 125000, su: 0, n: 2, wW5: 100000, wR: 0, oW1: 100000, oR: 0 }
+  const saved = W1H[0] * 100000 - 100000
+  expect(near(counted(base, 'policy', true)!.share, saved / (100000 + saved))).toBe(true)
+  // at list price: 2x against 1.25x input
+  expect(near(counted(base, 'policy', false)!.share, 75000 / 200000)).toBe(true)
+  // a pause past 5 minutes: the 5-minute cache wrote 100k again, the hour-long one read it
+  const lapse = { ...base, a: 200000, wW5: 200000, oR: 100000 }
+  const cost = W1H[0] * 100000 + 0.03 * 100000 - 200000
+  expect(cost).toBeLessThan(0)
+  const k = counted(lapse, 'policy', true)!
+  expect(near(k.share, cost / (200000 + cost))).toBe(true)
+  expect(k.range[0]).toBeLessThan(k.share) // a cost keeps its range below zero
+  // keep-warm's refresh is paid out of the lever: 70k read, 40 written
+  const warmed = { ...base, kw: [40, 40, 70000, 3] as [number, number, number, number] }
+  const used = 100000 + 80 + 0.03 * 70000 + 12
+  expect(near(counted(warmed, 'policy', true)!.share, (saved - (used - 100000)) / (used + saved - (used - 100000)))).toBe(true)
+})
+
+test('the band counts a 5-minute cache that lapsed, and keep-warm refreshes, on the chat it shows', async ($, on) => {
+  const w = warm(on, { keep_warm: { max: 12, lead_s: 30 } })
+  let last: any
+  on('state.set', (_: unknown, e: any, next: any) => {
+    if (e.key === 'usage') last = e.value
+    return next(e)
+  })
+  const call = longCall(on)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await step($, 0)
+  await w.clock.advance(600_000) // ten minutes idle: the 5-minute cache is gone, the hour-long one would hold
+  await step($, 0)
+  const m = last?.value?.meas ?? last?.meas
+  expect([m.wW5, m.wR, m.oW1, m.oR]).toEqual([400000, 0, 200000, 200000])
+  w.state.status = 'busy'
+  const tests = call({ tool: 'Bash', command: 'npm test' })
+  const t1 = tests.start($)
+  await w.clock.advance(271_000)
+  expect(w.forks.length).toBe(1)
+  tests.end()
+  await t1
+  const k = last?.value?.meas ?? last?.meas
+  expect(k.kw).toEqual([40, 40, 70000, 3])
 })

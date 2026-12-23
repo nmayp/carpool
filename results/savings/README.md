@@ -107,8 +107,9 @@ did not come back. Cost USD 0.83.
 - **Typed follow-ups.** In a chat you type into, each message counts as a new task, except replies under 4 words
   ("yes", "ok go"), which join the task before. If a task built on an earlier one ("now add tests"), a fresh chat
   could not have done it alone and the saving shown is too high; the output says so. `carpool code` logs are exact.
-- **1-hour cache writes** are priced at 2× input in dollars, as billed. The calibration sessions wrote 5-minute ones,
-  and plan weights for 1-hour writes are not measured; the output says so.
+- **1-hour cache writes** are priced at 2× input in dollars, as billed, and at 1.8× input on the plan, a weight measured
+  once (1.4 to 1.95×, [`../plan-meter/README.md`](../plan-meter/README.md)). The calibration sessions wrote 5-minute
+  ones; the output says so.
 - **A helper given every task in one launch prompt cannot be measured yet.** The transcript then has one prompt, so
   there are no task boundaries; the command stops with an error. This is how `/carpool:helper` works now.
 - **Plan weights were fit after the fact** from plan-meter readings on earlier rounds (read weight 0.02 to 0.04,

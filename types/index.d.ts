@@ -8,6 +8,8 @@ export type Plan = {
   project: string
   arm: 'policy' | 'control' | 'none'
   plan: string[]
+  /** The plan's levers for this session (policy arm only), those the launcher applies too, such as cache-5m. */
+  levers?: string[]
   trial: string[]
   enabled: boolean
   share_pct: number | null
@@ -27,8 +29,11 @@ export type Plan = {
     /** The same replay in plan-meter units, what a claude.ai plan's limits count; absent once measured. */
     plan_saving?: number | null; plan_range?: [number, number] | null
   } | null
-  /** The plan meter's weights for a cache read and an output token; input and cache writes count 1. */
+  /** The plan meter's weights for a cache read and an output token; input and 5-minute cache writes count 1. */
   plan_weights?: [number, number]
+  /** The plan meter's weight for a 1-hour cache write, with the range the readings fit: [point, low, high]
+   * (results/plan-meter). */
+  plan_write_1h?: [number, number, number]
   /** Every (cache read, output) weight pair the plan-meter readings fit: the range of the plan's counting. */
   plan_weight_set?: [number, number][]
   /** The tokens trim's hidden tools add to every request. */
@@ -56,10 +61,16 @@ export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?:
 export type Base = { p0: number; w0: number; resetsAt?: string }
 
 /** Counted on this session's own requests, kept apart by price so any plan-meter weights can price them: input and
- * cache-write tokens `a`, cache reads `cr`, output `o`; the tokens Carpool took out that would have been written `cw`
- * or read `cr2`; the same at list price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first
- * request read from the cache. */
-export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string }
+ * 5-minute cache-write tokens `a`, 1-hour cache writes `a1`, cache reads `cr`, output `o`; the tokens Carpool took out
+ * that would have been written `cw` (on a 5-minute cache) or `cw1` (on the 1-hour one) or read `cr2`; the same at list
+ * price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first request read from the cache.
+ * The 5-minute cache lever, request by request: with Carpool's lifetime, the main conversation's writes `wW5` and
+ * reads `wR`; without it, on the hour-long cache, `oW1` and `oR`; keep-warm's refreshes `kw` (input, write, read,
+ * output); `t5` and `c5`, when the last main request went and what it left cached; `l1`, whether the chat's own
+ * lifetime without Carpool is an hour; `tl`, the main conversation's last cache lifetime the API named. */
+export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string
+  a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number; kw?: [number, number, number, number]
+  t5?: number; c5?: number; l1?: boolean; tl?: '5m' | '1h' }
 
 /** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights). */
 export type Usage = {

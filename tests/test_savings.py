@@ -222,9 +222,12 @@ def test_one_hour_writes_cost_more_and_get_a_note(tmp_path):
     assert hour["cache_writes_1h_share"] == 1 and five["cache_writes_1h_share"] == 0
     assert any("1-hour" in n for n in hour["notes"]) and not any("1-hour" in n for n in five["notes"])
     assert hour["dollars"]["saving"] != five["dollars"]["saving"]
-    assert hour["plan"] == five["plan"]  # plan weights do not tell the two apart
+    assert hour["plan"] != five["plan"]  # the plan counts a 1-hour write at its measured weight (results/plan-meter)
+    assert any("on the plan" in n for n in hour["notes"])
     r = {"inp": 0, "cw": 100, "cw1h": 40, "cr": 0, "out": 0}
     assert sv._cost(r, "usd") == pytest.approx(1.25 * 60 + 2.0 * 40)
+    assert sv._cost(r, sv.plan_name([0.03, 4])) == pytest.approx(60 + sv.PLAN_WRITE_1H * 40)
+    assert sv.PLAN_WRITE_1H == sv.load_calibration()["plan_write_1h"][0]
 
 
 @pytest.mark.parametrize("method", ["v4", "v3"])

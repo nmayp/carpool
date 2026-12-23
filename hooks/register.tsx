@@ -224,6 +224,7 @@ export const WARM_MAX = 12
 /** A refresh goes this long before the cache would expire. */
 const WARM_LEAD_S = 30
 const FIVE_MIN = 300_000
+const HOUR = 3_600_000
 
 /** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, a tool call of
  * the main thread is still running, and this call has refreshes left. Only a tool call: its result always comes back
@@ -258,6 +259,7 @@ async function keepWarm($: EngineInterface, from: 'tool' | 'timer'): Promise<voi
     const r = await $.model.fork({ prompt: WARM_PROMPT })
     warmCount += 1
     const u = 'usage' in r ? r.usage : undefined
+    if (u) await countWarm($, u).catch(() => undefined)
     await warmLog($, { n: warmCount, read: u?.cache_read_input_tokens ?? 0, write: u?.cache_creation_input_tokens ?? 0,
       in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, ...(r.isAnswered ? {} : { reason: r.reason }) })
     if (!u || u.cache_read_input_tokens === 0) return // nothing read: the cache was gone, or a fork cannot read it here
@@ -718,11 +720,11 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   // plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before that, the
   // replay on your past chats.
   const isPlanMeter = u.limits.length > 0
-  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   // The saving in both currencies, as `carpool savings` gives it: API dollars at list prices and plan usage at the
   // plan's weights, each with ± its 90% range, both from the same count (or the same replay before one)
   const kD = counted(u.meas, p?.arm, false)
-  const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set)
+  const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   const est = p?.estimate
   const isSaved = p?.arm === 'policy'
   const verb = isSaved ? 'saved' : 'would save'
@@ -839,7 +841,7 @@ export function simple(u: Usage, p: Plan | null): { title: string; saving: strin
   rangeOn: 'without' | 'withPlan'; app: Item | null } {
   const m = model(u, p)
   const isPlanMeter = u.limits.length > 0
-  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   const by = (key: string) => m.items.find(i => i.key === key)
   // on a plan, the 5-hour limit only: before this chat's part of it is known, the bars keep the saving's proportion
   // and their figures say it is still counting
@@ -985,13 +987,26 @@ async function sizeChunk($: EngineInterface): Promise<void> {
 async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promise<void> {
   const p = await read($, plan)
   const [rw, ow] = p?.plan_weights ?? [0.03, 4]
+  const [h] = p?.plan_write_1h ?? W1H
   const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
   const c = on ? chunk : 0
   const ls = levers(p)
   const k = on ? (ls.includes('trim') ? skillCut : 0)
     + (ls.includes('startup-text') ? textCut.skills + textCut.deferred + textCut.instructions : 0) : 0
   const cr = t.cache_read_input_tokens
-  const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
+  const cw = t.cache_creation_input_tokens
+  const h1 = t.ephemeral_1h_input_tokens ?? 0
+  const is1h = h1 > 0
+  // the 5-minute cache lever: in the policy arm where this chat writes for 5 minutes (the launcher set it), in the
+  // control arm where it writes for an hour (the lever would make it 5 minutes); a request that wrote nothing is the same
+  // the request's lifetime, where the API named it (absent where it names none: then the lever is not counted)
+  const ttl = h1 > 0 ? '1h' : (t.ephemeral_5m_input_tokens ?? 0) > 0 ? '5m' : undefined
+  const isPolicy = p?.arm === 'policy'
+  const u1 = await read($, usage)
+  const tl = isMain ? ttl ?? u1?.meas?.tl : u1?.meas?.tl
+  const five = on && [...ls, ...(isPolicy ? p?.levers ?? [] : [])].some(n => n === 'cache-5m' || n === 'keep-warm')
+    && tl === (isPolicy ? '5m' : '1h')
+  const now = await $.clock.now()
   // a count that starts after the chat's first turn (the band loaded late, or a new build) finds the text in the cache
   const u0 = await read($, usage)
   const isLate = isMain && !(u0?.meas?.a !== undefined && sameCount(u0.meas.b)) && (await $.session.turns()) > 0
@@ -1009,12 +1024,47 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const kRead = isMain && !isNew && f !== undefined && cr > f + k
     const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
-    const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
-      cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT }
-    return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
+    // the lifetime the text would have been written on without Carpool: an hour where this request wrote for an hour,
+    // or where Carpool's own lever made it five minutes; else the chat's last known one
+    const l1 = !isMain ? false : cw > 0 ? is1h || (five && isPolicy) : m.l1 ?? false
+    // the 5-minute lever, this main request on both lifetimes: a pause over five minutes and under an hour finds the
+    // 5-minute cache gone and the hour-long one still holding what the last request left
+    let [wW5, wR, oW1, oR] = [m.wW5 ?? 0, m.wR ?? 0, m.oW1 ?? 0, m.oR ?? 0]
+    if (five) {
+      const gap = m.t5 !== undefined ? now - m.t5 : undefined
+      const lapse = gap !== undefined && gap > FIVE_MIN && gap <= HOUR && (m.c5 ?? 0) > 0
+      if (isPolicy) {
+        // with Carpool: what went, on the 5-minute cache; without: the hour-long cache read what the last request left
+        const r1 = lapse ? Math.max(cr, m.c5 ?? 0) : cr
+        wW5 += cw; wR += cr; oW1 += lapse ? Math.max(0, cr + cw - r1) : cw; oR += r1
+      } else {
+        // without Carpool: what went, on the hour-long cache; with: the 5-minute one would have written it all again.
+        // The text Carpool would take out is left out of both: its saving is counted above, whole
+        const [w, r] = [Math.max(0, cw - written), Math.max(0, cr - read)]
+        oW1 += w; oR += r; wW5 += lapse ? w + r : w; wR += lapse ? 0 : r
+      }
+    }
+    const meas: Meas = { a: m.a + t.input_tokens + cw - h1, a1: (m.a1 ?? 0) + h1, cr: m.cr + cr, o: m.o + t.output_tokens,
+      cw: m.cw + (l1 ? 0 : written), cw1: (m.cw1 ?? 0) + (l1 ? written : 0), cr2: m.cr2 + read, wu: m.wu + listUnits(t),
+      su: m.su + 0.1 * read + (l1 ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT,
+      wW5, wR, oW1, oR, kw: m.kw, t5: isMain ? now : m.t5, c5: isMain ? cr + cw : m.c5, l1: isMain ? l1 : m.l1,
+      tl: isMain ? ttl ?? m.tl : m.tl }
+    return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow, h), meas }
   })
   await trace($, 'request').catch(() => undefined)
+}
+
+/** keep-warm's refresh, counted against the 5-minute lever: the hour-long cache would not have needed it. */
+async function countWarm($: EngineInterface, u: { input_tokens: number; cache_creation_input_tokens: number;
+  cache_read_input_tokens: number; output_tokens: number }): Promise<void> {
+  const p = await read($, plan)
+  const [rw, ow] = p?.plan_weights ?? [0.03, 4]
+  await update($, usage, old => {
+    if (!old?.meas || !sameCount(old.meas.b)) return old
+    const [i, w, r, o] = old.meas.kw ?? [0, 0, 0, 0]
+    return { ...old, units: (old.units ?? 0) + planUnits({ ...u }, rw, ow),
+      meas: { ...old.meas, kw: [i + u.input_tokens, w + u.cache_creation_input_tokens, r + u.cache_read_input_tokens, o + u.output_tokens] as [number, number, number, number] } }
+  })
 }
 
 /** The plan's levers in this session's requests: what the plugin applies (policy arm), or would (control arm). */
@@ -1023,7 +1073,7 @@ function levers(p: Plan | null): string[] {
 }
 
 type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
-  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number }
 
 /** One request's tokens at list price, in input-price units (Claude's price ratios). */
 export function listUnits(t: TurnTokens): number {
@@ -1042,19 +1092,31 @@ const VARY = 0.02
  * readings fit (on a claude.ai plan) and the size of the text taken out, widened by Claude's own variation from one run
  * to the next. Null before a counted request. */
 export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean,
-  point: [number, number] = [0.03, 4], set: [number, number][] = [point]) {
+  point: [number, number] = [0.03, 4], set: [number, number][] = [point], w1h: [number, number, number] = W1H) {
   if (!m || m.n === 0 || m.a === undefined) return null
   const isPolicy = arm === 'policy'
-  const at = (r: number, o: number, f: number) => {
-    const [w, s] = isPlanMeter ? [m.a + r * m.cr + o * m.o, f * (m.cw + r * m.cr2)] : [m.wu, f * m.su]
-    return w > 0 ? (isPolicy ? s / (w + s) : s / w) : null
+  const [ki, kw, kr, ko] = m.kw ?? [0, 0, 0, 0]
+  const at = (r: number, o: number, f: number, h: number) => {
+    // used: what this chat's requests and keep-warm's refreshes cost; text: what the text taken out would have cost;
+    // cache: what the 5-minute lever saved (or cost) against the hour-long cache, keep-warm's refreshes paid out of it
+    const [w, text, cache] = isPlanMeter
+      ? [m.a + h * (m.a1 ?? 0) + r * m.cr + o * m.o + ki + kw + r * kr + o * ko,
+        f * (m.cw + h * (m.cw1 ?? 0) + r * m.cr2),
+        h * (m.oW1 ?? 0) + r * (m.oR ?? 0) - (m.wW5 ?? 0) - r * (m.wR ?? 0) - (ki + kw + r * kr + o * ko)]
+      : [m.wu + ki + 1.25 * kw + 0.1 * kr + 5 * ko, f * m.su,
+        2 * (m.oW1 ?? 0) + 0.1 * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - 0.1 * (m.wR ?? 0) - (ki + 1.25 * kw + 0.1 * kr + 5 * ko)]
+    const s = text + cache
+    return w > 0 && (!isPolicy || w + s > 0) ? (isPolicy ? s / (w + s) : s / w) : null
   }
-  const share = at(point[0], point[1], 1)
+  const share = at(point[0], point[1], 1, w1h[0])
   // a saving of all the chat or more cannot be: the count went wrong, so the band shows the replay instead
   if (share === null || share >= 1) return null
-  const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
-  // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside)
-  const range: [number, number] = [Math.max(0, Math.min(share, ...all) - VARY), Math.max(share, ...all) + VARY]
+  const hs = isPlanMeter ? w1h : [w1h[0]]
+  const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.flatMap(f => hs.map(h => at(r, o, f, h) ?? share)))
+  // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside); a
+  // saving that may be a cost keeps its range below zero
+  const low = Math.min(share, ...all) - VARY
+  const range: [number, number] = [low < 0 && Math.min(share, ...all) < 0 ? low : Math.max(0, low), Math.max(share, ...all) + VARY]
   if (range[1] >= 1) return null // nor can its range reach all of it
   return isPolicy
     ? { share, range, without: 1 / (1 - share), withPlan: 1, isSaved: true, n: m.n }
@@ -1213,12 +1275,15 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.12'
+export const BUILD = '2026-12-23.1'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
-export const COUNT = '2026-12-19.5'
+export const COUNT = '2026-12-23.1'
 /** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
-const SAME_COUNT = new Set([COUNT, '2026-12-19.6', '2026-12-19.7'])
+const SAME_COUNT = new Set([COUNT])
+/** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point and
+ * the range every reading fit (results/plan-meter: 1.8, 1.4 to 1.95; list price is 1.6). */
+export const W1H: [number, number, number] = [1.8, 1.4, 1.95]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
@@ -1325,8 +1390,10 @@ async function keptLimits($: EngineInterface, p: Plan | null): Promise<Limit[]> 
 }
 
 /** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */
-export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }, r: number, o: number): number {
-  return t.input_tokens + t.cache_creation_input_tokens + r * t.cache_read_input_tokens + o * t.output_tokens
+export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }, r: number, o: number, h = W1H[0]): number {
+  const h1 = t.ephemeral_1h_input_tokens ?? 0
+  return t.input_tokens + t.cache_creation_input_tokens - h1 + h * h1 + r * t.cache_read_input_tokens + o * t.output_tokens
 }
 
 /** This session's share of a usage limit: how far the limit moved per plan unit since the session first saw it, times

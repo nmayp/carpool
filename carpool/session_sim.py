@@ -48,8 +48,9 @@ REREAD = 0.5
 TRIM_TOKENS = 6380  # four tools and shorter skill descriptions: 6,383 tokens on real Claude Code 2.1.352 requests (holdout_arm)
 USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
 # The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
-# output; input and cache writes of either lifetime count 1 (1-hour writes are not measured).
+# output; input and 5-minute cache writes count 1, a 1-hour write PLAN_W1H (results/plan-meter/README.md).
 PLAN_READ, PLAN_OUT = savings.load_calibration()["plan_point"]
+PLAN_W1H = (savings.load_calibration().get("plan_write_1h") or [1.8])[0]
 
 
 @dataclass
@@ -329,7 +330,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
         units["read"] += read * READ
         units["write"] += (size - read) * (W1 if ttl == "1h" else W5)
         units["out"] += c.out * OUT
-        plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
+        plan += read * PLAN_READ + (size - read) * (PLAN_W1H if ttl == "1h" else 1) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
     if policy.keepalive and calls and ttl_prev == "1h":  # after the last call the resends go on: nothing says it is the last
         n = int(KEEP_MAX // KEEP_EVERY)

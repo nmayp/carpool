@@ -203,10 +203,17 @@ def estimate(wf, version, env=None) -> Optional[dict]:
 
 
 def plan_weights() -> list:
-    """The plan meter's weights for a cache read and an output token (input and writes count 1), fit from plan-meter
+    """The plan meter's weights for a cache read and an output token (input and 5-minute writes count 1), fit from plan-meter
     readings (results/savings/README.md): the band counts this session's tokens with them."""
     cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
     return list(cal.get("plan_point") or [0.03, 4])
+
+
+def plan_write_1h() -> list:
+    """The plan meter's weight for a 1-hour cache write (input and 5-minute writes count 1): [point, low, high], fit
+    from paired plan-meter readings (results/plan-meter/README.md)."""
+    cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
+    return list(cal.get("plan_write_1h") or [1.8, 1.4, 1.95])
 
 
 def plan_weight_set() -> list:
@@ -311,7 +318,7 @@ def status(session_id, cwd, env=None) -> dict:
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
            "deliver": deliver(names, env), "startup_used": used_tools(env),
            "text_used": used_text(env), "plan_weights": plan_weights(),
-           "plan_weight_set": plan_weight_set(),
+           "plan_weight_set": plan_weight_set(), "plan_write_1h": plan_write_1h(),
            "trim_tool_tokens": TRIM_TOOL_TOKENS, "chars_per_token": CHARS_PER_TOKEN,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder

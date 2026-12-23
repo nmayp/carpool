@@ -177,13 +177,21 @@ def load_calibration(path: Path | str = CALIBRATION) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def plan_write_1h() -> float:
+    """A 1-hour cache write in plan-meter units (input and a 5-minute write 1), measured once (results/plan-meter)."""
+    return float((load_calibration().get("plan_write_1h") or [1.8])[0])
+
+
+PLAN_WRITE_1H = plan_write_1h()
+
+
 def _cost(r: dict, cur: str) -> float:
+    h = r.get("cw1h", 0)
     if cur == "usd":
-        h = r.get("cw1h", 0)
         return (USD["input"] * r["inp"] + USD["cache_write"] * (r["cw"] - h) + USD_WRITE_1H * h
                 + USD["cache_read"] * r["cr"] + USD["output"] * r["out"])
     rho_r, rho_o = _weights(cur)
-    return r["inp"] + r["cw"] + rho_r * r["cr"] + rho_o * r["out"]
+    return r["inp"] + r["cw"] - h + PLAN_WRITE_1H * h + rho_r * r["cr"] + rho_o * r["out"]
 
 
 def _replay(r: dict, cur: str, c0: float, w0: float, share_1h: float = 0.0) -> float:
@@ -191,8 +199,9 @@ def _replay(r: dict, cur: str, c0: float, w0: float, share_1h: float = 0.0) -> f
     read, and the fresh first call's uncached input w0 is written instead of the task's own first write. In dollars
     that write is priced at the session's mix of 5-minute and 1-hour writes (share_1h of them 1-hour)."""
     write_usd = USD["cache_write"] + share_1h * (USD_WRITE_1H - USD["cache_write"])
+    write_plan = 1 + share_1h * (PLAN_WRITE_1H - 1)
     read, write = (USD["cache_read"], write_usd - USD["cache_read"]) if cur == "usd" else \
-                  (_weights(cur)[0], 1 - _weights(cur)[0])
+                  (_weights(cur)[0], write_plan - _weights(cur)[0])
     return _cost(r, cur) - read * r["k"] * (r["ctx1"] - c0) + write * (w0 - r["cw1"])
 
 
@@ -269,8 +278,9 @@ def estimate(rows: list[dict], cal: Optional[dict] = None, *, models: Iterable[s
     if cold:
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
-        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars; the range "
-                     "was calibrated on 5-minute chats, and plan weights for 1-hour writes are not measured")
+        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
+                     f"{PLAN_WRITE_1H:g}x on the plan (measured once, 1.4 to 1.95x); the range was calibrated on "
+                     "5-minute chats")
     if sent_tasks is not None:
         if sent_tasks != len(rows):
             notes.append(f"carpool code sent {sent_tasks} tasks but the log shows {len(rows)}, so the range may be off")
@@ -295,7 +305,7 @@ def _prices(cur: str, share_1h: float = 0.0) -> tuple[float, float]:
     """(read, write) price per token in a currency; in dollars the write is priced at the session's 1-hour share."""
     if cur == "usd":
         return USD["cache_read"], USD["cache_write"] + share_1h * (USD_WRITE_1H - USD["cache_write"])
-    return _weights(cur)[0], 1.0
+    return _weights(cur)[0], 1 + share_1h * (PLAN_WRITE_1H - 1)
 
 
 def fresh_chat(rows: list[dict], kappa: float) -> tuple[float, float, float, bool]:
@@ -355,8 +365,8 @@ def _v3_notes(n_tasks: int, models: list[str], cold: bool, share_1h: float, c0: 
     if cold:
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
-        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars; tested on "
-                     "5-minute chats only, and plan weights for 1-hour writes are not measured")
+        notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
+                     f"{PLAN_WRITE_1H:g}x on the plan (measured once, 1.4 to 1.95x); tested on 5-minute chats only")
     if sent_tasks is not None:
         if sent_tasks != n_tasks:
             notes.append(f"carpool code sent {sent_tasks} tasks but the log shows {n_tasks}, so the range may be off")

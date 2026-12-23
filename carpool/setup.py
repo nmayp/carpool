@@ -246,12 +246,17 @@ def install_source():
     return None
 
 
-def open_chats_note(settings: dict) -> str:
+def open_chats_note(settings: dict, environ=None) -> str:
     """How chats already open get Carpool: the plugin loads into a running chat with /reload-plugins, which costs no
     model tokens and keeps the conversation; after that the band reloads its chat itself whenever a newer build is
-    installed (hooks/register.tsx reloadForNewer)."""
+    installed (hooks/register.tsx reloadForNewer). Over a remote connection (a cloud chat, Remote Control) Claude Code
+    offers no /reload-plugins: there only new chats, or a watched plugin folder, bring it."""
     from . import claude_settings
 
+    environ = os.environ if environ is None else environ
+    if environ.get("CLAUDE_CODE_REMOTE") == "true":
+        return ("claude: cloud chats already open keep what they started with (/reload-plugins is not available over "
+                "a remote connection); new chats get Carpool")
     if claude_settings.plugin_enabled(settings):
         return ("claude: chats already open: type /reload-plugins once in each (no model tokens, the chat is kept); "
                 "from then on each one updates itself when Carpool updates")

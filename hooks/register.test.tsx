@@ -1051,3 +1051,14 @@ test('a chat that runs the newest build makes no reload', async ($, on) => {
   await w.clock.advance(3000)
   expect(ran).toEqual([])
 })
+
+test('over a remote connection, where Claude Code offers no /reload-plugins, the band does not try it', async ($, on) => {
+  const w = warm(on, {}, { copies: JSON.stringify({ copies: [], newest: '2999-01-01.1' }) })
+  const ran: string[] = []
+  on('command.list', () => ({ value: [{ name: 'compact', description: '', source: 'builtin' }] }))
+  on('command.run', (_: unknown, e: { command: string }) => { ran.push(e.command); return { text: '' } })
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  await turn($)
+  await w.clock.advance(3000)
+  expect(ran).toEqual([])
+})

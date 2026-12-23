@@ -1287,7 +1287,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.4'
+export const BUILD = '2026-12-23.5'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.1'
@@ -1368,10 +1368,24 @@ export async function reloadForNewer($: EngineInterface): Promise<string | null>
   const info = await $.session.info().catch(() => undefined)
   if (info?.state?.status && info.state.status !== 'idle') return null
   await update($, reloadedFor, () => n)
+  // over a remote connection (a cloud chat, Remote Control) Claude Code offers no /reload-plugins: there a watched
+  // plugin folder updates the band, or a new chat does (tested in a cloud chat: the command says it is not available)
+  const offered = await $.command.list().then(l => l.some(c => c.name === 'reload-plugins')).catch(() => true)
+  if (!offered) {
+    await logLine($, `reload: build ${n} is installed, this chat runs ${BUILD}; /reload-plugins is not offered here`)
+      .catch(() => undefined)
+    return null
+  }
   await logLine($, `reload: build ${n} is installed, this chat runs ${BUILD}`).catch(() => undefined)
-  await $.command.run({ command: 'reload-plugins' })
-    .catch(err => logLine($, `reload: refused (${String(err).slice(0, 160)})`).catch(() => undefined))
-  return n
+  const r = await $.command.run({ command: 'reload-plugins' }).catch(err => {
+    void logLine($, `reload: refused (${String(err).slice(0, 160)})`).catch(() => undefined)
+    return undefined
+  })
+  if (r?.text && /not available|isn't available/i.test(r.text)) {
+    await logLine($, 'reload: not available in this chat (a remote connection)').catch(() => undefined)
+    return null
+  }
+  return r ? n : null
 }
 
 /** Copies of the band seen this long ago still count as running. */

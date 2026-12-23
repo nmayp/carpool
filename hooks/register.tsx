@@ -920,14 +920,21 @@ let pending = false // the plan's levers wait for this session's cache to expire
 /** A paired benchmark's arm, read at session start from the checkout it runs (BENCH_ARM); null in ordinary use. */
 let bench: { arm: 'policy' | 'control'; levers: string[] } | null = null
 /** Only a benchmark's own commits carry this file: one names the policy arm (and, after it, the levers it tests; every
- * lever when none is named), the other the control arm. It is read at session start, before any request, as a plan is,
- * so both arms start the way a chat with a plan does. */
+ * lever when none is named), the other the control arm. `plan` after the arm keeps the arm only: the levers and the
+ * usage profile are the chat's own plan's, as a fresh chat with no history gets them. It is read at session start,
+ * before any request, as a plan is, so both arms start the way a chat with a plan does. */
 export const BENCH_ARM = 'bench/claude-code/arm'
+/** What a benchmark's arm file sets for carpool/holdout_arm.py: the arm, and unless the file says `plan`, the levers
+ * it tests with the benchmark's own usage profile. */
+export function benchEnv(b: { arm: 'policy' | 'control'; levers: string[] }, root: string): Record<string, string> {
+  if (b.levers.includes('plan')) return { CARPOOL_ARM: b.arm }
+  return { CARPOOL_ARM: b.arm, CARPOOL_BENCH: b.levers.join('+') || '1', CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` }
+}
 async function benchArm($: EngineInterface): Promise<{ arm: 'policy' | 'control'; levers: string[] } | null> {
   const f = `${$.plugin.root}/${BENCH_ARM}`
   if (!(await $.fs.exists(f))) return null
   const [a, ...levers] = String(await $.fs.read(f).catch(() => '')).trim().split(/\s+/)
-  return a === 'policy' || a === 'control' ? { arm: a, levers: a === 'policy' ? levers : [] } : null
+  return a === 'policy' || a === 'control' ? { arm: a, levers: a === 'policy' || levers.includes('plan') ? levers : [] } : null
 }
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
@@ -1325,7 +1332,7 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.12'
+export const BUILD = '2026-12-23.13'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.2'
@@ -1588,8 +1595,7 @@ async function planState($: EngineInterface): Promise<void> {
   bench = await benchArm($)
   for (const script of [`${root}/carpool/holdout_arm.py`, `${root}/holdout_arm.py`]) {
     if (!(await $.fs.exists(script))) continue
-    const env = bench ? { CARPOOL_ARM: bench.arm, CARPOOL_BENCH: bench.levers.join('+') || '1',
-      CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` } : undefined
+    const env = bench ? benchEnv(bench, root) : undefined
     const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000, ...(env ? { env } : {}) })
     if (r.exitCode === 0) {
       const p = JSON.parse(r.stdout) as Plan

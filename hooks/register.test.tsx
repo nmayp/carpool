@@ -798,6 +798,23 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
   expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === '1')).toBe(false)
 })
 
+test('a benchmark arm file saying plan keeps only the arm: the levers and usage profile are the chat\'s own plan\'s', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES })
+  levers(on, writes)
+  let arm = 'policy plan\n'
+  on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? arm : '' }))
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const forced = runs.filter(r => r.init?.env?.CARPOOL_ARM === 'policy')
+  expect(forced.length).toBeGreaterThan(0)
+  expect(forced[0]!.init?.env).toEqual({ CARPOOL_ARM: 'policy' })
+  expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
+  arm = 'control plan'
+  runs.length = 0
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  expect(runs.filter(r => r.init?.env?.CARPOOL_ARM === 'control')[0]!.init?.env).toEqual({ CARPOOL_ARM: 'control' })
+})
+
 /** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
 function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: number; read?: number; copies?: string } = {}) {
   const clock = mock.clock(on, { now: 1_000_000 })

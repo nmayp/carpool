@@ -24,9 +24,9 @@ sys.path.insert(0, str(HERE.parent))
 from pagecheck import Page  # noqa: E402
 RATE = {"in": 2, "read": 0.10, "w1h": 4, "w5m": 2.5, "out": 10}  # USD per million, Sonnet 5.6 list
 # plan-quota weights, relative: the design's (the pilot's v3 weights, a 1-hour write counted as input), and the
-# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.86, range 1.35 to 2.28)
+# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.86, range 0.57 to 2.29)
 PLAN_V3 = {"in": 1, "read": 0.03, "w1h": 1, "w5m": 1, "out": 4}
-W1H_MEASURED = (1.86, 1.35, 2.28)
+W1H_MEASURED = (1.86, 0.57, 2.29)
 PUBLISHED = {  # group -> (saving, lower bound), percent, as the README prints them
     "overall": (46.9, 46.4), "mode queued": (46.6, 45.9), "mode interactive": (47.2, 46.6),
     "family easy": (48.1, 47.4), "family medium": (46.6, 46.0), "family hard": (43.6, 42.1),
@@ -146,10 +146,10 @@ def main():
     print(f"gained: {gained}")
     w = {h: saving(build(rows, {**PLAN_V3, "w1h": h})[1], "plan") for h in W1H_MEASURED}
     found = (round(100 * w[W1H_MEASURED[0]], 1), round(100 * min(w.values()), 1), round(100 * max(w.values()), 1))
-    ok = found == (47.5, 46.2, 48.2)
-    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.5, 46.2, 48.2)"]
+    ok = found == (47.5, 42.4, 48.2)
+    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.5, 42.4, 48.2)"]
     print(f"plan quota with the measured 1-hour weight: {found[0]}% ({found[1]}% to {found[2]}% over weights "
-          f"{W1H_MEASURED[1]} to {W1H_MEASURED[2]})" + ("" if ok else "  MISMATCH, published 47.5% (46.2% to 48.2%)"))
+          f"{W1H_MEASURED[1]} to {W1H_MEASURED[2]})" + ("" if ok else "  MISMATCH, published 47.5% (42.4% to 48.2%)"))
     gone = [json.loads(line) for line in open(HERE / "chats-discarded.jsonl")]
     spent = round(sum(v["cost"] for r in gone for v in r["with_grading"].values()), 2)
     bad += [] if (len(gone), spent) == (2, 1.02) else [f"discarded chats: {len(gone)}, ${spent}, published 2, $1.02"]
@@ -190,13 +190,24 @@ def main():
     page.want(f"**met**: {sv['overall'][1]:.1f}% overall, {sv[lo_fam][1]:.1f}% in the lowest family, "
               f"{sv[lo_mode][1]:.1f}% in the lower mode.")
     page.want(f"**met**: {100 * cpl:.1f}% overall, {100 * fam_cpl[lowest]:.1f}% in the lowest family")
-    page.want(f"**met**: {bound:.2f}% over {len(graded)} projects")
+    # the pilot's tasks are five on each of its two codebases, and they picked the arm
+    bases = {p[4][2] if p[4][2].startswith("ex-") else p[4][2].split("-")[0] for p in graded}
+    fam_n = sum(1 for p in graded if p[4][1] == "project")
+    fresh = [p for p in graded if p[4][1] != "project"]
+    b_dist, b_fresh = (round(100 * (1 - 0.05 ** (1 / k)), 2) for k in (len(bases), len(fresh)))
+    bad += [] if (len(bases), b_dist, len(fresh), b_fresh) == (147, 2.02, 145, 2.04) else [f"distinct projects: {len(bases)}, {b_dist}%; fresh {len(fresh)}, {b_fresh}%"]
+    page.want(f"so the run has {len(bases)} distinct projects, {len(fresh)} of them new to the choice.")
+    page.want(f"Over the {len(bases)} distinct projects it is {b_dist:.2f}%, and over the {len(fresh)} the pilot did\nnot use to pick the arm, {b_fresh:.2f}%: both above the 2% goal.")
+    page.want(f"**not met**: {b_dist:.2f}% over the {len(bases)} distinct projects, none lost. The frozen rule counted the pilot's "
+              f"{fam_n} tasks as {fam_n} projects and gives {bound:.2f}% over {len(graded)}")
+    page.want(f"without them it is {b_fresh:.2f}% over {len(fresh)} |")
+    page.want(f"over the\n{len(graded)} tasks as the frozen rule counted them.")
     page.want(f"| zero lost baseline passes | **met**: {len(lost)} of {pc} |")
     page.want(f"The published run came to ${c + a:.2f}")
     for t in ("Sonnet 5.6", "one-sided 95% lower bound", "| 15-25% lower cost, lower bound >= 15%", "cost per pass, lower bound >= 15%",
-              "upper bound on lost passes <= 2%", "Python 3.9", "Python 3.10", "about $108 (at $0.35 a chat)"):
+              "upper bound on lost passes <= 2%", "both above the 2% goal", "Python 3.9", "Python 3.10", "about $108 (at $0.35 a chat)"):
         page.given(t)
-    page.given("write at 1.86 times input (1.35 to 2.28;")  # the plan-meter test's result, checked by results/plan-meter/fit.py
+    page.given("write at 1.86 times input (0.57 to 2.29;")  # the plan-meter test's result, checked by results/plan-meter/fit.py
     page.unchecked("about $30 more for the grading turns (mean $0.098 over 160 read)", "the grading turns were not saved")
     page.unchecked("step 2 3.5 and 5 minutes late", "the steps' times are not in the saved chats")
     # the page's counts
@@ -217,6 +228,7 @@ def main():
     rest = [c for c in extra if c not in named]
     bad += [] if named <= set(extra) else [f"chats {sorted(named - set(extra))} have no extra message"]
     bad += [] if sum(1 for c in rest if extra[c]["mode"] == "queued") >= 2 else ["fewer than two queued chats with a late step 2"]
+    page.want(f"chats {min(named)}-{max(named - {36})} got step 2 twice")
     page.want(f"it. {len(rest) - 2} more chats got the retry line")
     page.want(f"Leaving out those {len({r['task'] for r in rows if r['project_disturbed']})} projects")
     for t in ("step 2 at least 65 minutes after step 1", "10,000 draws", "about 20 cloud containers at once",
@@ -225,7 +237,7 @@ def main():
     page.unchecked("the first 28 sessions", "the sessions that finished nothing were not saved")
     page.unchecked("(up to about 100)", "the steps' times are not in the saved chats")
     page.unchecked("All 310\n  match", "the chats' raw results are not saved, only the costs recounted from them")
-    page.unchecked("The one with more (9)", "the grading turns were not saved")
+    page.unchecked("A plain one\n  takes 6-7 model calls. The one with more (9)", "the grading turns were not saved")
     bad += page.report()
     front = Page(HERE.parents[1] / "README.md", strict=False)
     front.want(f"| [Full run](results/claude-code-full/README.md): {n} short projects, on a setup with many unused connectors | "

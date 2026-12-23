@@ -175,7 +175,15 @@ def main():
                   f"{pct(q['low'])} / {pct(i['low'])} |")
     b5, b6, bp = bound["v5 alone"], bound["v6 alone"], bound["pooled with the full run's 155"]
     page.want(f"the lost-pass rate is at most {b5:.2f}% by v5 alone,")
-    page.want(f"{b6:.2f}% by v6 alone, and **{bp:.2f}%** pooled with the full run ({n5 + n6 + 155} exercise pairs).")
+    # v5 and v6 ran the full run's exercises again: the distinct projects are the full run's (its pilot tasks on two codebases)
+    import json as _json
+    seen = {_json.loads(x)["task"] for x in open(HERE.parent / "claude-code-full" / "chats.jsonl")}
+    seen |= {c["task"] for t in ("v5", "v6") for x in open(HERE / f"chats-{t}.jsonl") for c in _json.loads(x)["checks"]}
+    bases = {t if t.startswith("ex-") else t.split("-")[0] for t in seen}
+    bd = round(100 * (1 - 0.05 ** (1 / len(bases))), 2)
+    bad += [] if (len(bases), bd) == (147, 2.02) else [f"distinct projects {len(bases)}, bound {bd}%, published 147, 2.02%"]
+    page.want(f"{b6:.2f}% by v6 alone. Pooled with the full run, the {n5 + n6 + 155} exercise pairs give {bp:.2f}%")
+    page.want(f"over the {len(bases)} distinct projects of the three tests it is **{bd:.2f}%**.")
     v5c, v6c = sum(cost(r) for r in rows("v5")), sum(cost(r) for r in rows("v6"))
     page.want(f"Measured steps came to ${v5c:.2f} at list price in v5 and ${v6c:.2f} in v6.")
     page.want(f"The published runs came to ${v5c:.2f} and ${v6c:.2f} at list price")
@@ -185,7 +193,8 @@ def main():
     page.want(f"| lower bound ≥ 15% on total spend, overall | {pct(sh['low'])} for the three families as shipped.")
     base_passes = sum(F(*k)["passed"][0] for k in fams)
     page.want(f"| no lost baseline pass | **met**: {lost} of {base_passes} |")
-    page.want(f"**met pooled** ({bp:.2f}% over {n5 + n6 + 155}); not by either test alone ({b5:.2f}%, {b6:.2f}%)")
+    page.want(f"**not met**: {bd:.2f}% over the {len(bases)} distinct projects of this test and the full run; {bp:.2f}% only if the "
+              f"{n5 + n6 + 155} exercise pairs were independent, which they are not; {b5:.2f}% and {b6:.2f}% by each test alone |")
     li = F("v6", "lean-long interactive")
     page.want(f"measured: queued {pct(F('shipped', 'queued')['low'])}, interactive {pct(F('shipped', 'interactive')['low'])} overall; "
               f"lean-long interactive alone {pct(li['low'])} ({li['pairs']} pairs)")
@@ -217,9 +226,11 @@ def main():
     page.want(f"The {ni['v5']} interactive\nchats of v5, and the {ni['v6']} of v6")
     for t in ("10,000 draws", "at least 65 minutes after step 1", "Writing them for 5 minutes", "pauses 5 to 60 minutes",
               "Pauses of 5 to 60 minutes", "in 10 lean pairs", "raised from 12 to 24 live chats", "The v6 design said 55",
-              "each wait 65 minutes between their steps", "`all5m` uses 5 minutes and the others use 1 hour"):
+              "each wait 65 minutes between their steps", "`all5m` uses 5 minutes and the others use 1 hour",
+              "comes back within about 70 minutes"):
         page.given(t)  # the designs, list-price lifetimes and the keep-warm test's size (checked by results/keep-warm/analyze.py)
     page.unchecked("no more than 20 ran at once", "the chats' start and end times are not in the saved chats")
+    page.unchecked("(about 100k tokens of context)", "the saved chats hold each chat's totals, not the size of its context")
     bad += page.report()
     front = Page(HERE.parents[1] / "README.md", strict=False)
     lo, ll, ls = F("v5", "long"), F("v5", "lean-long"), F("v5", "lean-short")

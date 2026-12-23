@@ -11,13 +11,18 @@ from pathlib import Path
 
 FIGURE = re.compile(r"[−-]?\$?\d[\d,]*(?:\.\d+)?%|[−-]?\$\d[\d,]*(?:\.\d+)?|(?<![\w.$])\d+\.\d+(?![\w.])"
                     r"|\b\d+ (?:of|/) \d+\b"
-                    # a whole number: a count, a size or a rate, written alone (not part of a word, a version, a range
-                    # such as 2-3, a time such as 4:30, or a figure above)
-                    r"|(?<![\w.$/#:+−-])\d{1,3}(?:,\d{3})+(?![\w.%/:-]|,\d)|(?<![\w.$/#:,+−-])\d+(?![\w.%/:,-])")
+                    # a size such as 25.7k, 600k or 1M
+                    r"|(?<![\w.$/#:,+−-])\d+(?:\.\d+)?[kM](?![\w%/:–-]|[.,]\d)"
+                    # a range of whole numbers, such as 2-3 or 7–14 (not part of a word, a version or a name)
+                    r"|(?<![\w.$/#:,+−-])\d+[-–]\d+(?![\w%/:–-]|[.,]\d)"
+                    # a whole number: a count, a size or a rate, written alone (not part of a word, a version, a time
+                    # such as 4:30, or a figure above); a comma or a full stop after it ends a clause
+                    r"|(?<![\w.$/#:+−-])\d{1,3}(?:,\d{3})+(?![\w%/:–-]|[.,]\d)|(?<![\w.$/#:,+−–-])\d+(?![\w%/:–-]|[.,]\d)")
 # Not figures: code (commands and file names), link targets, dates, commit ids, names such as "step 2", "chat 36" or
-# "Deviation 1", and an exit status.
+# "Deviation 1", an exit status, and the number of an item in a numbered list.
 _NOT = re.compile(r"```.*?```|`[^`\n]*`|\]\([^)]*\)|\b\d{4}-\d{2}-\d{2}\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b"
-                  r"|\b(?:[Ss]teps? \d+(?: and \d+)?|chat \d+|Deviation \d+|exits? [01])\b", re.S)
+                  r"|\b(?:[Ss]teps? \d+(?: and \d+)?|chat \d+|Deviation \d+|exits? [01])\b"
+                  r"|^[ \t]*\d+\.(?= )", re.S | re.M)
 
 
 class Page:

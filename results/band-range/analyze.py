@@ -57,8 +57,9 @@ def main():
     for line in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines():
         want, name = line.split()
         f = HERE / "frozen" / ("DESIGN-2b.md" if name == "DESIGN-2b.md" else name)
-        if not f.exists():
+        if not f.exists():  # only the two scripts with container paths are left out; the design must be here
             print(f"{name}: withheld (container paths), hash {want[:16]}")
+            bad += [] if name in ("run.py", "run2b.py") else [f"{name} is missing"]
             continue
         ok = hashlib.sha256(f.read_bytes()).hexdigest() == want
         print(f"{name}: {'ok' if ok else 'MISMATCH'}")
@@ -118,8 +119,9 @@ def main():
     for t in ("spans the 9 plan-meter weight pairs", "and 2 points more on each side", "The 2 points were declared",
               "1 − the policy run's plan units", "input and cache writes 1).",
               "The frozen rule needed 8 of 10", "cache read 0.03, output\n  4", "within 10%", "at 1.86 on a plan",
-              "Python 3.9", "about $2 at list price"):  # the design's rule and weights; the plan-meter result; requirements
+              "Python 3.9", "about $2 at list price", "the first 10, sorted by name", "an earlier test (Test 2)"):  # the design's rule and weights; the plan-meter result; requirements
         page.given(t)
+    page.want("sha256 begins `" + next(w for w, n in (x.split() for x in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines() if x.strip()) if n == "DESIGN-2b.md")[:16] + "`")
     bad += page.report()
     # the front page repeats the result
     front = Page(HERE.parents[1] / "README.md", strict=False)

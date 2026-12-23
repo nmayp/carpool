@@ -10,7 +10,9 @@ itself (no plugin, no request for helpers), Claude Code asked for one subagent p
 In the published run every arm resolved 44 of 48 and the cost per resolved issue was $0.0435, $0.1443 (3.3 times)
 and $0.0654 (1.5 times). So `/carpool:helper` cost 54.7% less than one subagent per issue and 50.2% more than
 Claude Code on its own.
-[Saved results](../../bench/optimizer_lab/results/public-own-arm.json) · [Gate fixed before the run](../../bench/optimizer_lab/results/public-plugin-test.json)
+[Saved results](../../bench/optimizer_lab/results/public-own-arm.json) · [Gate fixed before the run](../../bench/optimizer_lab/results/public-helper-v2.json)
+(the four conditions of the [first plugin test](../../bench/optimizer_lab/results/public-plugin-test.json), whose plugin
+saved 0.3% and failed them)
 
 **What it costs.** The three arms of the published run cost $1.92, $6.35 and $2.88 at Claude Opus 5.5 list
 price, $11.14 in all for 24 sessions. With an API key that is roughly what you pay. On a subscription it counts
@@ -125,6 +127,10 @@ Multiply a `per_resolved` value by `usd_per_input_token` for dollars.
 | Cost per resolved issue, `on` | $0.0654 | |
 | `on` against `off`, saving | 54.7% (51.8% to 57.6%) | |
 | `on` against `own`, saving | −50.2% (−59.2% to −41.8%) | |
+
+The published `on` is the arm saved as `on2`: read `comparisons.on2_vs_off` and `comparisons.on2_vs_own` in the
+saved results. The saved file's own `compare`, and its arm named `on`, are an earlier helper that saved 12.2% against
+`off` and failed the gate; in your report, `compare` is your `on`.
 
 Django 11820 failed in every arm in the published run. The gate was written before the run and covers `on`
 against `off`: no issue lost, and a saving of at least 25% at the lower bound. The `own` arm was added afterwards,

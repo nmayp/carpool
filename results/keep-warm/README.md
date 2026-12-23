@@ -1,9 +1,12 @@
 # keep-warm: keeping the 5-minute cache alive (2026-12-22)
 
-**Result: refreshing an idle chat lost, so it is gone.** keep-warm now refreshes the cache only while the main thread
-waits on a long tool call. A paired test with a 30-minute pause (v7, 10 lean pairs) found every lever with
-5-minute writes and idle refreshes **17.5% dearer** than the lean setup on the 1-hour cache. Its lower bound was
--25.7%, and the rule needed +15%. No exercise was lost: 30 of 30 passed in both arms.
+**Result: every lever with 5-minute writes and idle refreshes lost, and the idle refreshes are gone.** keep-warm now
+refreshes the cache only while the main thread waits on a long tool call. A paired test with a 30-minute pause (v7,
+10 lean pairs) found that bundle **17.5% dearer** than the lean setup on the 1-hour cache. Its lower bound was
+-25.7%, and the rule needed +15%. The refreshes cost $0.15 of the $0.66 gap; without them the warm arm was still
+13.5% dearer, as its cache ran out in the pause and was written again (837k cache-write tokens against 414k). The
+test had no arm with 5-minute writes and no refreshes, so it cannot split the loss further. No exercise was lost:
+30 of 30 passed in both arms.
 
 ## Why it was tried
 
@@ -34,7 +37,9 @@ more. It made at most 12 refreshes a pause, and spent only what the 5-minute wri
 | overall | 10 | $3.78 | $4.44 | **-17.5%** | **-25.7%** | $0.149 | 30 / 30 |
 
 The cost per pass is the same as the total spend, as no pass differed. No exercise was lost. With none lost, the
-any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.84% pooled with v4 to v6 (355). The
+any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.84% pooled with v4 to v6 (355). Those
+are the same exercises run again, so they are not independent: over the 147 distinct projects of all four tests the
+bound is 2.02%, above the 2% goal. The
 frozen analyzer counted v4 to v6 as 320, as v6's design did (it said 55 exercise pairs for its 60), and printed 0.85%.
 Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.json).
 
@@ -107,7 +112,7 @@ git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   
 python3 results/keep-warm/analyze.py
 ```
 
-It checks the hashes of the four frozen files published in `frozen/` (`frozen/SHA256SUMS` lists all six hashed at
+It checks the hashes of the four frozen files published in `frozen/` (the design's sha256 begins `b2432a2dae3173c9`; `frozen/SHA256SUMS` lists all six hashed at
 22:03:38Z, before the first chat; the helpers' brief and the recorder name private paths, so only their hashes are
 public). It then runs the frozen analyzer unchanged on `results-v7.jsonl` (the 20 chats as recorded, session ids
 removed) and compares every figure on this page. It exits 1 if any differs. The hashes were not committed before the

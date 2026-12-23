@@ -53,7 +53,8 @@ By family and mode:
 - **Cost per pass:** the same as total spend in every family, because each pair passed the same exercises.
 - **Lost passes:** none in 170 exercise pairs (v5 110, v6 60). One exercise (pov, in one lean-long chain) failed one
   hidden test in both arms, so no pass was lost. With none lost, the lost-pass rate is at most 2.69% by v5 alone,
-  4.87% by v6 alone, and **0.92%** pooled with the full run (325 exercise pairs).
+  4.87% by v6 alone. Pooled with the full run, the 325 exercise pairs give 0.92%, but v5 and v6 ran the full run's
+  exercises again, so they are not new projects: over the 147 distinct projects of the three tests it is **2.02%**.
 - **Why the lean setups needed the 5-minute cache:** a lean setup has little unused text to cut, and about half its
   bill is cache writes. Writing them for 5 minutes ($2.50 a million) instead of 1 hour ($4.00) is most of v6's
   saving. Five-minute writes lose only when a chat pauses 5 to 60 minutes and must write its context again. `carpool
@@ -70,7 +71,7 @@ By family and mode:
 | lower bound ≥ 15% on total spend, overall | 25.9% for the three families as shipped. This mix of the two tests was chosen after both had run; neither frozen design names it |
 | lower bound ≥ 15% on cost per pass | the same figures as total spend, family by family and for the mix |
 | no lost baseline pass | **met**: 0 of 169 |
-| any-loss upper bound ≤ 2% | **met pooled** (0.92% over 325); not by either test alone (2.69%, 4.87%) |
+| any-loss upper bound ≤ 2% | **not met**: 2.02% over the 147 distinct projects of this test and the full run; 0.92% only if the 325 exercise pairs were independent, which they are not; 2.69% and 4.87% by each test alone |
 | interactive and queued apart | measured: queued 25.0%, interactive 23.1% overall; lean-long interactive alone 8.2% (4 pairs) |
 | a consistent 15 to 25% | at least 15% on every family's lower bound; the point savings are 23% to 36% |
 | independent reproduction | **pending** until someone unaffiliated runs it |
@@ -80,8 +81,9 @@ By family and mode:
 - **Pauses of 5 to 60 minutes are the gap.** There, 5-minute writes cost more. Locally, Carpool switches them off
   once your history shows such pauses, and a lean setup then saves what v5 measured (1 to 4%). Keeping the 5-minute
   cache alive through the pause was tested and lost: 17.5% dearer over a 30-minute pause in 10 lean pairs
-  ([keep-warm](../keep-warm/README.md)). Through such a pause the 1-hour cache is the cheapest, so no cache setting
-  closes this gap.
+  ([keep-warm](../keep-warm/README.md)). At list price, holding the 5-minute cache would be cheaper for a person who
+  comes back within about 70 minutes, but its refreshes are paid for nothing in a chat nobody comes back to, so the
+  idle refreshes were taken out and no setting Carpool ships closes this gap.
 - **Cloud sessions:** `scripts/cloud-setup.sh` installs with `--minimal`, which leaves the cache setting alone, so a
   plain cloud session keeps 1-hour writes. v6 turned 5-minute writes on with the repository's `.claude/settings.json`
   (`env.FORCE_PROMPT_CACHING_5M`), which a person can commit, or by running `carpool install` without `--minimal`.

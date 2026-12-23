@@ -49,6 +49,8 @@ def expected(results):
         # saving is negative against `own`: the helper costs more.
         "more_than_own": -v2_own["saving"], "more_lo": -v2_own["saving_upper_90"], "more_hi": -v2_own["saving_lower_90"],
         "sessions": v2_own["sessions"]["off"],
+        # own, off and on2 (the published `on`), in the order of the guide's table
+        "arms": [arms[0], arms[3], arms[1]],
     }
 
 
@@ -276,6 +278,8 @@ def test_failure_control_readme_install_order_changed():
 # ---- reproduction guide and replication form -----------------------------------------------------------------------
 
 GUIDE = ROOT / "docs/guides/reproduce-public-test.md"
+# the per-session budget the guide passes (`--budget`), the one the published run used
+BUDGET = 8
 FORM = ROOT / ".github/ISSUE_TEMPLATE/public-test-replication.yml"
 
 
@@ -287,6 +291,7 @@ def run_cost(results, arm):
 def guide_problems(guide_text, own_arm, sources):
     """The guide's published numbers against the results file, and its commands against the driver source."""
     exp, problems = expected(own_arm), []
+    first_test = json.loads((ROOT / "bench/optimizer_lab/results/public-plugin-test.json").read_text(encoding="utf-8"))
     own_cost, off_cost, v2_cost = (run_cost(own_arm, a) for a in ("own", "off", "on2"))
     guide = flat(guide_text)
     bars = exp["bars"]
@@ -303,6 +308,14 @@ def guide_problems(guide_text, own_arm, sources):
         f"| Cost per resolved issue, `on` | ${bars[1][1]:.4f} |",
         f"{bars[3][2]:.1f} times", f"{bars[1][2]:.1f} times",
         "Claude Code 2.1.341", "claude-opus-5-5", "public-own-arm.json",
+        f"cost per resolved issue was ${bars[0][1]:.4f}, ${bars[3][1]:.4f} ({bars[3][2]:.1f} times) and ${bars[1][1]:.4f}",
+        f"| Issues resolved, `own` / `off` / `on` | " + ", ".join(f"{n}/{exp['attempts']}" for n in exp["arms"][:2])
+        + f" and {exp['arms'][2]}/{exp['attempts']} |",
+        f"So {3 * exp['sessions']} sessions could pass ${3 * exp['sessions'] * BUDGET} in the worst case",
+        f"`--budget {BUDGET}` is passed to Claude Code as `--max-budget-usd {BUDGET}`",
+        f"an earlier helper that saved {pct(own_arm['full_run']['compare']['saving'])} against `off` and failed the gate",
+        f"whose plugin saved {pct(first_test['full_run']['compare']['saving'])} and failed them",
+        "public-helper-v2.json",
     ]
     for claim in claims:
         if claim not in guide:

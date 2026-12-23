@@ -108,7 +108,7 @@ did not come back. Cost USD 0.83.
   ("yes", "ok go"), which join the task before. If a task built on an earlier one ("now add tests"), a fresh chat
   could not have done it alone and the saving shown is too high; the output says so. `carpool code` logs are exact.
 - **1-hour cache writes** are priced at 2× input in dollars, as billed, and at 1.86× input on the plan, a weight measured
-  once (1.35 to 2.28×, [`../plan-meter/README.md`](../plan-meter/README.md)). The calibration sessions wrote 5-minute
+  once (0.57 to 2.29× fit if the use it did not log changed rate once, [`../plan-meter/README.md`](../plan-meter/README.md)). The calibration sessions wrote 5-minute
   ones; the output says so.
 - **A helper given every task in one launch prompt cannot be measured yet.** The transcript then has one prompt, so
   there are no task boundaries; the command stops with an error. This is how `/carpool:helper` works now.

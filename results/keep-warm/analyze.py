@@ -10,6 +10,7 @@ on it; its output and every figure on this folder's README are then compared. Ex
 """
 import hashlib
 import json
+import re
 import sys
 from contextlib import redirect_stdout
 from io import StringIO
@@ -30,8 +31,9 @@ def main():
     sums = [line.split() for line in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines() if line.strip()]
     for want, name in sums:
         f = HERE / "frozen" / name
-        if not f.exists():
+        if not f.exists():  # only the two files with private paths are left out; any other must be here
             print(f"{name}: withheld (private paths), hash {want[:16]}")
+            bad += [] if name in ("helper-v7.md", "rec_v7.py") else [f"{name} is missing"]
             continue
         got = hashlib.sha256(f.read_bytes()).hexdigest()
         print(f"{name}: {'ok' if got == want else 'MISMATCH'}")
@@ -101,6 +103,7 @@ def main():
 
     # every figure as the page prints it
     pct = lambda x: f"{100 * x:.1f}%"
+    k_ = lambda x: f"{round(x / 1000):.0f}k"
     page = Page(HERE / "README.md")
     o = out["overall"]
     for fam in PUBLISHED:
@@ -110,10 +113,26 @@ def main():
                   f"${exact[fam]:.3f} | {v['passes_base']} / {v['passes_all']} |")
     page.want(f"**{pct(-o['saving'])} dearer**")
     page.want(f"Its lower bound was\n{pct(o['low95'])}")
+    # how much of the gap the refreshes were, and what the warm arm's steps cost and wrote without them
+    steps_usd = {a: sum(v["cost"] for r in rows if r["arm"] == a for v in r["steps"].values()) for a in ("lean", "warm")}
+    writes = {a: sum(v.get("w5m", 0) + v.get("w1h", 0) for r in rows if r["arm"] == a for v in r["steps"].values()) for a in steps_usd}
+    page.want(f"The refreshes cost ${exact['overall']:.2f} of the ${o['all_usd'] - o['base_usd']:.2f} gap; without them the warm arm was still\n"
+              f"{100 * (steps_usd['warm'] / steps_usd['lean'] - 1):.1f}% dearer")
+    page.want(f"({k_(writes['warm'])} cache-write tokens against {k_(writes['lean'])})")
     page.want(f"{o['passes_base']} of {n} passed in both arms")
     page.want(f"at most {100 * out['lost_bound_alone']:.1f}% from this test alone ({n} exercise pairs), or {100 * pooled:.2f}% "
               f"pooled with v4 to v6 ({n + 325})")
     page.want(f"and printed {100 * out['lost_bound_pooled_v4_v6']:.2f}%.")
+    # v4 to v7 ran the same exercises again: the distinct projects are the full run's (its pilot tasks on two codebases)
+    seen = {json.loads(x)["task"] for x in open(HERE.parent / "claude-code-full" / "chats.jsonl")}
+    seen |= {c["task"] for t in ("v5", "v6") for x in open(HERE.parent / "claude-code-universal" / f"chats-{t}.jsonl")
+             for c in json.loads(x)["checks"]}
+    seen |= {t for r in rows for t in r["tasks"]}
+    bases = {t if t.startswith("ex-") else t.split("-")[0] for t in seen}
+    page.want(f"over the {len(bases)} distinct projects of all four tests the\nbound is {100 * (1 - 0.05 ** (1 / len(bases))):.2f}%, above the 2% goal.")
+    frozen_n = int(re.search(r"0\.05 \*\* \(1 / \(n \+ (\d+)\)\)", (HERE / "frozen" / "analyze_v7.py").read_text()).group(1))
+    page.want(f"frozen analyzer counted v4 to v6 as {frozen_n},")
+    page.want(f"where bridging the pause took about {int(30 // 4.5)}.")  # a 30-minute pause, a refresh every 4.5 minutes
     page.want(f"after {lo_p} to {hi_p} refreshes in the pause ({lo_a} to {hi_a} in all)")
     page.want(f"for about {2 * lo_a} to {2 * hi_a} refreshes in all")  # the same budget at half the price a refresh
     page.want(f"the warm arm would have cost ${tcf:.2f}, an {100 * (1 - tcf / tb):.1f}% saving.")
@@ -136,7 +155,7 @@ def main():
     page.unchecked("refresh (4.5 minutes later)", "the first cloud check's log is not published")
     # the page's counts
     idx = sorted({int(r["pair"].rsplit("-", 1)[1]) for r in rows})
-    page.want(f"(v7, {o['pairs']} lean pairs)")
+    page.want(f"(v7,\n{o['pairs']} lean pairs)")
     page.want(f"pairs {idx[0]} to {idx[-1]} of v6's lean-long and lean-short families")
     page.want(f"paid for {lo_a} or {hi_a} reads\n  of a {round(min(tops), -4):,.0f} to {round(max(tops), -4):,.0f}-token chat")
     page.want(f"12 refreshes over about {12 * 4.5 + 5:.0f} minutes")  # 12 refreshes 4.5 minutes apart, the last good 5 more
@@ -155,12 +174,14 @@ def main():
     page.unchecked("started 44 minutes later", "the chats' start times are not in the saved chats")
     page.unchecked("a message 7.5 minutes after the turn", "the first cloud check's log is not published")
     page.unchecked("The probe cost $0.17, the first checks $0.55", "their logs are not published")
+    page.want("sha256 begins `" + next(w for w, n in (x.split() for x in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines() if x.strip()) if n == "design-v7.md")[:16] + "`")
     bad += page.report()
     # the front page repeats the result
     front = Page(HERE.parents[1] / "README.md", strict=False)
     front.want(f"tested with a 30-minute pause and cost {pct(-o['saving'])} more")
     front.want(f"{o['pairs']} lean pairs with a 30-minute pause came out {pct(-o['saving'])} dearer (lower bound "
                f"{100 * o['low95']:.1f}%), with {len(o['lost'])} of {n} exercises lost")
+    front.want(f"The refreshes were ${exact['overall']:.2f} of the ${o['all_usd'] - o['base_usd']:.2f} gap")
     bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))

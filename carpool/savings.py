@@ -186,6 +186,7 @@ def plan_write_1h() -> float:
 
 
 PLAN_WRITE_1H = plan_write_1h()
+W1H_RANGE = "{:g} to {:g}x fit the readings".format(*(load_calibration().get("plan_write_1h") or [1.86, 0.57, 2.29])[1:3])
 
 
 def _cost(r: dict, cur: str) -> float:
@@ -282,7 +283,7 @@ def estimate(rows: list[dict], cal: Optional[dict] = None, *, models: Iterable[s
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
         notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
-                     f"{PLAN_WRITE_1H:g}x on the plan (measured once, 1.35 to 2.25x); the range was calibrated on "
+                     f"{PLAN_WRITE_1H:g}x on the plan (measured once; {W1H_RANGE}); the range was calibrated on "
                      "5-minute chats")
     if sent_tasks is not None:
         if sent_tasks != len(rows):
@@ -369,7 +370,7 @@ def _v3_notes(n_tasks: int, models: list[str], cold: bool, share_1h: float, c0: 
         notes.append("the first task started with an empty cache, so the fresh first-call write is estimated")
     if share_1h > 0:
         notes.append(f"{100 * share_1h:.0f}% of cache writes were 1-hour ones, priced at 2x input in dollars and "
-                     f"{PLAN_WRITE_1H:g}x on the plan (measured once, 1.35 to 2.25x); tested on 5-minute chats only")
+                     f"{PLAN_WRITE_1H:g}x on the plan (measured once; {W1H_RANGE}); tested on 5-minute chats only")
     if sent_tasks is not None:
         if sent_tasks != n_tasks:
             notes.append(f"carpool code sent {sent_tasks} tasks but the log shows {n_tasks}, so the range may be off")

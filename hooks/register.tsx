@@ -1305,15 +1305,16 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.10'
+export const BUILD = '2026-12-23.11'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.2'
 /** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
 const SAME_COUNT = new Set([COUNT])
-/** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point and
- * the range every reading fit (results/plan-meter: 1.86, 1.35 to 2.28; list price is 1.6). */
-export const W1H: [number, number, number] = [1.86, 1.35, 2.28]
+/** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point, at
+ * a steady rate of the use the block did not log, and the range every reading fits if that rate changed once
+ * (results/plan-meter: 1.86; 0.57 to 2.29; list price is 1.6). */
+export const W1H: [number, number, number] = [1.86, 0.57, 2.29]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the

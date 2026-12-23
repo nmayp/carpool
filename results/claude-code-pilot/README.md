@@ -80,7 +80,7 @@ Bounds come from a paired bootstrap over triples (10,000 draws). The bound on lo
 | 15-25% lower cost, lower bound >= 15% overall and per family, interactive and queued separately | met in this pilot, in this environment: all 44.4% overall, 40.4% in the lowest family |
 | cost per pass, lower bound >= 15% | met: 44.3% |
 | zero lost baseline passes | 0 of 17, too few to show |
-| upper bound on lost passes <= 2% | **not met**: 16.2%; needs >= 149 distinct projects with 0 lost in this pilot. The [full run](../claude-code-full/README.md) met it: 1.91% over 155 |
+| upper bound on lost passes <= 2% | **not met**: 16.2%; needs >= 149 distinct projects with 0 lost in this pilot. The [full run](../claude-code-full/README.md) did not settle it either: 2.02% over its 147 distinct projects (1.91% over its 155 tasks as its frozen rule counted them, these 10 among them) |
 | list price apart from actual charges and quota | reported above; quota is estimated, not read |
 | independent reproduction | pending until an unaffiliated person runs it |
 

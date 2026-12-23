@@ -213,7 +213,7 @@ def plan_write_1h() -> list:
     """The plan meter's weight for a 1-hour cache write (input and 5-minute writes count 1): [point, low, high], fit
     from paired plan-meter readings (results/plan-meter/README.md)."""
     cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
-    return list(cal.get("plan_write_1h") or [1.86, 1.35, 2.28])
+    return list(cal.get("plan_write_1h") or [1.86, 0.57, 2.29])
 
 
 def plan_weight_set() -> list:

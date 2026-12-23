@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE), str(HERE.parent)]  # its own folder too: `python -I` leaves it off
 from pagecheck import Page  # noqa: E402
 REQ = [(float(r["t_s"]), r["source"], r["model"], *(int(r[k]) for k in ("input", "write_5m", "write_1h", "read", "output")))
        for r in csv.DictReader(open(HERE / "requests.csv"))]
@@ -233,11 +233,12 @@ if __name__ == "__main__":
     for d, name in ((fixed, "q fixed"), (free, "q free")):
         holes = [h for h in H if min(d) < h < max(d) and h not in d]
         bad += [f"{name}: weights inside the range fit no setting: {holes}"] if holes else []
-    page.want(f"A 1-hour write counts about **{point:.2f}×** a 5-minute one")
-    page.want(f"weight, in steps of {H[1] - H[0]:.2f}, that the most settings")
-    page.want(f"the range is **{fix_lo:.2f} to {fix_hi:.2f}**")
-    page.want(f"If the 5-minute chat's own writes may count anywhere from {Q[0]:g} to {Q[-1]:g} times the ruler's,\n"
-              f"it is **{free_lo:.2f} to {free_hi:.2f}**")
+    page.want(f"a 1-hour write counts about **{point:.2f}×** a 5-minute one")
+    page.want(f"the weight, in steps of\n  {H[1] - H[0]:.2f}, that the most settings")
+    page.want(f"the range is\n  **{fix_lo:.2f} to {fix_hi:.2f}**")
+    page.want(f"If the 5-minute chat's own writes may count anywhere from {Q[0]:g} to {Q[-1]:g} times the ruler's, it is\n"
+              f"  **{free_lo:.2f} to {free_hi:.2f}**")
+    page.want(f"The range\nCarpool carries was {free_lo:.2f} to {free_hi:.2f}, from a steady rate")
     # the same fit in the first version's steps of 0.05
     c_fixed = {h: v for h, v in fixed.items() if round(100 * h) % 5 == 0}
     c_free = [h for h in free if round(100 * h) % 5 == 0]
@@ -253,8 +254,60 @@ if __name__ == "__main__":
     page.want(f"Every weight from {fix_lo:.2f} to {fix_hi:.2f} fits some setting; the table shows each {SHOWN / 100:.2f}")
     page.given("The build that first brought a measured weight, 1.85")  # the band's history: the 0.05-step point
     page.want(f"from {free_lo:.2f} to {free_hi:.2f} fits")
-    page.want(f"Carpool uses {point:.2f} and carries the {free_lo:.2f} to {free_hi:.2f}\nrange")
-    page.want(f"counts a 1-hour write at {point:.2f} plan units and gives every plan figure the range\n  over {free_lo:.2f} to {free_hi:.2f}")
+    # the use the block did not log, as a share of what moved the meter, at every steady rate that fits (q = 1)
+    share_u = []
+    for h, iv in fixed.items():
+        for n in NUIS:
+            if (r := b_range(h, *n)):
+                p_, q_ = _line(*n, 1.0)
+                logged = (p_[-1] + h * q_[-1]) - (p_[0] + h * q_[0])
+                share_u += [b * (_MINUTES[-1] - _MINUTES[0]) / (b * (_MINUTES[-1] - _MINUTES[0]) + logged) for b in r]
+    page.want(f"{100 * min(share_u):.0f}% to {100 * max(share_u):.0f}% of what moved the meter")
+    # a rate that changes once (one_change.py): q = 1, every weight between the ends, and none just outside them
+    import one_change as oc
+    # walk down and up from the steady point in steps of 0.01, each step trying the last step's setting first, to
+    # the first weight that fits no setting: so every weight between the two ends fits
+    found_oc = {point: oc.any_fit(point)}
+    for step in (-1, 1):
+        h, last = point, found_oc[point][:2]
+        while 0 < (h := round(h + step / 100, 2)) <= 5:
+            f = oc.any_fit(h, first=last)
+            if not f:
+                break
+            found_oc[h], last = f, f[:2]
+    oc_lo, oc_hi = min(found_oc), max(found_oc)
+    print(f"a rate that changes once, q = 1: {oc_lo} to {oc_hi} fit; {round(oc_lo - 0.01, 2)} and {round(oc_hi + 0.01, 2)} do not")
+    page.want(f"every weight from **{oc_lo:.2f} to {oc_hi:.2f}** fits, equal\n  counting included")
+    page.want(f"every weight from {oc_lo:.2f} to {oc_hi:.2f} fits some setting, and {oc_lo - 0.01:.2f} and {oc_hi + 0.01:.2f} fit none.")
+    page.want(f"it is now {oc_lo:.2f} to {oc_hi:.2f}, which a rate that changes once allows.")
+    page.want(f"if that rate changed once,\n    {oc_lo:.2f} to {oc_hi:.2f} fit, equal counting included (above).")
+    eq_at = ((0.04, 5, 2.5, 2), 9.0)
+    b_eq = oc.fits(1.0, *eq_at)
+    bad += [] if b_eq and 1.0 in found_oc else ["equal counting does not fit with one change"]
+    page.want(f"at a read\nweight of {eq_at[0][0]:g}, output {eq_at[0][1]:g}, Opus {eq_at[0][2]:g} and a lag of {eq_at[0][3]:g} s, with the rate "
+              f"going from about {k(b_eq[0])} to {k(b_eq[1])} units a minute at\nminute {eq_at[1]:g}.")
+    for t in ("(0.39 to 2.38 with the 5-minute chat's writes free from 0.5 to 2 as well)",
+              "With `q` free from 0.5 to 2 as well, every weight from 0.39 to 2.38 fits."):
+        page.given(t)  # checked by one_change.py, which takes minutes
+    # the read and output weights the readings do not pin, with a steady rate (q = 1)
+    lags, mos = sorted({n[3] for n in NUIS}), sorted({n[2] for n in NUIS})
+    memo = {}
+    fit_w = lambda wr, wo: memo.setdefault((wr, wo), [h for h in H if any(b_range(h, wr, wo, mo, lag) for mo in mos for lag in lags)])
+    reads = [x / 1000 for x in range(5, 61, 5)]
+    outs = [0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30]
+    ok_r = [r for r in reads if any(fit_w(r, o) for o in (3, 4, 5))]
+    ok_o = [o for o in outs if any(fit_w(r, o) for r in (0.02, 0.03, 0.04))]
+    hs_w = [h for r in ok_r for o in (3, 4, 5) for h in fit_w(r, o)] + [h for r in (0.02, 0.03, 0.04) for o in ok_o for h in fit_w(r, o)]
+    contig = lambda xs, all_: all_[all_.index(min(xs)):all_.index(max(xs)) + 1] == sorted(xs)
+    bad += [] if contig(ok_r, reads) and contig(ok_o, outs) else [f"read or output weights that fit have gaps: {ok_r} {ok_o}"]
+    page.want(f"a read weight of {min(ok_r):g} to {max(ok_r):g} fits as well, and any output weight from {min(ok_o):g} to "
+              f"{max(ok_o):g},\n  and the 1-hour weight stays {min(hs_w):.2f} to {max(hs_w):.2f} over them.")
+    by_mo = {mo: max(H, key=lambda h: (sum(1 for n in NUIS if n[2] == mo and b_range(h, *n)), -h)) for mo in mos}
+    page.want("moves with the Opus weight: " + ", ".join(f"{by_mo[mo]:.2f} at {mo:g}" for mo in mos[:-1])
+              + f" and {by_mo[mos[-1]]:.2f} at {mos[-1]:g}.")
+    page.want(f"Carpool uses {point:.2f} and carries the {oc_lo:.2f} to {oc_hi:.2f} range")
+    page.want(f"and {oc_lo:.2f} to {oc_hi:.2f} in one that only changed the range.")
+    page.want(f"counts a 1-hour write at {point:.2f} plan units and gives every plan figure the range\n  over {oc_lo:.2f} to {oc_hi:.2f}")
     page.want(f"price 1-hour writes on the plan at {point:.2f} too")
     page.want(f"{point:.2f} came in a build that only changed the weight")
     bad += [] if not equal else ["equal weights fit"]
@@ -269,7 +322,7 @@ if __name__ == "__main__":
               + f" or {sorted({n[2] for n in NUIS})[-1]:g}×")
     page.want(f"lag runs {NUIS[0][3]} to {NUIS[-1][3]} s")
     page.want(f"each 1-hour weight from {H[0]:.1f} to {H[-1]:.1f} in steps of {H[1] - H[0]:.2f}")
-    page.want(f"No other weight\nfrom {H[0]:.1f} to {H[-1]:.1f} fits any setting at any rate")
+    page.want(f"No other weight\nfrom {H[0]:.1f} to {H[-1]:.1f} fits any setting at any steady rate")
     page.want(f"`q` free from {Q[0]:g} to {Q[-1]:g}:")
     rate = lambda d: (min(a for iv in d for a, _ in iv), max(b for iv in d for _, b in iv))
     rf, rq = rate(list(fixed.values())), rate([v[0] for v in free.values()])
@@ -297,12 +350,16 @@ if __name__ == "__main__":
     page.want(f"`plan_write_1h: {cal}`")
     tsx = (HERE.parents[1] / "hooks" / "register.tsx").read_text()
     band = [float(x) for x in re.search(r"export const W1H: \[number, number, number\] = \[([^\]]+)\]", tsx).group(1).split(",")]
-    bad += [] if cal == band == [point, free_lo, free_hi] else [f"calibration {cal} and band {band}, fit {[point, free_lo, free_hi]}"]
+    bad += [] if cal == band == [point, oc_lo, oc_hi] else [f"calibration {cal} and band {band}, fit {[point, oc_lo, oc_hi]}"]
     for t in ("a 1-hour write costs 2× input and a 5-minute one 1.25×, a ratio of 1.6",  # list price
               "gave 1.8, 1.75 to 1.95 and 1.4 to 1.95", "in steps of 5,000 units a minute", "only from\n45,000 to 65,000",
               "this chat at $0.50 and the block at about $8.30", "at 0.1 of input where its list price is 0.05",
               "(Sonnet 5.6, Read only)", "Claude Code chats (Sonnet 5.6)", "six Reads of about 25.7k", "Opus 5.5's",
-              "test's 80% stop rule", "Python 3.9", "`q` from 0 to 3",
+              "the test's\n  80% stop rule", "Python 3.9", "`q` from 0 to 3", "This is block 2. Block 1",
+              "about 650k tokens over three minutes",  # the design's account of block 1
+              "and block 2 uses a helper agent", "and the 5-minute write count 1.", "how far the answer leans on\n`q` = 1.",
+              "A 1-hour weight of 1, equal counting", "With `q` = 1,",  # the fit's units and the q the main fit holds
+              "in about a minute", "in three to five minutes",  # run times
               "write weight `q` free from 0.5 to 2", "half the ruler's", "(5-minute write 1)",
               # how Claude Code sets the two lifetimes; the design's chats; the lever's rule
               "cache for 1 hour and a helper agent's for 5 minutes", "A2 wrote its cache for 5 minutes",
@@ -311,6 +368,13 @@ if __name__ == "__main__":
         page.given(t)
     page.unchecked("the weekly limit ended at 77%", "the weekly limit's reading is not in readings.csv")
     bad += page.report()
+    # the front page repeats the weights the band uses
+    front = Page(HERE.parents[1] / "README.md", strict=False)
+    front.want(f"a 1-hour cache write {point:.2f}, a cache read 0.03, an output token 4; the range spans a 1-hour write "
+               f"from {oc_lo:.2f} to {oc_hi:.2f}, which the plan-meter readings fit if the use they did not log changed its rate once")
+    front.want(f"a read from {min(n[0] for n in NUIS):g} to {max(n[0] for n in NUIS):g} and an output from "
+               f"{min(n[1] for n in NUIS):g} to {max(n[1] for n in NUIS):g}, which the readings do not pin")
+    bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

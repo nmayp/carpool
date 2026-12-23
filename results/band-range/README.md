@@ -7,8 +7,8 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 
 - **What the band predicts.** From a chat's own requests, the share of plan units Carpool's levers took out. Its range
   spans the 9 plan-meter weight pairs, the size of the cut text within 10%, and 2 points more on each side for Claude
-  doing slightly different work from one run to the next. The 2 points were declared in the design, from an earlier
-  test's residuals.
+  doing slightly different work from one run to the next. The 2 points were declared in the design, from the residuals of
+  an earlier test (Test 2) whose runs are not published, so they cannot be checked here.
 - **Tasks:** the first 10, sorted by name, of `bench/optimizer_lab/fixtures/bugfix_large2` and `bugfix_large3`. None
   was used to fit the rule. Each ran once with Carpool's levers (`policy`) and once without (`control`): `claude -p`,
   Sonnet, the same prompt and tools, the arm order alternating, hidden tests after each run. One warm-up pair, not
@@ -56,7 +56,7 @@ git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   
 python3 results/band-range/analyze.py
 ```
 
-It checks the design's hash and recomputes the table and every figure above from `runs.jsonl` (each run's hidden
+It checks the design's hash (its sha256 begins `a94dfc0f823bac5f`) and recomputes the table and every figure above from `runs.jsonl` (each run's hidden
 check, list price and every request's token counts; session ids removed), by the frozen score copied without its
 paths. It exits 1 if any differs.
 

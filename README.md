@@ -97,7 +97,7 @@ When tasks can share a request, Carpool groups them, checks each answer against 
 [Watch three Claude Code sessions in 30 seconds](docs/assets/claude-code-replay.mp4).
 This walkthrough uses [published aggregate results from R80](results/savings/r80-opus-main-chats-v4.json).
 It shows which fixes passed and how well the estimated range covered the fresh-chat comparison.
-Reproduce the numbers offline with `python examples/claude_replay.py`.
+Reproduce the numbers offline with `python examples/claude_replay.py`. The plugin's paired tests recompute from their saved chats the same way, free: `python3 results/claude-code-full/analyze.py` and `python3 results/claude-code-universal/analyze.py` check each frozen design's hash and every published figure.
 
 The older terminal replay below shows one Click repair from the Anthropic SDK benchmark.
 

@@ -4,6 +4,9 @@ Each guide explains the baseline, the quality checks, and how to reproduce the r
 
 | what you're looking for | write-up | saved runs |
 | --- | --- | --- |
+| Claude Code plugin, 155 paired projects | [Full run](claude-code-full/README.md) | [Chats and frozen design](claude-code-full/) · `python3 results/claude-code-full/analyze.py` |
+| Claude Code plugin on every setup | [Long and lean chats](claude-code-universal/README.md) | [Chats and frozen designs](claude-code-universal/) · `python3 results/claude-code-universal/analyze.py` |
+| How plan limits count cache writes | [Plan meter](plan-meter/README.md) | [Requests and readings](plan-meter/) · `python3 results/plan-meter/fit.py` |
 | Claude Code delegation | [Reproduction guide](../docs/guides/reproduce-public-test.md) | [Direct and delegated work](../bench/optimizer_lab/results/public-own-arm.json) |
 | Estimating session savings | [33-round study](../bench/optimizer_lab/FINDINGS-session-savings.md) | [Final check](../bench/optimizer_lab/results/confirm-r33.json) |
 | How much one session saved, from its own log | [Savings estimate](savings/README.md) | [Held-out test](savings/r54-held-out.json) · [Shipped convention](savings/r55-deploy-check.json) |

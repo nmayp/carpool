@@ -32,13 +32,15 @@ quality bound the pilot was too small to settle.
 | family hard (16) | | | 43.6% | 42.1% |
 | family project (10) | | | 46.8% | 44.4% |
 | cost per pass | | | 47.2% | 46.6% (lowest family: hard, 42.5%) |
-| plan quota (estimated) | | | 44.9% | |
+| plan quota (estimated) | | | 47.3% (46.4% to 47.6%) | |
 | hidden checks passed | 154 / 155 | 155 / 155 | 0 lost, 1 gained | lost-pass rate <= 1.91% |
 
 Lower bounds: paired bootstrap over projects, 10,000 draws. Lost-pass bound: 1 - 0.05^(1/155) with none lost.
 
 - **List price and actual charges:** every chat ran on a Claude subscription, so no money was charged per token.
-  Plan quota is estimated from the tokens with the pilot's weights; it is not read from the account.
+  Plan quota is estimated from the tokens; it is not read from the account. The design estimated it with the pilot's
+  weights, which count a 1-hour cache write like input: 44.9%. A later measurement on the plan's meter put a 1-hour
+  write at 1.8 times input (1.4 to 1.95; [plan-meter](../plan-meter/README.md)), which gives the 47.3% above.
 - **Fewer bytes are not the measure:** the saving is Claude Code's own priced cost. Most of it comes from cache writes
   and reads that `trim` and `startup-text` avoid in a session with a large start-up block. A machine with fewer tools
   and plugins starts smaller and saves less. `carpool code-bench` measures it there.
@@ -249,7 +251,18 @@ Limits:
 
 ## Reproduce
 
-On your own machine, with Claude Code signed in (it spends plan quota or money and asks first):
+From the saved chats, free, in a few seconds, with no network or model calls:
+
+```bash
+python3 results/claude-code-full/analyze.py
+```
+
+It checks the design's hash against `frozen/design-v4.md` (the design as frozen; what was written after it is in
+`frozen/after-freeze.md`, and `frozen/runplan.jsonl` is the plan as run, which differs from the frozen one only in the grading message, as Deviation 1 there says), checks every chat's tokens against its
+reported cost, recomputes every figure on this page and every row of the table below by the design's rule, and exits
+1 if any differs. `chats.jsonl` holds one line a chat, with session ids removed.
+
+To run the chats again, on your own machine, with Claude Code signed in (it spends plan quota or money and asks first):
 
     carpool code-bench --tasks all --arms control,all --model sonnet
 

@@ -38,7 +38,7 @@ setup full of unused connectors.
 | lean-short | v5, lean → all (1-hour writes) | $2.47 → $2.36 | 4.4% | 2.5% | 10 / 10 both |
 | lean-long | v6, lean → all5m | $4.05 → $3.11 | **23.2%** | 16.4% | 49 / 50 both |
 | lean-short | v6, lean → all5m | $2.41 → $1.80 | **25.3%** | 22.4% | 10 / 10 both |
-| three families as shipped (long v5, lean v6) | | $12.61 → $8.87 | **29.6%** | 25.9% | |
+| three families as shipped (long v5, lean v6) | | $12.62 → $8.88 | **29.6%** | 25.9% | |
 | queued (18 pairs) | | | 29.8% | 25.0% | |
 | interactive (12 pairs) | | | 29.5% | 23.1% | |
 
@@ -46,7 +46,7 @@ By family and mode:
 
 | family, mode | pairs | saving | lower bound |
 |---|---|---|---|
-| long queued / interactive (v5) | 6 / 4 | 32.6% / 38.3% | 25.1% / 35.7% |
+| long queued / interactive (v5) | 6 / 4 | 32.5% / 38.3% | 25.1% / 35.7% |
 | lean-long queued / interactive (v6) | 6 / 4 | 30.4% / 15.5% | 21.3% / 8.2% |
 | lean-short queued / interactive (v6) | 6 / 4 | 22.1% / 28.6% | 18.7% / 27.0% |
 
@@ -97,6 +97,20 @@ By family and mode:
   - The v6 design said 55 exercise pairs; the plan has 60.
 
 ## Reproduce
+
+From the saved chats, free, in a few seconds, with no network or model calls:
+
+```bash
+python3 results/claude-code-universal/analyze.py
+```
+
+It checks both designs' hashes against `frozen/` (each design, plan and build script byte for byte as frozen), checks
+every chat's tokens against its reported cost, recomputes every figure above by the frozen rule, and exits 1 if any
+differs. `chats-v5.jsonl` and `chats-v6.jsonl` hold one line a chat, with session ids removed. Earlier versions of
+this page printed two figures rounded twice (32.6% for 32.5%, and $12.61 → $8.87 for $12.62 → $8.88); the script
+caught both.
+
+To run the chats again:
 
 The two frozen plans are in `bench/claude-code/plans` (`universal.jsonl` for v5, `five-minute.jsonl` for v6). Each
 line is one chat, with its prompts, arm, mode and the exercises it is graded on. To replay one on your own machine

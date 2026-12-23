@@ -113,11 +113,11 @@ undo it](docs/guides/share.md)
 
 ## The band in the Claude app
 
-In the Claude app and the terminal the Carpool plugin shows a band above the prompt: one sentence with what Carpool saved on this chat, then your limits as the app shows them. [How the band and the plan work](docs/guides/claude-code-band.md)
+In the Claude app and the terminal the Carpool plugin shows a band above the prompt: your 5-hour limit as the app shows it, without Carpool and with it. [How the band and the plan work](docs/guides/claude-code-band.md)
 
-![The Carpool band above the prompt, in a dark and a light app card and in a terminal: one sentence with what Carpool saved on this chat, then the 5-hour and weekly limits as the app shows them.](docs/assets/band.png)
+![The Carpool band above the prompt, in a dark and a light app card and in a terminal: the 5-hour limit without Carpool and with it, each with a thin bar and its figure.](docs/assets/band.png)
 
-The picture is drawn from the band's own output with Claude Code's plugin test kit, using the invented figures of `/carpool-band demo`; it is not a screenshot of the app, and its figures are not a result. claude.ai in a web browser does not draw plugins, so a chat watched only there never shows the band: type `/carpool:status` there for the same sentence and limits, or open the chat in the desktop or phone app. The band's trace (`~/.carpool/band-trace.json`) says whether an app asked it to draw.
+The picture is drawn from the band's own output with Claude Code's plugin test kit, using the invented figures of `/carpool-band demo`; it is not a screenshot of the app, and its figures are not a result. claude.ai in a web browser does not draw plugins, so a chat watched only there never shows the band: type `/carpool:status` there for the same figures, or open the chat in the desktop or phone app. The band's trace (`~/.carpool/band-trace.json`) says whether an app asked it to draw.
 
 `/carpool:status` also gives the 90% range of what this chat saved. Checked on 10 fresh bug-fix tasks run with and without Carpool (Sonnet, claude -p, hidden tests, design frozen before the runs, with the weights of the time): 9 of 10 real savings fell inside the range, and over all 10 the box predicted 9.5% where the real saving was 10.0% ([band-range](results/band-range/README.md); `python3 results/band-range/analyze.py` checks it).
 

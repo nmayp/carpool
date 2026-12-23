@@ -100,10 +100,12 @@ export function source(p: Plan | null, isPlanMeter: boolean): string {
 /** `/carpool:status`: the band's own sentence and limits first where it has them (a browser draws no band, so this
  * is its view), then the saving at list price with its range, without and with Carpool, and on --levers every lever. */
 export function statusText(usd: number | null, p: Plan | null, levers = false,
-  band: { head: string; limits: LimitRow[]; range?: string } | null = null): string {
+  band: { head: string; range?: string; pair?: Pair | null } | null = null): string {
   const pad = ' '.repeat(MARK.length + 3)
+  const v = band?.pair
   const top = band ? [`${MARK}   ${band.head}`, ...(band.range ? [`${pad}This chat's saving: ${band.range} (90% range)`] : []),
-    ...(band.limits.length ? [pad + band.limits.map(l => `${l.label} ${l.text}`).join(' · ')] : []), ''] : []
+    ...(v && v.key !== 'usd' ? [`${pad}${v.label}: without Carpool ${v.without.text}, with Carpool ${v.withPlan.text}`] : []),
+    ''] : []
   if (usd === null) return band ? top.slice(0, -1).join('\n') : `${MARK}\n\n${sentence('no cost reported for this session yet')}`
   const { without, withPlan, note } = compare(usd, p)
   const cut = note.indexOf(' (likely ')
@@ -516,7 +518,7 @@ export const register: Register = on => {
     const p = await read($, plan)
     if ((await read($, usage)) === null) await measure($, 'status').catch(() => undefined)
     const b = await read($, usage)
-    const band = b && (b.usd !== null || isPlan(b)) ? plain(b, p) : null
+    const band = b && (b.usd !== null || isPlan(b)) ? { ...plain(b, p), pair: pair(b, p) } : null
     const text = statusText(u.cost?.usd ?? null, p, /(^|\s)-*levers?\b/.test(e.args), band)
     return { text, isTextDisplayOnly: true }
   }).catch(($, e, next) => next(e)) // a failure here runs the command's text version instead
@@ -552,32 +554,17 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Button, Text } = $.ui.resolve(e)
-    const v = plain(u, p)
+    const v = pair(u, p)
     const cols = Math.max(20, Math.min(140, e.props.bodyColumns || 40))
     const rows = Math.max(1, e.props.maxRows || 3)
     const unit = isPlan(u) ? 'plan' : 'usd'
-    const demoNote = isDemo ? ' (demo, invented figures)' : ''
-    // the terminal's line holds the mark, the sentence and Hide: the short form where the whole one does not fit
-    const room = cols - 22
-    const head = (e.surface === 'terminal' && v.head.length + demoNote.length > room ? v.short : v.head) + demoNote
-    // the second row, where there is room: your limits as the app shows them, or this chat's dollars
-    const second = rows >= 2 ? v.limits : []
-    const detail = rows >= 2 && !v.limits.length ? v.detail : ''
+    const tag = isDemo ? ' (demo)' : ''
     const drew = (q: typeof e.props) => ({ surface: e.surface, maxRows: q.maxRows, bodyRows: q.scroll?.bodyRows,
       isWorking: q.isWorking, isCollapsed: q.isCollapsed, keys: Object.keys(q) })
     lastRoom = { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, unit }
-    const drawnRows = second.map(l => l.key)
-    await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote: !!detail, drawn: false })
-    await logLine($, 'render', { ...drew(e.props), shown: unit, isDemo, rows: drawnRows, note: !!detail, cars: false }).catch(() => undefined)
-    const gauge = (key: string, percent: number, cells: number) => {
-      const [fill, rest] = thin(percent, cells)
-      return (
-        <Box key={key} flexWrap="nowrap" flexShrink={0}>
-          {fill ? <Text bold color={BLUE}>{fill}</Text> : null}
-          {rest ? <Text dimColor>{rest}</Text> : null}
-        </Box>
-      )
-    }
+    const drawnRows = v ? [v.key] : []
+    await seen($, { ...lastRoom, isDemo, rows: drawnRows, showNote: false, drawn: false })
+    await logLine($, 'render', { ...drew(e.props), shown: unit, isDemo, rows: drawnRows, note: false, cars: false }).catch(() => undefined)
     const mark = (
       <Box key="mark" flexShrink={0}>
         <Text bold weight="bold">C</Text>
@@ -585,61 +572,81 @@ export const register: Register = on => {
         <Text bold weight="bold"> Carpool</Text>
       </Box>
     )
-    if (e.surface !== 'terminal') {
-      // the apps: the mark and the sentence, then each limit with its bar (stacked where the band is narrow)
-      const narrow = cols < 50
-      const cells = narrow ? 10 : 14
+    const side = (key: string, label: string, l: Level, color: string, cells: number, size?: 'footnote') => {
+      const [fill, rest] = cells ? thin(l.percent, cells) : ['', '']
       return (
-        <Box flexDirection="column" gap="xs">
-          <Box key="top" columnGap="sm" flexWrap="wrap" alignItems="flex-start">
-            {mark}
-            <Text key="head" weight="bold">{head}</Text>
-          </Box>
-          {second.length ? (
-            <Box key="limits" flexDirection={narrow ? 'column' : 'row'} columnGap="lg" rowGap="xs">
-              {second.map(l => (
-                <Box key={l.key} columnGap="sm" flexWrap="nowrap" alignItems="center">
-                  <Text size="footnote">{l.label}</Text>
-                  {gauge(`${l.key}-g`, l.percent, cells)}
-                  <Text size="footnote">{l.text}</Text>
-                </Box>
-              ))}
+        <Box key={key} gap="sm" columnGap="sm" flexWrap="nowrap" flexShrink={0} alignItems="center">
+          <Text size={size}>{label}</Text>
+          {fill || rest ? (
+            <Box key={`${key}-g`} flexWrap="nowrap" flexShrink={0}>
+              {fill ? <Text bold color={color}>{fill}</Text> : null}
+              {rest ? <Text dimColor>{rest}</Text> : null}
             </Box>
           ) : null}
-          {detail ? <Text key="detail" size="footnote">{detail}</Text> : null}
+          <Text size={size} dimColor={l.text === 'counting'}>{l.text}</Text>
         </Box>
       )
     }
-    // the terminal: one line with the sentence and Hide, then the limits on one line
-    const cells = Math.max(6, Math.min(16, Math.floor((cols - 8) / Math.max(1, second.length)) - 22))
+    const label = v ? v.label + tag : `counting from the first request${tag}`
+    const fw = v ? Math.max(v.without.text.length, v.withPlan.text.length) : 0
+    if (e.surface !== 'terminal') {
+      // the apps: one row where it fits, else the two sides together on the next; on a narrow band (the phone) each
+      // side on a row of its own under the mark
+      const narrow = cols < 60
+      const cells = narrow ? 10 : 12
+      return (
+        <Box flexDirection={narrow ? 'column' : 'row'} columnGap="lg" rowGap="xs" flexWrap="wrap" alignItems={narrow ? undefined : 'center'}>
+          <Box key="top" columnGap="sm" flexWrap="nowrap" alignItems="center">
+            {mark}
+            <Text key="label" dimColor={!v}>{label}</Text>
+          </Box>
+          {v ? (
+            <Box key="pair" flexDirection={narrow ? 'column' : 'row'} columnGap="lg" rowGap="xs" flexWrap="nowrap">
+              {side('without', 'Without Carpool', v.without, SKY, cells, 'footnote')}
+              {side('with', 'With Carpool', v.withPlan, BLUE, cells, 'footnote')}
+            </Box>
+          ) : null}
+        </Box>
+      )
+    }
+    // the terminal: the mark, the limit and both sides on one line where they fit with bars of four cells or more;
+    // else the two sides under it, given three rows; else one line with no bars
+    const hide = <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
+    const fixed = 10 + 2 + label.length + 3 + 15 + 2 + fw + 3 + 12 + 2 + fw + 2 + 8
+    const inline = Math.min(16, Math.floor((cols - fixed) / 2))
+    if (!v || inline >= 4 || rows < 3) {
+      const cells = !v ? 0 : inline >= 4 ? inline : 0
+      return (
+        <Box key="head" gap="md" flexWrap="nowrap">
+          {mark}
+          <Text dimColor={!v} wrap="truncate-end">{label}</Text>
+          {v ? side('without', cells ? 'Without Carpool' : 'Without', v.without, SKY, cells) : null}
+          {v ? side('with', cells ? 'With Carpool' : 'With', v.withPlan, BLUE, cells) : null}
+          <Box flexGrow={1} />
+          {hide}
+        </Box>
+      )
+    }
+    const cells = Math.max(0, Math.min(16, cols - 3 - 15 - 2 - fw - 2))
     return (
       <Box flexDirection="column">
-        <Box key="head" gap="md">
+        <Box key="head" gap="md" flexWrap="nowrap">
           {mark}
-          <Text bold wrap="truncate-end">{head}</Text>
+          <Text wrap="truncate-end">{label}</Text>
           <Box flexGrow={1} />
-          <Button key="hide" label="Hide" onPress={() => update($, isHidden, () => true)} />
+          {hide}
         </Box>
-        {second.length ? (
-          <Box key="limits" paddingLeft={3} gap="lg" flexWrap="nowrap">
-            {second.map(l => (
-              <Box key={l.key} gap="sm" flexWrap="nowrap" flexShrink={0}>
-                <Text>{l.label}</Text>
-                {gauge(`${l.key}-g`, l.percent, cells)}
-                <Text>{l.text}</Text>
-              </Box>
-            ))}
-          </Box>
-        ) : null}
-        {detail ? <Box key="detail" paddingLeft={3}><Text wrap="truncate-end">{detail}</Text></Box> : null}
+        <Box key="rows" flexDirection="column" paddingLeft={3}>
+          {side('without', 'Without Carpool', v.without, SKY, cells >= 3 ? cells : 0)}
+          {side('with', 'With Carpool   ', v.withPlan, BLUE, cells >= 3 ? cells : 0)}
+        </Box>
       </Box>
     )
   })
 }
 
-/** The look Onism's band set, kept to its bones: every word bold and capitalized in the theme's own black or white, no
- * ground of its own, blank space between the parts, and Carpool's blue only for a few marks: the colon of C:, the rows' numbers,
- * the dot before the command to run next, and two small cars (a carpool) drawn in blue braille in the band's corner. */
+/** The band's look: words in sentence case in the theme's own text colour, no ground of its own, and Carpool's blue
+ * only for the colon of C: and the bars (without Carpool a light sky blue, with it Carpool's own). */
 export const BLUE = '#1840ff' // Carpool's own blue (docs/assets/social-preview.svg)
 const DOT = '●'
 const BAR = 24
@@ -744,13 +751,50 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   return { note, likely, lines, currency, from, items, totals, next: '/carpool:status --levers', isDemo }
 }
 
-/** One of your limits as the app shows it (every chat counts there). */
-export type LimitRow = { key: string; label: string; percent: number; text: string }
+/** The band's pair: a label, and each side's bar (its share of the track, in whole percent) and figure. */
+export type Pair = { key: string; label: string; without: Level; withPlan: Level }
 
-/** The band in plain words: one sentence with what Carpool did in this chat, your limits as the app shows them, and
- * on API billing this chat's dollars. Ranges, the other currency and how each figure is counted are in /carpool:status. */
-export function plain(u: Usage, p: Plan | null): { head: string; short: string; limits: LimitRow[]; detail: string;
-  range: string } {
+/** The band: your 5-hour limit as the app shows it, every chat on the account counted, without Carpool and with it.
+ * The side this chat ran is the reading itself; the other is that reading moved by what Carpool saved here (or would
+ * have, in a plain chat), inferred, so marked ≈: never this chat's saving spread over the other chats, which may run
+ * without Carpool. Until this chat's part of the limit is known that side reads 'counting'; where Carpool saves nothing
+ * here (a session the plan did not reach, no plan yet) both sides are the reading. With no plan limits: this chat's
+ * cost in dollars, the same way. Null before anything can be compared (no limits and no cost yet). */
+export function pair(u: Usage, p: Plan | null): Pair | null {
+  const m = model(u, p)
+  const isPlanMeter = isPlan(u)
+  const isSaved = p?.arm === 'policy'
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
+  const saves = !!k || compare(100, p, isPlanMeter).isSaving
+  const pct = (x: number) => Math.max(0, Math.min(100, x))
+  const five = u.limits.find(l => l.kind === 'five_hour')
+  if (five) {
+    const now = five.percentUsed
+    const read: Level = { percent: pct(now), text: `${Number(now.toFixed(1))}%` }
+    const raw = m.items.find(i => i.key === 'five_hour')?.raw
+    const v = raw ? raw.without - raw.withPlan : saves ? null : 0
+    if (v === null) {
+      const counting: Level = { percent: 0, text: 'counting' } // an empty track: no level drawn yet
+      return { key: 'five_hour-counting', label: '5-hour limit', without: isSaved ? counting : read, withPlan: isSaved ? read : counting }
+    }
+    if (v <= 0) return { key: 'five_hour', label: '5-hour limit', without: read, withPlan: read }
+    const other = isSaved ? now + v : Math.max(0, now - v)
+    const moved: Level = { percent: pct(other), text: amount(other, '%') }
+    return { key: 'five_hour', label: '5-hour limit', without: isSaved ? moved : read, withPlan: isSaved ? read : moved }
+  }
+  // a plan before its first reading of the 5-hour limit: both sides counting, never dollars
+  const counting: Level = { percent: 0, text: 'counting' }
+  if (isPlanMeter) return { key: 'five_hour-counting', label: '5-hour limit', without: counting, withPlan: counting }
+  const usd = m.items.find(i => i.key === 'usd')
+  if (!usd?.raw) return null
+  const about = (l: Level): Level => usd.raw!.without > usd.raw!.withPlan ? { ...l, text: `≈${l.text}` } : l
+  return { key: 'usd', label: "This chat's cost", without: isSaved ? about(usd.without) : usd.without,
+    withPlan: isSaved ? usd.withPlan : about(usd.withPlan) }
+}
+
+/** The band's saving in a sentence, for /carpool:status: what Carpool did in this chat and what it comes to, and the
+ * counted saving's 90% range (results/band-range checks it). */
+export function plain(u: Usage, p: Plan | null): { head: string; range: string } {
   const m = model(u, p)
   const isPlanMeter = isPlan(u)
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
@@ -765,22 +809,13 @@ export function plain(u: Usage, p: Plan | null): { head: string; short: string; 
   const usd = gap(m.items.find(i => i.key === 'usd'))
   const worth = pts != null ? ` · about ${pts.toFixed(1)}% of your 5-hour limit` : usd != null ? ` · about $${usd.toFixed(2)}` : ''
   const counted1 = (x: number) => `${(100 * x).toFixed(1)}%`
-  // and a short form for a narrow band: the saving alone, never a sentence cut off in the middle
   // the replay's expected saving only where the plan reached this chat: else what kept it from it, as the note says
   const expects = compare(100, p, isPlanMeter).isSaving && sv != null
-  let head: string, short: string
-  if (p?.arm === 'control') {
-    head = k ? `${off} · it would have saved ${counted1(k.share)}` : off
-    short = k ? `Off in this chat · would save ${counted1(k.share)}` : 'Off in this chat, to measure the saving'
-  } else if (isSaved && (k || expects)) {
-    short = k ? `Saved ${counted1(k.share)} on this chat` : `Expected to save ${share(sv!)} on this chat`
-    head = short + worth
-  } else head = short = sentence(m.note)
-  const limits: LimitRow[] = isPlanMeter ? u.limits.map(l => ({ key: l.kind,
-    label: `${sentence(LABEL[l.kind] ?? l.kind)} limit`, percent: l.percentUsed, text: `${Math.round(l.percentUsed)}%` })) : []
-  const detail = !isPlanMeter && u.usd != null && u.usd > 0 ? `This chat so far: $${u.usd.toFixed(2)}` : ''
-  // the counted saving's 90% range, for /carpool:status (results/band-range checks it)
-  return { head, short, limits, detail, range: k ? likely(k.range) : '' }
+  let head: string
+  if (p?.arm === 'control') head = k ? `${off} · it would have saved ${counted1(k.share)}` : off
+  else if (isSaved && (k || expects)) head = (k ? `Saved ${counted1(k.share)} on this chat` : `Expected to save ${share(sv!)} on this chat`) + worth
+  else head = sentence(m.note)
+  return { head, range: k ? likely(k.range) : '' }
 }
 
 /** Sentence case: the first letter in capitals, the rest as written. */

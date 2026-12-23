@@ -83,7 +83,8 @@ $0.50. It used 6 points of the 5-hour limit, and the weekly limit ended at 77%.
 
 ## Reproduce
 
-```
+```bash
+git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
 python3 results/plan-meter/fit.py
 ```
 

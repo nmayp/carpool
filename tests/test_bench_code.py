@@ -254,7 +254,8 @@ def test_every_published_frozen_plan_loads_with_its_pairs_and_commits():
     """The full run's plan names one task a line and no pair; v5's and v6's name a pair and its exercises."""
     for path, chats, pairs in (("results/claude-code-full/frozen/runplan.jsonl", 310, 155),
                                ("results/claude-code-universal/frozen/v5/runplan-univ.jsonl", 60, 30),
-                               ("results/claude-code-universal/frozen/v6/runplan-v6.jsonl", 40, 20)):
+                               ("results/claude-code-universal/frozen/v6/runplan-v6.jsonl", 40, 20),
+                               ("results/keep-warm/frozen/runplan-v7.jsonl", 20, 10)):
         rows = bench_code.load_plan(ROOT / path)
         assert len(rows) == chats and len({r["group"] for r in rows}) == pairs, path
         assert all(r["sha"] and r["tasks"] and r["step1"] and r["step2"] for r in rows), path
@@ -317,3 +318,15 @@ def test_the_unbranched_arm_snapshots_have_the_tree_of_a_public_commit(tmp_path)
         want = subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"{sha}^{{tree}}"], capture_output=True,
                               text=True).stdout
         assert tree == want, sha
+
+
+def test_keep_warms_frozen_plan_replays_in_open_mode_with_the_5_minute_arm():
+    rows = bench_code.load_plan(ROOT / "results/keep-warm/frozen/runplan-v7.jsonl")
+    assert {r["mode"] for r in rows} == {"open"} and {r["arm"] for r in rows} == {"lean", "all5m"}
+    assert {r["sha"][:7] for r in rows if r["arm"] == "all5m"} == {"fbc4f2c"}
+
+
+def test_report_without_results_says_so(tmp_path, capsys):
+    from carpool.cli import main
+    assert main(["code-bench", "--report", "--out", str(tmp_path / "none.jsonl")]) == 1
+    assert "run the bench" in capsys.readouterr().err

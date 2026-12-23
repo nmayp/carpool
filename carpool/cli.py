@@ -271,6 +271,9 @@ def cmd_code_bench(a):
     from . import bench_code
     out = Path(a.out)
     if a.report:
+        if not out.exists():
+            print(f"no results at {out}: run the bench with --out {out} first", file=sys.stderr)
+            return 1
         print(bench_code.report(out))
         return 0
     repo = Path(a.repo)

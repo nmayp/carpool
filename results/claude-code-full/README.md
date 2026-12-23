@@ -256,7 +256,7 @@ Limits:
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
 python3 results/claude-code-full/analyze.py
 ```
 
@@ -275,7 +275,7 @@ chats and every row of the per-project table. It exits 1 if any differs.
 
 ### Run the chats again (paid)
 
-With Claude Code installed and signed in, and this checkout installed (`pip install -e .`):
+With Claude Code installed and signed in, and this checkout installed with Python 3.10 or later (`pip install -e .`):
 
 ```bash
 carpool code-bench --plan results/claude-code-full/frozen/runplan.jsonl --published-code --model claude-sonnet-5-6 --out full.jsonl
@@ -283,7 +283,8 @@ carpool code-bench --report --out full.jsonl
 ```
 
 - It replays the 310 chats as run: each project once per arm, in its one mode, with the same prompts.
-  The published run came to $102.88 at list price for the measured steps. The bench asks before it spends.
+  The bench estimates about $108 (at $0.35 a chat) and asks before it spends. The published run came to $102.88
+  at list price for the measured steps.
   The 106 interactive chats each wait 65 minutes between their steps. The bench runs 6 chats at a time (`--jobs`).
 - `--published-code` runs each chat on the commit the plan names: `5adbf7d` (control) and `9fae28c` (all). No branch
   holds them. The bench fetches them, and if GitHub ever drops them it uses `c33f550`: with the arm file written and

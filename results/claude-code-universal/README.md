@@ -104,7 +104,7 @@ By family and mode:
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
 python3 results/claude-code-universal/analyze.py
 ```
 
@@ -122,8 +122,9 @@ test commits its hash before it starts.
 
 ### Run the chats again (paid)
 
-With Claude Code installed and signed in, and this checkout installed (`pip install -e .`). Each command asks before
-it spends. List price at Sonnet 5.6 is about $23 for v5 (60 chats) and $11 for v6 (40 chats). The 24 interactive
+With Claude Code installed and signed in, and this checkout installed with Python 3.10 or later (`pip install -e .`).
+Each command prints its estimate (at $0.35 a chat: about $21 for v5's 60 chats and $14 for v6's 40) and asks before it
+spends. The published runs came to $22.93 and $11.38 at list price (Sonnet 5.6). The 24 interactive
 chats of v5, and the 16 of v6, each wait 65 minutes between their steps.
 
 ```bash

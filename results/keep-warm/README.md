@@ -94,6 +94,7 @@ One chat on commit `bce601e` (v6's every-lever tree plus keep-warm), first versi
 Check the published figures, free, in a few seconds (Python 3.9 or later, nothing to install):
 
 ```bash
+git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
 python3 results/keep-warm/analyze.py
 ```
 
@@ -101,24 +102,30 @@ It checks the hashes of the four frozen files published in `frozen/` (`frozen/SH
 22:03:38Z, before the first chat; the helpers' brief and the recorder name private paths, so only their hashes are
 public). It then runs the frozen analyzer unchanged on `results-v7.jsonl` (the 20 chats as recorded, session ids
 removed) and compares every figure on this page. It exits 1 if any differs. The hashes were not committed before the
-test; they are published here only after its results, so git cannot show that the files came first. An earlier version of this page gave $0.150 for the
-refreshes, rounded twice from $0.1495; the check caught it.
+test; they are published here only after its results, so git cannot show that the files came first. An earlier
+version of this page gave $0.150 for the refreshes, rounded twice from $0.1495; the check caught it.
 
-To run the test again (paid), check out the commit it ran, which has code-bench's open mode and the idle refreshes,
-and install it:
+To run the test again (paid), with Claude Code signed in and this checkout installed with Python 3.10 or later:
 
 ```bash
-git fetch --depth 1 origin ea0bde58e87c93e127a8f100f48b710d3a8cef3b && git checkout ea0bde58e87c93e127a8f100f48b710d3a8cef3b
 pip install -e .
-carpool code-bench --plan bench/claude-code/plans/keep-warm.jsonl --model claude-sonnet-5-6 --out keep-warm.jsonl
+carpool code-bench --plan results/keep-warm/frozen/runplan-v7.jsonl --published-code --model claude-sonnet-5-6 --out keep-warm.jsonl
+carpool code-bench --report --out keep-warm.jsonl
 ```
+
+`--published-code` runs each chat on its arm's commit: `f7bd608` (lean) and `fbc4f2c` (warm, which still has the idle
+refreshes). The bench reads the plan's `pause30` as its open mode with a 30-minute pause, and its `warm` arm as
+`all5m`, the same arm file and 5-minute cache. The bench estimates about $7 (at $0.35 a chat) and asks before it
+spends; the published run came to $8.22 at list price, refreshes included. Leave out `--published-code` to measure
+this checkout, where keep-warm no longer refreshes an idle chat.
 
 `--modes open` (here set by the plan) sends both steps through one Claude Code process kept open through a
 30-minute pause (`--open-pause`), as a terminal would be. Each chat gets its own CARPOOL_HOME, and its keep-warm
-refreshes are added to its cost. About $10 at list price.
+refreshes are added to its cost.
 
-- This open mode has been tested offline only, with a fake Claude Code. The v7 numbers come from cloud sessions.
-- On the current commit, the same command measures the 5-minute cache without idle refreshes.
+- This open mode has been tested offline only, with a fake Claude Code. The v7 numbers come from cloud sessions,
+  where a 30-minute background `sleep` held each chat's machine open.
+- It will not give the same numbers: your machine's start-up block is not the cloud environment's.
 
 ## Costs, charges and quota
 

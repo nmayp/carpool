@@ -16,7 +16,7 @@ def test_every_published_figure_recomputes_from_the_saved_chats(folder):
     assert "every published figure reproduced" in r.stdout
 
 
-@pytest.mark.parametrize("script", ["keep-warm/analyze.py", "plan-meter/fit.py"])
+@pytest.mark.parametrize("script", ["keep-warm/analyze.py", "plan-meter/fit.py", "band-range/analyze.py"])
 def test_the_other_published_checks_pass(script):
     r = subprocess.run([sys.executable, "-I", str(ROOT / "results" / script)], capture_output=True, text=True,
                        timeout=300)

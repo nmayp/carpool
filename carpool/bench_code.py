@@ -38,6 +38,10 @@ CACHE_5M = {"all5m": "1"}  # FORCE_PROMPT_CACHING_5M for the arm's chats; "0" (1
 BASES = {"text": "control", "all": ("control", "lean"), "lean": "control", "all5m": ("control", "lean")}
 DEFAULT_ARMS = ("control", "text", "all")
 MODES = ("queued", "interactive", "open")
+# names a published frozen plan uses for what the bench calls otherwise: keep-warm's v7 (results/keep-warm/frozen) held
+# each chat open 30 minutes ("pause30": the open mode at its default --open-pause), and its "warm" arm is every lever
+# with a 5-minute cache ("all5m"); only its commit, which --published-code takes, held the idle refreshes
+PLAN_NAMES = {"pause30": "open", "warm": "all5m"}
 DEFAULT_MODES = ("queued", "interactive")
 BENCH = Path("bench") / "claude-code"
 # the chats' tools: editing, reading, and running the project's own Python and read-only git; nothing else
@@ -158,7 +162,8 @@ def load_plan(path: Path) -> list:
             r = json.loads(line)
             pair = r.get("pair", r.get("task"))
             g = groups.setdefault(pair, len(groups) + 1)
-            rows.append({"mode": r["mode"], "task": pair, "arm": r["arm"], "group": g, "family": r["family"],
+            rows.append({"mode": PLAN_NAMES.get(r["mode"], r["mode"]), "task": pair, "arm": PLAN_NAMES.get(r["arm"], r["arm"]),
+                         "group": g, "family": r["family"],
                          "tasks": r.get("tasks", [r.get("task")]), "step1": r["step1"], "step2": r["step2"],
                          **({"sha": r["sha"]} if r.get("sha") else {})})
     bad = sorted({r["arm"] for r in rows} - set(ARMS)) + sorted({r["mode"] for r in rows} - set(MODES))

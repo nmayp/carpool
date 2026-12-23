@@ -15,7 +15,7 @@ policy, so the percentages compare like with like:
 * clearing old tool results once the context passes a size (Anthropic's `clear_tool_uses` context edit), which
   breaks the cache from the first cleared result onwards.
 
-Model and limits, stated in every report: prices are ratios of the input price (read 0.1, 5-minute write 1.25,
+Model and limits, stated in every report: prices are ratios of the input price (read 0.05, 5-minute write 1.25,
 1-hour write 2, output 5, as for Claude Opus 5.5). A request's lifetime applies to its whole cached prefix. Tool
 result sizes are bytes / 3.6, capped by the context growth seen in the log. Compactions happen where the log has
 them. Nothing here measures quality: whether the model needed a cleared result again is not known.
@@ -30,9 +30,9 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from . import savings, tool_output
-from .holdout_arm import TRIM_TOOLS
+from .holdout_arm import TRIM_TOOL_TOKENS, TRIM_TOOLS
 
-READ, W5, W1, OUT = 0.1, 1.25, 2.0, 5.0
+READ, W5, W1, OUT = 0.05, 1.25, 2.0, 5.0
 TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
 CHARS_PER_TOKEN = 3.6
@@ -72,6 +72,7 @@ class Policy:
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
     trim: int = 0
+    text: Optional[int] = None   # how much of trim sits in the chat's first message; None: the skill descriptions trim cuts
     group: bool = False
     clear: Optional[tuple] = None  # (trigger tokens, keep last N results, clear at least tokens)
 
@@ -226,6 +227,9 @@ def chats(conv: dict) -> int:
 def simulate(conv: dict, policy: Policy) -> dict:
     calls, base = conv["calls"], conv["base_ttl"]
     trim = policy.trim if not conv["trimmed_tools_used"] else 0
+    # Tool definitions come before the first message, in the part a new chat often finds cached: leaving them out saves a read
+    # there, not a write. Only the text of the first message is written by every chat.
+    tools = trim - min(trim, TRIM_TOKENS - TRIM_TOOL_TOKENS if policy.text is None else policy.text)
     trigger, keep, at_least, cold_only = policy.clear or (math.inf, 0, 0, False)
     cleared: dict = {}  # id(item) -> call index it was cleared at
 
@@ -248,7 +252,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
         seg.extend(c.items)
         cold = i == 0 or c.new_segment
         if i == 0:
-            avail = c.cr  # the start-up block may already be cached by an earlier conversation
+            avail = max(c.cr - tools, 0)  # the start-up block may already be cached by an earlier conversation
         else:
             gap = c.t - calls[i - 1].t
             if calls[i - 1].end_turn:
@@ -263,7 +267,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
                 else:
                     avail, cold = 0, True
             if c.new_segment:
-                avail = min(avail, c.cr)  # after a compaction only the start-up block is still cached
+                avail = min(avail, max(c.cr - tools, 0))  # after a compaction only the start-up block is still cached
         size = c.context - trim - sum(gone(it, i) for it in seg)
         if size > trigger and (cold or not cold_only):
             open_items = [it for it in seg if id(it) not in cleared]

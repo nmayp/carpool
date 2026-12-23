@@ -23,12 +23,20 @@ def run_hook(env):
 
 
 def test_manifest_matches_the_package_and_points_at_the_shipped_hook():
-    version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
+    version = re.search(r'^version = "(.+)"', (ROOT / "pyproject.toml").read_text(), re.MULTILINE).group(1)
     assert json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"] == version
     post = json.loads((ROOT / "hooks/hooks.json").read_text())["hooks"]["PostToolUse"][0]
     assert post["matcher"] == "Bash|Grep|Edit|Write"
     assert "/carpool/tool_output.py --plugin" in post["hooks"][0]["command"]
     assert (ROOT / "carpool/tool_output.py").is_file()
+
+
+def test_the_listing_says_what_it_does():
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+    entry = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"][0]
+    assert entry["description"] == plugin["description"] and len(plugin["description"]) <= 500
+    assert "token usage" in plugin["displayName"] and "about 1% in a very long one" in plugin["description"]
+    assert plugin["author"]["name"] and plugin["homepage"].startswith("https://") and plugin["repository"].startswith("https://")
 
 
 def test_plugin_hook_groups_output_and_counts_per_session(tmp_path):

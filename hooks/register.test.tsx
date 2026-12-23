@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { BLUE, SKY, appPair, caps, counted, deferredSizes, instructionSizes } from './register'
+import { BLUE, COUNT, SKY, appPair, caps, counted, deferredSizes, instructionSizes, listUnits } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -293,7 +293,7 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
     return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
       rateLimits: n === 1 ? [{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }, { kind: 'seven_day', percentUsed: 24, resetsAt: 'b' }] : [] }
   })
-  on('session.measure', (_: unknown, e: { changed: string[] }) => ({ changed: e.changed }))
+  on('session.measure', ((_: unknown, e: { changed: string[] }) => ({ changed: e.changed })) as any)
   await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
   const at = (rateLimits: unknown[]) => ({ context: { window: 200000, percent: 10 }, rateLimits, changed: ['rateLimits'] }) as any
   await $.session.measure(at([{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }]))
@@ -357,11 +357,15 @@ async function carried($: any, on: any, b: string): Promise<number> {
 }
 
 test('a new build keeps the count an earlier build made under the same counting rule', async ($, on) => {
-  expect(await carried($, on, '2026-12-19.7')).toBe(6)
+  expect(await carried($, on, COUNT)).toBe(6)
+})
+
+test('a cache read costs a twentieth of a plain input token', () => {
+  expect(listUnits({ input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 1000 })).toBe(50)
 })
 
 test('a count made under another counting rule starts over', async ($, on) => {
-  expect(await carried($, on, '2026-12-19.4')).toBe(1)
+  expect(await carried($, on, '2026-12-19.5')).toBe(1) // it counted a cache read at 0.1 of the input price, not 0.05
 })
 
 test("the app's pair: the reading on the side this chat used, the other moved by this chat's saving, never divided", () => {
@@ -402,6 +406,20 @@ test('a session that began before waits for its cache to expire, then sends the 
   expect(JSON.parse(writes[0]?.text ?? 'null')).toEqual({ levers: ['trim'], from_start: false, at: 7 })
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual(
     { isOffered: false, breakPromptCache: true })
+})
+
+test('a tool trim left out comes back when the person asks for it, and only that one', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, missing: ['trim'] }, USAGE, 0)
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const say = (text: string) => $.prompt.submit({ text, origin: { kind: 'composer' } } as any)
+  const offered = async (tool: string) => (await $.tool.offer({ tool, provider: ENGINE, for: 'list' }) as any).isOffered
+  await say('Fix the GitHub workflow that fails on main') // the word alone doesn't ask for the tool
+  expect(await offered('Workflow')).toBe(false)
+  await say('Run a workflow that checks every module')
+  expect(await offered('Workflow')).toBe(true)
+  expect(await offered('ListAgents')).toBe(false)
 })
 
 test('the control arm gets nothing and measures what the deferral would move', async ($, on) => {

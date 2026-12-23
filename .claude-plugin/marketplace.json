@@ -1,11 +1,12 @@
 {
   "name": "carpool",
+  "description": "Carpool, a plugin that lowers token usage in Claude Code.",
   "owner": { "name": "nmayp" },
   "plugins": [
     {
       "name": "carpool",
       "source": "./",
-      "description": "Many agent tasks, one ride: same answers, a fraction of the tokens."
+      "description": "Makes every new Claude Code chat start about 6,000 tokens smaller, which lowers token usage and helps usage limits last longer if you open many short chats: 10 to 20% lower cost there in our tests, about 1% in a very long one. Keeps the tools you use, shows each chat's part of your 5-hour limit, and suggests one shared pass when Claude starts many subagents. Runs on your computer, sends nothing. Free and open source."
     }
   ]
 }

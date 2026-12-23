@@ -551,8 +551,12 @@ def decide_records(log: calllog.CallLog, prices=None) -> list:
     return out
 
 
-def report(paths, *, project: Optional[str] = None, subagents: bool = True, prices=None, env=None) -> dict:
+def report(paths, *, project: Optional[str] = None, subagents: bool = True, prices=None, env=None,
+           days: Optional[float] = None) -> dict:
     log = calllog.load(paths, subagents=subagents, prices=prices)
+    if days is not None:  # chats started since then, so a change made on that day is not mixed with older work
+        since = time.time() - days * 86400
+        log.conversations = [c for c in log.conversations if c.calls and c.calls[0].t >= since]
     if not log.conversations and not log.records:
         raise ValueError("no Claude Code conversation or usage log with calls found")
     audit, deferrable = _startup_tokens(env), _deferrable_tokens(env)
@@ -571,7 +575,12 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
         if queued:  # `carpool code TASKS` and other queued runs get their own plan: their pauses differ from chats
             projects[p]["queue"] = decide_project(queued, ctx)
     everything = decide_project(log.conversations, ctx) if log.conversations and not project else None
+    spent = Counter()
+    for c in log.conversations if not project else by.get(project, []):
+        spent["subagents" if c.source == "subagent" else "main_chats"] += sum(calllog.call_units(x) for x in c.calls)
+    total = sum(spent.values())
     return {"format": "carpool-plan/1", "shapes": calllog.shapes(log), "projects": projects,
+            "share_of_cost": {k: spent[k] / total for k in ("main_chats", "subagents")} if total else None,
             "all_projects": everything, "records": decide_records(log, prices),
             "limits": ("Replayed on your own logs at Claude Opus 5.5 list-price ratios, cost only. 'on' levers cannot "
                        "change answers and were decided from the replay; 'trial' levers can, and are kept only once "
@@ -581,7 +590,9 @@ def report(paths, *, project: Optional[str] = None, subagents: bool = True, pric
 
 
 def render(rep: dict) -> str:
-    out = [calllog.render_shapes(rep["shapes"]), ""]
+    out, share = [calllog.render_shapes(rep["shapes"]), ""], rep.get("share_of_cost")
+    if share:
+        out += [f"main chats {share['main_chats']:.0%} of the Claude Code cost, subagents {share['subagents']:.0%}", ""]
     items = list(rep["projects"].items())
     if rep.get("all_projects") and len(items) > 1:
         items.append(("all projects (used by carpool install)", rep["all_projects"]))
@@ -638,6 +649,7 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
         salt.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         salt.write_text(secrets.token_hex(24))
         salt.chmod(0o600)
+    _write_used(env)  # before the plan: a chat that starts in between must not lose a tool you use
     st, written, replays = store(env), [], {}
     items = [(holdout_arm.workflow(name), d) for name, d in rep["projects"].items()]
     items += [(holdout_arm.workflow(name, "queue"), d["queue"]) for name, d in rep["projects"].items() if d.get("queue")]
@@ -676,7 +688,6 @@ def apply(rep: dict, env=None, *, holdout: float = DEFAULT_HOLDOUT) -> list:
             e.update({k: begun.get(k) for k in ("saving", "range", "plan_saving", "plan_range")}, source="start")
     path = holdout_arm.replay_path(env)
     path.write_text(json.dumps(replays, indent=1) + "\n", encoding="utf-8")
-    _write_used(env)
     return written
 
 
@@ -725,7 +736,7 @@ def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_est
 
 
 def _write_used(env=None) -> None:
-    """The MCP tools your last 30 days called (the start-up audit's history): the plugin keeps them loaded and moves
+    """The tools your last 30 days called (the start-up audit's history): trim leaves none of them out, and the plugin moves
     every other MCP tool behind ToolSearch when startup-audit is in the plan. Nothing is written without history."""
     from . import startup_audit
 
@@ -734,7 +745,7 @@ def _write_used(env=None) -> None:
         return
     hist, servers, skills = u
     used = sorted(name for kind, name in hist["used"] if kind == "mcp-tool")
-    holdout_arm.used_path(env).write_text(json.dumps({"mcp_tools": used, "mcp_servers": servers, "skills": skills,
+    holdout_arm.used_path(env).write_text(json.dumps({"mcp_tools": used, "tools": sorted(n for k, n in hist["used"] if k == "tool"), "mcp_servers": servers, "skills": skills,
                                                       "sessions": hist["sessions"],
                                                       "days": startup_audit.WINDOW_DAYS}) + "\n", encoding="utf-8")
 
@@ -770,6 +781,8 @@ def first(env=None, logs=None) -> str:
     import os
 
     env = os.environ if env is None else env
+    if env.get("CARPOOL_ARM") or env.get("CARPOOL_KILL_SWITCH") == "1":
+        return "kept"  # a launcher or benchmark chose the arm, or the person turned Carpool off: leave the machine as it is
     if holdout_arm.store_path(env).is_file():
         return "kept"
     d = holdout_arm.folder(env)
@@ -787,10 +800,13 @@ def first(env=None, logs=None) -> str:
             return "busy"
     os.close(fd)
     try:
-        if auto(env, force=True, logs=logs) or holdout_arm.store_path(env).is_file():
-            return "replayed"
-        start(START_ESTIMATE, env, plan_estimate=START_PLAN_ESTIMATE)
-        return "started"
+        did = "replayed" if auto(env, force=True, logs=logs) or holdout_arm.store_path(env).is_file() else None
+        if did is None:
+            start(START_ESTIMATE, env, plan_estimate=START_PLAN_ESTIMATE)
+            did = "started"
+        # the prompt hook tells the person once what changed and how to undo it (hooks/prompt_hint.py)
+        holdout_arm.first_run_path(env).write_text(json.dumps({"told": False}) + "\n", encoding="utf-8")
+        return did
     finally:
         lock.unlink(missing_ok=True)
 

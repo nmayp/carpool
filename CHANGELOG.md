@@ -4,6 +4,14 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The plugin makes new chats start about 6,000 tokens smaller right after `/plugin install`. Tools you used in the last 30 days stay, and a tool left out comes back when you ask for it.
+- New: `carpool usage` shows which share of your Claude Code cost goes to start-up, subagents and long chats. [Guide](docs/guides/claude-code-token-usage-startup-subagents-long-chats.md)
+- New: `carpool share` gives a project's team the smaller start with nothing to install. [Guide](docs/guides/share.md)
+- New: `carpool plan --days N` looks only at recent chats.
+- New guides: [unused MCP servers and tools](docs/guides/claude-code-unused-mcp-servers-and-tools.md), [usage limits](docs/guides/claude-code-usage-limit.md), [subagent cost](docs/guides/claude-code-subagent-cost.md), [one session or fresh sessions](docs/guides/claude-code-one-session-or-fresh-sessions.md).
+- Fixed: cache reads of Claude Opus and Sonnet 5.5 and 5.6 were priced at 0.1 of the input price instead of 0.05, so `carpool plan` and the band showed costs too high. The band's running count starts over once.
+- Fixed: `carpool plan` showed too much saving for the smaller start (5.7% instead of 3.4% on our chats).
+- Tested, inconclusive: the plugin against one line in `CLAUDE.md` ([results, section 15](docs/RESULTS.md)).
 - results/claude-code-concept: a paired test of the full run's two arms on six Exercism concept exercises no earlier test used (v8), 12 cloud chats, Sonnet 5.6, design pushed before the first chat. Every lever saved 38.9% at list price (one-sided 95% lower bound 33.4%; queued 34.2%, interactive 42.4%), and both arms passed all six hidden checks. Pooled with the full run as the design set, none of the 153 distinct projects lost a pass, so the lost-pass bound is 1.94% (1.96% over the 151 new to the arm choice), under the 2% goal. `analyze.py` recomputes every figure and checks the frozen hashes; `carpool code-bench --plan results/claude-code-concept/frozen/runplan-v8.jsonl --published-code` runs the chats again.
 - Cache reads are priced at each model's own list price everywhere Carpool counts them: 0.05 of input on Opus and Sonnet 5.5 and 5.6, 0.025 on Fable and Mythos 5.1 and 5.2, 0.1 on every other model (carpool/claude_prices.py, the band's `readRatio`). The band, the replay (`carpool/session_sim.py`), `carpool savings` and `code-bench`'s keep-warm refresh pricing had priced every read at 0.1, which overcharged a Sonnet 5.6 refresh by about half. Each call of the replay is now priced at its own model's prices, so a chat that mixes models is weighed in dollars. The band's count format changed (`COUNT` 2026-12-23.2); an open chat starts its count over once.
 - `carpool savings` priced an uncached input token at 1.25× input; it is 1×. Over the full run's 310 chats that weight added 0.03% of list cost.

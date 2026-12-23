@@ -154,5 +154,5 @@ with your Claude Code version, the issues resolved per arm, the cost per resolve
   models are untested. Delegating may pay off there.
 - The 54.7% is against one subagent per issue, a baseline the prompt asks for. Against Claude Code doing the issues
   itself, `/carpool:helper` cost more. Where Claude Code would not launch helpers at all, the plugin alone made no
-  measurable difference in an earlier test. [Details](../../README.md#public-benchmark-checks)
+  measurable difference in an earlier test. [Details](../CLAUDE-CODE-RESULTS.md#public-benchmark-checks)
 - Grading used venvs, not the official Docker harness, so a resolved count here is not a leaderboard score.

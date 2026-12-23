@@ -153,6 +153,15 @@ def cmd_savings(a):
     except (OSError, ValueError) as e:
         sys.exit(f"carpool savings: {e}")
     print(json.dumps(result, indent=1) if a.json else text)
+    if a.latest and not a.json:
+        from . import share
+
+        try:
+            line = share.mention(share.root())
+        except (OSError, ValueError):  # no git project here, or git is not installed
+            line = ""
+        if line:
+            print(line)
     return 0
 
 
@@ -305,6 +314,17 @@ def cmd_code_bench(a):
         print(f"cannot run the plan: {e}", file=sys.stderr)
         return 2
     print(bench_code.report(out))
+
+
+def cmd_usage(a):
+    import runpy
+
+    script = Path(__file__).with_name("usage_split.py")  # a program of its own: the guides print it whole
+    argv, sys.argv = sys.argv, [script.name, str(a.days)]
+    try:
+        runpy.run_path(str(script))
+    finally:
+        sys.argv = argv
     return 0
 
 
@@ -351,6 +371,39 @@ def cmd_startup(a):
         sys.exit(f"carpool startup: {exc}")
 
 
+def cmd_share(a):
+    import shlex
+    import subprocess
+
+    from . import code, share
+
+    try:
+        project = share.root()
+        if a.undo:
+            share.undo(project)
+            print("Took back what carpool share added. Commit .claude/ so your team gets the change.")
+            return 0
+        used = [] if a.keep_tools else share.used_here(project)
+        keep = code.TRIM_DENY if a.keep_tools else used
+        after, record = share.propose(share._read(project / share.SETTINGS), keep=keep, note=not a.no_note)
+        measured = None if a.no_measure else share.measure(after, shlex.split(a.claude))
+        print(share.render(record, measured, used))
+        if not a.apply:
+            print("Nothing written. Add --apply to write it to .claude/settings.json and .claude/carpool/.")
+            return 0
+        share.apply(project, keep=keep, note=not a.no_note, measured=measured)
+        print("Written. Tell your team and commit .claude/settings.json and .claude/carpool/ so they get it.")
+        if share.ignored(project):
+            print("Git ignores .claude/settings.json here, so it will not reach them until you change that rule.")
+        return 0
+    except subprocess.TimeoutExpired:
+        sys.exit("carpool share: Claude Code did not finish its local request in time; --no-measure skips it")
+    except FileNotFoundError:
+        sys.exit("carpool share: measuring needs Claude Code (the `claude` command); --no-measure skips it")
+    except (OSError, ValueError) as exc:
+        sys.exit(f"carpool share: {exc}")
+
+
 def cmd_plan(a):
     from . import code, plan
 
@@ -385,7 +438,9 @@ def cmd_plan(a):
             rep = session_sim.report(logs, subagents=not a.no_subagents)
             print(json.dumps(rep, indent=1) if a.json else session_sim.render(rep))
             return 0
-        rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices)
+        if a.days is not None and (a.days <= 0 or a.apply):
+            raise ValueError("--days takes a number above zero, and only looks: use it without --apply")
+        rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices, days=a.days)
         print(json.dumps(rep, indent=1) if a.json else plan.render(rep))
         if a.apply:
             written = plan.apply(rep, holdout=a.holdout)
@@ -1612,6 +1667,11 @@ def main(argv=None):
     s.add_argument("--check", action="store_true", help="validate the submissions only")
     s.set_defaults(fn=cmd_board)
 
+    s = sub.add_parser("usage", help="show which share of your Claude Code cost goes to start-up, subagents and long chats, "
+                       "from the logs on this computer (read-only)")
+    s.add_argument("--days", type=float, default=30, help="history window in days (default 30)")
+    s.set_defaults(fn=cmd_usage)
+
     s = sub.add_parser("startup", help="measure the start-up block every Claude Code call reads, and switch off "
                        "what your history never uses (the start-up audit lever of carpool plan)")
     s.add_argument("--apply", action="store_true", help="switch off the unused parts (deny rules, skill overrides)")
@@ -1622,10 +1682,21 @@ def main(argv=None):
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_startup)
 
+    s = sub.add_parser("share", help="put the start-up trim in this project, so your team gets it with nothing to install")
+    s.add_argument("--apply", action="store_true", help="write it (the default only shows the change)")
+    s.add_argument("--undo", action="store_true", help="take back exactly what --apply added")
+    s.add_argument("--keep-tools", action="store_true", help="leave every tool in; only shorten skill descriptions")
+    s.add_argument("--no-note", action="store_true", help="do not show each person one line about it")
+    s.add_argument("--no-measure", action="store_true", help="skip the local size check")
+    s.add_argument("--claude", default="claude", help="Claude Code command")
+    s.set_defaults(fn=cmd_share)
+
     s = sub.add_parser("plan", help="replay every lever on your own Claude Code and usage logs, by shape of work, "
                        "and deliver one plan per project")
     s.add_argument("logs", nargs="*", type=Path, help="transcripts, usage logs or folders (default: Claude Code's)")
     s.add_argument("--project", help="only this project (the last folder of its working directory)")
+    s.add_argument("--days", type=float, help="only Claude Code chats started in the last DAYS days, to see whether a "
+                   "change you made then shows (for example a rule about subagents in CLAUDE.md)")
     s.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
     s.add_argument("--prices", help="price table JSON for usage logs without costs")
     s.add_argument("--apply", action="store_true", help="deliver the plan: rollout policies and a per-session holdout")

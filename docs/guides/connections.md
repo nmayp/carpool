@@ -25,7 +25,7 @@ afterwards: the cache setting and the tool list are fixed when a session starts.
   prompt cache. Pauses of 5 to 60 minutes count against it.
 
 Everything it adds is listed in `~/.carpool/claude-setup.json`, and `carpool uninstall` removes exactly that. A
-cache variable you set yourself always wins. In a cloud session, use the setup script in the [README](../../README.md#optional-claude-code-integration)
+cache variable you set yourself always wins. In a cloud session, use the setup script in the [README](claude-code-band.md#one-plan-from-your-own-history)
 (it installs from this repository, as the PyPI package 0.3.0 has no `carpool install`), because the container's
 settings do not last.
 
@@ -58,6 +58,21 @@ Install the plugin from a terminal with Claude Code available.
 claude plugin marketplace add nmayp/carpool
 claude plugin install carpool@carpool
 ```
+
+`carpool install` sets Carpool up for plain `claude` sessions, subagents included. It adds the MCP tools, the skill and the live token line. In Claude Code's own settings it adds:
+
+- the hooks of `carpool code`: output grouping, the syntax check after edits, and the grouping hints;
+- a hook at the end of each session that keeps the 5-minute prompt cache on for the next sessions only while recent pauses favour it.
+
+`--trim` also applies the shorter startup tool list. Restart Claude Code afterwards. `carpool uninstall` removes exactly what was added, and `--minimal` installs only the MCP tools and skill. A cache setting of your own always wins. With the [plugin](#claude-code-plugin) enabled, its hooks and skill are not added twice; it brings slash commands including `/carpool:savings`. Without the plugin, the install adds `/carpool:status` on its own. In a cloud session, run the install from the environment's setup script, because the container's settings do not last.
+
+The marketplace serves the default branch, `main`. Until `claude-code-setup` is merged into it, `main` has an older plugin without the levers measured in the [paired tests](../../README.md#claude-code-plugin-paired-tests); to try this branch's, start Claude Code with `--plugin-dir` set to a checkout of it.
+
+In a cloud session (Claude Code on the web), plugins come from your claude.ai account: add the marketplace `nmayp/carpool` and the plugin at claude.ai/customize/plugins once, and new sessions start with it, with no setup script.
+
+That is the whole setup for the plugin: on its first session it writes the plan itself, from your Claude Code history or, with none, the starting plan. Installed into a chat that is already running, it starts after `/reload-plugins` (no model tokens; the conversation is kept) and saves from that chat's next pause, so the cached chat is not paid for twice. From then on an update reaches every open chat on the machine by itself: when one chat loads a newer build, each other chat that runs the band reloads its plugins once, between turns, at no token cost. Over a remote connection (a cloud chat, Remote Control) Claude Code offers no `/reload-plugins`. There, new chats get the plugin from the environment's setup script (below), and a chat already open takes the band as a mod: ask it to load the plugin-authoring skill and run the three lines at the top of [scripts/session-band.sh](../../scripts/session-band.sh) (they clone this branch to `/opt/carpool` if it is not there, then run the script), and the band loads when that turn ends. Auto mode may ask you to allow that command, as the chat is loading code into itself: allow it yourself; a request from another chat is refused. Carpool's own copy in `/opt/carpool` follows its branch (`scripts/follow.sh`, at each chat's start and at most every 30 minutes), so new chats, saved containers and open chats all run the newest build. A checkout you work in is never fetched or moved. A chat with two copies of the band loaded shows only the newest, and a chat on a claude.ai plan keeps showing its plan's limits, never dollars, while the limits reload.
+
+On the 5-minute cache, the plugin's keep-warm lever refreshes the cache just before it expires while the main thread waits on a long tool call, such as a test run or a helper agent. It makes at most 12 refreshes a call. Refreshing an idle chat was tested with a 30-minute pause and cost 17.5% more, so Carpool never does it: through a pause, the 1-hour cache is the cheaper one. [Test](../../results/keep-warm/README.md)
 
 If you also install the CLI, run `carpool setup --agent claude --no-skill --status-line`: the plugin already
 loads the carpool skill, and a second copy from setup would be listed in every chat (about 150 tokens). Setup with

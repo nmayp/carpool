@@ -321,6 +321,7 @@ export const register: Register = on => {
       for (const n of kept.canDefer) canDefer.add(n)
       for (const n of kept.deferredHere) deferredHere.add(n)
     } else { // a new chat: nothing cut yet
+      named.clear()
       skillCut = 0
       textCut.skills = 0
       cutBy.deferred.clear()
@@ -335,7 +336,7 @@ export const register: Register = on => {
   // The levers the plugin applies (carpool/holdout_arm.py MOD) in the plan's policy arm: before a session's first
   // request, or in one that began earlier once its prompt cache has expired, when the rewrite is paid anyway.
   on('tool.offer', async ($, e, next) => {
-    if (e.for === 'list' && (await delivery($))?.trim?.tools.includes(e.tool)) {
+    if (e.for === 'list' && !named.has(e.tool) && (await delivery($))?.trim?.tools.includes(e.tool)) {
       return { isOffered: false, ...(breakCache ? { breakPromptCache: true } : {}) }
     }
     const r = await next(e) // a call the model makes anyway runs: trim only shortens the list
@@ -431,6 +432,13 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e)) // a failure here passes the call on as it settled: nothing runs twice
 
   on('prompt.submit', async ($, e, next) => {
+    const asked = ((await delivery($))?.trim?.tools ?? []).filter(t => !named.has(t) && NAMES[t]?.test(e.text ?? ''))
+    if (asked.length) { // the person asks for what trim left out: it comes back, even where that rewrites the cache
+      for (const t of asked) named.add(t)
+      if ((await $.session.turns()) > 0) breakCache = true
+      $.ui.invalidate('tool.offer')
+      await sizeChunk($).catch(() => undefined)
+    }
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
       pending = false
       breakCache = true
@@ -922,6 +930,14 @@ async function benchArm($: EngineInterface): Promise<{ arm: 'policy' | 'control'
 }
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
+// The tools trim leaves out, by the words that ask for them; named: those asked for in this chat, offered again
+const NAMES: Record<string, RegExp> = {
+  Workflow: /\bultracode\b|\bworkflow tool\b|\b(dynamic|multi-agent) workflows?\b|\b(run|start|use|launch|write) an? workflow\b/i,
+  ScheduleWakeup: /(^|\s)\/loop\b|\bschedule ?wake-?up\b/i,
+  ReportFindings: /(^|\s)\/(code-)?review\b|\breport ?findings\b/i,
+  ListAgents: /\blist ?agents\b/i,
+}
+const named = new Set<string>()
 // tokens Carpool takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
 // part every chat starts with (tool definitions), cached across chats; the cut skill text sits in the chat's first
 // message, after the part a new chat finds cached, so each chat writes it once
@@ -990,7 +1006,10 @@ async function sizeChunk($: EngineInterface): Promise<void> {
   const isPolicy = p?.arm === 'policy'
   const names = levers(p)
   let n = 0
-  if (names.includes('trim')) n += p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS
+  if (names.includes('trim')) {
+    n += p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS
+    for (const t of named) n -= p?.trim_tool_each?.[t] ?? 0
+  }
   const keep = isPolicy ? p?.deliver?.defer?.keep : p?.startup_used
   if (names.includes('startup-audit') && keep) {
     const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools ?? []

@@ -24,6 +24,8 @@ SKILL_CHARS = 150  # trim: skill descriptions cut to this many characters
 # same "say ok" with and without trim: 6,383 tokens more without, for 15,050 characters of tool definitions and 3,882
 # of skill descriptions, 2.97 characters a token (not 4); the band counts them on each request it saves
 TRIM_TOOL_TOKENS = 5070
+# Each tool's part of it, from one-word sessions with one tool left out at a time (Claude Code 2.1.357, 23 December 2026)
+TRIM_TOOL_EACH = {"Workflow": 1996, "ScheduleWakeup": 1546, "ReportFindings": 906, "ListAgents": 622}
 CHARS_PER_TOKEN = 2.97
 # Levers the plugin's hooks module applies itself, per session and arm, in any Claude Code session (one the app
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
@@ -60,6 +62,18 @@ def used_path(env=None) -> Path:
     benchmark session, the benchmark's own usage profile (CARPOOL_BENCH_USED), the same in both arms."""
     bench = (os.environ if env is None else env).get("CARPOOL_BENCH_USED")
     return Path(bench) if bench else folder(env) / "startup-used.json"
+
+
+def first_run_path(env=None) -> Path:
+    """Written when the plugin made the first plan by itself (carpool.plan.first): whether the person was told."""
+    return folder(env) / "first-run.json"
+
+
+def trimmed(env=None) -> list:
+    """The tools trim leaves out here: not those your last 30 days used."""
+    u = _json(used_path(env))
+    used = u.get("tools") if isinstance(u, dict) and isinstance(u.get("tools"), list) else []
+    return [t for t in TRIM_TOOLS if t not in used]
 
 
 def app_path(env=None) -> Path:
@@ -106,7 +120,7 @@ def deliver(names, env=None) -> dict:
     """What the plugin applies for the plan's levers `names` (empty outside the policy arm)."""
     out = {}
     if "trim" in names:
-        out["trim"] = {"tools": list(TRIM_TOOLS), "skill_chars": SKILL_CHARS}
+        out["trim"] = {"tools": trimmed(env), "skill_chars": SKILL_CHARS}
     keep = used_tools(env) if "startup-audit" in names else None
     if keep is not None:
         out["defer"] = {"keep": keep}
@@ -319,7 +333,8 @@ def status(session_id, cwd, env=None) -> dict:
            "deliver": deliver(names, env), "startup_used": used_tools(env),
            "text_used": used_text(env), "plan_weights": plan_weights(),
            "plan_weight_set": plan_weight_set(), "plan_write_1h": plan_write_1h(),
-           "trim_tool_tokens": TRIM_TOOL_TOKENS, "chars_per_token": CHARS_PER_TOKEN,
+           "trim_tool_tokens": sum(TRIM_TOOL_EACH[t] for t in trimmed(env)), "trim_tool_each": TRIM_TOOL_EACH,
+           "chars_per_token": CHARS_PER_TOKEN,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder
         delivered_path(session_id, env).parent.mkdir(parents=True, exist_ok=True)

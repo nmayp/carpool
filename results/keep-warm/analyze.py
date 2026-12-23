@@ -176,9 +176,11 @@ def main():
     page.unchecked("The probe cost $0.17, the first checks $0.55", "their logs are not published")
     page.want("sha256 begins `" + next(w for w, n in (x.split() for x in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines() if x.strip()) if n == "design-v7.md")[:16] + "`")
     bad += page.report()
-    # the front page repeats the result
-    front = Page(HERE.parents[1] / "README.md", strict=False)
-    front.want(f"tested with a 30-minute pause and cost {pct(-o['saving'])} more")
+    # the plugin's guide and the Claude Code results page repeat the result
+    guide = Page(HERE.parents[1] / "docs" / "guides" / "connections.md", strict=False)
+    guide.want(f"tested with a 30-minute pause and cost {pct(-o['saving'])} more")
+    bad += guide.report()
+    front = Page(HERE.parents[1] / "docs" / "CLAUDE-CODE-RESULTS.md", strict=False)
     front.want(f"{o['pairs']} lean pairs with a 30-minute pause came out {pct(-o['saving'])} dearer (lower bound "
                f"{100 * o['low95']:.1f}%), with {len(o['lost'])} of {n} exercises lost")
     front.want(f"The refreshes were ${exact['overall']:.2f} of the ${o['all_usd'] - o['base_usd']:.2f} gap")

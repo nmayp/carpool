@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "carpool-agents"
 version = "0.4.0"
-description = "Trying to make LLM calls cheaper while preserving quality :)"
+description = "Batch several small LLM tasks into one request instead of one Claude Code or Codex subagent each, to save tokens and usage limits. Checks every answer."
 readme = "docs/PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -25,7 +25,7 @@ anthropic = ["anthropic"]
 litellm = ["litellm"]
 card = ["Pillow>=10.1"]
 experiment = ["numpy"]
-dev = ["pytest", "Pillow>=10.1", "numpy", "requests"]  # numpy and requests: the optimizer-lab tests
+dev = ["pytest", "Pillow>=10.1", "resvg-py>=0.5", "numpy", "requests"]  # numpy and requests: the optimizer-lab tests
 
 [project.scripts]
 carpool = "carpool.cli:main"

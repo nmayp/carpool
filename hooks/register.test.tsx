@@ -440,7 +440,7 @@ test('a new build keeps the count an earlier build made under the same counting 
 })
 
 test('a count made under another counting rule starts over', async ($, on) => {
-  expect(await carried($, on, '2026-12-19.4')).toBe(1)
+  expect(await carried($, on, '2026-12-19.5')).toBe(1) // it counted a cache read at 0.1 of the input price, not 0.05
 })
 
 test('a count made before 1-hour writes were weighed (results/plan-meter) starts over too', async ($, on) => {
@@ -485,6 +485,20 @@ test('a session that began before waits for its cache to expire, then sends the 
   expect(JSON.parse(writes[0]?.text ?? 'null')).toEqual({ levers: ['trim'], from_start: false, at: 7 })
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toEqual(
     { isOffered: false, breakPromptCache: true })
+})
+
+test('a tool trim left out comes back when the person asks for it, and only that one', async ($, on) => {
+  const writes: { path: string; text: string }[] = []
+  engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, missing: ['trim'] }, USAGE, 0)
+  levers(on, writes)
+  await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
+  const say = (text: string) => $.prompt.submit({ text, origin: { kind: 'composer' } } as any)
+  const offered = async (tool: string) => (await $.tool.offer({ tool, provider: ENGINE, for: 'list' }) as any).isOffered
+  await say('Fix the GitHub workflow that fails on main') // the word alone doesn't ask for the tool
+  expect(await offered('Workflow')).toBe(false)
+  await say('Run a workflow that checks every module')
+  expect(await offered('Workflow')).toBe(true)
+  expect(await offered('ListAgents')).toBe(false)
 })
 
 test('the control arm gets nothing and measures what the deferral would move', async ($, on) => {

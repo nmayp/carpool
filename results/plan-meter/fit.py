@@ -368,8 +368,8 @@ if __name__ == "__main__":
         page.given(t)
     page.unchecked("the weekly limit ended at 77%", "the weekly limit's reading is not in readings.csv")
     bad += page.report()
-    # the front page repeats the weights the band uses
-    front = Page(HERE.parents[1] / "README.md", strict=False)
+    # the band's guide repeats the weights the band uses
+    front = Page(HERE.parents[1] / "docs" / "guides" / "claude-code-band.md", strict=False)
     front.want(f"a 1-hour cache write {point:.2f}, a cache read 0.03, an output token 4; the range spans a 1-hour write "
                f"from {oc_lo:.2f} to {oc_hi:.2f}, which the plan-meter readings fit if the use they did not log changed its rate once")
     front.want(f"a read from {min(n[0] for n in NUIS):g} to {max(n[0] for n in NUIS):g} and an output from "

@@ -90,6 +90,29 @@ def _control(event) -> bool:
     return False
 
 
+def first_run_notice(event) -> str | None:
+    """Once, after the plugin wrote its first plan by itself (carpool.plan.first): what changed and how to undo it."""
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "cli").startswith("sdk"):
+        return None  # nobody is reading: keep it for a chat with a person
+    home = os.environ.get("CARPOOL_HOME") or os.path.join(os.path.expanduser("~"), ".carpool")
+    marker = os.path.join(home, "first-run.json")
+    try:
+        with open(marker, encoding="utf-8") as f:
+            if json.load(f).get("told", True):
+                return None
+        with open(os.path.join(home, "startup-used.json"), encoding="utf-8") as f:
+            used = json.load(f)
+        with open(marker, "w", encoding="utf-8") as f:
+            json.dump({"told": True}, f)
+    except (OSError, ValueError, AttributeError):
+        return None
+    tools = [t for t in ("Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents") if t not in used.get("tools", [])]
+    left_out = f"It leaves out {', '.join(tools)} until you ask for one, shortens" if tools else "It shortens"
+    kept = " Tools you used in the last 30 days stay as they were." if used.get("sessions") else ""
+    return (f"Carpool now makes new chats start smaller. {left_out} long skill descriptions, and keeps unused MCP tools behind "
+            f"tool search, where Claude still finds them.{kept} See the saving: /carpool:status. Undo: turn Carpool off in /plugin.")
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
@@ -113,8 +136,12 @@ def main() -> int:
             f.write(json.dumps({"t": time.time(), "session": event.get("session_id"), "decision": decision}) + "\n")
     except OSError:
         pass
-    if note:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}}))
+    out = {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}} if note else {}
+    notice = None if event.get("agent_id") else first_run_notice(event)
+    if notice:
+        out["systemMessage"] = notice
+    if out:
+        print(json.dumps(out))
     return 0
 
 

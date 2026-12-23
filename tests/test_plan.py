@@ -688,3 +688,50 @@ def test_a_lever_whose_range_includes_a_loss_stays_off(monkeypatch):
     assert mixed["saving_of_total"] > plan.MIN_SAVING and mixed["saving_range"][0] < 0
     assert mixed["state"] == "off: may cost more here"
     assert row([(100, 90), (100, 85), (100, 95)])["state"] == "on"
+
+
+def test_days_leaves_older_chats_out(tmp_path, capsys, monkeypatch):
+    for day in ("01", "09"):
+        log = Log(session=f"s{day}")
+        log.call(20_000)
+        log.call(24_000, end=True)
+        log.write(tmp_path / f"s{day}.jsonl")
+        path = tmp_path / f"s{day}.jsonl"
+        path.write_text(path.read_text().replace("2026-01-01T", f"2026-01-{day}T"))
+    monkeypatch.setattr(plan.time, "time", lambda: 1768003200.0)  # 2026-01-10
+    assert main(["plan", str(tmp_path), "--days", "7", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["projects"]["alpha"]["conversations"] == 1
+    assert main(["plan", str(tmp_path), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["projects"]["alpha"]["conversations"] == 2
+
+
+@pytest.mark.parametrize("more", [["--days", "0"], ["--days", "7", "--apply"]])
+def test_days_only_looks(tmp_path, more):
+    with pytest.raises(SystemExit, match="--days"):
+        main(["plan", str(tmp_path), *more])
+
+
+def test_the_first_line_says_how_much_went_to_subagents(tmp_path, capsys):
+    main_chat, helper = Log(), Log(agent="a1")
+    for log, size in ((main_chat, 30_000), (helper, 10_000)):
+        log.call(size)
+        log.call(size, end=True)
+    main_chat.write(tmp_path / "s1.jsonl")
+    helper.write(tmp_path / "s1" / "subagents" / "agent-a1.jsonl")
+    main(["plan", str(tmp_path), "--json"])
+    share = json.loads(capsys.readouterr().out)["share_of_cost"]
+    assert 0.2 < share["subagents"] < 0.35 and share["subagents"] + share["main_chats"] == pytest.approx(1)
+    main(["plan", str(tmp_path)])
+    assert f"subagents {share['subagents']:.0%}" in capsys.readouterr().out
+
+
+def test_every_part_uses_the_same_price_for_a_cache_read():
+    """One table prices cache reads (carpool/claude_prices.py): the replay, `carpool savings`, the price file and the
+    band agree on each model's price, and a call that names no model is priced the same everywhere."""
+    from carpool import claude_prices, savings, session_sim
+
+    model = json.loads((ROOT / "bench/suite/prices.anthropic.json").read_text(encoding="utf-8"))["models"]["claude-opus-5-5"]
+    assert claude_prices.read_ratio("claude-opus-5-5") == savings.USD["cache_read"] == model["cache_read"] / model["input"]
+    assert session_sim.READ == claude_prices.STANDARD_READ == claude_prices.read_ratio(None)
+    band = (ROOT / "hooks/register.tsx").read_text(encoding="utf-8")
+    assert "readRatio(t.model) * t.cache_read_input_tokens" in band

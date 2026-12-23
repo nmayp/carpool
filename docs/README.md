@@ -2,12 +2,15 @@
 
 Run `carpool savings --latest` in an existing Claude Code project or `carpool code "explain how retries work"` for a live task that uses your account. Try `carpool savings --demo` offline first. The estimate compares later tasks with fresh chats. If you already use one chat, see the [local trial](guides/session-measurement.md#local-experiment) to compare settings on that same workflow.
 
-[Session measurement](guides/session-measurement.md) · [Reference](reference/)
+[Session measurement](guides/session-measurement.md) · [The band and the plan](guides/claude-code-band.md) · [Reference](reference/)
 
 ## start here
 
 - [Try the offline demo](guides/get-started.md).
 - [Use a plugin or connect a coding agent, app, or model](guides/connections.md).
+- [See your Claude Code token usage by startup, subagents and long chats](guides/claude-code-token-usage-startup-subagents-long-chats.md).
+- [Find unused MCP servers and tools in Claude Code, with their token cost](guides/claude-code-unused-mcp-servers-and-tools.md), and what switching them off saves.
+- [Share Carpool with everyone on a project](guides/share.md), with nothing for them to install.
 - [Batch similar calls](guides/EXTRACT.md), such as pulling the same fields from lots of documents.
 - [Put carpool in front of an existing LLM app](guides/SERVE.md) and try a policy on one workflow.
 
@@ -34,10 +37,14 @@ Run `carpool savings --latest` in an existing Claude Code project or `carpool co
 
 ## results and limits
 
+- [What uses up a Claude Code usage limit, and what helps](guides/claude-code-usage-limit.md): six changes, measured.
+- [One subagent per task, or one for all of them?](guides/claude-code-subagent-cost.md) The measured cost of each, on one page.
+- [One chat for several small tasks, or a new chat for each?](guides/claude-code-one-session-or-fresh-sessions.md)
+- [Claude Code results](CLAUDE-CODE-RESULTS.md) cover the queue defaults, helper comparisons and the limits of session estimates.
 - [Batching and compiled-code results](RESULTS.md), with the baselines and regressions.
 - [Developer workflow results](guides/DEV-TRAFFIC.md#run-repairs-and-local-verification), including small repairs checked by tests. [Already-cached sessions](guides/DEV-TRAFFIC.md#check-clients-that-already-cache) have their own results.
 - [Benchmark suite and datasets](reference/BENCHMARKS.md), [dataset credits](reference/DATASETS.md), and the [results board](BOARD.md).
-- [How the savings estimate works](reference/SAVINGS-MODEL.md), the [original write-up](reference/PAPER.md), and [related work](reference/RELATED-WORK.md).
+- [How the savings estimate works](reference/SAVINGS-MODEL.md) and [related work](reference/RELATED-WORK.md).
 
 Savings depend on the workload. Read the quality checks and the comparison baseline before applying a result to your app.
 

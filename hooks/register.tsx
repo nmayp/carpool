@@ -139,6 +139,7 @@ export const register: Register = on => {
       for (const n of kept.canDefer) canDefer.add(n)
       for (const n of kept.deferredHere) deferredHere.add(n)
     } else { // a new chat: nothing cut yet
+      named.clear()
       skillCut = 0
       textCut.skills = 0
       cutBy.deferred.clear()
@@ -152,7 +153,7 @@ export const register: Register = on => {
   // The levers the plugin applies (carpool/holdout_arm.py MOD) in the plan's policy arm: before a session's first
   // request, or in one that began earlier once its prompt cache has expired, when the rewrite is paid anyway.
   on('tool.offer', async ($, e, next) => {
-    if (e.for === 'list' && (await delivery($))?.trim?.tools.includes(e.tool)) {
+    if (e.for === 'list' && !named.has(e.tool) && (await delivery($))?.trim?.tools.includes(e.tool)) {
       return { isOffered: false, ...(breakCache ? { breakPromptCache: true } : {}) }
     }
     const r = await next(e) // a call the model makes anyway runs: trim only shortens the list
@@ -219,6 +220,13 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
+    const asked = ((await delivery($))?.trim?.tools ?? []).filter(t => !named.has(t) && NAMES[t]?.test(e.text ?? ''))
+    if (asked.length) { // the person asks for what trim left out: it comes back, even where that rewrites the cache
+      for (const t of asked) named.add(t)
+      if ((await $.session.turns()) > 0) breakCache = true
+      $.ui.invalidate('tool.offer')
+      await sizeChunk($).catch(() => undefined)
+    }
     if (pending && (await $.session.usage()).promptCache?.isWarm === false) {
       pending = false
       breakCache = true
@@ -652,6 +660,14 @@ let ready: Promise<void> | null = null
 let pending = false // the plan's levers wait for this session's cache to expire
 let breakCache = false // they go out with the next request, which rewrites the cache anyway
 let measured = false
+// The tools trim leaves out, by the words that ask for them; named: those asked for in this chat, offered again
+const NAMES: Record<string, RegExp> = {
+  Workflow: /\bultracode\b|\bworkflow tool\b|\b(dynamic|multi-agent) workflows?\b|\b(run|start|use|launch|write) an? workflow\b/i,
+  ScheduleWakeup: /(^|\s)\/loop\b|\bschedule ?wake-?up\b/i,
+  ReportFindings: /(^|\s)\/(code-)?review\b|\breport ?findings\b/i,
+  ListAgents: /\blist ?agents\b/i,
+}
+const named = new Set<string>()
 // tokens Carpool takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
 // part every chat starts with (tool definitions), cached across chats; the cut skill text sits in the chat's first
 // message, after the part a new chat finds cached, so each chat writes it once
@@ -720,7 +736,10 @@ async function sizeChunk($: EngineInterface): Promise<void> {
   const isPolicy = p?.arm === 'policy'
   const names = levers(p)
   let n = 0
-  if (names.includes('trim')) n += p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS
+  if (names.includes('trim')) {
+    n += p?.trim_tool_tokens ?? TRIM_TOOL_TOKENS
+    for (const t of named) n -= p?.trim_tool_each?.[t] ?? 0
+  }
   const keep = isPolicy ? p?.deliver?.defer?.keep : p?.startup_used
   if (names.includes('startup-audit') && keep) {
     const tools = (await $.session.usage({ breakdown: 'summary' })).context.breakdown?.mcpTools ?? []
@@ -760,7 +779,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
     const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
       cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT }
+      su: m.su + 0.05 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
   })
   await trace($, 'request').catch(() => undefined)
@@ -777,7 +796,7 @@ type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_inpu
 /** One request's tokens at list price, in input-price units (Claude's price ratios). */
 export function listUnits(t: TurnTokens): number {
   const h = t.ephemeral_1h_input_tokens ?? 0
-  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
+  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.05 * t.cache_read_input_tokens + 5 * t.output_tokens
 }
 
 /** The size of the text Carpool takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
@@ -923,13 +942,11 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-19.10'
+export const BUILD = '2026-12-23.1'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
-export const COUNT = '2026-12-19.5'
-/** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
-const SAME_COUNT = new Set([COUNT, '2026-12-19.6', '2026-12-19.7'])
-const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
+export const COUNT = '2026-12-23.1'
+const sameCount = (b: string | undefined) => b === COUNT
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
@@ -1023,7 +1040,7 @@ async function planState($: EngineInterface): Promise<void> {
   const [id, cwd] = await Promise.all([$.session.id(), $.session.cwd()])
   for (const script of [`${root}/carpool/holdout_arm.py`, `${root}/holdout_arm.py`]) {
     if (!(await $.fs.exists(script))) continue
-    const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000 })
+    const r = await $.process.run(['python3', '-I', script, id, cwd, '--first-run'], { timeoutMs: 5000 })
     if (r.exitCode === 0) {
       const p = JSON.parse(r.stdout) as Plan
       await update($, plan, () => p)

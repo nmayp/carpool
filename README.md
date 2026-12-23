@@ -1,4 +1,58 @@
-# Carpool
+# Carpool: a Claude Code plugin that makes every new chat start smaller
+
+Carpool is a free, open-source plugin for Claude Code that helps usage limits last longer. Every new chat starts about 6,000 tokens
+smaller, and small independent tasks can go in one request instead of a subagent for each. It also [connects to Codex](docs/guides/connections.md#codex).
+
+```text
+/plugin install carpool --marketplace nmayp/carpool
+```
+
+**Not sure it would help you?** Check your own past chats first. This installs nothing, changes nothing and sends nothing
+(it needs [uv](https://docs.astral.sh/uv/)), and shows what each change would have saved or cost you:
+
+```sh
+uvx --from git+https://github.com/nmayp/carpool.git carpool plan
+```
+
+Two more read-only checks, one command each:
+
+- `carpool usage` shows your [token usage by startup, subagents and long chats](docs/guides/claude-code-token-usage-startup-subagents-long-chats.md), from your local logs.
+- `carpool startup` finds [unused MCP servers and tools, with their token cost](docs/guides/claude-code-unused-mcp-servers-and-tools.md).
+
+What we measured: [what uses up a usage limit, and what helps](docs/guides/claude-code-usage-limit.md) · [one chat or many](docs/guides/claude-code-one-session-or-fresh-sessions.md) ·
+[one subagent per task](docs/guides/claude-code-subagent-cost.md).
+
+## What it saves, and when it doesn't
+
+| Your chats | Saving at API prices | How we know |
+| --- | ---: | --- |
+| One question, one answer | 22% | [the same chat with and without it](results/savings/start-size.json), on Claude Sonnet 5.6 and Opus 5.6 |
+| One small bug fix per chat | 20% (likely 9% to 33%) | [72 sessions on 12 public GitHub issues](results/savings/r62-startup-trim.json), with the same cuts made through settings; as many issues solved |
+| Short chats, about 7 requests each | 10% | [281 of our own chats](results/savings/start-size.json), counted request by request |
+| One very long chat, 934 requests | 1% | the same count |
+
+If you mostly work in long chats, `/clear` when you change subject saves more. How a plan's limit counts usage isn't published.
+
+**What changes after you install it.** A new chat starts with 14,698 tokens instead of 20,967 in an empty setup (Claude Code 2.1.357). Claude Code sends that
+start again with every request. The plugin leaves out four built-in tools until you ask for one (`Workflow`, `ScheduleWakeup`, `ReportFindings`, `ListAgents`),
+shortens long skill descriptions, and keeps unused MCP tools behind tool search. Tools you used in the last 30 days stay. It tells you once what it changed.
+
+**Subagents.** When Claude starts a third subagent within three minutes, it suggests one shared pass. It never blocks a subagent. Current Claude Code may not need this:
+[in 16 test sessions](docs/RESULTS.md) with ten small tasks each, none started one.
+
+**What it touches.** Small Python scripts run when a chat starts, when you send a message and after some tools. They read your Claude Code chats of the last 30 days to see
+which tools you use, and write to `~/.carpool`. They send nothing. Turn it off or remove it in `/plugin`.
+
+**The same start without a plugin.** Put this in `~/.claude/settings.json`. It blocks the four tools until you edit the file again, also when you ask for one:
+
+```json
+{
+  "permissions": {"deny": ["Workflow", "ScheduleWakeup", "ReportFindings", "ListAgents"]},
+  "skillListingMaxDescChars": 150
+}
+```
+
+## See your savings when you exit
 
 **Run `carpool code`, work in Claude Code as usual, and see your estimated savings when you exit.**
 
@@ -48,6 +102,12 @@ If the range includes zero, the result is inconclusive. [How Carpool estimates s
 | Your last `carpool code` run | `carpool savings` |
 | A local HTML report for your latest chat | `carpool savings --latest --html report.html` |
 | Project usage for chats modified in the last 30 days | `carpool savings --month` |
+
+## Share it with your team
+
+`carpool share` puts the smaller start-up block in your project's own settings, so everyone who starts Claude Code
+in its top folder gets it with nothing to install. It shows the change first and writes only with `--apply`. [What it changes and how to
+undo it](docs/guides/share.md)
 
 ## The band in the Claude app
 

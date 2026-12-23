@@ -1,8 +1,20 @@
 {
   "name": "carpool",
+  "displayName": "Carpool: lower token usage, less context at the start",
   "version": "0.4.0",
-  "description": "Many agent tasks, one ride. Exact work as code, independent tasks in one verified request, compact evidence only when safe, retry only the failures.",
-  "keywords": ["tokens", "cost", "batching", "agents", "efficiency"],
+  "description": "Makes every new Claude Code chat start about 6,000 tokens smaller, which lowers token usage and helps usage limits last longer if you open many short chats: 10 to 20% lower cost there in our tests, about 1% in a very long one. Keeps the tools you use, shows each chat's part of your 5-hour limit, and suggests one shared pass when Claude starts many subagents. Runs on your computer, sends nothing. Free and open source.",
+  "author": {
+    "name": "nmayp"
+  },
+  "homepage": "https://github.com/nmayp/carpool",
+  "repository": "https://github.com/nmayp/carpool",
+  "keywords": [
+    "token usage",
+    "usage limits",
+    "subagent",
+    "cost",
+    "batching"
+  ],
   "license": "MIT",
   "types": "./types/index.d.ts"
 }

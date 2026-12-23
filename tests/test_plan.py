@@ -612,3 +612,47 @@ def test_the_starting_estimate_stands_until_the_machine_has_chats_enough(home):
     assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
     plan.start((0.19, 0.18, 0.27), home)  # run again, as the cloud setup does at every start: no new plan
     assert plan.store(home).get("claude-code:*").plan == "session:startup-audit+trim+startup-text"
+
+
+def test_days_leaves_older_chats_out(tmp_path, capsys, monkeypatch):
+    for day in ("01", "09"):
+        log = Log(session=f"s{day}")
+        log.call(20_000)
+        log.call(24_000, end=True)
+        log.write(tmp_path / f"s{day}.jsonl")
+        path = tmp_path / f"s{day}.jsonl"
+        path.write_text(path.read_text().replace("2026-01-01T", f"2026-01-{day}T"))
+    monkeypatch.setattr(plan.time, "time", lambda: 1768003200.0)  # 2026-01-10
+    assert main(["plan", str(tmp_path), "--days", "7", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["projects"]["alpha"]["conversations"] == 1
+    assert main(["plan", str(tmp_path), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["projects"]["alpha"]["conversations"] == 2
+
+
+@pytest.mark.parametrize("more", [["--days", "0"], ["--days", "7", "--apply"]])
+def test_days_only_looks(tmp_path, more):
+    with pytest.raises(SystemExit, match="--days"):
+        main(["plan", str(tmp_path), *more])
+
+
+def test_the_first_line_says_how_much_went_to_subagents(tmp_path, capsys):
+    main_chat, helper = Log(), Log(agent="a1")
+    for log, size in ((main_chat, 30_000), (helper, 10_000)):
+        log.call(size)
+        log.call(size, end=True)
+    main_chat.write(tmp_path / "s1.jsonl")
+    helper.write(tmp_path / "s1" / "subagents" / "agent-a1.jsonl")
+    main(["plan", str(tmp_path), "--json"])
+    share = json.loads(capsys.readouterr().out)["share_of_cost"]
+    assert 0.2 < share["subagents"] < 0.35 and share["subagents"] + share["main_chats"] == pytest.approx(1)
+    main(["plan", str(tmp_path)])
+    assert f"subagents {share['subagents']:.0%}" in capsys.readouterr().out
+
+
+def test_every_part_uses_the_same_price_for_a_cache_read():
+    from carpool import savings, session_sim
+
+    model = json.loads((ROOT / "bench/suite/prices.anthropic.json").read_text(encoding="utf-8"))["models"]["claude-opus-5-5"]
+    assert session_sim.READ == savings.USD["cache_read"] == model["cache_read"] / model["input"]
+    band = (ROOT / "hooks/register.tsx").read_text(encoding="utf-8")
+    assert f"{session_sim.READ} * t.cache_read_input_tokens" in band and f"{session_sim.READ} * read" in band

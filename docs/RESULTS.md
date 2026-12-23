@@ -447,6 +447,33 @@ raw files: `results/suite-live/`. Spend $17.50 in all, including a discarded fir
   (`results/real-api/routing-modifier/README.md`; $1.57). Haiku-with-examples is compared with Sonnet without; Sonnet with examples was not run.
   A per-workload choice between them, fixed by a rule before any live call and tested on never-scored records, held on CLINC150 and CUAD, failed on BFCL (4-5 records short) and is incomplete on Banking77 (45-62 records per set; `results/real-api/planner-holdout/README.md`).
 
+## 15. The plugin against one line in `CLAUDE.md`
+
+The [subagent guide](guides/claude-code-subagent-cost.md) offers a free line for `CLAUDE.md`. Does the plugin add anything to it? Same task as §9, new seeds, Claude Code 2.1.357.
+
+| setup | model | sessions | with subagents | USD per session | bugs found |
+|---|---|---|---|---|---|
+| plain Claude Code | Sonnet 5.6 | 4 | 0 | 0.07–0.32, median 0.09 | 10/10 each |
+| the guide's line in `CLAUDE.md` | Sonnet 5.6 | 4 | 0 | 0.07–0.10, median 0.08 | 10/10 each |
+| the plugin | Sonnet 5.6 | 4 | 0 | 0.07–0.12, median 0.10 | 10/10 each |
+| plain Claude Code | Opus 5.6 | 4 | 0 | 0.22–0.24 | 10/10 each |
+
+**Inconclusive.** Claude Code started no subagents, so neither the line nor the plugin had anything to prevent, and the test stopped early (12 of 24 sessions on Sonnet).
+In §9 an older version fanned out on this task in 3 of 4 sessions. This doesn't show that the plugin or the line works, or that either doesn't, and four sessions
+each are too few to compare costs.
+
+Counts: [Sonnet](../results/plugin-vs-line/sessions.json), [Opus](../results/plugin-vs-line/sessions-opus.json) · run it with `python -m bench.plugin_vs_line --seeds 400-403`.
+
+## 16. What a new install changes from the first chat
+
+Until 23 December 2026, `/plugin install` alone saved nothing at the start of a chat: a new chat carried 21,045 tokens with the plugin and 20,967 without it. The smaller
+start needed a second command (`carpool plan --apply`) that nothing mentioned. The plugin now writes a starting plan by itself, and the first new chat carries 14,698 tokens, 30%
+less ([sizes](../results/savings/start-size.json), `python -m bench.start_size`). Two settings do the same without a plugin (the README shows them).
+
+What it saves depends on the length of the chat: 10% on 281 short chats and 1% on one very long chat, counted request by request on our own past chats.
+`carpool plan` used to show more. It counted all 6,380 tokens as newly written in a chat's first request, but in 275 of 283 chats most of that part was already in the cache, which costs about a
+fortieth. On the same chats its figure for the start-up trim went from 5.7% to 3.4%.
+
 ## Limits
 
 - Three setups: Claude Code with Claude Sonnet 5.5, the Anthropic API directly (§14), and Ollama with Qwen2.5-1.5B on CPU. The Codex, Gemini CLI and

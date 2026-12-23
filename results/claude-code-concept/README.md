@@ -2,7 +2,9 @@
 
 Design frozen before any chat started, sha256 begins `7ba9838425f22ef6` ([frozen/design-v8.md](frozen/design-v8.md)).
 It was committed and pushed (`dda6e81`, 12:48 UTC) before the first chat started (12:49 UTC). A commit's time is
-written by whoever makes it, so git alone cannot prove that order.
+written by whoever makes it, so git alone cannot prove that order. Later that day the branch history was rewritten
+to take private details out of two frozen files (below), and that commit is now `7d72f50`; its design file did not
+change. The arm commits `4553bb8` and `6da9432` came before it and kept their ids.
 
 The [full run](../claude-code-full/README.md) lost no pass over its 147 distinct projects, but with that many the
 lost-pass bound is 2.02%, above the 2% goal, and the tests after it reran its exercises. This test runs the same two

@@ -6,6 +6,7 @@ Each guide explains the baseline, the quality checks, and how to reproduce the r
 | --- | --- | --- |
 | Claude Code plugin, 155 paired projects | [Full run](claude-code-full/README.md) | [Chats and frozen design](claude-code-full/) · `python3 results/claude-code-full/analyze.py` |
 | Claude Code plugin, 6 new projects for the quality bound | [New projects (v8)](claude-code-concept/README.md) | [Chats and frozen design](claude-code-concept/) · `python3 results/claude-code-concept/analyze.py` |
+| Claude Code plugin, a new user's first chats | [Fresh chat, no history (v9)](claude-code-fresh/README.md) | [Chats and frozen design](claude-code-fresh/) · `python3 results/claude-code-fresh/analyze.py` |
 | Claude Code plugin on every setup | [Long and lean chats](claude-code-universal/README.md) | [Chats and frozen designs](claude-code-universal/) · `python3 results/claude-code-universal/analyze.py` |
 | How plan limits count cache writes | [Plan meter](plan-meter/README.md) | [Requests and readings](plan-meter/) · `python3 results/plan-meter/fit.py` |
 | The band's saving range on unseen tasks | [Band range](band-range/README.md) | [Runs and frozen design](band-range/) · `python3 results/band-range/analyze.py` |

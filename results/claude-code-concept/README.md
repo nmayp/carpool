@@ -103,7 +103,9 @@ chat against the frozen plan. It recomputes from `chats.jsonl` (one line a chat,
 this page that comes from the chats, and the pooled bound from the full run's `chats.jsonl`. It exits 1 if any differs.
 
 - `frozen/` holds the design, the plan as run (`runplan-v8.jsonl`), the script that built the exercises and the plan
-  (`build_v8.py`), and the brief and recorder of the helper that ran the chats.
+  (`build_v8.py`), and the brief and recorder of the helper that ran the chats. In the brief and the recorder a folder
+  path, a session folder id and an environment id were later replaced with placeholders, so their hashes in
+  `SHA256SUMS` are of the redacted files; the design's hash is unchanged.
 - The chats' raw results are not published, only the costs and tokens recorded from them.
 
 ### Run the chats again (paid)

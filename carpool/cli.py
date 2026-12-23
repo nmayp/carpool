@@ -271,6 +271,9 @@ def cmd_code_bench(a):
     from . import bench_code
     out = Path(a.out)
     if a.report:
+        if not out.exists():
+            print(f"no results at {out}: run the bench with --out {out} first", file=sys.stderr)
+            return 1
         print(bench_code.report(out))
         return 0
     repo = Path(a.repo)
@@ -278,16 +281,29 @@ def cmd_code_bench(a):
     modes = [x for x in a.modes.split(",") if x]
     only = [x for x in a.tasks.split(",") if x]
     bad = [x for x in arms if x not in bench_code.ARMS] + [x for x in modes if x not in bench_code.MODES]
+    try:
+        rows = bench_code.load_plan(Path(a.plan)) if a.plan else None
+    except (OSError, ValueError) as e:
+        print(f"cannot read the plan: {e}", file=sys.stderr)
+        return 2
     if bad:
         print(f"unknown arm or mode: {', '.join(bad)}", file=sys.stderr)
         return 2
-    n = len(arms) * len(modes) * len(bench_code.pick(bench_code.tasks(repo), only))
+    if a.published_code and (rows is None or any(not r.get("sha") for r in rows)):
+        print("--published-code needs --plan with a results folder's frozen plan, which names each chat's commit",
+              file=sys.stderr)
+        return 2
+    n = len(rows) if rows is not None else len(arms) * len(modes) * len(bench_code.pick(bench_code.tasks(repo), only))
     print(f"{n} chats, about ${n * bench_code.LIST_USD_PER_CHAT:.0f} at list price (Sonnet 5.6); interactive chats "
-          f"wait {a.pause:g} minutes between steps. Results: {out}")
+          f"wait {a.pause:g} minutes between steps, open ones {a.open_pause:g}. Results: {out}")
     if not a.yes and input("Start? [y/N] ").strip().lower() != "y":
         return 1
-    bench_code.run(repo, out, arms=arms, modes=modes, only=only, pause_min=a.pause, jobs=a.jobs, claude=a.claude,
-                   model=a.model)
+    try:
+        bench_code.run(repo, out, arms=arms, modes=modes, only=only, pause_min=a.pause, jobs=a.jobs, claude=a.claude,
+                       model=a.model, plan_rows=rows, open_min=a.open_pause, published_code=a.published_code)
+    except ValueError as e:
+        print(f"cannot run the plan: {e}", file=sys.stderr)
+        return 2
     print(bench_code.report(out))
     return 0
 
@@ -1720,11 +1736,18 @@ def main(argv=None):
     s = sub.add_parser("code-bench", help="paid, paired benchmark of the Claude Code plugin on bench/claude-code: "
                        "each task once per arm (control, text, all) in a throwaway copy, hidden checks run here")
     s.add_argument("--repo", default=".", help="a checkout of this repository (default: here)")
-    s.add_argument("--arms", default="control,text,all")
-    s.add_argument("--modes", default="queued,interactive")
+    s.add_argument("--arms", default="control,text,all", help="from control, text, all, lean (startup-audit and "
+                   "startup-text only), all5m (every lever and a 5-minute cache, as Carpool ships)")
+    s.add_argument("--plan", help="replay a frozen plan instead of --arms/--modes/--tasks, e.g. "
+                   "bench/claude-code/plans/five-minute.jsonl or results/claude-code-full/frozen/runplan.jsonl")
+    s.add_argument("--published-code", action="store_true", help="with a results folder's frozen plan: run each chat "
+                   "on the commit the plan names for it, as published, not on this checkout's code")
+    s.add_argument("--modes", default="queued,interactive", help="from queued, interactive and open")
     s.add_argument("--tasks", default="pilot", help="pilot (the two projects' 10 tasks), exercism (145 exercises), "
                    "all, or task ids, comma-separated")
     s.add_argument("--pause", type=float, default=65, help="minutes between an interactive chat's two steps")
+    s.add_argument("--open-pause", type=float, default=30, help="minutes an open chat (mode open: one Claude Code "
+                   "process for both steps, as a terminal) stays idle between them")
     s.add_argument("--jobs", type=int, default=6, help="chats at a time")
     s.add_argument("--claude", default="claude")
     s.add_argument("--model", help="model for every chat (default: your Claude Code default)")

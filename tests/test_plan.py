@@ -211,7 +211,7 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     out = subprocess.run([sys.executable, "-I", holdout_arm.__file__, "sid", "/work/alpha"], capture_output=True, text=True,
                          env={**os.environ, **bench}, timeout=60)
     assert out.returncode == 0, out.stderr
-    assert sorted(json.loads(out.stdout)["deliver"]) == ["clear_cold", "defer", "text", "trim"]
+    assert sorted(json.loads(out.stdout)["deliver"]) == ["clear_cold", "defer", "keep_warm", "text", "trim"]
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "alpha").mkdir()
@@ -664,6 +664,7 @@ def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
 
 def test_clear_cold_is_delivered_as_the_plugins_own_rule_and_replayed_as_that_rule():
     assert holdout_arm.deliver(["clear-cold"], {}) == {"clear_cold": {"at": 60_000, "keep": 3}}
+    assert holdout_arm.deliver(["keep-warm"], {}) == {"keep_warm": {"max": 12, "lead_s": 30}}
     assert "clear-cold" in holdout_arm.MOD  # recorded by the plugin, so the arm counts it
     assert [p.clear for _, p in plan.CLEAR_COLD] == [(60_000, 3, 1, True)]  # no best-of pick on the same chats
 

@@ -29,8 +29,9 @@ CHARS_PER_TOKEN = 2.97
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
 # history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
 # connectors and skills it never used (carpool/start_text.py).
-MOD = ("trim", "startup-audit", "startup-text", "clear-cold")
+MOD = ("trim", "startup-audit", "startup-text", "clear-cold", "keep-warm")
 CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3  # clear-cold: clear when a cold context passes this size; keep this many results
+WARM_MAX, WARM_LEAD_S = 12, 30  # keep-warm: refreshes in one pause at most; how long before the 5-minute expiry each goes
 TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
@@ -114,6 +115,8 @@ def deliver(names, env=None) -> dict:
         out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
     if "clear-cold" in names:  # the plugin runs this file as a script: no import from the package here
         out["clear_cold"] = {"at": CLEAR_COLD_AT, "keep": CLEAR_COLD_KEEP}
+    if "keep-warm" in names:  # inert on the 1-hour cache: the plugin refreshes only a 5-minute one
+        out["keep_warm"] = {"max": WARM_MAX, "lead_s": WARM_LEAD_S}
     return out
 
 
@@ -200,10 +203,17 @@ def estimate(wf, version, env=None) -> Optional[dict]:
 
 
 def plan_weights() -> list:
-    """The plan meter's weights for a cache read and an output token (input and writes count 1), fit from plan-meter
+    """The plan meter's weights for a cache read and an output token (input and 5-minute writes count 1), fit from plan-meter
     readings (results/savings/README.md): the band counts this session's tokens with them."""
     cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
     return list(cal.get("plan_point") or [0.03, 4])
+
+
+def plan_write_1h() -> list:
+    """The plan meter's weight for a 1-hour cache write (input and 5-minute writes count 1): [point, low, high], fit
+    from paired plan-meter readings (results/plan-meter/README.md)."""
+    cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
+    return list(cal.get("plan_write_1h") or [1.86, 0.57, 2.29])
 
 
 def plan_weight_set() -> list:
@@ -308,7 +318,7 @@ def status(session_id, cwd, env=None) -> dict:
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
            "deliver": deliver(names, env), "startup_used": used_tools(env),
            "text_used": used_text(env), "plan_weights": plan_weights(),
-           "plan_weight_set": plan_weight_set(),
+           "plan_weight_set": plan_weight_set(), "plan_write_1h": plan_write_1h(),
            "trim_tool_tokens": TRIM_TOOL_TOKENS, "chars_per_token": CHARS_PER_TOKEN,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder

@@ -246,6 +246,26 @@ def install_source():
     return None
 
 
+def open_chats_note(settings: dict, environ=None) -> str:
+    """How chats already open get Carpool: the plugin loads into a running chat with /reload-plugins, which costs no
+    model tokens and keeps the conversation; after that the band reloads its chat itself whenever a newer build is
+    installed (hooks/register.tsx reloadForNewer). Over a remote connection (a cloud chat, Remote Control) Claude Code
+    offers no /reload-plugins: there new chats get it from the environment's setup script, and a chat already open
+    takes it as a mod (scripts/session-band.sh), which Carpool's own copy keeps updated (scripts/follow.sh)."""
+    from . import claude_settings
+
+    environ = os.environ if environ is None else environ
+    if environ.get("CLAUDE_CODE_REMOTE") == "true":
+        return ("claude: new cloud chats get Carpool from the environment's setup script; for a chat already open "
+                "(no /reload-plugins over a remote connection), ask it to load the plugin-authoring skill and run "
+                "bash /opt/carpool/scripts/session-band.sh: the band loads as a mod when that turn ends")
+    if claude_settings.plugin_enabled(settings):
+        return ("claude: chats already open: type /reload-plugins once in each (no model tokens, the chat is kept); "
+                "from then on each one updates itself when Carpool updates")
+    return ("claude: for the band in every chat, open ones too: claude plugin marketplace add nmayp/carpool && "
+            "claude plugin install carpool@carpool, then /reload-plugins once in each open chat (no model tokens)")
+
+
 def cloud_note(environ=None):
     """In a Claude Code cloud session the container, and these settings, are thrown away: say what keeps them."""
     environ = os.environ if environ is None else environ
@@ -331,6 +351,7 @@ def setup_agents(selected, remove=False, backup=True, *, status_line=False, skil
                     "cache left to your own setting"
                 print(f"claude: hooks {added}; {cache}" + ("; shorter startup tool list" if trim else "") +
                       ". Restart Claude Code to use them.")
+                print(open_chats_note(json.loads(after) if after else {}))
                 try:  # the plan from your own history: per project for `carpool code`, all projects for this
                     from . import plan
 

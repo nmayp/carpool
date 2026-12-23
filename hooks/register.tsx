@@ -16,6 +16,7 @@ const demo = atom({ plugin: 'carpool', key: 'isDemo' } as const, false)
 // what Carpool took out of this chat's text, kept across a reload of the plugin (its module's own variables start over,
 // and a chat's skill listing, connector notes and tool list are sent once)
 const cuts = atom({ plugin: 'carpool', key: 'cuts' } as const, null)
+const reloadedFor = atom({ plugin: 'carpool', key: 'reloadedFor' } as const, null)
 
 const LABEL: Record<string, string> = { five_hour: '5-Hour', seven_day: 'weekly', spend_limit: 'spend' }
 
@@ -214,6 +215,76 @@ async function compactCold($: EngineInterface): Promise<void> {
 }
 let coldTimer: { cancel: () => void } | undefined
 
+/** keep-warm's request: a fork over the conversation as the main thread last sent it, which reads it all from the
+ * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
+export const WARM_PROMPT = 'Automatic cache check from the Carpool plugin, not from the person. You have no tools. '
+  + 'Reply with the single word ok, at once, without thinking it over.'
+/** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise.
+ * At list price a read is 0.05 of input a token and a 5-minute write 1.25, so twelve refreshes and the next request's
+ * read cost about half of writing the conversation again: a call that outlasts them loses at most that. */
+export const WARM_MAX = 12
+/** A refresh goes this long before the cache would expire. */
+const WARM_LEAD_S = 30
+const FIVE_MIN = 300_000
+const HOUR = 3_600_000
+
+/** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, a tool call of
+ * the main thread is still running, and this call has refreshes left. Only a tool call: its result always comes back
+ * to the conversation, so a refresh is never paid for a chat nobody returns to. Refreshing an idle chat was measured
+ * and lost (results/keep-warm): a terminal left open pays them for nothing, and a plugin cannot tell which chat will
+ * be left. */
+export function warmNext(s: { ttl?: string; isWarm?: boolean; tool?: boolean; count: number; max: number }): string {
+  if (s.ttl !== '5m') return 'not the 5-minute cache'
+  if (s.isWarm === false) return 'cache already expired'
+  if (!s.tool) return 'no tool call running'
+  if (s.count >= s.max) return 'call past its refreshes'
+  return ''
+}
+
+/** keep-warm: on the 5-minute cache, while the main thread waits on a long tool call (a test run, a build, a helper
+ * agent), one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at
+ * most `max` in one call. A call that ends sooner costs nothing; a fork that reads nothing is the last. */
+async function keepWarm($: EngineInterface, from: 'tool' | 'timer'): Promise<void> {
+  warmTimer?.cancel()
+  warmTimer = undefined
+  if (from === 'tool') warmCount = warmUntil = 0
+  const rule = (await delivery($))?.keep_warm
+  if (!rule) return
+  const pc = (await $.session.usage()).promptCache
+  // the engine's expiry moves with the chat's own requests; a refresh's is kept here
+  let at = Math.max(pc?.expiresAt ?? 0, warmUntil)
+  if (from === 'timer') {
+    const isWarm = at > (await $.clock.now()) && (warmUntil > 0 || pc?.isWarm !== false)
+    const why = warmNext({ ttl: pc?.ttl, isWarm, tool: warmTools > 0, count: warmCount, max: rule.max || WARM_MAX })
+    if (why) return void await warmLog($, { stop: why, n: warmCount })
+    const sent = await $.clock.now()
+    const r = await $.model.fork({ prompt: WARM_PROMPT })
+    warmCount += 1
+    const u = 'usage' in r ? r.usage : undefined
+    if (u) await countWarm($, u).catch(() => undefined)
+    await warmLog($, { n: warmCount, read: u?.cache_read_input_tokens ?? 0, write: u?.cache_creation_input_tokens ?? 0,
+      in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, ...(r.isAnswered ? {} : { reason: r.reason }) })
+    if (!u || u.cache_read_input_tokens === 0) return // nothing read: the cache was gone, or a fork cannot read it here
+    at = warmUntil = Math.max(at, sent + FIVE_MIN)
+  } else if (pc?.ttl !== '5m') return
+  const left = at - (await $.clock.now()) - (rule.lead_s || WARM_LEAD_S) * 1000
+  if (at > 0) warmTimer = $.clock.after(Math.max(0, left), () => { void keepWarm($, 'timer').catch(() => undefined) })
+}
+
+/** keep-warm's own trace, beside the band's: one line a refresh or stop (token counts only), the last 200 kept. */
+async function warmLog($: EngineInterface, line: Record<string, unknown>): Promise<void> {
+  const p = await read($, plan)
+  if (!p?.files) return
+  const file = p.files.app.replace(/[^/]*$/, 'keep-warm-log.jsonl')
+  const old = String(await $.fs.read(file).catch(() => '')).split('\n').filter(Boolean).slice(-199)
+  await $.fs.write(file, [...old, JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...line })].join('\n') + '\n')
+}
+
+let warmTimer: { cancel: () => void } | undefined
+let warmCount = 0 // refreshes in this tool call
+let warmUntil = 0 // when the last refresh's read runs out
+let warmTools = 0 // the main thread's tool calls running now
+
 /** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
 async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
@@ -257,6 +328,7 @@ export const register: Register = on => {
       sumCuts(CHARS_PER_TOKEN)
     }
     await sizeChunk($).catch(() => undefined)
+    void follow($).catch(() => undefined) // Carpool's own copy looks for a newer commit, in the background
     return result
   })
 
@@ -332,9 +404,21 @@ export const register: Register = on => {
   })
 
   // startup-text left a server's notes out because your recent chats never used it: the first time a chat reaches for
-  // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread
+  // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread.
+  // keep-warm also bridges a long tool call of the main thread: its request waits for the result, and its cache could
+  // expire meanwhile. A call that ends sooner costs nothing: the timer goes with it.
   on('tool.call', async ($, e, next) => {
-    const r = await next(e)
+    const main = e.agentId === undefined
+    if (main && warmTools++ === 0) void keepWarm($, 'tool').catch(() => undefined)
+    let r: Awaited<ReturnType<typeof next>>
+    try {
+      r = await next(e)
+    } finally {
+      if (main && --warmTools === 0) {
+        warmTimer?.cancel() // the request that carries the result reads the cache itself
+        warmTimer = undefined
+      }
+    }
     if (!leftNotes.size || typeof r.deny === 'string') return r
     const query = e.tool === 'ToolSearch' ? String((e as { query?: unknown }).query ?? '') : ''
     const thread = e.agentId ?? 'main'
@@ -393,6 +477,11 @@ export const register: Register = on => {
     await Promise.allSettled([measure($, 'turn'), planState($), measureStartup($)])
     const r = await next(e)
     if (e.agentId === undefined) void clearCold($, 'turn').catch(() => undefined)
+    // a newer build installed: reload once the turn has ended, never inside it
+    if (e.agentId === undefined) $.clock.after(3000, () => {
+      void reloadForNewer($).catch(() => undefined)
+      void follow($).catch(() => undefined)
+    })
     return r
   })
 
@@ -419,6 +508,11 @@ export const register: Register = on => {
       return next(e)
     }
     const isDemo = await read($, demo)
+    const other = isDemo ? null : await newerCopy($, await read($, plan)).catch(() => null)
+    if (other) {
+      await logLine($, `not drawn: a newer copy of the band (${other}) runs in this chat`).catch(() => undefined)
+      return next(e)
+    }
     // no reading kept yet (a reload, or a start whose reading failed): read one now rather than draw nothing
     if (!isDemo && (await read($, usage)) === null) await measure($, 'render').catch(() => undefined)
     const p = isDemo ? DEMO_PLAN : await read($, plan)
@@ -427,9 +521,13 @@ export const register: Register = on => {
     // last: a plan's band must not turn to dollars for want of a reading
     if (!isDemo && u && !u.limits.length) {
       const kept = await keptLimits($, p)
-      if (kept.length) u = { ...u, limits: kept }
+      const login = await planLogin($)
+      if (kept.limits.length) u = { ...u, limits: kept.limits }
+      // a plan's band stays one with no reading: the login says so, or (where the engine withholds the login) an
+      // earlier reading on this machine had the limits
+      if (!u.onPlan && (login === true || (login === undefined && kept.onPlan))) u = { ...u, onPlan: true }
     }
-    if (u === null || (u.usd === null && !u.limits.length)) {
+    if (u === null || (u.usd === null && !isPlan(u))) {
       await logLine($, u === null ? 'not drawn: no reading' : 'not drawn: no cost or limits reported yet').catch(() => undefined)
       return next(e)
     }
@@ -462,7 +560,7 @@ export const register: Register = on => {
     // The rows it may take: fewer while the prompt grows as it is typed in. What goes first as they shrink: the cars and
     // the big mark (the mark joins the title line), then the app's pair, then the note; the saving and the bars stay.
     const rows = Math.max(1, e.props.maxRows || 3)
-    const unit = u.limits.length > 0 ? 'plan' : 'usd'
+    const unit = isPlan(u) ? 'plan' : 'usd'
     const drew = (q: typeof e.props) => ({ surface: e.surface, maxRows: q.maxRows, bodyRows: q.scroll?.bodyRows,
       isWorking: q.isWorking, isCollapsed: q.isCollapsed, keys: Object.keys(q) })
     lastRoom = { surface: e.surface, maxRows: e.props.maxRows, bodyColumns: e.props.bodyColumns, unit }
@@ -638,12 +736,12 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   // Counted on this chat's own requests once one went: the share Carpool saved, a row for the chat, and on a claude.ai
   // plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before that, the
   // replay on your past chats.
-  const isPlanMeter = u.limits.length > 0
-  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+  const isPlanMeter = isPlan(u)
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   // The saving in both currencies, as `carpool savings` gives it: API dollars at list prices and plan usage at the
   // plan's weights, each with ± its 90% range, both from the same count (or the same replay before one)
   const kD = counted(u.meas, p?.arm, false)
-  const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set)
+  const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   const est = p?.estimate
   const isSaved = p?.arm === 'policy'
   const verb = isSaved ? 'saved' : 'would save'
@@ -759,8 +857,8 @@ export function appPair(u: Usage, it: Item | null, isSaved: boolean): Item | nul
 export function simple(u: Usage, p: Plan | null): { title: string; saving: string; note: string; appNote: string; bars: Item | null;
   rangeOn: 'without' | 'withPlan'; app: Item | null } {
   const m = model(u, p)
-  const isPlanMeter = u.limits.length > 0
-  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set)
+  const isPlanMeter = isPlan(u)
+  const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
   const by = (key: string) => m.items.find(i => i.key === key)
   // on a plan, the 5-hour limit only: before this chat's part of it is known, the bars keep the saving's proportion
   // and their figures say it is still counting
@@ -906,13 +1004,27 @@ async function sizeChunk($: EngineInterface): Promise<void> {
 async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promise<void> {
   const p = await read($, plan)
   const [rw, ow] = p?.plan_weights ?? [0.03, 4]
+  const [h] = p?.plan_write_1h ?? W1H
   const on = isMain && (p?.arm === 'control' || (p?.arm === 'policy' && (await read($, isApplied))))
   const c = on ? chunk : 0
   const ls = levers(p)
   const k = on ? (ls.includes('trim') ? skillCut : 0)
     + (ls.includes('startup-text') ? textCut.skills + textCut.deferred + textCut.instructions : 0) : 0
   const cr = t.cache_read_input_tokens
-  const is1h = (t.ephemeral_1h_input_tokens ?? 0) > 0
+  const cw = t.cache_creation_input_tokens
+  const h1 = t.ephemeral_1h_input_tokens ?? 0
+  const is1h = h1 > 0
+  const rr = readRatio(t.model)
+  // the 5-minute cache lever: in the policy arm where this chat writes for 5 minutes (the launcher set it), in the
+  // control arm where it writes for an hour (the lever would make it 5 minutes); a request that wrote nothing is the same
+  // the request's lifetime, where the API named it (absent where it names none: then the lever is not counted)
+  const ttl = h1 > 0 ? '1h' : (t.ephemeral_5m_input_tokens ?? 0) > 0 ? '5m' : undefined
+  const isPolicy = p?.arm === 'policy'
+  const u1 = await read($, usage)
+  const tl = isMain ? ttl ?? u1?.meas?.tl : u1?.meas?.tl
+  const five = on && [...ls, ...(isPolicy ? p?.levers ?? [] : [])].some(n => n === 'cache-5m' || n === 'keep-warm')
+    && tl === (isPolicy ? '5m' : '1h')
+  const now = await $.clock.now()
   // a count that starts after the chat's first turn (the band loaded late, or a new build) finds the text in the cache
   const u0 = await read($, usage)
   const isLate = isMain && !(u0?.meas?.a !== undefined && sameCount(u0.meas.b)) && (await $.session.turns()) > 0
@@ -930,12 +1042,47 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const kRead = isMain && !isNew && f !== undefined && cr > f + k
     const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
-    const meas = { a: m.a + t.input_tokens + t.cache_creation_input_tokens, cr: m.cr + cr, o: m.o + t.output_tokens,
-      cw: m.cw + written, cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (is1h ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT }
-    return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow), meas }
+    // the lifetime the text would have been written on without Carpool: an hour where this request wrote for an hour,
+    // or where Carpool's own lever made it five minutes; else the chat's last known one
+    const l1 = !isMain ? false : cw > 0 ? is1h || (five && isPolicy) : m.l1 ?? false
+    // the 5-minute lever, this main request on both lifetimes: a pause over five minutes and under an hour finds the
+    // 5-minute cache gone and the hour-long one still holding what the last request left
+    let [wW5, wR, oW1, oR] = [m.wW5 ?? 0, m.wR ?? 0, m.oW1 ?? 0, m.oR ?? 0]
+    if (five) {
+      const gap = m.t5 !== undefined ? now - m.t5 : undefined
+      const lapse = gap !== undefined && gap > FIVE_MIN && gap <= HOUR && (m.c5 ?? 0) > 0
+      if (isPolicy) {
+        // with Carpool: what went, on the 5-minute cache; without: the hour-long cache read what the last request left
+        const r1 = lapse ? Math.max(cr, m.c5 ?? 0) : cr
+        wW5 += cw; wR += cr; oW1 += lapse ? Math.max(0, cr + cw - r1) : cw; oR += r1
+      } else {
+        // without Carpool: what went, on the hour-long cache; with: the 5-minute one would have written it all again.
+        // The text Carpool would take out is left out of both: its saving is counted above, whole
+        const [w, r] = [Math.max(0, cw - written), Math.max(0, cr - read)]
+        oW1 += w; oR += r; wW5 += lapse ? w + r : w; wR += lapse ? 0 : r
+      }
+    }
+    const meas: Meas = { a: m.a + t.input_tokens + cw - h1, a1: (m.a1 ?? 0) + h1, cr: m.cr + cr, o: m.o + t.output_tokens,
+      cw: m.cw + (l1 ? 0 : written), cw1: (m.cw1 ?? 0) + (l1 ? written : 0), cr2: m.cr2 + read, wu: m.wu + listUnits(t),
+      su: m.su + rr * read + (l1 ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT, rr: isMain ? rr : m.rr ?? rr,
+      wW5, wR, oW1, oR, kw: m.kw, t5: isMain ? now : m.t5, c5: isMain ? cr + cw : m.c5, l1: isMain ? l1 : m.l1,
+      tl: isMain ? ttl ?? m.tl : m.tl }
+    return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow, h), meas }
   })
   await trace($, 'request').catch(() => undefined)
+}
+
+/** keep-warm's refresh, counted against the 5-minute lever: the hour-long cache would not have needed it. */
+async function countWarm($: EngineInterface, u: { input_tokens: number; cache_creation_input_tokens: number;
+  cache_read_input_tokens: number; output_tokens: number }): Promise<void> {
+  const p = await read($, plan)
+  const [rw, ow] = p?.plan_weights ?? [0.03, 4]
+  await update($, usage, old => {
+    if (!old?.meas || !sameCount(old.meas.b)) return old
+    const [i, w, r, o] = old.meas.kw ?? [0, 0, 0, 0]
+    return { ...old, units: (old.units ?? 0) + planUnits({ ...u }, rw, ow),
+      meas: { ...old.meas, kw: [i + u.input_tokens, w + u.cache_creation_input_tokens, r + u.cache_read_input_tokens, o + u.output_tokens] as [number, number, number, number] } }
+  })
 }
 
 /** The plan's levers in this session's requests: what the plugin applies (policy arm), or would (control arm). */
@@ -944,12 +1091,23 @@ function levers(p: Plan | null): string[] {
 }
 
 type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
-  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number; model?: string }
 
-/** One request's tokens at list price, in input-price units (Claude's price ratios). */
+/** A cache read at list price, as a share of the model's input price (platform.claude.com pricing, read 2026-12-23):
+ * 0.025 on Claude Fable and Mythos 5.1 and 5.2, 0.05 on Claude Opus and Sonnet 5.5 and 5.6, 0.1 on every other model.
+ * Every model writes the 5-minute cache at 1.25, the hour-long one at 2, and outputs at 5. carpool/claude_prices.py is the same
+ * table. A model this table does not name is priced at 0.1, the standard rate. */
+export function readRatio(model: string | undefined): number {
+  if (/claude-(fable|mythos)-5-[12](?![0-9])/.test(model ?? '')) return 0.025
+  if (/claude-(opus|sonnet)-5-[56](?![0-9])/.test(model ?? '')) return 0.05
+  return 0.1
+}
+
+/** One request's tokens at list price, in units of its model's input price. */
 export function listUnits(t: TurnTokens): number {
   const h = t.ephemeral_1h_input_tokens ?? 0
-  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
+  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + readRatio(t.model) * t.cache_read_input_tokens
+    + 5 * t.output_tokens
 }
 
 /** The size of the text Carpool takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
@@ -963,19 +1121,32 @@ const VARY = 0.02
  * readings fit (on a claude.ai plan) and the size of the text taken out, widened by Claude's own variation from one run
  * to the next. Null before a counted request. */
 export function counted(m: Meas | undefined, arm: string | undefined, isPlanMeter: boolean,
-  point: [number, number] = [0.03, 4], set: [number, number][] = [point]) {
+  point: [number, number] = [0.03, 4], set: [number, number][] = [point], w1h: [number, number, number] = W1H) {
   if (!m || m.n === 0 || m.a === undefined) return null
   const isPolicy = arm === 'policy'
-  const at = (r: number, o: number, f: number) => {
-    const [w, s] = isPlanMeter ? [m.a + r * m.cr + o * m.o, f * (m.cw + r * m.cr2)] : [m.wu, f * m.su]
-    return w > 0 ? (isPolicy ? s / (w + s) : s / w) : null
+  const [ki, kw, kr, ko] = m.kw ?? [0, 0, 0, 0]
+  const rr = m.rr ?? 0.1 // the chat's model's read price: keep-warm's refreshes and the 5-minute lever's reads
+  const at = (r: number, o: number, f: number, h: number) => {
+    // used: what this chat's requests and keep-warm's refreshes cost; text: what the text taken out would have cost;
+    // cache: what the 5-minute lever saved (or cost) against the hour-long cache, keep-warm's refreshes paid out of it
+    const [w, text, cache] = isPlanMeter
+      ? [m.a + h * (m.a1 ?? 0) + r * m.cr + o * m.o + ki + kw + r * kr + o * ko,
+        f * (m.cw + h * (m.cw1 ?? 0) + r * m.cr2),
+        h * (m.oW1 ?? 0) + r * (m.oR ?? 0) - (m.wW5 ?? 0) - r * (m.wR ?? 0) - (ki + kw + r * kr + o * ko)]
+      : [m.wu + ki + 1.25 * kw + rr * kr + 5 * ko, f * m.su,
+        2 * (m.oW1 ?? 0) + rr * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - rr * (m.wR ?? 0) - (ki + 1.25 * kw + rr * kr + 5 * ko)]
+    const s = text + cache
+    return w > 0 && (!isPolicy || w + s > 0) ? (isPolicy ? s / (w + s) : s / w) : null
   }
-  const share = at(point[0], point[1], 1)
+  const share = at(point[0], point[1], 1, w1h[0])
   // a saving of all the chat or more cannot be: the count went wrong, so the band shows the replay instead
   if (share === null || share >= 1) return null
-  const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.map(f => at(r, o, f) ?? share))
-  // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside)
-  const range: [number, number] = [Math.max(0, Math.min(share, ...all) - VARY), Math.max(share, ...all) + VARY]
+  const hs = isPlanMeter ? w1h : [w1h[0]]
+  const all = (isPlanMeter ? set : [point]).flatMap(([r, o]) => SIZE.flatMap(f => hs.map(h => at(r, o, f, h) ?? share)))
+  // plus Claude's own run-to-run variation: 2 points each side (Test 2b: 9 of 10 fresh paired real runs inside); a
+  // saving that may be a cost keeps its range below zero
+  const low = Math.min(share, ...all) - VARY
+  const range: [number, number] = [low < 0 && Math.min(share, ...all) < 0 ? low : Math.max(0, low), Math.max(share, ...all) + VARY]
   if (range[1] >= 1) return null // nor can its range reach all of it
   return isPolicy
     ? { share, range, without: 1 / (1 - share), withPlan: 1, isSaved: true, n: m.n }
@@ -1098,7 +1269,7 @@ function textUsed(p: Plan | null): TextUsed | null {
  * when the servers and skills your history used are recorded. */
 export function applies(d: Deliver | undefined): string[] {
   return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : '',
-    d?.clear_cold ? 'clear-cold' : ''].filter(Boolean)
+    d?.clear_cold ? 'clear-cold' : '', d?.keep_warm ? 'keep-warm' : ''].filter(Boolean)
 }
 
 async function delivery($: EngineInterface): Promise<Deliver | undefined> {
@@ -1134,12 +1305,16 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-22.12'
+export const BUILD = '2026-12-23.11'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
-export const COUNT = '2026-12-19.5'
+export const COUNT = '2026-12-23.2'
 /** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
-const SAME_COUNT = new Set([COUNT, '2026-12-19.6', '2026-12-19.7'])
+const SAME_COUNT = new Set([COUNT])
+/** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point, at
+ * a steady rate of the use the block did not log, and the range every reading fits if that rate changed once
+ * (results/plan-meter: 1.86; 0.57 to 2.29; list price is 1.6). */
+export const W1H: [number, number, number] = [1.86, 0.57, 2.29]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
@@ -1151,7 +1326,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   const m = model(u, p)
   const out = { build: BUILD, count: COUNT, why, at: await $.clock.now(), arm: p.arm ?? null, levers: levers(p),
     cut: { tools: Math.round(chunk), skills: Math.round(skillCut), text: Object.fromEntries(Object.entries(textCut).map(([k, v]) => [k, Math.round(v)])) },
-    room: lastRoom, unit: u.limits.length > 0 ? 'plan' : 'usd', view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
+    room: lastRoom, unit: await unitOf($, u), view: lastView, limits: u.limits, rateLimitsSeen: lastRateLimits, usd: u.usd, counted: u.meas?.n ?? 0, hasMeas: u.meas !== undefined,
     note: m.note, likely: m.likely, from: m.from,
     rows: m.items.map(i => ({ key: i.key, without: i.without.text, withPlan: i.withPlan.text, saved: i.savedText })),
     totals: m.totals.map(t => t.text) }
@@ -1164,7 +1339,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!p?.files) return
-  const entry = { why, build: BUILD, load: LOAD, unit: u && u.limits.length > 0 ? 'plan' : 'usd', limits: u?.limits.length ?? 0,
+  const entry = { why, build: BUILD, load: LOAD, unit: await unitOf($, u), limits: u?.limits.length ?? 0,
     rateLimitsRead: Array.isArray(lastRateLimits) ? lastRateLimits.length : null, ...drew }
   const key = JSON.stringify(entry)
   if (key === lastLine) return
@@ -1185,6 +1360,126 @@ const LOAD = Math.random().toString(36).slice(2, 6)
 let ringRead = false
 let lastLine = ''
 let lastRateLimits: unknown = null
+/** Whether the login is a claude.ai plan's (true), billed in dollars (false), or not known (undefined, as when the
+ * engine withholds it): read once a module load. */
+let loginPlan: Promise<boolean | undefined> | undefined
+
+/** A build is newer than another: its date, then its number of that day ('2026-12-23.1'). */
+export function newerBuild(a: string, b: string): boolean {
+  const [da = '', na = '0'] = a.split('.')
+  const [db = '', nb = '0'] = b.split('.')
+  return da !== db ? da > db : Number(na) > Number(nb)
+}
+
+const newestOf = (...builds: string[]) => builds.reduce((a, b) => (newerBuild(b, a) ? b : a))
+/** The newest build of the band any chat on this machine has loaded, as the copies file last said. */
+let newestSeen: string | undefined
+
+/** After a main turn, at a quiet moment: where a chat on this machine has loaded a newer build of the band than this
+ * chat runs (an update was installed), this chat runs /reload-plugins itself, once for that build. A reload costs no
+ * model tokens and keeps the conversation; so an update reaches every open chat that runs the band, not only new
+ * ones. A chat whose reload cannot load that build (it runs from another folder) tries once and stays as it is. */
+export async function reloadForNewer($: EngineInterface): Promise<string | null> {
+  // read the copies file here too: a chat no screen draws (the app closed) still hears of an update
+  await newerCopy($, await read($, plan)).catch(() => null)
+  const n = newestSeen
+  if (!n || !newerBuild(n, BUILD) || (await read($, reloadedFor)) === n) return null
+  const info = await $.session.info().catch(() => undefined)
+  if (info?.state?.status && info.state.status !== 'idle') return null
+  await update($, reloadedFor, () => n)
+  // over a remote connection (a cloud chat, Remote Control) Claude Code offers no /reload-plugins: there a watched
+  // plugin folder updates the band, or a new chat does (tested in a cloud chat: the command says it is not available)
+  const offered = await $.command.list().then(l => l.some(c => c.name === 'reload-plugins')).catch(() => true)
+  if (!offered) {
+    await logLine($, `reload: build ${n} is installed, this chat runs ${BUILD}; /reload-plugins is not offered here`)
+      .catch(() => undefined)
+    return null
+  }
+  await logLine($, `reload: build ${n} is installed, this chat runs ${BUILD}`).catch(() => undefined)
+  const r = await $.command.run({ command: 'reload-plugins' }).catch(err => {
+    void logLine($, `reload: refused (${String(err).slice(0, 160)})`).catch(() => undefined)
+    return undefined
+  })
+  if (r?.text && /not available|isn't available/i.test(r.text)) {
+    await logLine($, 'reload: not available in this chat (a remote connection)').catch(() => undefined)
+    return null
+  }
+  return r ? n : null
+}
+
+/** How long Carpool's own copy waits between looks for a newer commit, after the look at a chat's start. */
+export const FOLLOW_MS = 30 * 60_000
+let followedAt = -Infinity
+
+/** Carpool's own copy (the one a cloud environment's setup script clones to /opt/carpool, marked by .carpool-follow)
+ * follows its branch with scripts/follow.sh: at a chat's start and at most every FOLLOW_MS after a main turn. A newer
+ * commit lands in the watched plugin folder, which reloads the band, so a container restored from a saved setup and a
+ * chat open for days both run the newest build. A checkout someone works in carries no mark and is never touched. */
+export async function follow($: EngineInterface): Promise<string | null> {
+  const now = await $.clock.now()
+  if (now - followedAt < FOLLOW_MS) return null
+  followedAt = now
+  const root = $.plugin.root
+  if (!(await $.fs.exists(`${root}/.carpool-follow`)) || !(await $.fs.exists(`${root}/scripts/follow.sh`))) return null
+  const r = await $.process.run(['bash', `${root}/scripts/follow.sh`], { timeoutMs: 120000 })
+  const moved = r.stdout.trim().split('\n').pop() ?? ''
+  if (r.exitCode !== 0) await logLine($, 'follow: could not fetch the branch; the band stays as it is').catch(() => undefined)
+  else if (moved) await logLine($, `follow: moved to ${moved}; the watched folder reloads the band`).catch(() => undefined)
+  return r.exitCode === 0 && moved ? moved : null
+}
+
+/** Copies of the band seen this long ago still count as running. */
+const ALIVE_MS = 120_000
+/** Which copy draws, kept a little so a draw does not read the file each time. */
+let copyCheck: { at: number; other: string | null } | undefined
+
+/** The newer copy of the band in this same chat, if one runs: then this copy draws nothing, so a chat with two copies
+ * loaded (an installed plugin and a plugin folder, or two versions) shows one band, the newest, never older wording
+ * by turns. Each copy names itself in ~/.carpool/band-copies.json (its build, its load and the chat, no path) every
+ * half minute; of two copies of one build the first loaded draws. Null when this copy draws. */
+export async function newerCopy($: EngineInterface, p: Plan | null): Promise<string | null> {
+  if (!p?.files) return null
+  const now = await $.clock.now()
+  if (copyCheck && now - copyCheck.at < 30_000) return copyCheck.other
+  const file = p.files.app.replace(/[^/]*$/, 'band-copies.json')
+  const chat = await $.session.id().catch(() => '')
+  type Copy = { s: string; b: string; l: string; at: number; f: number }
+  let copies: Copy[] = []
+  let seenNewest = BUILD
+  try {
+    const f = JSON.parse(String(await $.fs.read(file))) as { copies?: Copy[]; newest?: string }
+    copies = f.copies ?? []
+    seenNewest = typeof f.newest === 'string' ? f.newest : BUILD
+  } catch { /* none yet */ }
+  newestSeen = newestOf(seenNewest, ...copies.map(c => c.b))
+  const alive = copies.filter(c => now - c.at < ALIVE_MS && !(c.s === chat && c.l === LOAD))
+  const mine = copies.find(c => c.s === chat && c.l === LOAD)
+  const first = mine?.f ?? now
+  const rival = alive.find(c => c.s === chat && (newerBuild(c.b, BUILD) || (c.b === BUILD && c.f < first)))
+  const other = rival ? rival.b : null
+  const kept = copies.filter(c => now - c.at < 10 * 60_000 && !(c.s === chat && c.l === LOAD))
+  await $.fs.write(file, JSON.stringify({ copies: [...kept, { s: chat, b: BUILD, l: LOAD, at: now, f: first }],
+    newest: newestOf(seenNewest, BUILD) }) + '\n').catch(() => undefined)
+  copyCheck = { at: now, other }
+  return other
+}
+
+/** The band's unit: a plan's limits once the session is known to count against them, else dollars. Kept once known, so
+ * a draw or reading with no limits (before the first, or after the kept ones reset) never turns the band to dollars. */
+export const isPlan = (u: Usage | null | undefined): boolean => !!u && (u.limits.length > 0 || u.onPlan === true)
+/** The unit the band draws in, for the log and the trace: a plan's login counts before its first reading, as in the draw. */
+async function unitOf($: EngineInterface, u: Usage | null | undefined): Promise<'plan' | 'usd'> {
+  return isPlan(u) || (await planLogin($)) === true ? 'plan' : 'usd'
+}
+
+async function planLogin($: EngineInterface): Promise<boolean | undefined> {
+  loginPlan ??= $.session.identity().then(i => {
+    const kind = i?.kind ?? ''
+    return kind === 'claude.ai' || kind === 'oauth-token' ? true
+      : ['console', 'api-key', 'bedrock', 'vertex', 'foundry'].includes(kind) ? false : undefined
+  }).catch(() => undefined)
+  return loginPlan
+}
 let lastView: Record<string, unknown> | null = null
 /** The room the band was last given (surface, rows, columns) and its unit, in every trace write. */
 let lastRoom: Record<string, unknown> | null = null
@@ -1200,6 +1495,7 @@ async function measure($: EngineInterface, from: string): Promise<void> {
   const u = await $.session.usage()
   lastRateLimits = u.rateLimits
   const usd = u.cost?.usd ?? null
+  const login = await planLogin($)
   await update($, usage, old => {
     const units = old?.units ?? 0
     const base = { ...(old?.base ?? {}) }
@@ -1219,6 +1515,7 @@ async function measure($: EngineInterface, from: string): Promise<void> {
       usd,
       units,
       base,
+      ...(old?.onPlan || u.rateLimits.length > 0 || login === true ? { onPlan: true } : {}),
     }
   })
   if (u.rateLimits.length) await keepLimits($).catch(() => undefined)
@@ -1230,24 +1527,30 @@ async function measure($: EngineInterface, from: string): Promise<void> {
 async function keepLimits($: EngineInterface): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
   if (!u?.limits.length || !p?.files) return
-  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-limits.json'), JSON.stringify({ limits: u.limits }) + '\n')
+  await $.fs.write(p.files.app.replace(/[^/]*$/, 'band-limits.json'), JSON.stringify({ limits: u.limits, on_plan: true }) + '\n')
 }
 
-async function keptLimits($: EngineInterface, p: Plan | null): Promise<Limit[]> {
-  if (!p?.files) return []
+/** The kept limits that have not reset, and whether a reading on this machine ever had a plan's limits (kept after
+ * they reset: the plan does not end with its window). */
+async function keptLimits($: EngineInterface, p: Plan | null): Promise<{ limits: Limit[]; onPlan: boolean }> {
+  if (!p?.files) return { limits: [], onPlan: false }
   try {
     const raw = await $.fs.read(p.files.app.replace(/[^/]*$/, 'band-limits.json'))
     const now = await $.clock.now()
-    const limits = (JSON.parse(String(raw)) as { limits?: Limit[] }).limits ?? []
-    return limits.filter(l => !l.resetsAt || Date.parse(l.resetsAt) > now)
+    const kept = JSON.parse(String(raw)) as { limits?: Limit[]; on_plan?: boolean }
+    const limits = kept.limits ?? []
+    return { limits: limits.filter(l => !l.resetsAt || Date.parse(l.resetsAt) > now), onPlan: kept.on_plan === true || limits.length > 0 }
   } catch {
-    return []
+    return { limits: [], onPlan: false }
   }
 }
 
-/** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */
-export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }, r: number, o: number): number {
-  return t.input_tokens + t.cache_creation_input_tokens + r * t.cache_read_input_tokens + o * t.output_tokens
+/** One turn's tokens in plan-meter units: input and 5-minute cache writes count 1, a 1-hour write `h`, a cache read `r`,
+ * an output token `o`. */
+export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }, r: number, o: number, h = W1H[0]): number {
+  const h1 = t.ephemeral_1h_input_tokens ?? 0
+  return t.input_tokens + t.cache_creation_input_tokens - h1 + h * h1 + r * t.cache_read_input_tokens + o * t.output_tokens
 }
 
 /** This session's share of a usage limit: how far the limit moved per plan unit since the session first saw it, times

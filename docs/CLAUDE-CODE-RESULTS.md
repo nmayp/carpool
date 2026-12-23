@@ -15,6 +15,8 @@ These results use different comparisons. Adding the percentages would double cou
 
 ## Public benchmark checks
 
+[The short version of this test](guides/claude-code-subagent-cost.md)
+
 **One subagent per fix cost 3.3× as much as Claude Code doing the fixes itself.**
 <br>**One helper given every task cost 1.5×. Measured on 12 public SWE-bench Verified issues, with the same fixes resolved.**
 

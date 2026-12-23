@@ -39,7 +39,8 @@ more. It made at most 12 refreshes a pause, and spent only what the 5-minute wri
 The cost per pass is the same as the total spend, as no pass differed. No exercise was lost. With none lost, the
 any-loss rate is at most 9.5% from this test alone (30 exercise pairs), or 0.84% pooled with v4 to v6 (355). Those
 are the same exercises run again, so they are not independent: over the 147 distinct projects of all four tests the
-bound is 2.02%, above the 2% goal. The
+bound is 2.02%, above the 2% goal ([v8](../claude-code-concept/README.md) later brought it under, with six new
+projects). The
 frozen analyzer counted v4 to v6 as 320, as v6's design did (it said 55 exercise pairs for its 60), and printed 0.85%.
 Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.json).
 

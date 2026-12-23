@@ -54,7 +54,8 @@ By family and mode:
 - **Lost passes:** none in 170 exercise pairs (v5 110, v6 60). One exercise (pov, in one lean-long chain) failed one
   hidden test in both arms, so no pass was lost. With none lost, the lost-pass rate is at most 2.69% by v5 alone,
   4.87% by v6 alone. Pooled with the full run, the 325 exercise pairs give 0.92%, but v5 and v6 ran the full run's
-  exercises again, so they are not new projects: over the 147 distinct projects of the three tests it is **2.02%**.
+  exercises again, so they are not new projects: over the 147 distinct projects of the three tests it is **2.02%**. Six new projects in
+  [v8](../claude-code-concept/README.md) later brought it under the 2% goal.
 - **Why the lean setups needed the 5-minute cache:** a lean setup has little unused text to cut, and about half its
   bill is cache writes. Writing them for 5 minutes ($2.50 a million) instead of 1 hour ($4.00) is most of v6's
   saving. Five-minute writes lose only when a chat pauses 5 to 60 minutes and must write its context again. `carpool
@@ -71,7 +72,7 @@ By family and mode:
 | lower bound ≥ 15% on total spend, overall | 25.9% for the three families as shipped. This mix of the two tests was chosen after both had run; neither frozen design names it |
 | lower bound ≥ 15% on cost per pass | the same figures as total spend, family by family and for the mix |
 | no lost baseline pass | **met**: 0 of 169 |
-| any-loss upper bound ≤ 2% | **not met**: 2.02% over the 147 distinct projects of this test and the full run; 0.92% only if the 325 exercise pairs were independent, which they are not; 2.69% and 4.87% by each test alone |
+| any-loss upper bound ≤ 2% | **not met**: 2.02% over the 147 distinct projects of this test and the full run; 0.92% only if the 325 exercise pairs were independent, which they are not; 2.69% and 4.87% by each test alone. With [v8](../claude-code-concept/README.md)'s six new projects, none lost, it is under the 2% goal |
 | interactive and queued apart | measured: queued 25.0%, interactive 23.1% overall; lean-long interactive alone 8.2% (4 pairs) |
 | a consistent 15 to 25% | at least 15% on every family's lower bound; the point savings are 23% to 36% |
 | independent reproduction | **pending** until someone unaffiliated runs it |

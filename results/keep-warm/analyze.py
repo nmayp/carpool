@@ -129,7 +129,7 @@ def main():
              for c in json.loads(x)["checks"]}
     seen |= {t for r in rows for t in r["tasks"]}
     bases = {t if t.startswith("ex-") else t.split("-")[0] for t in seen}
-    page.want(f"over the {len(bases)} distinct projects of all four tests the\nbound is {100 * (1 - 0.05 ** (1 / len(bases))):.2f}%, above the 2% goal.")
+    page.want(f"over the {len(bases)} distinct projects of all four tests the\nbound is {100 * (1 - 0.05 ** (1 / len(bases))):.2f}%, above the 2% goal (")
     frozen_n = int(re.search(r"0\.05 \*\* \(1 / \(n \+ (\d+)\)\)", (HERE / "frozen" / "analyze_v7.py").read_text()).group(1))
     page.want(f"frozen analyzer counted v4 to v6 as {frozen_n},")
     page.want(f"where bridging the pause took about {int(30 // 4.5)}.")  # a 30-minute pause, a refresh every 4.5 minutes

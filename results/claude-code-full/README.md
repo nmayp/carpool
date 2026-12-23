@@ -2,7 +2,8 @@
 
 Design frozen before any chat started, sha256 prefix `ba290f686d017cfb` (v4). It tests on more projects the arm
 the pilot ([results/claude-code-pilot](../claude-code-pilot/README.md)) picked by its frozen rule, and was meant to settle the
-quality bound the pilot was too small to settle. It fell just short of that: see the lost-pass bound below.
+quality bound the pilot was too small to settle. It fell just short of that (see the lost-pass bound below); a later test on six new projects,
+[v8](../claude-code-concept/README.md), settled it.
 
 - **Arms:** `control` (the Carpool plugin loaded, no lever on) and `all` (every plugin lever: `trim`,
   `startup-audit`, `startup-text`, `clear-cold`). Same model (Sonnet 5.6), effort, permissions and task in both.
@@ -38,7 +39,8 @@ quality bound the pilot was too small to settle. It fell just short of that: see
 
 Lower bounds: paired bootstrap over projects, 10,000 draws. Lost-pass bound: 1 - 0.05^(1/155) with none lost, over the
 155 tasks as the frozen rule counted them. Over the 147 distinct projects it is 2.02%, and over the 145 the pilot did
-not use to pick the arm, 2.04%: both above the 2% goal.
+not use to pick the arm, 2.04%: both above the 2% goal. [v8](../claude-code-concept/README.md) later ran six new
+projects, lost none, and brought both under it.
 
 - **List price and actual charges:** every chat ran on a Claude subscription, so no money was charged per token.
   Plan quota is estimated from the tokens; it is not read from the account. The design estimated it with the pilot's
@@ -241,7 +243,7 @@ not use to pick the arm, 2.04%: both above the 2% goal.
 | 15-25% lower cost, lower bound >= 15% overall and per family, interactive and queued apart | **met**: 46.4% overall, 42.1% in the lowest family, 45.9% in the lower mode. It is above the range, in this environment |
 | cost per pass, lower bound >= 15% | **met**: 46.6% overall, 42.5% in the lowest family |
 | zero lost baseline passes | **met**: 0 of 154 |
-| upper bound on lost passes <= 2% | **not met**: 2.02% over the 147 distinct projects, none lost. The frozen rule counted the pilot's 10 tasks as 10 projects and gives 1.91% over 155, but they are five tasks on each of two codebases, and they picked the arm; without them it is 2.04% over 145 |
+| upper bound on lost passes <= 2% | **not met**: 2.02% over the 147 distinct projects, none lost. The frozen rule counted the pilot's 10 tasks as 10 projects and gives 1.91% over 155, but they are five tasks on each of two codebases, and they picked the arm; without them it is 2.04% over 145. With [v8](../claude-code-concept/README.md)'s six new projects, none lost, both are under the 2% goal |
 | user's model, effort, permissions and ability to finish kept | met: same settings in both arms; `all` passed every check |
 | list price apart from actual charges and quota | reported above; quota is estimated, not read |
 | independent reproduction | **pending** until an unaffiliated person runs it |

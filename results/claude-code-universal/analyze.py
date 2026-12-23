@@ -194,7 +194,9 @@ def main():
     base_passes = sum(F(*k)["passed"][0] for k in fams)
     page.want(f"| no lost baseline pass | **met**: {lost} of {base_passes} |")
     page.want(f"**not met**: {bd:.2f}% over the {len(bases)} distinct projects of this test and the full run; {bp:.2f}% only if the "
-              f"{n5 + n6 + 155} exercise pairs were independent, which they are not; {b5:.2f}% and {b6:.2f}% by each test alone |")
+              f"{n5 + n6 + 155} exercise pairs were independent, which they are not; {b5:.2f}% and {b6:.2f}% by each test alone.")
+    page.given("it is under the 2% goal |")
+    page.given("later brought it under the 2% goal.")  # v8's result, checked by results/claude-code-concept/analyze.py
     li = F("v6", "lean-long interactive")
     page.want(f"measured: queued {pct(F('shipped', 'queued')['low'])}, interactive {pct(F('shipped', 'interactive')['low'])} overall; "
               f"lean-long interactive alone {pct(li['low'])} ({li['pairs']} pairs)")

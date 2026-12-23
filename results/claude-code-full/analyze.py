@@ -200,7 +200,8 @@ def main():
     page.want(f"Over the {len(bases)} distinct projects it is {b_dist:.2f}%, and over the {len(fresh)} the pilot did\nnot use to pick the arm, {b_fresh:.2f}%: both above the 2% goal.")
     page.want(f"**not met**: {b_dist:.2f}% over the {len(bases)} distinct projects, none lost. The frozen rule counted the pilot's "
               f"{fam_n} tasks as {fam_n} projects and gives {bound:.2f}% over {len(graded)}")
-    page.want(f"without them it is {b_fresh:.2f}% over {len(fresh)} |")
+    page.want(f"without them it is {b_fresh:.2f}% over {len(fresh)}. With [v8]")
+    page.given("both are under the 2% goal |")  # v8's result, checked by results/claude-code-concept/analyze.py
     page.want(f"over the\n{len(graded)} tasks as the frozen rule counted them.")
     page.want(f"| zero lost baseline passes | **met**: {len(lost)} of {pc} |")
     page.want(f"The published run came to ${c + a:.2f}")

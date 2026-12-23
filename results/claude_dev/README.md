@@ -1,11 +1,13 @@
 # Paired Claude Code benchmark results
 
 - `design-4cc00646671b.json`: the frozen development design (6 pinned projects, 4 task families, queued and
-  interactive, both arms, client 2.1.352, candidate = Git tree of `carpool/` at commit ba846a6, grader hash,
+  interactive, both arms, client 2.1.352, candidate = Git tree of `carpool/` at commit ba846a6 (on no branch; `a49a269`, on `main`, has the same `carpool/`
+  tree), grader hash,
   decision rule). Not yet run live.
-- A free end-to-end check of the same pipeline against a local scripted API: `python3 bench/claude_pilot.py run --mock
-  --projects 2`. It shows that both arms run, every call is logged, hidden checks are graded and results are scored;
-  its dollars and passes are meaningless by construction.
+- A check of the same pipeline end to end against a local scripted API, with no model calls: `python3
+  bench/claude_pilot.py run --mock --projects 2`. It shows that both arms run, every call is logged, hidden checks are
+  graded and results are scored; its dollars and passes are meaningless by construction. Like the dry run below, it
+  needs Linux as root, the `claude` client installed, and network access to clone the public projects.
 - `r63-offline.json`: which default settings reach the real client, startup sizes in print mode and in the TUI,
   the live-run blocker, estimates and verdicts.
 - `r63-subagent.json`: a live development comparison run with subagents of one Claude Code session instead of
@@ -29,7 +31,7 @@ The dry run sends nothing to a model, but it does work on your machine: it needs
 `setpriv` isolate the projects' code), clones the public projects into `~/.cache/carpool-bench` (`--work`), picks the
 hidden checks there by mutation testing, and writes `design-<hash>.json` to `--out`. Left out, `--out` is
 `results/claude_dev` in your checkout. The published design, `4cc00646671b…`, was frozen at commit ba846a6 on
-client 2.1.352.
+client 2.1.352. That commit is on no branch; `a49a269` has the same `carpool/` tree.
 
 A different client version, project commit, target choice or candidate tree changes the design hash; the run
 also reports anything that changed between freezing and finishing (`changed_since_design`).

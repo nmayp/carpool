@@ -81,7 +81,7 @@ def main():
         pairs.setdefault(r["pair"], {})[r["arm"]] = r
     usd = lambda r: sum(v["cost"] for v in r["steps"].values())
     tb = tw = tcf = tab = 0.0
-    made_all, each = [], []
+    made_all, each, tops = [], [], []
     for k, v in sorted(pairs.items()):
         w = v["warm"]
         logs = [json.loads(x) for x in w["log"] if '"read"' in x and json.loads(x)["at"] < w["t_grade"]]
@@ -92,6 +92,7 @@ def main():
         cf = cw - top * 2.4e-6 + (6 - made) * top * 0.1e-6
         tb, tw, tcf, tab = tb + usd(v["lean"]), tw + cw, tcf + cf, tab + cf + 12 * 1.3 * top * 0.1e-6
         made_all.append((made, len(logs)))
+        tops.append(top)
         each += costs
     (lo_p, hi_p), (lo_a, hi_a) = [(min(x[i] for x in made_all), max(x[i] for x in made_all)) for i in (0, 1)]
     print(f"estimates: bridged ${tcf:.2f} ({100 * (1 - tcf / tb):.1f}% saving), then left open ${tab:.2f} "
@@ -114,6 +115,7 @@ def main():
               f"pooled with v4 to v6 ({n + 325})")
     page.want(f"and printed {100 * out['lost_bound_pooled_v4_v6']:.2f}%.")
     page.want(f"after {lo_p} to {hi_p} refreshes in the pause ({lo_a} to {hi_a} in all)")
+    page.want(f"for about {2 * lo_a} to {2 * hi_a} refreshes in all")  # the same budget at half the price a refresh
     page.want(f"the warm arm would have cost ${tcf:.2f}, an {100 * (1 - tcf / tb):.1f}% saving.")
     page.want(f"to about ${tab:.2f}, {100 * (tab / tb - 1):.1f}% dearer.")
     page.want(f"${tb + tw:.2f} at list price for the measured steps and refreshes")
@@ -128,13 +130,38 @@ def main():
               "costs $2.50 to write, then $0.10 a refresh every 4.5\nminutes", "costs $4.00 to write", "at 0.1 of input",
               "where at list price it is 0.05", "(0.05 of input a token at list price)", "(1.25)",
               "Python 3.9", "Python 3.10", "about $7 (at $0.35 a chat)", "$0.150 for the refreshes, rounded twice from $0.1495, and $8.22 for the total",
-              "A call that ends within 4.5 minutes"):  # an earlier page's errors; the timer's design
+              "A call that ends within 4.5 minutes", "read at 0.1 of input, where Sonnet 5.6's list price is 0.05"):  # an earlier page's errors; the timer's design
         page.given(t)
     page.unchecked("refreshes ran at 4.5, 9 and 13.5 minutes, each\n  read 52,025 tokens", "the probe's log is not published")
     page.unchecked("refresh (4.5 minutes later)", "the first cloud check's log is not published")
+    # the page's counts
+    idx = sorted({int(r["pair"].rsplit("-", 1)[1]) for r in rows})
+    page.want(f"(v7, {o['pairs']} lean pairs)")
+    page.want(f"pairs {idx[0]} to {idx[-1]} of v6's lean-long and lean-short families")
+    page.want(f"paid for {lo_a} or {hi_a} reads\n  of a {round(min(tops), -4):,.0f} to {round(max(tops), -4):,.0f}-token chat")
+    page.want(f"12 refreshes over about {12 * 4.5 + 5:.0f} minutes")  # 12 refreshes 4.5 minutes apart, the last good 5 more
+    page.want(f"(the {len(rows)} chats as recorded")
+    page.want(f"so there are {n}.")
+    for t in ("a pause of 5 to 60 minutes", "one fork 30 seconds before the cache expires", "keeps it 5 minutes\nmore",
+              "at most 12 refreshes a pause", "With 6 refreshes", "pay 12 more refreshes", "about 40 minutes",
+              "at most 12 refreshes a call", "The design said 50 exercise pairs"):
+        page.given(t)  # the lever's timer and cap, the estimate's inputs, an earlier page's figure, the design
+    cloud = "seen in the first cloud check, whose log is not published"
+    for t in ("go about 5 minutes after a turn", "let go about 5 minutes after a turn", "context 54,457 tokens",
+              "read 54,635 from the cache, wrote 0", "context 71,531 tokens", "refresh: read 71,531, wrote 0",
+              "its first request read 71,531 from the cache"):
+        page.unchecked(t, cloud)
+    page.unchecked("only 20,000 to 30,000 tokens", "the saved chats do not split a chat's own writes from those it read")
+    page.unchecked("started 44 minutes later", "the chats' start times are not in the saved chats")
     page.unchecked("a message 7.5 minutes after the turn", "the first cloud check's log is not published")
     page.unchecked("The probe cost $0.17, the first checks $0.55", "their logs are not published")
     bad += page.report()
+    # the front page repeats the result
+    front = Page(HERE.parents[1] / "README.md", strict=False)
+    front.want(f"tested with a 30-minute pause and cost {pct(-o['saving'])} more")
+    front.want(f"{o['pairs']} lean pairs with a 30-minute pause came out {pct(-o['saving'])} dearer (lower bound "
+               f"{100 * o['low95']:.1f}%), with {len(o['lost'])} of {n} exercises lost")
+    bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

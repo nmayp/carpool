@@ -4,13 +4,20 @@ A check prints each figure the way its page does and calls want(text): if the te
 the data disagree. Every other figure on a strict page must be declared: an input (a model, a price, a rule's
 threshold, another test's result) with given(), or a result the saved data cannot recompute with unchecked(), which
 is printed with its reason. A figure on a strict page that is none of these fails the check. A figure is a percent,
-a dollar amount, a decimal, or a count such as "9 of 10" or "154 / 155".
-"""
+a dollar amount, a decimal, a count such as "9 of 10" or "154 / 155", or any other number written in digits outside
+code, links, dates, commit ids and names such as "step 2"."""
 import re
 from pathlib import Path
 
 FIGURE = re.compile(r"[−-]?\$?\d[\d,]*(?:\.\d+)?%|[−-]?\$\d[\d,]*(?:\.\d+)?|(?<![\w.$])\d+\.\d+(?![\w.])"
-                    r"|\b\d+ (?:of|/) \d+\b")
+                    r"|\b\d+ (?:of|/) \d+\b"
+                    # a whole number: a count, a size or a rate, written alone (not part of a word, a version, a range
+                    # such as 2-3, a time such as 4:30, or a figure above)
+                    r"|(?<![\w.$/#:+−-])\d{1,3}(?:,\d{3})+(?![\w.%/:-]|,\d)|(?<![\w.$/#:,+−-])\d+(?![\w.%/:,-])")
+# Not figures: code (commands and file names), link targets, dates, commit ids, names such as "step 2", "chat 36" or
+# "Deviation 1", and an exit status.
+_NOT = re.compile(r"```.*?```|`[^`\n]*`|\]\([^)]*\)|\b\d{4}-\d{2}-\d{2}\b|\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b"
+                  r"|\b(?:[Ss]teps? \d+(?: and \d+)?|chat \d+|Deviation \d+|exits? [01])\b", re.S)
 
 
 class Page:
@@ -52,7 +59,8 @@ class Page:
     def uncovered(self):
         spans = self.checked + self.inputs + self.open
         out = []
-        for m in FIGURE.finditer(self.text):
+        masked = _NOT.sub(lambda m: " " * len(m.group()), self.text)
+        for m in FIGURE.finditer(masked):
             if not any(a <= m.start() and m.end() <= b for a, b in spans):
                 out.append(f"line {self.text.count(chr(10), 0, m.start()) + 1}: {m.group()}")
         return out

@@ -22,3 +22,20 @@ def test_the_other_published_checks_pass(script):
                        timeout=300)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert "every published figure reproduced" in r.stdout
+
+
+def test_the_page_checker_counts_every_number_outside_code_names_and_dates(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "results"))
+    from pagecheck import Page
+    page = tmp_path / "README.md"
+    page.write_text("Run `fit.py --steps 5` on 2026-12-23 at commit `5adbf7d` and 9fae28c. Step 2 of chat 36 exits 1.\n"
+                    "It read 54,457 tokens in 30 requests, 9 of 10 passed, 46.9% saved, $1.02 spent, 1.85 weight,\n"
+                    "a 5-minute write, pairs 7-14.\n")
+    p = Page(page)
+    assert [x.split(": ", 1)[1] for x in p.uncovered()] == ["54,457", "30", "9 of 10", "46.9%", "$1.02", "1.85"]
+    p.want("54,457 tokens")
+    p.given("in 30 requests")
+    p.unchecked("9 of 10 passed", "no data")
+    assert [x.split(": ", 1)[1] for x in p.uncovered()] == ["46.9%", "$1.02", "1.85"]
+    p.want("not on the page")
+    assert any("not on the page" in b for b in p.report())

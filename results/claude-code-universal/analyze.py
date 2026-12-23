@@ -202,6 +202,24 @@ def main():
         page.given(t)
     page.unchecked("Grading turns (about $0.10 to $0.19 each) and a\n  $0.18 smoke check", "their costs are not in the saved chats")
     page.unchecked("2.1.355 in v5 and 2.1.356 in v6", "the client versions are not in the saved chats")
+    # the page's counts
+    per = {found[k]["pairs"] for k in fams}
+    inter = {found[(t, f"{fam} interactive")]["pairs"] for t, fam in fams}
+    bad += [] if len(per) == len(inter) == 1 else [f"families differ in pairs {per} or interactive pairs {inter}"]
+    p_each, i_each = max(per), max(inter)
+    page.want(f"{len(rows('v5'))} chats) and v6 (`4945535b0570ecd1`, {len(rows('v6'))} chats)")
+    page.want(f"**Families**, {p_each} pairs each:")
+    page.want(f"**Modes:** {i_each} of every family's {p_each} pairs ran in interactive mode")
+    page.want(f"The other {p_each - i_each} ran in queued mode")
+    page.want(f"none in {n5 + n6} exercise pairs (v5 {n5}, v6 {n6})")
+    page.want(f"the plan has {n6}.")
+    ni = {t: sum(1 for r in rows(t) if r["mode"] == "interactive") for t in ("v5", "v6")}
+    page.want(f"The {ni['v5']} interactive\nchats of v5, and the {ni['v6']} of v6")
+    for t in ("10,000 draws", "at least 65 minutes after step 1", "Writing them for 5 minutes", "pauses 5 to 60 minutes",
+              "Pauses of 5 to 60 minutes", "in 10 lean pairs", "raised from 12 to 24 live chats", "The v6 design said 55",
+              "each wait 65 minutes between their steps", "`all5m` uses 5 minutes and the others use 1 hour"):
+        page.given(t)  # the designs, list-price lifetimes and the keep-warm test's size (checked by results/keep-warm/analyze.py)
+    page.unchecked("no more than 20 ran at once", "the chats' start and end times are not in the saved chats")
     bad += page.report()
     front = Page(HERE.parents[1] / "README.md", strict=False)
     lo, ll, ls = F("v5", "long"), F("v5", "lean-long"), F("v5", "lean-short")
@@ -214,6 +232,7 @@ def main():
     front.want(f"| Lean setup, every lever, 5-minute cache writes as `carpool code` sets them (v6) | "
                f"{chats['v6']['lean-long'] + chats['v6']['lean-short']} | **{pct(gl['saving'])}** ({pct(gl['low'])}) long, "
                f"**{pct(gs['saving'])}** ({pct(gs['low'])}) short | {len(gl['lost']) + len(gs['lost'])} of {gl['passed'][0] + gs['passed'][0]} |")
+    front.want(f"then a lean setup saves {pct(ll['saving'])} to {pct(ls['saving'])} (v5, above)")
     bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))

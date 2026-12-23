@@ -57,7 +57,7 @@ def tasks(repo: Path) -> list:
 
 
 # Two arm commits of the published runs (results/claude-code-full, v5 in results/claude-code-universal) are snapshots
-# that no branch holds: each is this public commit with its arm file written and the checks taken out, which is what
+# that main does not hold: each is this public commit with its arm file written and the checks taken out, which is what
 # copy() does, so a copy made from it has the same tree (0933ec7 control, 545b94b all; tests/test_bench_code.py).
 SAME_TREE = {"5adbf7de4c50ec0c1b05188d80fb1cd0bb60073f": "c33f550f5bcccb6ed0269522f8340f69f743d172",
              "9fae28c34baeac5edfb7ec116cc0fb7d31d4660d": "c33f550f5bcccb6ed0269522f8340f69f743d172"}

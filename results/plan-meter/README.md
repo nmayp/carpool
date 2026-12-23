@@ -4,18 +4,24 @@
 price a 1-hour write costs 2× input and a 5-minute one 1.25×, a ratio of 1.6. Nothing official says how a
 plan's usage limits count the two. The 5-minute cache lever's plan saving depends on that ratio.
 
-**Answer (one block, design frozen before it ran).** A 1-hour write counts about **1.85×** a 5-minute one: the
-weight that the most settings of the fit meet. If a 5-minute write counts the same in every chat, the range is
-**1.75 to 2.0**. Without that assumption it is **1.35 to 2.25**. **Equal counting fits no reading** at any setting of
-the other weights, the timing lag or the account's other use, unless the 5-minute chat's own writes count for
-nothing. Carpool uses 1.85 and carries the 1.35 to 2.25 range in
-every plan figure it shows.
+**Answer (one block, design frozen before it ran).** A 1-hour write counts about **1.86×** a 5-minute one: the
+weight, in steps of 0.01, that the most settings of the fit meet. If a 5-minute write counts the same in every chat,
+the range is **1.72 to 2.01**. If the 5-minute chat's own writes may count anywhere from 0.5 to 2 times the ruler's,
+it is **1.35 to 2.28**. **Equal counting fits at no setting** of the other weights, the timing lag or the account's
+other use, unless the 5-minute chat's own writes count for nothing. Carpool uses 1.86 and carries the 1.35 to 2.28
+range in every plan figure it shows.
 
 **Corrected 2026-12-23.** The first version of this page gave 1.8, 1.75 to 1.95 and 1.4 to 1.95. Its fit tried
-the account's unlogged use only in steps of 5,000 units a minute, and with `q` free only from 45,000 to 65,000, a
-window it gave no reason for. `fit.py` now solves for every rate that fits, exactly. The design named no rule for
+the account's unlogged use only in steps of 5,000 units a minute, from 0 to 80,000, and with `q` free only from
+45,000 to 65,000, a window it gave no reason for. `fit.py` now solves for every rate that fits, exactly. The design named no rule for
 picking one weight. The same version put this chat at $0.50 and the block at about $8.30, pricing Opus 5.5's
 cache reads at 0.1 of input where its list price is 0.05.
+
+**Corrected again the same day,** after a review. The fit stepped the weight by 0.05, which gave 1.85, 1.75 to 2.0
+and 1.35 to 2.25; it now steps by 0.01. It now also uses the two ends of the record: the first reading's level was
+already passed, and the level above the last reading was not yet. In steps of 0.05 it still gives those values. Its check
+that the exact solve agrees with a direct test of each rate had tested only 2 settings that fit. It now tests every
+setting that fits at five weights, 2 units a minute inside and outside each end of its rates.
 
 ## Why it is hard, and what the test does about it
 
@@ -39,8 +45,8 @@ cache reads at 0.1 of input where its list price is 0.05.
   - The read weight runs 0.02 to 0.04 and the output weight 3 to 5.
   - An Opus token counts 1, 1.67 or 2.5× a Sonnet one.
   - The meter's lag runs 0 to 20 s.
-  - That makes 135 settings. For each one and each 1-hour weight from 1.0 to 3.0, `fit.py` solves for the steady
-    rates of unlogged use, 0 or more units a minute, that meet every reading.
+  - That makes 135 settings. For each one and each 1-hour weight from 1.0 to 3.0 in steps of 0.01, `fit.py` solves
+    for the steady rates of unlogged use, 0 or more units a minute, that meet every reading.
   - The design named the size of a percent, the 1-hour weight and the lag. The other weights and the unlogged use
     were added in the analysis, after the readings were in.
 
@@ -53,14 +59,17 @@ The frozen design is in [`design.txt`](design.txt). It was written before the bl
 
 | 1-hour write weight (5-minute write 1) | Settings that fit (of 135) | Unlogged use that fits (units a minute) |
 | --- | --- | --- |
+| 1.72 | 2 | 43,589 to 44,821 |
 | 1.75 | 8 | 42,060 to 48,969 |
 | 1.80 | 19 | 38,148 to 48,082 |
 | 1.85 | 27 | 37,162 to 49,279 |
 | 1.90 | 21 | 37,014 to 48,654 |
 | 1.95 | 14 | 38,989 to 48,586 |
 | 2.00 | 4 | 39,237 to 44,703 |
+| 2.01 | 1 | 43,975 to 44,351 |
 
-Every other weight from 1.0 to 3.0 fits no setting at any rate. Some rates inside the spans of 1.75, 1.85, 1.90 and 2.00 fit no setting.
+Every weight from 1.72 to 2.01 fits some setting; the table shows each 0.05 and the two ends. No other weight
+from 1.0 to 3.0 fits any setting at any rate. Some rates inside the spans of 1.75, 1.85, 1.90 and 2.00 fit no setting.
 
 With the 5-minute chat's own write weight `q` free from 0.5 to 2:
 
@@ -85,17 +94,18 @@ With the 5-minute chat's own write weight `q` free from 0.5 to 2:
 | 2.15 | 18,155 to 35,468 | 1.25 to 1.55 |
 | 2.20 | 16,064 to 27,738 | 1.40 to 1.60 |
 | 2.25 | 16,991 to 19,378 | 1.55 to 1.60 |
+| 2.28 | 15,806 to 15,952 | 1.65 |
 
-At 1.35 to 1.60, `q` sits at the bottom of its window: a `q` below 0.5 fits lower weights still, down to
-1.00 with `q` from 0 to 3, where the 5-minute chat's writes would count for nothing. Counting the 5-minute chat's writes at half the ruler's, or less, has no reason
-behind it; it is there to show how far the answer leans on `q` = 1.
+Every weight from 1.35 to 2.28 fits some setting here too. At 1.35 to 1.61, `q` sits at the bottom of its window: a `q` below 0.5 fits lower weights still, down to
+1.00 with `q` from 0 to 3, where the 5-minute chat's writes would count for nothing. Counting the 5-minute chat's
+writes at half the ruler's, or less, has no reason behind it; it is there to show how far the answer leans on
+`q` = 1.
 
 A 1-hour weight of 1, equal counting, fits at no rate of unlogged use and no setting of the other weights, with `q`
 fixed at 1 or free from 0.05 to 3. It fits only at `q` = 0.
 
-**Cost of the block.** At list price it came to $8.08: the ruler $5.83, the three chats $1.96 and this chat $0.29 (4
-requests on Opus 5.5). It used 6 points
-of the 5-hour limit, and the weekly limit ended at 77%.
+**Cost of the block.** At list price it came to $8.08: the ruler $5.83, the three chats $1.96 and this chat $0.29
+(4 requests on Opus 5.5). It used 6 points of the 5-hour limit, and the weekly limit ended at 77%.
 
 ## Caveats
 
@@ -104,22 +114,23 @@ of the 5-hour limit, and the weekly limit ended at 77%.
   weight (16k to 72k with `q` free).
   - No other cloud chat of the account was running then. The source is not known.
   - A steady rate is the simplest model, and a bursty one could shift the range.
-- **Whole percents.** The reading resolves 600k to 690k units. A2 wrote 262,673 tokens, B2 154,589 and C2 155,096: at the fitted weights each chat's
-  writes came to 0.4 to 0.5 of a point.
-  The fit rests on where the crossings fell.
+- **Whole percents.** The reading resolves 600k to 690k units. A2 wrote 262,673 tokens, B2 154,589 and C2 155,096:
+  at the fitted weights each chat's writes came to 0.4 to 0.5 of a point. The fit rests on where the crossings fell.
 - **Choices made after the readings.** The ranges of the read, output and Opus weights, the lag and `q` were set in
   the analysis. Wider ranges could admit more weights.
 
 ## What changed in Carpool
 
-- `carpool/data/savings_calibration.json` has `plan_write_1h: [1.85, 1.35, 2.25]`, the point and its range.
-- The band (`hooks/register.tsx`) counts a 1-hour write at 1.85 plan units and gives every plan figure the range
-  over 1.35 to 2.25.
+- `carpool/data/savings_calibration.json` has `plan_write_1h: [1.86, 1.35, 2.28]`, the point and its range.
+- The band (`hooks/register.tsx`) counts a 1-hour write at 1.86 plan units and gives every plan figure the range
+  over 1.35 to 2.28.
   - The 5-minute cache lever's own saving is counted request by request. A pause between 5 minutes and an hour
     counts against it, and each keep-warm refresh is paid out of it.
-  - The band keeps a chat's token counts and applies the weights when it draws, so the new weights reach an open
-    chat without starting its count over.
-- `carpool savings` and the replay (`carpool/session_sim.py`) price 1-hour writes on the plan at 1.85 too.
+  - The band keeps a chat's token counts and applies the plan weights when it draws, so a new weight reaches an
+    open chat without starting its count over. The build that first brought a measured weight, 1.85, also priced
+    each model's cache reads at its own list price, which changes what the band counts, so it started each open
+    chat's count over once. 1.86 came in a build that only changed the weight.
+- `carpool savings` and the replay (`carpool/session_sim.py`) price 1-hour writes on the plan at 1.86 too.
 
 ## Reproduce
 

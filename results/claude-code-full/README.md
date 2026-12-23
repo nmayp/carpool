@@ -32,7 +32,7 @@ quality bound the pilot was too small to settle.
 | family hard (16) | | | 43.6% | 42.1% |
 | family project (10) | | | 46.8% | 44.4% |
 | cost per pass | | | 47.2% | 46.6% (lowest family: hard, 42.5%) |
-| plan quota (estimated) | | | 47.4% (46.2% to 48.1%) | |
+| plan quota (estimated) | | | 47.5% (46.2% to 48.2%) | |
 | hidden checks passed | 154 / 155 | 155 / 155 | 0 lost, 1 gained | lost-pass rate <= 1.91% |
 
 Lower bounds: paired bootstrap over projects, 10,000 draws. Lost-pass bound: 1 - 0.05^(1/155) with none lost.
@@ -40,7 +40,7 @@ Lower bounds: paired bootstrap over projects, 10,000 draws. Lost-pass bound: 1 -
 - **List price and actual charges:** every chat ran on a Claude subscription, so no money was charged per token.
   Plan quota is estimated from the tokens; it is not read from the account. The design estimated it with the pilot's
   weights, which count a 1-hour cache write like input: 44.9%. A later measurement on the plan's meter put a 1-hour
-  write at 1.85 times input (1.35 to 2.25; [plan-meter](../plan-meter/README.md)), which gives the 47.4% above.
+  write at 1.86 times input (1.35 to 2.28; [plan-meter](../plan-meter/README.md)), which gives the 47.5% above.
 - **Fewer bytes are not the measure:** the saving is Claude Code's own priced cost. Most of it comes from cache writes
   and reads that `trim` and `startup-text` avoid in a session with a large start-up block. A machine with fewer tools
   and plugins starts smaller and saves less. `carpool code-bench` measures it there.
@@ -286,8 +286,9 @@ carpool code-bench --report --out full.jsonl
   The bench estimates about $108 (at $0.35 a chat) and asks before it spends. The published run came to $102.88
   at list price for the measured steps.
   The 106 interactive chats each wait 65 minutes between their steps. The bench runs 6 chats at a time (`--jobs`).
-- `--published-code` runs each chat on the commit the plan names: `5adbf7d` (control) and `9fae28c` (all). No branch
-  holds them. The bench fetches them, and if GitHub ever drops them it uses `c33f550`: with the arm file written and
+- `--published-code` runs each chat on the commit the plan names: `5adbf7d` (control) and `9fae28c` (all). They are
+  in this branch's history but not on `main`, so a merge that rewrites history could leave them on no branch. The
+  bench fetches them, and if they are gone it uses `c33f550`: with the arm file written and
   the checks taken out, as the bench does, it has their exact file tree (`tests/test_bench_code.py` checks this).
   Leave the flag out to measure this checkout's plugin on the same chats.
 - Each chat runs in a throwaway copy that holds the arm's file and no checks. The hidden checks then run on your

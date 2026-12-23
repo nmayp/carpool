@@ -1305,15 +1305,15 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.9'
+export const BUILD = '2026-12-23.10'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
 export const COUNT = '2026-12-23.2'
 /** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
 const SAME_COUNT = new Set([COUNT])
 /** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point and
- * the range every reading fit (results/plan-meter: 1.85, 1.35 to 2.25; list price is 1.6). */
-export const W1H: [number, number, number] = [1.85, 1.35, 2.25]
+ * the range every reading fit (results/plan-meter: 1.86, 1.35 to 2.28; list price is 1.6). */
+export const W1H: [number, number, number] = [1.86, 1.35, 2.28]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
@@ -1544,7 +1544,8 @@ async function keptLimits($: EngineInterface, p: Plan | null): Promise<{ limits:
   }
 }
 
-/** One turn's tokens in plan-meter units: input and cache writes count 1, a cache read `r`, an output token `o`. */
+/** One turn's tokens in plan-meter units: input and 5-minute cache writes count 1, a 1-hour write `h`, a cache read `r`,
+ * an output token `o`. */
 export function planUnits(t: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
   cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number }, r: number, o: number, h = W1H[0]): number {
   const h1 = t.ephemeral_1h_input_tokens ?? 0

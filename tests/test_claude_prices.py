@@ -10,6 +10,7 @@ from carpool import claude_prices as P
     ("claude-opus-5-6", 0.05, 4), ("claude-opus-5-5", 0.05, 4), ("claude-opus-5", 0.1, 5), ("claude-opus-4-8", 0.1, 5),
     ("claude-opus-4-7", 0.1, 5), ("claude-opus-4-6", 0.1, 5), ("claude-opus-4-5-20251101", 0.1, 5),
     ("claude-opus-4-1-20250805", 0.1, 15), ("claude-opus-4-20250514", 0.1, 15),
+    ("claude-opus-4-0", 0.1, 15), ("claude-sonnet-4-0", 0.1, 3),
     ("claude-sonnet-5-6", 0.05, 2), ("claude-sonnet-5-5", 0.05, 2), ("claude-sonnet-5", 0.1, 2),
     ("claude-sonnet-4-6", 0.1, 3), ("claude-sonnet-4-5-20250929", 0.1, 3), ("claude-sonnet-4-20250514", 0.1, 3),
     ("claude-haiku-5-5", 0.1, 0.10), ("claude-haiku-4-5-20251001", 0.1, 1),

@@ -182,7 +182,7 @@ def load_calibration(path: Path | str = CALIBRATION) -> dict:
 
 def plan_write_1h() -> float:
     """A 1-hour cache write in plan-meter units (input and a 5-minute write 1), measured once (results/plan-meter)."""
-    return float((load_calibration().get("plan_write_1h") or [1.85])[0])
+    return float((load_calibration().get("plan_write_1h") or [1.86])[0])
 
 
 PLAN_WRITE_1H = plan_write_1h()

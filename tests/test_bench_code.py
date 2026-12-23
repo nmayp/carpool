@@ -302,7 +302,7 @@ def test_published_code_needs_a_plan_that_names_commits(tmp_path, capsys):
 
 
 def test_the_unbranched_arm_snapshots_have_the_tree_of_a_public_commit(tmp_path):
-    """5adbf7d (control) and 9fae28c (all) are no branch's: a copy of c33f550 with their arm has their exact tree."""
+    """5adbf7d (control) and 9fae28c (all) are not on main: a copy of c33f550 with their arm has their exact tree."""
     def have(c):
         return subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{c}^{{commit}}"],
                               capture_output=True).returncode == 0

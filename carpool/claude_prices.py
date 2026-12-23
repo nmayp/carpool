@@ -24,9 +24,9 @@ _INPUT = [(re.compile(p + _END), usd) for p, usd in (
     (r"claude-(fable|mythos)-5(-1)?", 10.0),
     (r"claude-opus-5-[56]", 4.0),
     (r"claude-opus-(5|4-[5-8])", 5.0),
-    (r"claude-opus-4(-1)?", 15.0),
+    (r"claude-opus-4(-[01])?", 15.0),  # "claude-opus-4-0" is Claude Opus 4's alias
     (r"claude-sonnet-5(-[56])?", 2.0),
-    (r"claude-sonnet-4(-[56])?", 3.0),
+    (r"claude-sonnet-4(-[056])?", 3.0),
     (r"claude-haiku-5-5", 0.10),
     (r"claude-haiku-4-5", 1.0),
 )]

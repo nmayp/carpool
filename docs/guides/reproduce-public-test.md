@@ -14,8 +14,14 @@ Claude Code on its own.
 
 **What it costs.** The three arms of the published run cost $1.92, $6.35 and $2.88 at Claude Opus 5.5 list
 price, $11.14 in all for 24 sessions. With an API key that is roughly what you pay. On a subscription it counts
-against your usage allowance instead. `--budget 8` caps each session at $8, so 24 sessions could in the
-worst case reach $192; the published run spent $11.14.
+against your usage allowance instead. `--budget 8` is passed to Claude Code as `--max-budget-usd 8`, which stops a
+session once it has spent $8; its last call can take it past that. So 24 sessions could pass $192 in the worst case,
+plus any session you run again; the published run spent $11.14.
+
+**What the sessions can touch.** They run `claude -p` on your machine, not in a sandbox, with your `HOME` and a fresh
+Claude Code config folder, in `acceptEdits` mode with Bash, file edits and helpers allowed and web tools denied. Each
+works in its own folder under your work folder, with a fresh copy of each of its six issues' repositories, but a
+Bash command can reach anything your user can. Run it in a throwaway account or container if that matters to you.
 
 **Check the published figures first, for free.** From a checkout, with `pip install pytest`:
 
@@ -75,8 +81,11 @@ cmp "$WORK/heldout.json" bench/optimizer_lab/fixtures/swebench_verified_heldout.
 
 Each `run` starts one session per arm at the same time, six issues per session. The `own` arm has no plugin
 and no request for helpers, so Claude Code fixes the issues itself. The `off` arm has no plugin and is asked for
-one subagent per issue. The `on` arm has the plugin (your working tree, which is the published `on2` arm) and
-passes the same issues to `/carpool:helper`. Run four sessions per arm for each Django version, one `run` after
+one subagent per issue. The `on` arm has the plugin of your working tree and
+passes the same issues to `/carpool:helper`. That is not the plugin of the published run: its sessions record the
+plugin's files by hash (`deaa253a…` for `on`, and `c750fe7c…` for `on2`, the arm this step stands for), no commit of this repository reproduces either
+hash, and the plugin has changed a lot since. So a run today measures this checkout's plugin against the same two
+plain arms. `--plugin-rev on=REV` runs the plugin of another commit instead. Run four sessions per arm for each Django version, one `run` after
 another:
 
 ```bash

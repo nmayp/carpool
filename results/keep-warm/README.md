@@ -45,6 +45,10 @@ Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.jso
 - **The budget was small** because the warm chats ran together and read their shared start-up block from each
   other's cache. A chat's own new writes were only 20,000 to 30,000 tokens, so 0.75 of them paid for 2 or 3 reads
   of a 60,000 to 80,000-token chat.
+- **The budget also priced each refresh at twice its list price.** The tested build (`fbc4f2c`) charged a refresh's
+  read at 0.1 of input, where Sonnet 5.6's list price is 0.05. Charged at list price, the same budget would have paid
+  for about 4 to 6 refreshes in all, where bridging the pause took about 6. The next section estimates the warm arm
+  with the budget out of the way.
 - **The other levers' clear-cold compaction** then ran in the warm chats once the cache had expired. Its cost is in
   the warm arm's cost.
 

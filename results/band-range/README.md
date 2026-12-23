@@ -44,7 +44,7 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 - Ten short bug-fix tasks, one model, one machine. The band's figure for a long chat rests on the same counting, not
   on this test.
 - The weights are those of the time, which counted a 1-hour cache write like input. The band has since weighed a
-  1-hour write at 1.85 on a plan ([plan-meter](../plan-meter/README.md)); this test does not cover that change.
+  1-hour write at 1.86 on a plan ([plan-meter](../plan-meter/README.md)); this test does not cover that change.
 - Independent reproduction is pending until someone unaffiliated runs it.
 
 ## Reproduce

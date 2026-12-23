@@ -110,7 +110,14 @@ def main():
     page.want(f"- The miss, {', '.join(m.removesuffix('_large') for m in misses)}, is a task where the run without Carpool took one more request.")
     page.want(f"(10 / 10 in each arm). The {len(rows)} runs cost ${usd:.2f} at list price.")
     bad += [] if found["passed"] == [len(names)] * 2 else ["passes"]
-    for t in ("The frozen rule needed 8 of 10", "cache read 0.03, output\n  4", "within 10%", "at 1.85 on a plan",
+    import datetime
+    first_at = min(datetime.datetime.fromtimestamp(r['delivered']['at'] / 1000, datetime.timezone.utc)
+                   for r in rows.values() if r.get('delivered')).strftime('%H:%M:%S.%f')[:10]
+    page.unchecked("hashed at 22:51:30Z, 13\n  seconds before the first run", "the hash time is not saved; the first run's "
+                   f"first lever arrived at {first_at}Z")
+    for t in ("spans the 9 plan-meter weight pairs", "and 2 points more on each side", "The 2 points were declared",
+              "1 − the policy run's plan units", "input and cache writes 1).",
+              "The frozen rule needed 8 of 10", "cache read 0.03, output\n  4", "within 10%", "at 1.86 on a plan",
               "Python 3.9", "about $2 at list price"):  # the design's rule and weights; the plan-meter result; requirements
         page.given(t)
     bad += page.report()

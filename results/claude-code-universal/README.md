@@ -136,7 +136,7 @@ carpool code-bench --report --out v5.jsonl
 
 - `--published-code` runs each chat on the commit its frozen plan names, with that arm's file (`f7bd608` lean,
   `07777c6` all5m; v5 also `5adbf7d` control and `9fae28c` all). The bench fetches any commit a shallow clone lacks.
-  `5adbf7d` and `9fae28c` are on no branch, so if GitHub ever drops them the bench uses `c33f550`: with their arm file
+  `5adbf7d` and `9fae28c` are on this branch's history but not on `main`, so if a merge ever drops them the bench uses `c33f550`: with their arm file
   written and the checks taken out, as the bench does, it has their exact file tree
   (`tests/test_bench_code.py` checks this).
 - Leave out `--published-code` to measure this checkout's plugin on the same chats.

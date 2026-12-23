@@ -2,7 +2,8 @@
 
 Design frozen before the run, sha256 prefix `a5b2dacdd0b26c5e` (v2; v1 stopped before any question was asked, because
 the plugin had not loaded in its sessions). Code at `840fe013`. Claude Code 2.1.354 cloud sessions with the Carpool
-plugin, model Sonnet 5.6, 3 pairs.
+plugin, model Sonnet 5.6, 3 pairs. The chats and their transcripts are not kept here, so this table cannot be checked
+from the repository.
 
 Each chat read six repository files as six tool calls. The cleared arm then ran `/compact carpool:clear-cold`, which the
 plugin answered itself with no model call: the four oldest results (10,730 characters) became a stub; the latest three

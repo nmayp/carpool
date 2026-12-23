@@ -51,7 +51,7 @@ USD_PER_UNIT = 4e-6  # the unit: Claude Opus 5.5's input price per token
 # The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
 # output; input and 5-minute cache writes count 1, a 1-hour write PLAN_W1H (results/plan-meter/README.md).
 PLAN_READ, PLAN_OUT = savings.load_calibration()["plan_point"]
-PLAN_W1H = (savings.load_calibration().get("plan_write_1h") or [1.85])[0]
+PLAN_W1H = (savings.load_calibration().get("plan_write_1h") or [1.86])[0]
 
 
 @dataclass

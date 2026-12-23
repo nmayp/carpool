@@ -24,9 +24,9 @@ sys.path.insert(0, str(HERE.parent))
 from pagecheck import Page  # noqa: E402
 RATE = {"in": 2, "read": 0.10, "w1h": 4, "w5m": 2.5, "out": 10}  # USD per million, Sonnet 5.6 list
 # plan-quota weights, relative: the design's (the pilot's v3 weights, a 1-hour write counted as input), and the
-# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.85, range 1.35 to 2.25)
+# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.86, range 1.35 to 2.28)
 PLAN_V3 = {"in": 1, "read": 0.03, "w1h": 1, "w5m": 1, "out": 4}
-W1H_MEASURED = (1.85, 1.35, 2.25)
+W1H_MEASURED = (1.86, 1.35, 2.28)
 PUBLISHED = {  # group -> (saving, lower bound), percent, as the README prints them
     "overall": (46.9, 46.4), "mode queued": (46.6, 45.9), "mode interactive": (47.2, 46.6),
     "family easy": (48.1, 47.4), "family medium": (46.6, 46.0), "family hard": (43.6, 42.1),
@@ -146,10 +146,10 @@ def main():
     print(f"gained: {gained}")
     w = {h: saving(build(rows, {**PLAN_V3, "w1h": h})[1], "plan") for h in W1H_MEASURED}
     found = (round(100 * w[W1H_MEASURED[0]], 1), round(100 * min(w.values()), 1), round(100 * max(w.values()), 1))
-    ok = found == (47.4, 46.2, 48.1)
-    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.4, 46.2, 48.1)"]
+    ok = found == (47.5, 46.2, 48.2)
+    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.5, 46.2, 48.2)"]
     print(f"plan quota with the measured 1-hour weight: {found[0]}% ({found[1]}% to {found[2]}% over weights "
-          f"{W1H_MEASURED[1]} to {W1H_MEASURED[2]})" + ("" if ok else "  MISMATCH, published 47.4% (46.2% to 48.1%)"))
+          f"{W1H_MEASURED[1]} to {W1H_MEASURED[2]})" + ("" if ok else "  MISMATCH, published 47.5% (46.2% to 48.2%)"))
     gone = [json.loads(line) for line in open(HERE / "chats-discarded.jsonl")]
     spent = round(sum(v["cost"] for r in gone for v in r["with_grading"].values()), 2)
     bad += [] if (len(gone), spent) == (2, 1.02) else [f"discarded chats: {len(gone)}, ${spent}, published 2, $1.02"]
@@ -196,9 +196,36 @@ def main():
     for t in ("Sonnet 5.6", "one-sided 95% lower bound", "| 15-25% lower cost, lower bound >= 15%", "cost per pass, lower bound >= 15%",
               "upper bound on lost passes <= 2%", "Python 3.9", "Python 3.10", "about $108 (at $0.35 a chat)"):
         page.given(t)
-    page.given("write at 1.85 times input (1.35 to 2.25;")  # the plan-meter test's result, checked by results/plan-meter/fit.py
+    page.given("write at 1.86 times input (1.35 to 2.28;")  # the plan-meter test's result, checked by results/plan-meter/fit.py
     page.unchecked("about $30 more for the grading turns (mean $0.098 over 160 read)", "the grading turns were not saved")
     page.unchecked("step 2 3.5 and 5 minutes late", "the steps' times are not in the saved chats")
+    # the page's counts
+    fam = {k.removeprefix("family "): len(v) for k, v in g.items() if k.startswith("family")}
+    page.want(f"**Projects:** {n}. {n - fam['project']} Exercism Python practice exercises")
+    page.want(f"the pilot's {fam['project']} tasks. Families: easy (difficulty 1-2, {fam['easy']}), medium (3-5,\n"
+              f"  {fam['medium']}), hard (6-10, {fam['hard']}), project (the pilot's {fam['project']}).")
+    page.want(f"{len(g['mode interactive'])} projects. The other {len(g['mode queued'])} ran in queued mode")
+    page.want(f"the {len(gone)} rows they finished set aside")
+    page.want(f"holds the {len(gone)} chats set aside")
+    page.want(f"The grading turns of the {len(rows)} measured chats")
+    page.want(f"It replays the {len(rows)} chats as run")
+    page.want(f"The {sum(1 for r in rows if r['mode'] == 'interactive')} interactive chats each wait")
+    page.want(f"every grading turn of the `all` arm ({sum(1 for r in rows if r['arm'] == 'all')})")
+    # the extra messages: chats 7 to 14 and 36 by number, then the retry lines, then two queued chats sent step 2 late
+    extra = {r["chat"]: r for r in rows if r["extra_message"]}
+    named = set(range(7, 15)) | {36}
+    rest = [c for c in extra if c not in named]
+    bad += [] if named <= set(extra) else [f"chats {sorted(named - set(extra))} have no extra message"]
+    bad += [] if sum(1 for c in rest if extra[c]["mode"] == "queued") >= 2 else ["fewer than two queued chats with a late step 2"]
+    page.want(f"it. {len(rest) - 2} more chats got the retry line")
+    page.want(f"Leaving out those {len({r['task'] for r in rows if r['project_disturbed']})} projects")
+    for t in ("step 2 at least 65 minutes after step 1", "10,000 draws", "about 20 cloud containers at once",
+              "some ran past 65 minutes", "each wait 65 minutes between their steps", "runs 6 chats at a time"):
+        page.given(t)  # the design's pause, the bootstrap's draws, the account's limit, the bench's defaults
+    page.unchecked("the first 28 sessions", "the sessions that finished nothing were not saved")
+    page.unchecked("(up to about 100)", "the steps' times are not in the saved chats")
+    page.unchecked("All 310\n  match", "the chats' raw results are not saved, only the costs recounted from them")
+    page.unchecked("The one with more (9)", "the grading turns were not saved")
     bad += page.report()
     front = Page(HERE.parents[1] / "README.md", strict=False)
     front.want(f"| [Full run](results/claude-code-full/README.md): {n} short projects, on a setup with many unused connectors | "

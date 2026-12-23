@@ -40,7 +40,7 @@ Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.jso
 
 ## Why it lost
 
-- **The budget ran out mid-pause.** Every warm chat stopped refreshing after 1 to 3 refreshes ("saving spent"). The
+- **The budget ran out mid-pause.** Every warm chat stopped refreshing after 1 to 3 refreshes in the pause (2 to 3 in all) ("saving spent"). The
   cache then expired before step 2, and the whole chat was written again.
 - **The budget was small** because the warm chats ran together and read their shared start-up block from each
   other's cache. A chat's own new writes were only 20,000 to 30,000 tokens, so 0.75 of them paid for 2 or 3 reads
@@ -54,15 +54,20 @@ Per-chat figures (no transcripts or session ids): [`v7-pairs.json`](v7-pairs.jso
 - A terminal left open after the last message would then pay 12 more refreshes for nothing. That brings the warm arm
   to about $4.15, 10.0% dearer.
 
-Per token of context, holding the 5-minute cache costs 1.25 to write, then 0.1 every 4.5 minutes. The 1-hour cache
-costs 2 to write and nothing to hold. So past about 40 minutes, and for any chat left open, the 1-hour cache is
-cheaper, and a plugin cannot tell whether the person will come back. The idle refreshes were taken out.
+Per million tokens of context at list price, the 5-minute cache costs $2.50 to write, then $0.10 a refresh every 4.5
+minutes; the 1-hour cache costs $4.00 to write and nothing to hold. So for a person who comes back within about 70
+minutes (15 refreshes), holding the 5-minute cache is the cheaper one. For a chat nobody comes back to, every refresh
+is paid for nothing, and a plugin cannot tell which chat that will be. The idle refreshes were taken out.
+
+An earlier version of this page put the turn at about 40 minutes: it counted a read at 0.1 of input, the dollar price
+per million, where at list price it is 0.05.
 
 ## What stays: long tool calls
 
 A test run, a build or a helper agent can outlast the 5-minute cache while the main thread's request waits for its
-result. The result always comes back to the conversation, so there a refresh (0.1 a token) always beats a rewrite
-(1.25 a token) while the call lasts under about 59 minutes.
+result. The result always comes back to the conversation. A refresh reads it (0.05 of input a token at list price) and
+the next request reads it again; without the refreshes that request writes it again (1.25). So even the most a call
+pays, 12 refreshes over about 59 minutes, costs about half the rewrite it saves.
 
 - keep-warm arms the timer while the main thread's tool calls run, and stops when the last one ends.
 - A call that ends within 4.5 minutes costs nothing.
@@ -103,7 +108,8 @@ It checks the hashes of the four frozen files published in `frozen/` (`frozen/SH
 public). It then runs the frozen analyzer unchanged on `results-v7.jsonl` (the 20 chats as recorded, session ids
 removed) and compares every figure on this page. It exits 1 if any differs. The hashes were not committed before the
 test; they are published here only after its results, so git cannot show that the files came first. An earlier
-version of this page gave $0.150 for the refreshes, rounded twice from $0.1495; the check caught it.
+version of this page gave $0.150 for the refreshes, rounded twice from $0.1495, and $8.22 for the total, the sum of two
+rounded figures; the check caught both.
 
 To run the test again (paid), with Claude Code signed in and this checkout installed with Python 3.10 or later:
 
@@ -116,7 +122,7 @@ carpool code-bench --report --out keep-warm.jsonl
 `--published-code` runs each chat on its arm's commit: `f7bd608` (lean) and `fbc4f2c` (warm, which still has the idle
 refreshes). The bench reads the plan's `pause30` as its open mode with a 30-minute pause, and its `warm` arm as
 `all5m`, the same arm file and 5-minute cache. The bench estimates about $7 (at $0.35 a chat) and asks before it
-spends; the published run came to $8.22 at list price, refreshes included. Leave out `--published-code` to measure
+spends; the published run came to $8.21 at list price, refreshes included. Leave out `--published-code` to measure
 this checkout, where keep-warm no longer refreshes an idle chat.
 
 `--modes open` (here set by the plan) sends both steps through one Claude Code process kept open through a
@@ -129,7 +135,7 @@ refreshes are added to its cost.
 
 ## Costs, charges and quota
 
-- **v7:** $8.22 at list price for the measured steps and refreshes. The probe cost $0.17, the first checks $0.55, and the grade
+- **v7:** $8.21 at list price for the measured steps and refreshes. The probe cost $0.17, the first checks $0.55, and the grade
   and log turns are not counted. Everything ran on a subscription, so no money was charged per token.
 - **Plan quota was not measured.** Every chat on an account draws on one usage meter, and it reads whole percents.
   So whether a subscription's limits count a 5-minute write as cheaper than a 1-hour one could not be told apart

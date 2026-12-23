@@ -6,7 +6,8 @@ No network, no model calls, standard library only, under a second. frozen/DESIGN
 hashed with the two scripts that ran and scored the test (frozen/SHA256SUMS). Those two name this container's paths,
 so only their hashes are published; the scoring below is the frozen score() copied, with the paths taken out. runs.jsonl
 holds the 22 runs (session ids removed): each one's hidden check, list price and every request's token counts.
-Exits 1 if the hash, the task list or a published figure differs.
+Exits 1 if the hash, the task list or a published figure differs, or if README.md shows a figure this neither recomputes
+nor declares (results/pagecheck.py).
 """
 import hashlib
 import json
@@ -14,6 +15,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from pagecheck import Page  # noqa: E402
+
 FIXTURES = HERE.parents[1] / "bench" / "optimizer_lab" / "fixtures"
 # as frozen (run.py and run2b.py): plan units at the point weights, the 9 plan-meter weight pairs and the size factors
 POINT = (0.03, 4)
@@ -65,7 +69,8 @@ def main():
         bad.append(f"tasks with both arms: {len(names)}")
     band = wide = 0
     sp = sc = ss = 0.0
-    misses = []
+    misses, table = [], []
+    pct = lambda x: f"{100 * x:.1f}%"
     print(f"\n{'task':<16} {'predicted':>9}  {'band range':<17} {'real':>6}  inside")
     for n in names:
         p, c = rows[(n, "policy")]["requests"], rows[(n, "control")]["requests"]
@@ -79,6 +84,8 @@ def main():
         wide += inside
         misses += [] if inside else [n]
         sp, sc, ss = sp + units(p, *POINT), sc + units(c, *POINT), ss + saved(p, POINT[0])
+        how = "yes" if lo <= real <= hi else "yes, with the 2 points" if inside else "**no**"
+        table.append(f"| {n.removesuffix('_large')} | {pct(share)} | {pct(lo)} to {pct(hi)} | {pct(real)} | {how} | {len(p)} / {len(c)} |")
         print(f"{n:<16} {100 * share:8.1f}%  {100 * lo:5.1f}% to {100 * hi:5.1f}%  {100 * real:5.1f}%  "
               f"{'yes' if inside else 'NO'}{'' if lo <= real <= hi else ' (widened)' if inside else ''}"
               f"  requests {len(p)} / {len(c)}")
@@ -92,7 +99,26 @@ def main():
         bad += [] if ok else [f"{k}: {found[k]}, published {pub}"]
         print(f"{k}: {found[k]}" + ("" if ok else f"  MISMATCH, published {pub}"))
     print(f"calibrated by the frozen rule (at least 8 of 10 inside the widened range): {wide >= 8}")
-    print(f"list price of all 22 runs, warm-up included: ${sum(r['usd'] for r in rows.values()):.2f}")
+    usd = sum(r['usd'] for r in rows.values())
+    print(f"list price of all {len(rows)} runs, warm-up included: ${usd:.2f}")
+    page = Page(HERE / "README.md")
+    for row in table:
+        page.want(row)
+    page.want(f"**Result: {wide} of {len(names)} real savings fell inside the range the band would show, and over all {len(names)} it predicted "
+              f"{found['pooled predicted %']}% where the\nreal saving was {found['pooled realized %']}%.**")
+    page.want(f"- {band} of {len(names)} fell inside the range without the 2 points, {wide} of {len(names)} with them.")
+    page.want(f"- The miss, {', '.join(m.removesuffix('_large') for m in misses)}, is a task where the run without Carpool took one more request.")
+    page.want(f"(10 / 10 in each arm). The {len(rows)} runs cost ${usd:.2f} at list price.")
+    bad += [] if found["passed"] == [len(names)] * 2 else ["passes"]
+    for t in ("The frozen rule needed 8 of 10", "cache read 0.03, output\n  4", "within 10%", "at 1.85 on a plan",
+              "Python 3.9", "about $2 at list price"):  # the design's rule and weights; the plan-meter result; requirements
+        page.given(t)
+    bad += page.report()
+    # the front page repeats the result
+    front = Page(HERE.parents[1] / "README.md", strict=False)
+    front.want(f"{wide} of {len(names)} real savings fell inside the range, and over all {len(names)} the box predicted "
+               f"{found['pooled predicted %']}% where the real saving was {found['pooled realized %']}%")
+    bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

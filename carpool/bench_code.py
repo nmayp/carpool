@@ -30,6 +30,8 @@ import uuid
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import claude_prices
+
 ARMS = {"control": "control", "text": "policy startup-text clear-cold", "all": "policy",
         "lean": "policy startup-audit startup-text", "all5m": "policy"}
 CACHE_5M = {"all5m": "1"}  # FORCE_PROMPT_CACHING_5M for the arm's chats; "0" (1 hour) for every other arm
@@ -227,18 +229,23 @@ def converse(claude: str, cwd: Path, prompts: list, session: str, home: Path, be
 
 def refreshes(home: Path, results: list, arm: str) -> dict:
     """keep-warm's refreshes in an open chat, from its own log (Claude Code's results leave them out), priced at the
-    chat's own list price per input token, taken from its results with Anthropic's ratios (cache read 0.1, 5-minute
-    write 1.25, 1-hour write 2, output 5)."""
-    cost = units = 0.0
-    for m in (results[-1].get("modelUsage") or {}).values() if results else ():
+    list prices of the chat's main model (the one that cost most; carpool/claude_prices.py). A model that table does not
+    name is priced at the input price its own results imply, with the standard ratios (cache read 0.1, 5-minute write
+    1.25, 1-hour write 2, output 5)."""
+    main = (-1.0, "", 0.0, claude_prices.STANDARD_READ)  # (cost, model, units, read ratio)
+    for name, m in (results[-1].get("modelUsage") or {}).items() if results else ():
+        rr = claude_prices.read_ratio(name)
         w = m.get("cacheCreationInputTokens", 0)
         w5, w1 = m.get("cacheCreationEphemeral5mInputTokens"), m.get("cacheCreationEphemeral1hInputTokens")
         if w5 is None and w1 is None:
             w5, w1 = (w, 0) if arm in CACHE_5M else (0, w)
-        cost += float(m.get("costUSD") or 0)
-        units += (m.get("inputTokens", 0) + 0.1 * m.get("cacheReadInputTokens", 0) + 1.25 * (w5 or 0) + 2 * (w1 or 0)
-                  + 5 * m.get("outputTokens", 0))
-    price = cost / units if units else 0.0
+        cost = float(m.get("costUSD") or 0)
+        units = (m.get("inputTokens", 0) + rr * m.get("cacheReadInputTokens", 0) + 1.25 * (w5 or 0) + 2 * (w1 or 0)
+                 + 5 * m.get("outputTokens", 0))
+        if cost > main[0]:
+            main = (cost, name, units, rr)
+    cost, name, units, rr = main
+    price = claude_prices.input_usd(name) or (cost / units if units else 0.0)
     n, usd = 0, 0.0
     log = home / "keep-warm-log.jsonl"
     for line in log.read_text(encoding="utf-8").splitlines() if log.exists() else ():
@@ -248,7 +255,7 @@ def refreshes(home: Path, results: list, arm: str) -> dict:
             continue
         if isinstance(e, dict) and "read" in e:
             n += 1
-            usd += price * (e.get("in", 0) + 0.1 * e["read"] + 1.25 * e.get("write", 0) + 5 * e.get("out", 0))
+            usd += price * (e.get("in", 0) + rr * e["read"] + 1.25 * e.get("write", 0) + 5 * e.get("out", 0))
     return {"n": n, "usd": round(usd, 6)}
 
 

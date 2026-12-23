@@ -45,11 +45,11 @@
   4
  ],
  "plan_write_1h": [
-  1.8,
-  1.4,
-  1.95
+  1.85,
+  1.35,
+  2.25
  ],
- "about_plan_write_1h": "A 1-hour cache write in the same units (input and 5-minute writes 1), measured once: 1.75 to 1.95 if a 5-minute write counts the same in every chat, 1.4 to 1.95 without that; equal weights fit no reading. List price is 1.6. See results/plan-meter/README.md.",
+ "about_plan_write_1h": "A 1-hour cache write in the same units (input and 5-minute writes 1), measured once: 1.85 is the weight the most settings of the fit meet; 1.75 to 2.0 if a 5-minute write counts the same in every chat, 1.35 to 2.25 without that (that chat's writes weighed 0.5 to 2); equal weights fit only if that chat's writes count for nothing. List price is 1.6. See results/plan-meter/README.md.",
  "sessions": [
   {
    "id": "r25-01",

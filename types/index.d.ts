@@ -67,10 +67,11 @@ export type Base = { p0: number; w0: number; resetsAt?: string }
  * The 5-minute cache lever, request by request: with Carpool's lifetime, the main conversation's writes `wW5` and
  * reads `wR`; without it, on the hour-long cache, `oW1` and `oR`; keep-warm's refreshes `kw` (input, write, read,
  * output); `t5` and `c5`, when the last main request went and what it left cached; `l1`, whether the chat's own
- * lifetime without Carpool is an hour; `tl`, the main conversation's last cache lifetime the API named. */
+ * lifetime without Carpool is an hour; `tl`, the main conversation's last cache lifetime the API named; `rr`, a cache
+ * read's list price on the main conversation's model, as a share of its input price. */
 export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string
   a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number; kw?: [number, number, number, number]
-  t5?: number; c5?: number; l1?: boolean; tl?: '5m' | '1h' }
+  t5?: number; c5?: number; l1?: boolean; tl?: '5m' | '1h'; rr?: number }
 
 /** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights).
  * `onPlan`: the session counts against a claude.ai plan's limits (a reading had them, or the login says so): the band

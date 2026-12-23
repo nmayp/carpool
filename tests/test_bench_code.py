@@ -238,11 +238,11 @@ def test_an_open_chat_keeps_one_process_through_its_pause_and_counts_keep_warms_
     assert waits == [30 * 60, 30 * 60]  # the pause runs with the process open
     by = {r["arm"]: r for r in rows}
     assert by["lean"]["refreshes"] == {"n": 0, "usd": 0.0} and by["lean"]["usage"]["usd"] == 0.2  # the last result's
-    # one refresh, priced at the chat's own rate per input token: $0.2 for 100,000 units (80,000 5-minute writes)
-    rate = 0.2 / (1.25 * 80000)
+    # one refresh, at Sonnet 5.6's list prices: $2 per million input tokens, a read 0.05 of that, output 5 times
+    rate = 2e-6
     assert by["all5m"]["refreshes"]["n"] == 1
-    assert abs(by["all5m"]["refreshes"]["usd"] - rate * (50 + 10000 + 50)) < 1e-9
-    assert abs(by["all5m"]["usage"]["usd"] - (0.2 + rate * 10100)) < 1e-6
+    assert abs(by["all5m"]["refreshes"]["usd"] - rate * (50 + 0.05 * 100000 + 5 * 10)) < 1e-9
+    assert abs(by["all5m"]["usage"]["usd"] - (0.2 + rate * 5100)) < 1e-6
     assert all(r["passed"] for r in rows)
     assert "all5m" in bench_code.report(out)
 

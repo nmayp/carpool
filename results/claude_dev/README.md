@@ -21,9 +21,15 @@ run of the real launcher exists yet.
 Reproduce (Linux, `claude` signed in or `ANTHROPIC_API_KEY` or `CARPOOL_ANTHROPIC_API_KEY` set, from this commit):
 
 ```
-python3 bench/claude_pilot.py run --dry-run           # free; prints the design of this checkout (4cc00646671b… was frozen at ba846a6)
+python3 bench/claude_pilot.py run --dry-run --out /tmp/claude-dev   # no model calls; prints this checkout's design hash
 python3 bench/claude_pilot.py run --approve-usd 40    # paid: starts no session that could pass $40; a last call may overshoot
 ```
+
+The dry run sends nothing to a model, but it does work on your machine: it needs Linux as root (`unshare` and
+`setpriv` isolate the projects' code), clones the public projects into `~/.cache/carpool-bench` (`--work`), picks the
+hidden checks there by mutation testing, and writes `design-<hash>.json` to `--out`. Left out, `--out` is
+`results/claude_dev` in your checkout. The published design, `4cc00646671b…`, was frozen at commit ba846a6 on
+client 2.1.352.
 
 A different client version, project commit, target choice or candidate tree changes the design hash; the run
 also reports anything that changed between freezing and finishing (`changed_since_design`).

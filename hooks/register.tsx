@@ -219,8 +219,9 @@ let coldTimer: { cancel: () => void } | undefined
  * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
 export const WARM_PROMPT = 'Automatic cache check from the Carpool plugin, not from the person. You have no tools. '
   + 'Reply with the single word ok, at once, without thinking it over.'
-/** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise:
- * twelve reads of the conversation cost about what writing it again once does. */
+/** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise.
+ * At list price a read is 0.05 of input a token and a 5-minute write 1.25, so twelve refreshes and the next request's
+ * read cost about half of writing the conversation again: a call that outlasts them loses at most that. */
 export const WARM_MAX = 12
 /** A refresh goes this long before the cache would expire. */
 const WARM_LEAD_S = 30
@@ -230,8 +231,8 @@ const HOUR = 3_600_000
 /** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, a tool call of
  * the main thread is still running, and this call has refreshes left. Only a tool call: its result always comes back
  * to the conversation, so a refresh is never paid for a chat nobody returns to. Refreshing an idle chat was measured
- * and lost (results/keep-warm): a terminal left open pays them for nothing, and past about 40 minutes holding the
- * 5-minute cache costs more than the 1-hour cache would have. */
+ * and lost (results/keep-warm): a terminal left open pays them for nothing, and a plugin cannot tell which chat will
+ * be left. */
 export function warmNext(s: { ttl?: string; isWarm?: boolean; tool?: boolean; count: number; max: number }): string {
   if (s.ttl !== '5m') return 'not the 5-minute cache'
   if (s.isWarm === false) return 'cache already expired'
@@ -1013,6 +1014,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const cw = t.cache_creation_input_tokens
   const h1 = t.ephemeral_1h_input_tokens ?? 0
   const is1h = h1 > 0
+  const rr = readRatio(t.model)
   // the 5-minute cache lever: in the policy arm where this chat writes for 5 minutes (the launcher set it), in the
   // control arm where it writes for an hour (the lever would make it 5 minutes); a request that wrote nothing is the same
   // the request's lifetime, where the API named it (absent where it names none: then the lever is not counted)
@@ -1062,7 +1064,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     }
     const meas: Meas = { a: m.a + t.input_tokens + cw - h1, a1: (m.a1 ?? 0) + h1, cr: m.cr + cr, o: m.o + t.output_tokens,
       cw: m.cw + (l1 ? 0 : written), cw1: (m.cw1 ?? 0) + (l1 ? written : 0), cr2: m.cr2 + read, wu: m.wu + listUnits(t),
-      su: m.su + 0.1 * read + (l1 ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT,
+      su: m.su + rr * read + (l1 ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT, rr: isMain ? rr : m.rr ?? rr,
       wW5, wR, oW1, oR, kw: m.kw, t5: isMain ? now : m.t5, c5: isMain ? cr + cw : m.c5, l1: isMain ? l1 : m.l1,
       tl: isMain ? ttl ?? m.tl : m.tl }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow, h), meas }
@@ -1089,12 +1091,23 @@ function levers(p: Plan | null): string[] {
 }
 
 type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
-  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number }
+  cache_creation_input_tokens: number; ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number; model?: string }
 
-/** One request's tokens at list price, in input-price units (Claude's price ratios). */
+/** A cache read at list price, as a share of the model's input price (platform.claude.com pricing, read 2026-12-23):
+ * 0.025 on Claude Fable and Mythos 5.1 and 5.2, 0.05 on Claude Opus and Sonnet 5.5 and 5.6, 0.1 on every other model.
+ * Every model writes the 5-minute cache at 1.25, the hour-long one at 2, and outputs at 5. carpool/claude_prices.py is the same
+ * table. A model this table does not name is priced at 0.1, the standard rate. */
+export function readRatio(model: string | undefined): number {
+  if (/claude-(fable|mythos)-5-[12](?![0-9])/.test(model ?? '')) return 0.025
+  if (/claude-(opus|sonnet)-5-[56](?![0-9])/.test(model ?? '')) return 0.05
+  return 0.1
+}
+
+/** One request's tokens at list price, in units of its model's input price. */
 export function listUnits(t: TurnTokens): number {
   const h = t.ephemeral_1h_input_tokens ?? 0
-  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + 0.1 * t.cache_read_input_tokens + 5 * t.output_tokens
+  return t.input_tokens + 1.25 * (t.cache_creation_input_tokens - h) + 2 * h + readRatio(t.model) * t.cache_read_input_tokens
+    + 5 * t.output_tokens
 }
 
 /** The size of the text Carpool takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
@@ -1112,6 +1125,7 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
   if (!m || m.n === 0 || m.a === undefined) return null
   const isPolicy = arm === 'policy'
   const [ki, kw, kr, ko] = m.kw ?? [0, 0, 0, 0]
+  const rr = m.rr ?? 0.1 // the chat's model's read price: keep-warm's refreshes and the 5-minute lever's reads
   const at = (r: number, o: number, f: number, h: number) => {
     // used: what this chat's requests and keep-warm's refreshes cost; text: what the text taken out would have cost;
     // cache: what the 5-minute lever saved (or cost) against the hour-long cache, keep-warm's refreshes paid out of it
@@ -1119,8 +1133,8 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
       ? [m.a + h * (m.a1 ?? 0) + r * m.cr + o * m.o + ki + kw + r * kr + o * ko,
         f * (m.cw + h * (m.cw1 ?? 0) + r * m.cr2),
         h * (m.oW1 ?? 0) + r * (m.oR ?? 0) - (m.wW5 ?? 0) - r * (m.wR ?? 0) - (ki + kw + r * kr + o * ko)]
-      : [m.wu + ki + 1.25 * kw + 0.1 * kr + 5 * ko, f * m.su,
-        2 * (m.oW1 ?? 0) + 0.1 * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - 0.1 * (m.wR ?? 0) - (ki + 1.25 * kw + 0.1 * kr + 5 * ko)]
+      : [m.wu + ki + 1.25 * kw + rr * kr + 5 * ko, f * m.su,
+        2 * (m.oW1 ?? 0) + rr * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - rr * (m.wR ?? 0) - (ki + 1.25 * kw + rr * kr + 5 * ko)]
     const s = text + cache
     return w > 0 && (!isPolicy || w + s > 0) ? (isPolicy ? s / (w + s) : s / w) : null
   }
@@ -1291,15 +1305,15 @@ async function measureStartup($: EngineInterface): Promise<void> {
 }
 
 /** Bumped with each change to what the band counts or shows, so the trace says which code a chat runs. */
-export const BUILD = '2026-12-23.7'
+export const BUILD = '2026-12-23.9'
 /** Bumped only when the rule that counts a chat's requests changes: a count made under another rule starts over. A new
  * look or new diagnostics bump BUILD alone, so the saving the person watches is not reset. */
-export const COUNT = '2026-12-23.1'
+export const COUNT = '2026-12-23.2'
 /** Builds whose count follows the same rule as COUNT (made before COUNT was kept apart from BUILD). */
 const SAME_COUNT = new Set([COUNT])
 /** The plan meter's weight for a 1-hour cache write, where a 5-minute write and an input token count 1: the point and
- * the range every reading fit (results/plan-meter: 1.8, 1.4 to 1.95; list price is 1.6). */
-export const W1H: [number, number, number] = [1.8, 1.4, 1.95]
+ * the range every reading fit (results/plan-meter: 1.85, 1.35 to 2.25; list price is 1.6). */
+export const W1H: [number, number, number] = [1.85, 1.35, 2.25]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
 /** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the

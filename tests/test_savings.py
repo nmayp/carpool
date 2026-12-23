@@ -104,8 +104,8 @@ def test_estimate_matches_the_formula(tmp_path):
     cal = sv.load_calibration()
     res = sv.estimate(rows, cal)
     c0, w0 = rows[0]["ctx1"], rows[0]["cw1"]
-    G = sum(1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"] for r in rows[1:])
-    R = sum(1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"]
+    G = sum(r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"] for r in rows[1:])
+    R = sum(r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"]
             - 0.05 * r["k"] * (r["ctx1"] - c0) + 1.2 * (w0 - r["cw1"]) for r in rows[1:])
     L, q, m = sv.calibration_factor(cal, "usd")
     assert m == 11
@@ -243,7 +243,7 @@ def test_the_meter_shows_the_compute_based_estimate(tmp_path, method):
     c0, w0 = rows[0]["ctx1"], rows[0]["cw1"]
     r0 = max(0, rows[0]["cw2"] - statistics.median(r["cw2"] for r in rows[1:]))
     assert r0 == 13_500
-    cost = lambda r: 1.25 * (r["inp"] + r["cw"]) + 0.05 * r["cr"] + 5 * r["out"]
+    cost = lambda r: r["inp"] + 1.25 * r["cw"] + 0.05 * r["cr"] + 5 * r["out"]
     R = [cost(r) - 0.05 * r["k"] * (r["ctx1"] - c0) + 1.2 * (w0 - r["cw1"] + r0) for r in rows[1:]]
     own = [max(x - 1.2 * (w0 + r0) - 0.05 * c0, 0) for x in R]
     first = cost(rows[0]) - 1.2 * (w0 + r0) - 0.05 * c0

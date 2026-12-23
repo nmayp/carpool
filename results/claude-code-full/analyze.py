@@ -2,13 +2,14 @@
 
     python3 results/claude-code-full/analyze.py
 
-No network, no model calls, standard library only, under a minute. chats.jsonl holds one line a chat (session ids
+No network, no model calls, standard library only, a few seconds. chats.jsonl holds one line a chat (session ids
 removed): its project, family, mode and arm, its hidden check, the tokens and list-price cost Claude Code reported for
 steps 1 and 2, and whether it, or its project's other chat, got an extra message before step 2 ended (the check
 without disturbed projects). frozen/design-v4.md is the design as frozen, byte for byte (sha256 prefix
 ba290f686d017cfb); frozen/after-freeze.md is what was written after it, and frozen/runplan.jsonl is the plan as run
 (Deviation 1 changed only its grading message). chats-discarded.jsonl holds the 2 chats set aside. The rule is the design's: paired bootstrap over projects, 10,000 draws, seed 7. Exits 1 if the hash, a token
-check, a published figure or a row of the per-project table does not match.
+check, a published figure or a row of the per-project table does not match, and if a figure this script recomputes is
+not on the page as printed, or the page holds a figure it neither recomputes nor declares (../pagecheck.py).
 """
 import hashlib
 import json
@@ -19,11 +20,13 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from pagecheck import Page  # noqa: E402
 RATE = {"in": 2, "read": 0.10, "w1h": 4, "w5m": 2.5, "out": 10}  # USD per million, Sonnet 5.6 list
 # plan-quota weights, relative: the design's (the pilot's v3 weights, a 1-hour write counted as input), and the
-# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.8, range 1.4 to 1.95)
+# 1-hour weight measured later on the plan's meter (results/plan-meter: 1.85, range 1.35 to 2.25)
 PLAN_V3 = {"in": 1, "read": 0.03, "w1h": 1, "w5m": 1, "out": 4}
-W1H_MEASURED = (1.8, 1.4, 1.95)
+W1H_MEASURED = (1.85, 1.35, 2.25)
 PUBLISHED = {  # group -> (saving, lower bound), percent, as the README prints them
     "overall": (46.9, 46.4), "mode queued": (46.6, 45.9), "mode interactive": (47.2, 46.6),
     "family easy": (48.1, 47.4), "family medium": (46.6, 46.0), "family hard": (43.6, 42.1),
@@ -142,22 +145,67 @@ def main():
         print(f"{name}: {val}" + ("" if ok else f"  MISMATCH, published {pub}"))
     print(f"gained: {gained}")
     w = {h: saving(build(rows, {**PLAN_V3, "w1h": h})[1], "plan") for h in W1H_MEASURED}
-    found = (round(100 * w[1.8], 1), round(100 * min(w.values()), 1), round(100 * max(w.values()), 1))
-    ok = found == (47.3, 46.4, 47.6)
-    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.3, 46.4, 47.6)"]
-    print(f"plan quota with the measured 1-hour weight: {found[0]}% ({found[1]}% to {found[2]}% over weights 1.4 to "
-          f"1.95)" + ("" if ok else "  MISMATCH, published 47.3% (46.4% to 47.6%)"))
+    found = (round(100 * w[W1H_MEASURED[0]], 1), round(100 * min(w.values()), 1), round(100 * max(w.values()), 1))
+    ok = found == (47.4, 46.2, 48.1)
+    bad += [] if ok else [f"plan quota with the measured weight: {found}, published (47.4, 46.2, 48.1)"]
+    print(f"plan quota with the measured 1-hour weight: {found[0]}% ({found[1]}% to {found[2]}% over weights "
+          f"{W1H_MEASURED[1]} to {W1H_MEASURED[2]})" + ("" if ok else "  MISMATCH, published 47.4% (46.2% to 48.1%)"))
     gone = [json.loads(line) for line in open(HERE / "chats-discarded.jsonl")]
     spent = round(sum(v["cost"] for r in gone for v in r["with_grading"].values()), 2)
     bad += [] if (len(gone), spent) == (2, 1.02) else [f"discarded chats: {len(gone)}, ${spent}, published 2, $1.02"]
     print(f"discarded chats: {len(gone)}, ${spent} with their grading turns" + ("" if (len(gone), spent) == (2, 1.02) else "  MISMATCH"))
-    print("not in the chats, so not checked here: the measured chats' grading turns (about $30)")
 
     readme = [l for l in (HERE / "README.md").read_text().splitlines() if re.match(r"\| \d+ \| (queued|interactive) \|", l)]
     mine = table(by)
     diff = [(x, y) for x, y in zip(mine, readme) if x != y] + ([("rows", f"{len(mine)} vs {len(readme)}")] if len(mine) != len(readme) else [])
     print(f"per-project table: {len(mine)} rows, {'all match the README' if not diff else f'{len(diff)} differ'}")
     bad += [f"table row: {d}" for d in diff[:5]]
+
+    # every figure as the pages print it
+    g = groups(pairs)
+    sv = {k: (100 * saving(v), 100 * low95(v, saving)) for k, v in g.items()}
+    n, lo_fam = len(pairs), min((k for k in g if k.startswith("family")), key=lambda k: sv[k][1])
+    lo_mode = min((k for k in g if k.startswith("mode")), key=lambda k: sv[k][1])
+    page = Page(HERE / "README.md")
+    for row in mine:
+        page.want(row)
+    page.want(f"| list price, steps 1-2, {n} projects | ${c:.2f} | ${a:.2f} | **{sv['overall'][0]:.1f}%** | {sv['overall'][1]:.1f}% |")
+    for k in ("mode queued", "mode interactive", "family easy", "family medium", "family hard", "family project"):
+        page.want(f"| {k.replace('mode ', '')} ({len(g[k])}) | | | {sv[k][0]:.1f}% | {sv[k][1]:.1f}% |")
+    page.want(f"| cost per pass | | | {100 * cp:.1f}% | {100 * cpl:.1f}% (lowest family: {lowest.replace('family ', '')}, "
+              f"{100 * fam_cpl[lowest]:.1f}%) |")
+    page.want(f"| plan quota (estimated) | | | {found[0]}% ({found[1]}% to {found[2]}%) | |")
+    page.want(f"| hidden checks passed | {pc} / {len(graded)} | {pa} / {len(graded)} | {len(lost)} lost, {len(gained)} gained | "
+              f"lost-pass rate <= {bound:.2f}% |")
+    page.want(f"1 - 0.05^(1/{len(graded)}) with none lost")
+    page.want(f"count a 1-hour cache write like input: {100 * pl:.1f}%.")
+    page.want(f"which gives the {found[0]}% above.")
+    page.want(f"${c + a:.2f} list for the measured steps")
+    page.want(f"and ${spent:.2f} for {len(gone)} chats discarded below")
+    page.want(f"set aside (${spent:.2f})")
+    page.want(f"with their grading turns (${spent:.2f})")
+    page.want(f"{len(kp)} projects, saving {100 * saving(kp):.1f}% (lower bound {100 * low95(kp, saving):.1f}%), "
+              f"{len([p for p in kg if p[2] and not p[3]])} lost.")
+    page.want(f"| | | | **total** | **${c:.2f}** | **${a:.2f}** | **{sv['overall'][0]:.1f}%** | |")
+    page.want(f"**met**: {sv['overall'][1]:.1f}% overall, {sv[lo_fam][1]:.1f}% in the lowest family, "
+              f"{sv[lo_mode][1]:.1f}% in the lower mode.")
+    page.want(f"**met**: {100 * cpl:.1f}% overall, {100 * fam_cpl[lowest]:.1f}% in the lowest family")
+    page.want(f"**met**: {bound:.2f}% over {len(graded)} projects")
+    page.want(f"| zero lost baseline passes | **met**: {len(lost)} of {pc} |")
+    page.want(f"The published run came to ${c + a:.2f}")
+    for t in ("Sonnet 5.6", "one-sided 95% lower bound", "| 15-25% lower cost, lower bound >= 15%", "cost per pass, lower bound >= 15%",
+              "upper bound on lost passes <= 2%", "Python 3.9", "Python 3.10", "about $108 (at $0.35 a chat)"):
+        page.given(t)
+    page.given("write at 1.85 times input (1.35 to 2.25;")  # the plan-meter test's result, checked by results/plan-meter/fit.py
+    page.unchecked("about $30 more for the grading turns (mean $0.098 over 160 read)", "the grading turns were not saved")
+    page.unchecked("step 2 3.5 and 5 minutes late", "the steps' times are not in the saved chats")
+    bad += page.report()
+    front = Page(HERE.parents[1] / "README.md", strict=False)
+    front.want(f"| [Full run](results/claude-code-full/README.md): {n} short projects, on a setup with many unused connectors | "
+               f"{len(rows)} | **{sv['overall'][0]:.1f}%** ({sv['overall'][1]:.1f}%); queued {sv['mode queued'][0]:.1f}%, "
+               f"interactive {sv['mode interactive'][0]:.1f}% | {len(lost)} of {pc} |")
+    front.want(f"estimated from the tokens it is {found[0]}% for the full run.")
+    bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

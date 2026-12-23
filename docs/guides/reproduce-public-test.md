@@ -14,7 +14,17 @@ Claude Code on its own.
 
 **What it costs.** The three arms of the published run cost $1.92, $6.35 and $2.88 at Claude Opus 5.5 list
 price, $11.14 in all for 24 sessions. With an API key that is roughly what you pay. On a subscription it counts
-against your usage allowance instead. `--budget 8` caps each session at $8.
+against your usage allowance instead. `--budget 8` caps each session at $8, so 24 sessions could in the
+worst case reach $192; the published run spent $11.14.
+
+**Check the published figures first, for free.** From a checkout, with `pip install pytest`:
+
+```bash
+python3 -m pytest -q tests/test_swebench_sessions.py -k recomputes   # the saved results, from their own sessions
+python3 -m pytest -q tests/test_growth_assets.py                     # the figures above, against those results
+```
+
+Both take a few seconds and make no model calls.
 
 ## before you start
 

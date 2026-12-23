@@ -97,3 +97,8 @@ On your own machine, with Claude Code signed in (it spends plan quota or money; 
 It runs every task in each arm and mode in a throwaway copy of this repository that holds the arm's file and no
 checks. It then grades the results here and prints the same comparison. `--modes queued` skips the 65-minute pauses,
 and `--report` prints the saved results again.
+
+The pilot's chats are not kept here, only the table of costs above, each rounded to a tenth of a cent. Its totals and
+savings can be summed from that table: interactive `all` comes to 46.7% from the rounded costs, 46.6% from the exact
+ones. The bounds, the grading and the plan estimate cannot be recomputed from the repository. The full run, which
+includes the pilot's 10 tasks, keeps its chats and checks every figure for free (`results/claude-code-full/analyze.py`).

@@ -169,7 +169,8 @@ def merge(convs: list) -> dict:
         for c in calls:
             ctx_tokens = base + acc + max(c.context - start, 0)
             out.append(session_sim.Call(t=c.t + offset, context=ctx_tokens, out=c.out, written_1h=0,
-                                        written=ctx_tokens, cr=first.cr if not out else 0, end_turn=c.end_turn))
+                                        written=ctx_tokens, cr=first.cr if not out else 0, end_turn=c.end_turn,
+                                        rr=c.rr, price=c.price))
         t = calls[-1].t + offset
         acc += max(calls[-1].context - start, 0) + calls[-1].out
     return {"calls": out, "base_ttl": convs[0]["base_ttl"], "trimmed_tools_used": False}

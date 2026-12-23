@@ -34,3 +34,5 @@ extrac…" and the second run picked it.
   certified on the randomized half of your sessions (`carpool plan status`).
 - It tests choosing a skill, not using it: a chosen skill loads its full instructions either way.
 - Cost: four Sonnet subagents, about 235k tokens in all, on the subscription.
+- The listing, the tasks and the answers are not kept here: the listing names one machine's installed skills. So
+  this probe cannot be checked or rerun from the repository.

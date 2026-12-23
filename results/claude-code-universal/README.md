@@ -69,7 +69,7 @@ By family and mode:
 | lower bound ≥ 15% on total spend, per family | **met**, each family under its own test's frozen rule: long 31.4% (v5); lean-long 16.4% and lean-short 22.4% (v6, whose frozen rule is this, for the lean families). v5's own rule, all three families at once, was **not met**: with 1-hour writes its lean families gave −5.5% and 2.5% |
 | lower bound ≥ 15% on total spend, overall | 25.9% for the three families as shipped. This mix of the two tests was chosen after both had run; neither frozen design names it |
 | lower bound ≥ 15% on cost per pass | the same figures as total spend, family by family and for the mix |
-| no lost baseline pass | **met**: 0 of 170 |
+| no lost baseline pass | **met**: 0 of 169 |
 | any-loss upper bound ≤ 2% | **met pooled** (0.92% over 325); not by either test alone (2.69%, 4.87%) |
 | interactive and queued apart | measured: queued 25.0%, interactive 23.1% overall; lean-long interactive alone 8.2% (4 pairs) |
 | a consistent 15 to 25% | at least 15% on every family's lower bound; the point savings are 23% to 36% |
@@ -131,6 +131,7 @@ chats of v5, and the 16 of v6, each wait 65 minutes between their steps.
 carpool code-bench --plan results/claude-code-universal/frozen/v6/runplan-v6.jsonl --published-code --model claude-sonnet-5-6 --out v6.jsonl
 carpool code-bench --plan results/claude-code-universal/frozen/v5/runplan-univ.jsonl --published-code --model claude-sonnet-5-6 --out v5.jsonl
 carpool code-bench --report --out v6.jsonl
+carpool code-bench --report --out v5.jsonl
 ```
 
 - `--published-code` runs each chat on the commit its frozen plan names, with that arm's file (`f7bd608` lean,

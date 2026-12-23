@@ -28,6 +28,9 @@ with exact answers known in advance: seven about the cleared files, two about th
   against $0.069-0.081. The lever only fires once the cache has expired (one hour on these chats), when both arms
   rewrite the whole chat; what it saves is then priced by the replay.
 - **Size:** on 83 local chats the replay, with that charge and the plugin's own rule (clear past 60k tokens, keep the
-  latest three results), gives 1.1% of total cost (range 0.3-2.2%). Small, and never worse in the range.
+  latest three results), gives 1.1% of total cost (range 0.3-2.2%). Small, and never worse in the range. Those chats
+  are private and not kept here, so this figure cannot be checked from the repository. The replay then priced every
+  cache read at 0.1 of input; it now prices each call at its own model's list price (0.05 on Opus and Sonnet 5.5 and
+  5.6). On a later set of 190 local chats that change moved this lever's replay figure from 2.57% to 2.63%.
 - **Limits:** 3 pairs, one model, short file reads, one kind of question. Far short of the 149 projects the brief's
   any-loss bound needs: the plan ships it as a trial lever, measured per project against its control arm.

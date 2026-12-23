@@ -16,6 +16,8 @@ from io import StringIO
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from pagecheck import Page  # noqa: E402
 PUBLISHED = {  # README: family -> (pairs, lean $, warm $, saving %, lower bound %, refreshes $, passes lean, warm)
     "lean-long": (5, 2.21, 2.62, -18.8, -28.6, 0.083, 25, 25),
     "lean-short": (5, 1.57, 1.81, -15.7, -30.2, 0.067, 5, 5),
@@ -70,6 +72,69 @@ def main():
     for what, val, pub in checks:
         bad += [] if val == pub else [f"{what}: {val}, published {pub}"]
         print(f"{what}: {val}" + ("" if val == pub else f"  MISMATCH, published {pub}"))
+
+    # the estimates in "Why it lost", by the formula they were made with: the pause bridged by 6 refreshes and no
+    # rewrite after it, then a chat left open paying 12 more refreshes of 1.3 times the context
+    rows = [json.loads(line) for line in open(HERE / "results-v7.jsonl")]
+    pairs = {}
+    for r in rows:
+        pairs.setdefault(r["pair"], {})[r["arm"]] = r
+    usd = lambda r: sum(v["cost"] for v in r["steps"].values())
+    tb = tw = tcf = tab = 0.0
+    made_all, each = [], []
+    for k, v in sorted(pairs.items()):
+        w = v["warm"]
+        logs = [json.loads(x) for x in w["log"] if '"read"' in x and json.loads(x)["at"] < w["t_grade"]]
+        costs = [x["in"] * 2e-6 + x["read"] * 0.1e-6 + x["write"] * 2.5e-6 + x["out"] * 10e-6 for x in logs]
+        top = max(x["read"] for x in logs)
+        made = sum(1 for x in logs if x["read"] >= top * 0.99)
+        cw = usd(w) + sum(costs)
+        cf = cw - top * 2.4e-6 + (6 - made) * top * 0.1e-6
+        tb, tw, tcf, tab = tb + usd(v["lean"]), tw + cw, tcf + cf, tab + cf + 12 * 1.3 * top * 0.1e-6
+        made_all.append((made, len(logs)))
+        each += costs
+    (lo_p, hi_p), (lo_a, hi_a) = [(min(x[i] for x in made_all), max(x[i] for x in made_all)) for i in (0, 1)]
+    print(f"estimates: bridged ${tcf:.2f} ({100 * (1 - tcf / tb):.1f}% saving), then left open ${tab:.2f} "
+          f"({100 * (tab / tb - 1):.1f}% dearer); refreshes per warm chat {lo_p} to {hi_p} in the pause, {lo_a} to {hi_a} in all, "
+          f"each ${min(each):.3f} to ${max(each):.3f}")
+
+    # every figure as the page prints it
+    pct = lambda x: f"{100 * x:.1f}%"
+    page = Page(HERE / "README.md")
+    o = out["overall"]
+    for fam in PUBLISHED:
+        v = o if fam == "overall" else out["families"][fam]
+        b = "**" if fam == "overall" else ""
+        page.want(f"| {fam} | {v['pairs']} | ${v['base_usd']:.2f} | ${v['all_usd']:.2f} | {b}{pct(v['saving'])}{b} | {b}{pct(v['low95'])}{b} | "
+                  f"${exact[fam]:.3f} | {v['passes_base']} / {v['passes_all']} |")
+    page.want(f"**{pct(-o['saving'])} dearer**")
+    page.want(f"Its lower bound was\n{pct(o['low95'])}")
+    page.want(f"{o['passes_base']} of {n} passed in both arms")
+    page.want(f"at most {100 * out['lost_bound_alone']:.1f}% from this test alone ({n} exercise pairs), or {100 * pooled:.2f}% "
+              f"pooled with v4 to v6 ({n + 325})")
+    page.want(f"and printed {100 * out['lost_bound_pooled_v4_v6']:.2f}%.")
+    page.want(f"after {lo_p} to {hi_p} refreshes in the pause ({lo_a} to {hi_a} in all)")
+    page.want(f"the warm arm would have cost ${tcf:.2f}, an {100 * (1 - tcf / tb):.1f}% saving.")
+    page.want(f"to about ${tab:.2f}, {100 * (tab / tb - 1):.1f}% dearer.")
+    page.want(f"${tb + tw:.2f} at list price for the measured steps and refreshes")
+    page.want(f"the published run came to ${tb + tw:.2f} at list price, refreshes included")
+    # where holding the 5-minute cache stops being the cheaper one: Sonnet 5.6 list price per million tokens
+    w5, w1, rd = 2.50, 4.00, 0.10
+    k = round((w1 - w5) / rd)
+    page.want(f"comes back within about {round(4.5 * k + 5, -1):.0f}\nminutes ({k} refreshes)")
+    page.want(f"Each one cost about ${min(each):.3f} to ${max(each):.3f} at list price.")
+    for t in ("the rule needed +15%", "saved only 1 to 4% in such pauses",  # the rule; v5's result (claude-code-universal)
+              "(it said 55 exercise pairs for its 60)", "so 0.75 of them paid", "95% lower bound", "Sonnet 5.6",
+              "costs $2.50 to write, then $0.10 a refresh every 4.5\nminutes", "costs $4.00 to write", "at 0.1 of input",
+              "where at list price it is 0.05", "(0.05 of input a token at list price)", "(1.25)",
+              "Python 3.9", "Python 3.10", "about $7 (at $0.35 a chat)", "$0.150 for the refreshes, rounded twice from $0.1495, and $8.22 for the total",
+              "A call that ends within 4.5 minutes"):  # an earlier page's errors; the timer's design
+        page.given(t)
+    page.unchecked("refreshes ran at 4.5, 9 and 13.5 minutes, each\n  read 52,025 tokens", "the probe's log is not published")
+    page.unchecked("refresh (4.5 minutes later)", "the first cloud check's log is not published")
+    page.unchecked("a message 7.5 minutes after the turn", "the first cloud check's log is not published")
+    page.unchecked("The probe cost $0.17, the first checks $0.55", "their logs are not published")
+    bad += page.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

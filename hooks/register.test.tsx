@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { BLUE, BUILD, CLEAR_KEEP, COUNT, FOLLOW_MS, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
+import { BLUE, BUILD, CLEAR_KEEP, COUNT, FOLLOW_MS, SKY, W1H, appPair, newerBuild, caps, clearOld, counted, cutSkills, deferredSizes, instructionSizes, listUnits, readRatio, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
   plugin: 'carpool',
@@ -304,7 +304,7 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair an
     return { startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
       rateLimits: n === 1 ? [{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }, { kind: 'seven_day', percentUsed: 24, resetsAt: 'b' }] : [] }
   })
-  on('session.measure', (_: unknown, e: { changed: string[] }) => ({ changed: e.changed }))
+  on('session.measure', (_, e) => ({ changed: e.changed }))
   await $.session.start({ cwd: '/work/alpha', surface: 'desktop', isInteractive: true })
   const at = (rateLimits: unknown[]) => ({ context: { window: 200000, percent: 10 }, rateLimits, changed: ['rateLimits'] }) as any
   await $.session.measure(at([{ kind: 'five_hour', percentUsed: 3, resetsAt: 'a' }]))
@@ -696,8 +696,8 @@ test('clear-cold keeps every message and the latest tool results; older long one
   const out = clearOld(msgs, CLEAR_KEEP)
   expect(out.messages.length).toBe(msgs.length)
   expect(out.cleared).toBe(1) // t1 cleared; t2 is short; t3 to t5 are the latest three
-  expect(out.messages[2].handle).toBeUndefined()
-  expect(out.messages[2].toolResults?.[0].text).toMatch(/cleared by Carpool/)
+  expect(out.messages[2]!.handle).toBeUndefined()
+  expect(out.messages[2]!.toolResults?.[0]!.text).toMatch(/cleared by Carpool/)
   expect(out.messages[4]).toBe(msgs[4]) // left whole: the engine's own message, handle and all
   expect(out.messages.slice(6).every((m, i) => m === msgs[6 + i])).toBe(true)
 })
@@ -764,8 +764,8 @@ test('a paired benchmark takes its arm from the checkout at session start, befor
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const bench = runs.filter(r => r.init?.env?.CARPOOL_BENCH === '1')
   expect(bench.length).toBeGreaterThan(0)
-  expect(bench[0].init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
-  expect(bench[0].init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
+  expect(bench[0]!.init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
+  expect(bench[0]!.init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
   await $.prompt.submit({ text: 'Fix the bug in p07.', origin: { kind: 'composer' } } as any)
   expect(seen).toEqual(['Fix the bug in p07.'])
@@ -986,6 +986,25 @@ test('the 5-minute cache lever counts what it saved on writes, and a lapse or a 
   const warmed = { ...base, kw: [40, 40, 70000, 3] as [number, number, number, number] }
   const used = 100000 + 80 + 0.03 * 70000 + 12
   expect(near(counted(warmed, 'policy', true)!.share, (saved - (used - 100000)) / (used + saved - (used - 100000)))).toBe(true)
+})
+
+test("a cache read is priced at its own model's list price, in units of that model's input price", () => {
+  // platform.claude.com pricing: Sonnet 5.6 $0.10 on $2, Opus 5.5 $0.20 on $4, Fable 5.2 $0.20 on $8, Haiku 5.5
+  // $0.01 on $0.10, Opus 5 $0.50 on $5; the ids Claude Code reports, a cloud prefix and a context suffix included
+  for (const [m, r] of [['claude-sonnet-5-6', 0.05], ['claude-sonnet-5-5', 0.05], ['claude-opus-5-6', 0.05],
+    ['us.anthropic.claude-opus-5-5', 0.05], ['claude-opus-5-5[1m]', 0.05], ['claude-fable-5-2', 0.025],
+    ['claude-mythos-5-1', 0.025], ['claude-fable-5', 0.1], ['claude-opus-5', 0.1], ['claude-sonnet-5', 0.1],
+    ['claude-haiku-5-5', 0.1], ['claude-opus-4-8', 0.1], [undefined, 0.1]] as [string | undefined, number][]) {
+    expect(readRatio(m)).toBe(r)
+  }
+  const t = { input_tokens: 10, cache_creation_input_tokens: 400, ephemeral_1h_input_tokens: 100, cache_read_input_tokens: 100000, output_tokens: 20 }
+  expect(near(listUnits({ ...t, model: 'claude-sonnet-5-6' }), 10 + 1.25 * 300 + 2 * 100 + 5000 + 100)).toBe(true)
+  expect(near(listUnits({ ...t, model: 'claude-opus-4-8' }), 10 + 1.25 * 300 + 2 * 100 + 10000 + 100)).toBe(true)
+  // the 5-minute lever's reads and keep-warm's refreshes take the chat's model's price too
+  const base = { a: 100000, cr: 0, o: 0, cw: 0, cr2: 0, wu: 125000, su: 0, n: 2, wW5: 100000, wR: 0, oW1: 100000, oR: 0 }
+  const warmed = { ...base, kw: [0, 0, 70000, 0] as [number, number, number, number] }
+  expect(near(counted({ ...warmed, rr: 0.05 }, 'policy', false)!.share, (75000 - 3500) / (125000 + 3500 + 75000 - 3500))).toBe(true)
+  expect(near(counted(warmed, 'policy', false)!.share, (75000 - 7000) / (125000 + 7000 + 75000 - 7000))).toBe(true)
 })
 
 test('the band counts a 5-minute cache that lapsed, and keep-warm refreshes, on the chat it shows', async ($, on) => {

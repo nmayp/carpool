@@ -9,13 +9,19 @@ helper reply brought it. Units: an input token and a 5-minute write count 1, a c
 a 1-hour write `h`; an Opus token `mo` times a Sonnet one. A reading of L% means the units counted by then passed
 L * S - M0 for one size S of a percent; a weight fits when one S meets every reading, the requests counted `lag`
 seconds before the reading, plus a steady `b` units a minute that nothing in the block logged (other use of the
-account).
+account). b_range() solves for every such b exactly; fits() tests one b, and the check below holds the two together.
+Every figure on README.md is recomputed here or declared an input (results/pagecheck.py).
 """
 import csv
 import itertools
+import json
+import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+from pagecheck import Page  # noqa: E402
 REQ = [(float(r["t_s"]), r["source"], r["model"], *(int(r[k]) for k in ("input", "write_5m", "write_1h", "read", "output")))
        for r in csv.DictReader(open(HERE / "requests.csv"))]
 REQ.sort()
@@ -86,54 +92,179 @@ def fits(h, wr=0.03, wo=4, mo=1.67, lag=0.0, b=0.0, q5=1.0):
     return (lo, hi) if len(level) >= 2 and lo <= hi else None
 
 
+def b_range(h, wr=0.03, wo=4, mo=1.67, lag=0.0, q5=1.0):
+    """Every steady unlogged rate b >= 0 at which this setting meets every reading, as (lo, hi), or None. Each pair of
+    crossed levels i < k bounds S from both sides by lines in b: S >= (low_k - high_i) / (k - i) and
+    S <= (high_k - low_i) / (k - i), and S >= 0. One S meets them all when every lower line stays under every upper
+    one, which is a bound on b for each pair of lines."""
+    if _FALLS or len(_CROSS) < 2:
+        return None
+    p, q = _line(wr, wo, mo, lag, q5)
+    lv = sorted((L, p[a] + h * q[a], _MINUTES[a], p[c] + h * q[c], _MINUTES[c]) for L, a, c in _CROSS)
+    lows, ups = [(0.0, 0.0)], []  # S >= x0 + b * x1, S <= y0 + b * y1
+    for (i, ai, mai, ci, mci), (k, ak, mak, ck, mck) in itertools.combinations(lv, 2):
+        d = k - i
+        lows.append(((ak - ci) / d, (mak - mci) / d))
+        ups.append(((ck - ai) / d, (mck - mai) / d))
+    lo, hi = 0.0, float("inf")
+    for x0, x1 in lows:
+        for y0, y1 in ups:
+            s, r = x1 - y1, y0 - x0  # x0 + b x1 <= y0 + b y1  <=>  b s <= r
+            if s > 0:
+                hi = min(hi, r / s)
+            elif s < 0:
+                lo = max(lo, r / s)
+            elif r < 0:
+                return None
+            if lo > hi:
+                return None
+    return (lo, hi)
+
+
 H = [x / 20 for x in range(20, 61)]  # 1.0 to 3.0
 NUIS = list(itertools.product([0.02, 0.03, 0.04], [3, 4, 5], [1.0, 1.67, 2.5], [0, 2, 5, 10, 20]))
-
-
-def h_range(b, q5=1.0):
-    ok = [h for h in H if any(fits(h, *n, b=b, q5=q5) for n in NUIS)]
-    return (ok[0], ok[-1]) if ok else None
-
-
-# as results/plan-meter/README.md publishes them
-PUBLISHED_H = {40000: (1.8, 1.95), 45000: (1.75, 1.95)}  # every other rate 0 to 80k: none
-PUBLISHED_HQ = {45000: ((1.7, 1.95), (0.85, 1.05)), 50000: ((1.6, 1.9), (0.8, 0.95)), 55000: ((1.55, 1.85), (0.65, 0.85)),
-                60000: ((1.45, 1.75), (0.6, 0.7)), 65000: ((1.4, 1.65), (0.5, 0.6))}
+Q = [x / 20 for x in range(10, 41)]  # the 5-minute chat's own weight, free: 0.5 to 2
+Q_WIDE = [x / 20 for x in range(0, 61)]  # 0 to 3
 DESIGN = "84d26fab5cd4a4e2"  # sha256 prefix of design.txt
+
+
+def spans(iv):
+    """The union of intervals, merged: a list of (lo, hi)."""
+    out = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def k(x, step=1000):
+    return f"{round(x / step) * step / 1000:.0f}k"
+
 
 if __name__ == "__main__":
     import hashlib
-    import sys
     bad = []
     got = hashlib.sha256((HERE / "design.txt").read_bytes()).hexdigest()[:16]
     print(f"design.txt hash {got} {'ok' if got == DESIGN else 'MISMATCH, published ' + DESIGN}")
     bad += [] if got == DESIGN else ["design hash"]
     print(f"{len(REQ)} requests, {len(READ)} readings, levels {READ[0][1]} to {READ[-1][1]}")
-    bad += [] if (len(REQ), len(READ), READ[0][1], READ[-1][1]) == (245, 234, 38, 44) else ["requests, readings or levels"]
     # the fast sums against units(), request by request, at a few settings
-    for h, wr, wo, mo, lag, q5 in [(1.8, 0.03, 4, 1.67, 0, 1.0), (1.4, 0.02, 5, 2.5, 20, 0.6), (3.0, 0.04, 3, 1.0, 5, 2.0)]:
+    for h, wr, wo, mo, lag, q5 in [(1.85, 0.03, 4, 1.67, 0, 1.0), (1.35, 0.02, 5, 2.5, 20, 0.5), (3.0, 0.04, 3, 1.0, 5, 2.0)]:
         p, q = _line(wr, wo, mo, lag, q5)
-        for k, (t, _) in enumerate(READ):
+        for i, (t, _) in enumerate(READ):
             slow = sum(units(r, h, wr, wo, mo, q5) for r in REQ if r[0] <= t - lag)
-            if abs(p[k] + h * q[k] - slow) > 1e-6 * max(1.0, slow):
-                bad.append(f"fast sums differ from units() at reading {k}")
+            if abs(p[i] + h * q[i] - slow) > 1e-6 * max(1.0, slow):
+                bad.append(f"fast sums differ from units() at reading {i}")
                 break
-    print("unlogged use (units/min) -> 1-hour write weights that fit every reading (5-minute weight 1)")
-    for b in range(0, 80001, 5000):
-        r = h_range(b)
-        print(f"  {b:>6}: {'none' if not r else f'{r[0]:.2f} to {r[1]:.2f}'}")
-        bad += [] if r == PUBLISHED_H.get(b) else [f"h at {b}: {r}, published {PUBLISHED_H.get(b)}"]
-    equal = any(fits(1.0, *n, b=b) for n in NUIS for b in range(0, 80001, 2500))
-    print("equal weights (h = 1) fit at any unlogged rate:", equal)
-    bad += ["equal weights fit"] if equal else []
-    print("the 5-minute child's own weight q free (h, q pairs that fit, b 45k to 65k):")
-    for b in range(45000, 65001, 5000):
-        pairs = [(h, q) for h in H for q in [x / 20 for x in range(10, 41)] if any(fits(h, *n, b=b, q5=q) for n in NUIS)]
-        hs, qs = sorted({p[0] for p in pairs}), sorted({p[1] for p in pairs})
-        print(f"  {b}: h {hs[0] if hs else '-'} to {hs[-1] if hs else '-'}, q {qs[0] if qs else '-'} to {qs[-1] if qs else '-'}")
-        found = ((hs[0], hs[-1]), (qs[0], qs[-1])) if hs else None
-        bad += [] if found == PUBLISHED_HQ[b] else [f"h, q at {b}: {found}, published {PUBLISHED_HQ[b]}"]
-    print("the answer's ranges: 1.75 to 1.95 with the 5-minute weight fixed, 1.4 to 1.95 with it free")
+    # b_range against fits(): inside the span every b fits, outside none does
+    for h in (1.35, 1.75, 1.85, 2.0, 2.25):
+        for n in NUIS[::9]:
+            for q5 in (0.5, 1.0, 2.0):
+                r = b_range(h, *n, q5=q5)
+                for b in range(0, 100001, 1000):
+                    inside = r is not None and r[0] + 1e-6 < b < r[1] - 1e-6
+                    outside = r is None or b < r[0] - 1e-6 or b > r[1] + 1e-6
+                    if (inside and fits(h, *n, b=b, q5=q5) is None) or (outside and fits(h, *n, b=b, q5=q5) is not None):
+                        bad.append(f"b_range and fits() differ at h {h}, {n}, q {q5}, b {b}")
+    fixed = {h: [r for n in NUIS if (r := b_range(h, *n))] for h in H}
+    fixed = {h: iv for h, iv in fixed.items() if iv}
+    wide = {}  # (h, q) -> the rates that fit, any setting
+    for h in H:
+        for q5 in Q_WIDE:
+            iv = [r for n in NUIS if (r := b_range(h, *n, q5=q5))]
+            if iv:
+                wide[(h, q5)] = iv
+    free = {}
+    for (h, q5), iv in wide.items():
+        if q5 in Q:
+            free.setdefault(h, ([], []))
+            free[h][0].extend(iv)
+            free[h][1].append(q5)
+    point = max(fixed, key=lambda h: (len(fixed[h]), -abs(h - 1.85)))
+    fix_lo, fix_hi = min(fixed), max(fixed)
+    free_lo, free_hi = min(free), max(free)
+    wide_lo = min(h for h, _ in wide)
+    eq_q = sorted(q5 for h, q5 in wide if h == 1.0)  # equal counting: only where the 5-minute chat counts for nothing
+    equal = 1.0 in fixed or any(q5 > 0 for q5 in eq_q)
+    print(f"1-hour write weights that fit, 5-minute weight 1: {fix_lo} to {fix_hi}; the most settings at {point}")
+    print(f"with q free 0.5 to 2: {free_lo} to {free_hi}; with q 0 to 3: from {wide_lo}; equal weights fit at q {eq_q}")
+    page = Page(HERE / "README.md")
+    rows = []
+    for h, iv in fixed.items():
+        s_ = spans(iv)
+        rows.append(f"| {h:.2f} | {len(iv)} | {s_[0][0]:,.0f} to {s_[-1][1]:,.0f} |")
+        print(f"  {rows[-1]}" + ("" if len(s_) == 1 else f"  ({len(s_) - 1} gap(s))"))
+    for r in rows:
+        page.want(r)
+    gaps = [f"{h:.2f}" for h, iv in fixed.items() if len(spans(iv)) > 1]
+    page.want("Some rates inside the spans of " + ", ".join(gaps[:-1]) + f" and {gaps[-1]} fit no setting.")
+    for h, (iv, qs) in free.items():
+        s_ = spans(iv)
+        qq = f"{min(qs):.2f}" if min(qs) == max(qs) else f"{min(qs):.2f} to {max(qs):.2f}"
+        row = f"| {h:.2f} | {s_[0][0]:,.0f} to {s_[-1][1]:,.0f} | {qq} |"
+        print(f"  {row}")
+        page.want(row)
+    lows = [h for h, (_, qs) in free.items() if min(qs) == Q[0]]
+    page.want(f"At {min(lows):.2f} to {max(lows):.2f}, `q` sits at the bottom of its window")
+    page.want(f"down to\n{wide_lo:.2f} with `q` from 0 to 3")
+    page.want(f"a `q` below {Q[0]:g} fits lower weights still")
+    page.want(f"A 1-hour write counts about **{point:.2f}×** a 5-minute one")
+    page.want(f"the range is\n**{fix_lo:.2f} to {fix_hi:.1f}**")
+    page.want(f"Without that assumption it is **{free_lo:.2f} to {free_hi:.2f}**")
+    page.want(f"Carpool uses {point:.2f} and carries the {free_lo:.2f} to {free_hi:.2f} range")
+    page.want(f"counts a 1-hour write at {point:.2f} plan units and gives every plan figure the range\n  over {free_lo:.2f} to {free_hi:.2f}")
+    page.want(f"price 1-hour writes on the plan at {point:.2f} too")
+    bad += [] if not equal else ["equal weights fit"]
+    page.want(f"fixed at 1 or free from {min(q5 for q5 in Q_WIDE if q5 not in eq_q):g} to {Q_WIDE[-1]:g}. It fits only at `q` = "
+              + " or ".join(f"{q5:g}" for q5 in eq_q) + ".")
+    page.want(f"{len(REQ)} requests and {len(READ)} readings. The 5-hour limit went from {READ[0][1]}% to {READ[-1][1]}%")
+    page.want(f"Settings that fit (of {len(NUIS)})")
+    page.want(f"That makes {len(NUIS)} settings")
+    page.want("The read weight runs " + " to ".join(f"{x:g}" for x in (NUIS[0][0], NUIS[-1][0])) + " and the output weight "
+              + " to ".join(f"{x:g}" for x in (NUIS[0][1], NUIS[-1][1])))
+    page.want("An Opus token counts " + ", ".join(f"{x:g}" for x in sorted({n[2] for n in NUIS})[:-1])
+              + f" or {sorted({n[2] for n in NUIS})[-1]:g}×")
+    page.want(f"lag runs {NUIS[0][3]} to {NUIS[-1][3]} s")
+    page.want(f"each 1-hour weight from {H[0]:.1f} to {H[-1]:.1f}")
+    page.want(f"Every other weight from {H[0]:.1f} to {H[-1]:.1f} fits no setting")
+    page.want(f"`q` free from {Q[0]:g} to {Q[-1]:g}:")
+    rate = lambda d: (min(a for iv in d for a, _ in iv), max(b for iv in d for _, b in iv))
+    rf, rq = rate(list(fixed.values())), rate([v[0] for v in free.values()])
+    page.want(f"About {k(rf[0])} to {k(rf[1])} units a minute")
+    page.want(f"({k(rq[0])} to {k(rq[1])} with `q` free)")
+    # the size of a percent at the point, at the middle of each fitting setting's rates
+    S = [fits(point, *n, b=(r[0] + r[1]) / 2) for n in NUIS if (r := b_range(point, *n))]
+    s_lo, s_hi = min(x[0] for x in S), max(x[1] for x in S)
+    page.want(f"{k(s_lo, 10000)} to {k(s_hi, 10000)} plan units a point here")
+    page.want(f"The reading resolves {k(s_lo, 10000)} to {k(s_hi, 10000)} units.")
+    wr = {c: sum(r[4] + r[5] for r in REQ if r[1] == c) for c in ("A2", "B2", "C2")}
+    share = [wr["A2"] / s_hi, wr["A2"] / s_lo, point * wr["B2"] / s_hi, point * wr["C2"] / s_lo]
+    page.want(f"A2 wrote {wr['A2']:,} tokens, B2 {wr['B2']:,} and C2 {wr['C2']:,}: at the fitted weights each chat's\n"
+              f"  writes came to {min(share):.1f} to {max(share):.1f} of a point.")
+    # what the block cost at list price, per million tokens: Sonnet 5.6 and Opus 5.5
+    rates = {"sonnet": (2, 2.5, 4, 0.10, 10), "opus": (4, 5, 8, 0.20, 20)}
+    usd = lambda rs: sum(sum(x * y for x, y in zip(r[3:], rates[r[2]])) for r in rs) / 1e6
+    ruler, kids = usd([r for r in REQ if r[1] == "helper"]), usd([r for r in REQ if r[1] in wr])
+    me = [r for r in REQ if r[1] == "me"]
+    page.want(f"${usd(REQ):.2f}: the ruler ${ruler:.2f}, the three chats ${kids:.2f} and this chat ${usd(me):.2f} ({len(me)}\n"
+              f"requests on Opus 5.5).")
+    page.want(f"about ${usd(REQ):.0f} of usage at list price")
+    cal = json.loads((HERE.parents[1] / "carpool" / "data" / "savings_calibration.json").read_text())["plan_write_1h"]
+    page.want(f"`plan_write_1h: {cal}`")
+    tsx = (HERE.parents[1] / "hooks" / "register.tsx").read_text()
+    band = [float(x) for x in re.search(r"export const W1H: \[number, number, number\] = \[([^\]]+)\]", tsx).group(1).split(",")]
+    bad += [] if cal == band == [point, free_lo, free_hi] else [f"calibration {cal} and band {band}, fit {[point, free_lo, free_hi]}"]
+    for t in ("a 1-hour write costs 2× input and a 5-minute one 1.25×, a ratio of 1.6",  # list price
+              "gave 1.8, 1.75 to 1.95 and 1.4 to 1.95", "in steps of 5,000 units a minute", "from 45,000 to 65,000",
+              "this chat at $0.50 and the block at about $8.30", "at 0.1 of input where its list price is 0.05",
+              "(Sonnet 5.6, Read only)", "Claude Code chats (Sonnet 5.6)", "six Reads of about 25.7k", "Opus 5.5's",
+              "test's 80% stop rule", "Python 3.9", "`q` from 0 to 3",
+              "write weight `q` free from 0.5 to 2", "half the ruler's", "(5-minute write 1)"):
+        page.given(t)
+    page.unchecked("the weekly limit ended at 77%", "the weekly limit's reading is not in readings.csv")
+    bad += page.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

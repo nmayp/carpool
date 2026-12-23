@@ -18,6 +18,8 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from pagecheck import Page  # noqa: E402
 RATE = {"in": 2e-6, "read": 0.10e-6, "w1h": 4e-6, "w5m": 2.5e-6, "out": 10e-6}  # Sonnet 5.6 list, per token
 FROZEN = {"v5": ("021cf9adac8d169c", ["design-univ.md", "runplan-univ.jsonl", "build_univ.py"]),
           "v6": ("4945535b0570ecd1", ["design-v6.md", "runplan-v6.jsonl", "build_v6.py"])}
@@ -147,7 +149,72 @@ def main():
         ok = val == pub
         bad += [] if ok else [f"{what}: {val}, published {pub}"]
         print(f"{what}: {val}" + ("" if ok else f"  MISMATCH, published {pub}"))
-    print("not from the chats, so not checked here: grading-turn costs, the smoke check's cost, the client versions")
+
+    # every figure as the pages print it
+    pct = lambda x, d=1: f"{100 * x:.{d}f}".replace("-", "−") + "%"
+    F = lambda t, fam: found[(t, fam)]
+    tasks = {(t, fam): sum(len(v["base"]["tasks"]) for k, v in paired(rows(t)).items() if k[0] == fam) for t, fam in fams}
+    chats = {t: {fam: 2 * found[(t, fam)]["pairs"] for _, fam in fams if (t, fam) in found} for t in ("v5", "v6")}
+    page = Page(HERE / "README.md")
+    labels = {("v5", "long"): ("long", "v5, control → all", True), ("v5", "lean-long"): ("lean-long", "v5, lean → all (1-hour writes)", False),
+              ("v5", "lean-short"): ("lean-short", "v5, lean → all (1-hour writes)", False),
+              ("v6", "lean-long"): ("lean-long", "v6, lean → all5m", True), ("v6", "lean-short"): ("lean-short", "v6, lean → all5m", True)}
+    for k, (fam, test, bold) in labels.items():
+        f, b = F(*k), "**" if labels[k][2] else ""
+        both = f"{f['passed'][0]} / {tasks[k]} both" if f["passed"][0] == f["passed"][1] else f"{f['passed'][0]} / {f['passed'][1]} of {tasks[k]}"
+        page.want(f"| {fam} | {test} | ${f['base']:.2f} → ${f['carpool']:.2f} | {b}{pct(f['saving'])}{b} | {pct(f['low'])} | {both} |")
+    sh = F("shipped", "all")
+    page.want(f"| three families as shipped (long v5, lean v6; mixed after both tests) | | ${sh['base']:.2f} → ${sh['carpool']:.2f} | "
+              f"**{pct(sh['saving'])}** | {pct(sh['low'])} | |")
+    for m in ("queued", "interactive"):
+        f = F("shipped", m)
+        page.want(f"| {m} ({f['pairs']} pairs) | | | {pct(f['saving'])} | {pct(f['low'])} | |")
+    for t, fam in (("v5", "long"), ("v6", "lean-long"), ("v6", "lean-short")):
+        q, i = F(t, f"{fam} queued"), F(t, f"{fam} interactive")
+        page.want(f"| {fam} queued / interactive ({t}) | {q['pairs']} / {i['pairs']} | {pct(q['saving'])} / {pct(i['saving'])} | "
+                  f"{pct(q['low'])} / {pct(i['low'])} |")
+    b5, b6, bp = bound["v5 alone"], bound["v6 alone"], bound["pooled with the full run's 155"]
+    page.want(f"the lost-pass rate is at most {b5:.2f}% by v5 alone,")
+    page.want(f"{b6:.2f}% by v6 alone, and **{bp:.2f}%** pooled with the full run ({n5 + n6 + 155} exercise pairs).")
+    v5c, v6c = sum(cost(r) for r in rows("v5")), sum(cost(r) for r in rows("v6"))
+    page.want(f"Measured steps came to ${v5c:.2f} at list price in v5 and ${v6c:.2f} in v6.")
+    page.want(f"The published runs came to ${v5c:.2f} and ${v6c:.2f} at list price")
+    page.want(f"long {pct(F('v5', 'long')['low'])} (v5); lean-long {pct(F('v6', 'lean-long')['low'])} and lean-short "
+              f"{pct(F('v6', 'lean-short')['low'])} (v6,")
+    page.want(f"with 1-hour writes its lean families gave {pct(F('v5', 'lean-long')['low'])} and {pct(F('v5', 'lean-short')['low'])} |")
+    page.want(f"| lower bound ≥ 15% on total spend, overall | {pct(sh['low'])} for the three families as shipped.")
+    base_passes = sum(F(*k)["passed"][0] for k in fams)
+    page.want(f"| no lost baseline pass | **met**: {lost} of {base_passes} |")
+    page.want(f"**met pooled** ({bp:.2f}% over {n5 + n6 + 155}); not by either test alone ({b5:.2f}%, {b6:.2f}%)")
+    li = F("v6", "lean-long interactive")
+    page.want(f"measured: queued {pct(F('shipped', 'queued')['low'])}, interactive {pct(F('shipped', 'interactive')['low'])} overall; "
+              f"lean-long interactive alone {pct(li['low'])} ({li['pairs']} pairs)")
+    points = [F(t, fam)["saving"] for t, fam in (("v5", "long"), ("v6", "lean-long"), ("v6", "lean-short"))]
+    page.want(f"the point savings are {pct(min(points), 0)} to {pct(max(points), 0)}")
+    page.want(f"a lean setup then saves what v5 measured ({100 * F('v5', 'lean-long')['saving']:.0f} to "
+              f"{pct(F('v5', 'lean-short')['saving'], 0)})")
+    for t in ("Sonnet 5.6", "with 5-minute writes at $2.50 a million and 1-hour writes at\n  $4.00", "one-sided 95% lower bound",
+              "must be at least 15%", "≥ 15%", "a consistent 15 to 25%", "($2.50 a million) instead of 1 hour ($4.00)",
+              "Python 3.9", "Python 3.10", "(at $0.35 a chat: about $21 for v5's 60 chats and $14 for v6's 40)",
+              "155 projects, 46.9%", "any-loss upper bound ≤ 2%", "at least 15% on every family's lower bound",  # the full run's result, checked by results/claude-code-full/analyze.py
+              "17.5% dearer over a 30-minute pause",  # the keep-warm test's result, checked by results/keep-warm/analyze.py
+              "(32.6% for 32.5%, $12.61 → $8.87 for $12.62 → $8.88, and\n$11.37 for $11.38)"):  # an earlier page's errors
+        page.given(t)
+    page.unchecked("Grading turns (about $0.10 to $0.19 each) and a\n  $0.18 smoke check", "their costs are not in the saved chats")
+    page.unchecked("2.1.355 in v5 and 2.1.356 in v6", "the client versions are not in the saved chats")
+    bad += page.report()
+    front = Page(HERE.parents[1] / "README.md", strict=False)
+    lo, ll, ls = F("v5", "long"), F("v5", "lean-long"), F("v5", "lean-short")
+    front.want(f"| [Long chains](results/claude-code-universal/README.md), five exercises a chat, same setup (v5) | {chats['v5']['long']} | "
+               f"**{pct(lo['saving'])}** ({pct(lo['low'])}) | {len(lo['lost'])} of {lo['passed'][0]} |")
+    front.want(f"| Lean setup, every lever, 1-hour cache writes (v5) | {chats['v5']['lean-long'] + chats['v5']['lean-short']} | "
+               f"{pct(ll['saving'])} ({pct(ll['low'])}) long, {pct(ls['saving'])} ({pct(ls['low'])}) short | "
+               f"{len(ll['lost']) + len(ls['lost'])} of {ll['passed'][0] + ls['passed'][0]} |")
+    gl, gs = F("v6", "lean-long"), F("v6", "lean-short")
+    front.want(f"| Lean setup, every lever, 5-minute cache writes as `carpool code` sets them (v6) | "
+               f"{chats['v6']['lean-long'] + chats['v6']['lean-short']} | **{pct(gl['saving'])}** ({pct(gl['low'])}) long, "
+               f"**{pct(gs['saving'])}** ({pct(gs['low'])}) short | {len(gl['lost']) + len(gs['lost'])} of {gl['passed'][0] + gs['passed'][0]} |")
+    bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))
         sys.exit(1)

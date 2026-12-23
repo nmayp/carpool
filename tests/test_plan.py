@@ -573,10 +573,24 @@ def test_a_starting_plan_for_a_machine_with_no_history(home):
     sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/any", home) == "policy")
     st = holdout_arm.status(sid, "/work/any", home)
     assert st["deliver"]["defer"] == {"keep": []} and "trim" in st["deliver"]  # every MCP tool behind ToolSearch
+    assert st["deliver"]["text"] == {"servers": [], "skills": [], "skill_chars": holdout_arm.TEXT_SKILL_CHARS}
     assert st["estimate"]["saving"] == 0.18 and st["estimate"]["range"] == [0.16, 0.36]
     assert st["estimate"]["plan_saving"] == 0.17 and st["estimate"]["plan_range"] == [0.14, 0.33]
     assert st["plan_weights"] == [0.03, 4]  # the band counts this session's tokens with them
     assert plan.start(None, home) == []  # a plan already there is left as it is
+
+
+def test_a_record_an_older_starting_plan_wrote_gets_the_start_up_text_cut(home):
+    plan.start(None, home)
+    used = holdout_arm.used_path(home)
+    used.write_text(json.dumps({"mcp_tools": [], "sessions": 0, "days": 0}) + "\n", encoding="utf-8")  # before v9
+    assert holdout_arm.used_text(home) is None
+    assert plan.start(None, home) == []  # the plan stays; the record is mended
+    assert holdout_arm.used_text(home) == {"servers": [], "skills": []}
+    used.write_text(json.dumps({"mcp_tools": ["mcp__a__b"], "mcp_servers": ["a"], "skills": ["x"], "sessions": 4,
+                                "days": 30}) + "\n", encoding="utf-8")
+    plan.start(None, home)
+    assert holdout_arm.used_text(home) == {"servers": ["a"], "skills": ["x"]}  # a record of real use is left alone
 
 
 def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed(home, tmp_path):

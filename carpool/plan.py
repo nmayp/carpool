@@ -735,7 +735,9 @@ def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_est
     (START) for every project, each session placed by the same coin (`holdout` percent run plain). With no history the
     deferral keeps no MCP tool loaded; every one stays reachable through ToolSearch. `estimate` is (saving, low, high)
     replayed elsewhere, shown by /carpool:status as the replay, and `plan_estimate` the same replay in plan-meter units;
-    nothing is written where a plan already is."""
+    nothing is written where a plan already is. With no history the start-up text cut counts every connector and
+    skill as unused: their notes are left out until a chat first reaches for the server."""
+    _start_record(env)
     saving, low, high = estimate if estimate else (None, None, None)
     if estimate:  # kept even where a plan already is: it stands until this machine has chats enough to replay
         holdout_arm.folder(env).mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -757,10 +759,26 @@ def start(estimate=None, env=None, *, holdout: float = DEFAULT_HOLDOUT, plan_est
         for v in r.values():
             v["saving"] = None
         path.write_text(json.dumps(r, indent=1) + "\n", encoding="utf-8")
-    used = holdout_arm.used_path(env)
-    if not used.exists():
-        used.write_text(json.dumps({"mcp_tools": [], "sessions": 0, "days": 0}) + "\n", encoding="utf-8")
+    _start_record(env)
     return written
+
+
+def _start_record(env=None) -> None:
+    """A record of use for a machine with no history: nothing used yet. A record an older starting plan wrote, which
+    listed no connectors or skills and so left the start-up text cut off (v9), gets the two empty lists."""
+    used = holdout_arm.used_path(env)
+    if not used.parent.exists():
+        return
+    try:
+        u = json.loads(used.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        u = None
+    if u is None and not used.exists():
+        u = {"mcp_tools": [], "sessions": 0, "days": 0}
+    if not isinstance(u, dict) or u.get("sessions") != 0 or ("mcp_servers" in u and "skills" in u):
+        return
+    used.write_text(json.dumps({**u, "mcp_servers": u.get("mcp_servers") or [], "skills": u.get("skills") or []}) + "\n",
+                    encoding="utf-8")
 
 
 def _write_used(env=None) -> None:

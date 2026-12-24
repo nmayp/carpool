@@ -19,6 +19,14 @@ Two more read-only checks, one command each:
 - `carpool usage` shows your [token usage by startup, subagents and long chats](docs/guides/claude-code-token-usage-startup-subagents-long-chats.md), from your local logs.
 - `carpool startup` finds [unused MCP servers and tools, with their token cost](docs/guides/claude-code-unused-mcp-servers-and-tools.md).
 
+Inside Claude Code the plugin adds commands named after what they do. They cost nothing at the start of a chat:
+
+- `/carpool:batch-small-tasks-into-one-prompt-to-save-tokens` puts many small independent tasks in one request and checks every answer.
+- `/carpool:one-subagent-for-many-small-coding-tasks` gives several coding tasks to one subagent instead of one each.
+- `/carpool:token-usage-breakdown-startup-overhead-subagents` runs `carpool usage`.
+- `/carpool:find-unused-mcp-servers-and-tools-token-cost` runs `carpool startup`.
+- `/carpool:usage-limit-token-usage-analysis` runs `carpool plan`.
+
 What we measured: [what uses up a usage limit, and what helps](docs/guides/claude-code-usage-limit.md) · [one chat or many](docs/guides/claude-code-one-session-or-fresh-sessions.md) ·
 [one subagent per task](docs/guides/claude-code-subagent-cost.md).
 

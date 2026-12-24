@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- New: five commands named after what they do, for batching small tasks, one subagent for many coding tasks, the token usage breakdown, unused MCP servers and tools, and the usage limit analysis. They add nothing to the start of a chat.
 - The plugin makes new chats start about 6,000 tokens smaller right after `/plugin install`. Tools you used in the last 30 days stay, and a tool left out comes back when you ask for it.
 - New: `carpool usage` shows which share of your Claude Code cost goes to start-up, subagents and long chats. [Guide](docs/guides/claude-code-token-usage-startup-subagents-long-chats.md)
 - New: `carpool share` gives a project's team the smaller start with nothing to install. [Guide](docs/guides/share.md)

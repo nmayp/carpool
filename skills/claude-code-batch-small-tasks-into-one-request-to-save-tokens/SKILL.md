@@ -1,6 +1,6 @@
 ---
-name: batch-small-tasks-into-one-prompt-to-save-tokens
-description: Batch many small independent tasks into one request instead of one subagent or one model call per task, then check every answer and redo only the failures. For lists of questions, lookups, file reviews and small edits in Claude Code. Saves tokens and usage limit. Part of the free, open-source Carpool plugin.
+name: claude-code-batch-small-tasks-into-one-request-to-save-tokens
+description: Claude Code plugin command that batches many small independent tasks into one request, instead of one subagent or one model call per task, then checks every answer and redoes only the failures. For lists of questions, lookups, file reviews and small edits. Uses fewer tokens and less of your usage limit. Part of the free, open-source Carpool plugin.
 argument-hint: "[the small tasks, e.g. 'review each changed file']"
 disable-model-invocation: true
 ---
@@ -15,3 +15,5 @@ Batch these small independent tasks into one request, with the carpool skill: $A
 
 This is the same as `/carpool:carpool`. What it saved in our tests, and where it didn't:
 [results](https://github.com/nmayp/carpool/blob/main/docs/RESULTS.md).
+
+Part of [Carpool](https://github.com/nmayp/carpool), a free Claude Code plugin. Install it with `/plugin install carpool --marketplace nmayp/carpool`.

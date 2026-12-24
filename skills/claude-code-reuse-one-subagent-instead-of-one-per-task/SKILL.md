@@ -1,6 +1,6 @@
 ---
-name: one-subagent-for-many-small-coding-tasks
-description: Give several small coding tasks to one subagent in a single launch instead of spawning one subagent per task, then run every task's tests. Each subagent pays for Claude Code's start again, so one for all of them uses fewer tokens. Part of the free, open-source Carpool plugin.
+name: claude-code-reuse-one-subagent-instead-of-one-per-task
+description: Claude Code plugin command that gives several small coding tasks to one subagent in a single launch, instead of spawning a new subagent per task, then runs every task's tests. Each subagent pays for Claude Code's start again, so reusing one uses fewer tokens. Part of the free, open-source Carpool plugin.
 argument-hint: "[the coding tasks, e.g. 'make the failing tests pass in parser.py, lexer.py and cli.py']"
 disable-model-invocation: true
 ---
@@ -24,3 +24,5 @@ Give these coding tasks to one subagent, following section 6 of the carpool skil
 
 This is the same as `/carpool:helper`. The measured cost of one subagent per task against one for all of them:
 [guide](https://github.com/nmayp/carpool/blob/main/docs/guides/claude-code-subagent-cost.md).
+
+Part of [Carpool](https://github.com/nmayp/carpool), a free Claude Code plugin. Install it with `/plugin install carpool --marketplace nmayp/carpool`.

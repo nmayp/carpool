@@ -40,5 +40,5 @@ def test_job_named_skill_adds_nothing_to_the_start(skill: Path) -> None:
 def test_job_named_helper_uses_the_same_launch_text() -> None:
     fence = re.compile(r"exactly this prompt[^\n]*\n\s*```\n(.*?)\n\s*```", re.S)
     command = fence.findall((ROOT / "commands/helper.md").read_text(encoding="utf-8"))
-    skill = fence.findall((ROOT / "skills/one-subagent-for-many-small-coding-tasks/SKILL.md").read_text(encoding="utf-8"))
+    skill = fence.findall((ROOT / "skills/claude-code-reuse-one-subagent-instead-of-one-per-task/SKILL.md").read_text(encoding="utf-8"))
     assert len(command) == 1 and command == skill

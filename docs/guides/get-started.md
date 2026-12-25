@@ -9,7 +9,7 @@ carpool bench
 
 The demo uses a mock model. In the bundled run, one call per task makes 24 calls and accepts 24 answers.
 Carpool accepts the same 24 answers in one grouped call, with zero paired regressions. Use the
-[live reports](../README.md#results) to see how those tradeoffs look on real models.
+[live reports](../../README.md#results) to see how those tradeoffs look on real models.
 
 ## use it with a coding agent
 

@@ -1,0 +1,7 @@
+# Tuesday
+A 09:00-10:00 Ada
+A 10:00-11:30 Grace   # straight after Ada
+B 08:00-09:15 Linus
+
+B 13:00-14:00 Barbara
+A 16:00-17:00 Alan

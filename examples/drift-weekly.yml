@@ -17,7 +17,7 @@ jobs:
       # 2. budgeted: re-measure the policy on this week's records (export them to fresh.json first)
       - run: >
           carpool drift replay ops/fresh-workload.json --workflow invoice-extract --store ops/policies.json
-          --source ops/replay-approved.json --backend anthropic:claude-sonnet-5-5 --sample 60 --yes
+          --source ops/replay-approved.json --backend anthropic:claude-sonnet-5-6 --sample 60 --yes
           --disable-on-drift --json drift-replay.json
         env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"}
       - if: always()

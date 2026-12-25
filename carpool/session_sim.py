@@ -15,10 +15,12 @@ policy, so the percentages compare like with like:
 * clearing old tool results once the context passes a size (Anthropic's `clear_tool_uses` context edit), which
   breaks the cache from the first cleared result onwards.
 
-Model and limits, stated in every report: prices are ratios of the input price (read 0.05, 5-minute write 1.25,
-1-hour write 2, output 5, as for Claude Opus 5.5). A request's lifetime applies to its whole cached prefix. Tool
+Model and limits, stated in every report: each call is priced at its own model's list prices (carpool/claude_prices.py: a
+5-minute write 1.25 times input, a 1-hour write 2, output 5, a cache read 0.025 to 0.1 by model), in units of Claude
+Opus 5.5's input price, so chats on different models add up in dollars. A request's lifetime applies to its whole cached prefix. Tool
 result sizes are bytes / 3.6, capped by the context growth seen in the log. Compactions happen where the log has
-them. Nothing here measures quality: whether the model needed a cleared result again is not known.
+them. Nothing here measures quality; a cleared result is charged as fetched again in part (REREAD), the share the paired
+check saw when every cleared file was asked about.
 """
 from __future__ import annotations
 
@@ -29,19 +31,27 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Optional
 
-from . import savings, tool_output
-from .holdout_arm import TRIM_TOOL_TOKENS, TRIM_TOOLS
+from . import claude_prices as prices, savings, tool_output
+from .holdout_arm import TRIM_TOOLS
 
-READ, W5, W1, OUT = 0.05, 1.25, 2.0, 5.0
+READ, W5, W1, OUT = prices.STANDARD_READ, prices.W5, prices.W1, prices.OUT  # READ: a call with no model
 TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
+# keep-warm (the plugin, on the 5-minute cache): a fork every WARM_EVERY while the main thread waits on a long tool call,
+# WARM_MAX in one call at most. Never while the chat is idle: that was measured and lost (results/keep-warm).
+WARM_EVERY, WARM_MAX = 270.0, 12
 CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
+# The share of cleared tool output the model fetches again, paid as one more request and that part written back. The
+# clear-cold paired check (results/clear-cold/README.md) asked about every cleared file: its three cleared chats fetched
+# back 38%, 48% and 54% of the cleared characters, counting what they re-read of files still whole; rounded up.
+REREAD = 0.5
 TRIM_TOKENS = 6380  # four tools and shorter skill descriptions: 6,383 tokens on real Claude Code 2.1.352 requests (holdout_arm)
-USD_PER_UNIT = 4e-6  # Claude Opus 5.5 input price per token
+USD_PER_UNIT = 4e-6  # the unit: Claude Opus 5.5's input price per token
 # The plan meter's weights per input token, fit from plan-meter readings (results/savings/README.md): cache read and
-# output; input and cache writes of either lifetime count 1 (1-hour writes are not measured).
+# output; input and 5-minute cache writes count 1, a 1-hour write PLAN_W1H (results/plan-meter/README.md).
 PLAN_READ, PLAN_OUT = savings.load_calibration()["plan_point"]
+PLAN_W1H = (savings.load_calibration().get("plan_write_1h") or [1.86])[0]
 
 
 @dataclass
@@ -64,6 +74,14 @@ class Call:
     end_turn: bool = False
     new_segment: bool = False
     uses: list = field(default_factory=list)  # (tool name, short target) of the tool calls this call made
+    rr: float = READ        # a cache read's price on this call's model, as a share of its input price
+    price: float = 1.0      # this call's input price, in USD_PER_UNIT (a model the price table does not name: 1)
+
+
+def priced(model, context: int) -> tuple:
+    """(rr, price) of a call to `model` with `context` prompt tokens."""
+    usd = prices.input_usd(model, context)
+    return prices.read_ratio(model), (round(usd / USD_PER_UNIT, 12) if usd else 1.0)
 
 
 @dataclass
@@ -71,9 +89,10 @@ class Policy:
     name: str
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
-    trim: int = 0
-    text: Optional[int] = None   # how much of trim sits in the chat's first message; None: the skill descriptions trim cuts
+    warm: bool = False           # keep-warm: refreshes of the 5-minute cache in long tool calls (hooks/register.tsx keepWarm)
+    trim: int = 0                # tokens off the tool list: the start-up block no longer matches what other chats cached
     group: bool = False
+    text: int = 0                # tokens off the start-up text that follows the tool list and system prompt
     clear: Optional[tuple] = None  # (trigger tokens, keep last N results, clear at least tokens)
 
 
@@ -117,9 +136,11 @@ def load(path: Path) -> Optional[dict]:
                     u = savings._usage(m["usage"])
                 except ValueError:
                     continue
-                call = Call(t=_time(e["timestamp"]), context=u["inp"] + u["cr"] + u["cw"], out=u["out"],
+                ctx = u["inp"] + u["cr"] + u["cw"]
+                rr, price = priced(m.get("model"), ctx)
+                call = Call(t=_time(e["timestamp"]), context=ctx, out=u["out"],
                             written_1h=u["cw1h"], written=u["cw"], cr=u["cr"], items=pending,
-                            end_turn=m.get("stop_reason") == "end_turn", new_segment=compacted)
+                            end_turn=m.get("stop_reason") == "end_turn", new_segment=compacted, rr=rr, price=price)
                 seen[ident], index[ident] = call, len(calls)
                 calls.append(call)
                 pending, compacted = [], False
@@ -205,7 +226,16 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
     if gap > TTL["1h"] and not policy.keepalive:
         return "5m"
     write = max(effective[i] - (effective[i - 1] if i else 0), 0)
-    return "1h" if (W1 - W5) * write < (W5 - READ) * effective[i] else "5m"
+    return "1h" if (W1 - W5) * write < (W5 - calls[i].rr) * effective[i] else "5m"
+
+
+def _warm(gap: float) -> tuple:
+    """keep-warm over one long tool call: (refreshes made, whether the cache is still there after `gap` seconds). A
+    refresh goes WARM_EVERY after the last read and keeps the cache 5 minutes more, WARM_MAX at most."""
+    n = 0
+    while n < WARM_MAX and gap > TTL["5m"] + n * WARM_EVERY:
+        n += 1
+    return n, gap <= TTL["5m"] + n * WARM_EVERY
 
 
 # A memory gap: where a chat starts over, its cache gone whatever the cache's lifetime (a pause past the longest one) or
@@ -227,9 +257,7 @@ def chats(conv: dict) -> int:
 def simulate(conv: dict, policy: Policy) -> dict:
     calls, base = conv["calls"], conv["base_ttl"]
     trim = policy.trim if not conv["trimmed_tools_used"] else 0
-    # Tool definitions come before the first message, in the part a new chat often finds cached: leaving them out saves a read
-    # there, not a write. Only the text of the first message is written by every chat.
-    tools = trim - min(trim, TRIM_TOKENS - TRIM_TOOL_TOKENS if policy.text is None else policy.text)
+    trim_all = trim + policy.text
     trigger, keep, at_least, cold_only = policy.clear or (math.inf, 0, 0, False)
     cleared: dict = {}  # id(item) -> call index it was cleared at
 
@@ -242,33 +270,50 @@ def simulate(conv: dict, policy: Policy) -> dict:
     plan = 0.0  # the same calls in plan-meter units
     seg, effective = [], []
     cached, ttl_prev, last_pause, resends, clearings = 0, base, 0.0, 0, 0
+    back = 0.0  # tokens of cleared results fetched again (REREAD), in the context until the next compaction
     heads = set(starts(conv))
     pieces: list = []  # each chat's [units, plan units]: what its calls cost, a keep-warm before its first call too
     for i, c in enumerate(calls):
         if i in heads:
             pieces.append([sum(units.values()), plan])
         if c.new_segment:
-            seg = []
+            seg, back = [], 0.0
         seg.extend(c.items)
         cold = i == 0 or c.new_segment
         if i == 0:
-            avail = max(c.cr - tools, 0)  # the start-up block may already be cached by an earlier conversation
+            # the start-up block may already be cached by an earlier conversation; a chat whose tool list was cut
+            # sends another block, which nobody else cached (measured in paired cloud chats: one with a cut tool list
+            # read 0 of the 64.5k that the uncut chats read)
+            avail = 0 if trim else c.cr
         else:
-            gap = c.t - calls[i - 1].t
+            last = calls[i - 1]  # the call whose cache a keep-alive or keep-warm refresh reads
+            gap = c.t - last.t
             if calls[i - 1].end_turn:
                 last_pause = gap
             avail = cached
             if gap > TTL[ttl_prev]:
-                if policy.keepalive and ttl_prev == "1h" and gap <= KEEP_MAX:
-                    n = int(gap // KEEP_EVERY)
-                    units["keepalive"] += n * cached * READ
+                if policy.keepalive and ttl_prev == "1h":
+                    # a resend every KEEP_EVERY while nobody writes, for KEEP_MAX at most: a longer pause pays for
+                    # them all and still finds the cache gone
+                    n = int(min(gap, KEEP_MAX) // KEEP_EVERY)
+                    units["keepalive"] += n * cached * last.rr * last.price
                     plan += n * cached * PLAN_READ
                     resends += n
+                    if gap > KEEP_MAX:
+                        avail, cold = 0, True
+                elif policy.warm and ttl_prev == "5m" and not calls[i - 1].end_turn:
+                    # a long tool call: Claude Code runs it and waits, and its result always comes back
+                    n, kept = _warm(gap)
+                    units["keepalive"] += n * cached * last.rr * last.price
+                    plan += n * cached * PLAN_READ
+                    resends += n
+                    if not kept:
+                        avail, cold = 0, True
                 else:
                     avail, cold = 0, True
             if c.new_segment:
-                avail = min(avail, max(c.cr - tools, 0))  # after a compaction only the start-up block is still cached
-        size = c.context - trim - sum(gone(it, i) for it in seg)
+                avail = min(avail, c.cr)  # after a compaction only the start-up block is still cached
+        size = c.context - trim_all - sum(gone(it, i) for it in seg) + back
         if size > trigger and (cold or not cold_only):
             open_items = [it for it in seg if id(it) not in cleared]
             open_items = open_items[:len(open_items) - keep] if keep else open_items
@@ -280,20 +325,30 @@ def simulate(conv: dict, policy: Policy) -> dict:
                 chosen.append(it)
             if chosen and gain >= at_least:
                 first = min(it.pos for it in chosen)
-                avail = min(avail, max(first - trim - sum(gone(it, i) for it in seg if it.pos < first), 0))
+                avail = min(avail, max(first - trim_all - sum(gone(it, i) for it in seg if it.pos < first), 0))
                 for it in chosen:
                     cleared[id(it)] = i
                 size -= gain
                 clearings += 1
+                if REREAD:  # the model fetches part of it again: one more request, and that part back in the context
+                    units["read"] += size * c.rr * c.price
+                    plan += size * PLAN_READ
+                    back += REREAD * gain
+                    size += REREAD * gain
         size = max(size, 1)
         effective.append(size)
         read = min(avail, size)
         ttl = _ttl(policy, base, calls, i, effective, last_pause)
-        units["read"] += read * READ
-        units["write"] += (size - read) * (W1 if ttl == "1h" else W5)
-        units["out"] += c.out * OUT
-        plan += read * PLAN_READ + (size - read) + c.out * PLAN_OUT
+        units["read"] += read * c.rr * c.price
+        units["write"] += (size - read) * (W1 if ttl == "1h" else W5) * c.price
+        units["out"] += c.out * OUT * c.price
+        plan += read * PLAN_READ + (size - read) * (PLAN_W1H if ttl == "1h" else 1) + c.out * PLAN_OUT
         cached, ttl_prev = size, ttl
+    if policy.keepalive and calls and ttl_prev == "1h":  # after the last call the resends go on: nothing says it is the last
+        n = int(KEEP_MAX // KEEP_EVERY)
+        units["keepalive"] += n * cached * calls[-1].rr * calls[-1].price
+        plan += n * cached * PLAN_READ
+        resends += n
     ends = [p[:] for p in pieces[1:]] + [[sum(units.values()), plan]]
     pieces = [[e[0] - p[0], e[1] - p[1]] for p, e in zip(pieces, ends)]
     return {"units": sum(units.values()), "plan_units": plan, "parts": units, "resends": resends, "cleared": clearings,
@@ -358,7 +413,8 @@ def observed(conv_path: Path) -> float:
             u = savings._usage(m["usage"])
         except ValueError:
             continue
-        units += u["inp"] + u["cr"] * READ + u["cw1h"] * W1 + (u["cw"] - u["cw1h"]) * W5 + u["out"] * OUT
+        rr, price = priced(m.get("model"), u["inp"] + u["cr"] + u["cw"])
+        units += (u["inp"] + u["cr"] * rr + u["cw1h"] * W1 + (u["cw"] - u["cw1h"]) * W5 + u["out"] * OUT) * price
     return units
 
 
@@ -398,8 +454,8 @@ def report(paths: Iterable[Path], *, subagents: bool = True, trim: int = TRIM_TO
             "model_usd_list": round(total_base * USD_PER_UNIT, 2),
             "log_usd_list": round(fit * USD_PER_UNIT, 2),
             "rows": rows,
-            "limits": ("Cost only, from each log's own calls; quality effects are not simulated. Opus 5.5 price "
-                       "ratios; a request's cache lifetime applies to its whole prefix; tool results sized at "
+            "limits": ("Cost only, from each log's own calls; quality effects are not simulated. Each call at its "
+                       "model's list prices; a request's cache lifetime applies to its whole prefix; tool results sized at "
                        "bytes/3.6. Percentages are against the same model's client-default replay.")}
 
 

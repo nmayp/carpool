@@ -276,6 +276,46 @@ def _code_session(a, meter):
     return 1 if any(c["failed"] for c in record["chats"]) else 0
 
 
+def cmd_code_bench(a):
+    from . import bench_code
+    out = Path(a.out)
+    if a.report:
+        if not out.exists():
+            print(f"no results at {out}: run the bench with --out {out} first", file=sys.stderr)
+            return 1
+        print(bench_code.report(out))
+        return 0
+    repo = Path(a.repo)
+    arms = [x for x in a.arms.split(",") if x]
+    modes = [x for x in a.modes.split(",") if x]
+    only = [x for x in a.tasks.split(",") if x]
+    bad = [x for x in arms if x not in bench_code.ARMS] + [x for x in modes if x not in bench_code.MODES]
+    try:
+        rows = bench_code.load_plan(Path(a.plan)) if a.plan else None
+    except (OSError, ValueError) as e:
+        print(f"cannot read the plan: {e}", file=sys.stderr)
+        return 2
+    if bad:
+        print(f"unknown arm or mode: {', '.join(bad)}", file=sys.stderr)
+        return 2
+    if a.published_code and (rows is None or any(not r.get("sha") for r in rows)):
+        print("--published-code needs --plan with a results folder's frozen plan, which names each chat's commit",
+              file=sys.stderr)
+        return 2
+    n = len(rows) if rows is not None else len(arms) * len(modes) * len(bench_code.pick(bench_code.tasks(repo), only))
+    print(f"{n} chats, about ${n * bench_code.LIST_USD_PER_CHAT:.0f} at list price (Sonnet 5.6); interactive chats "
+          f"wait {a.pause:g} minutes between steps, open ones {a.open_pause:g}. Results: {out}")
+    if not a.yes and input("Start? [y/N] ").strip().lower() != "y":
+        return 1
+    try:
+        bench_code.run(repo, out, arms=arms, modes=modes, only=only, pause_min=a.pause, jobs=a.jobs, claude=a.claude,
+                       model=a.model, plan_rows=rows, open_min=a.open_pause, published_code=a.published_code)
+    except ValueError as e:
+        print(f"cannot run the plan: {e}", file=sys.stderr)
+        return 2
+    print(bench_code.report(out))
+
+
 def cmd_usage(a):
     import runpy
 
@@ -403,7 +443,7 @@ def cmd_plan(a):
         rep = plan.report(logs, project=a.project, subagents=not a.no_subagents, prices=prices, days=a.days)
         print(json.dumps(rep, indent=1) if a.json else plan.render(rep))
         if a.apply:
-            written = plan.apply(rep, holdout=a.holdout)
+            written = plan.apply(rep, holdout=a.holdout, trial=a.trial)
             for pol in written:
                 share = f"{pol.rollout_pct:.0f}% of sessions"
                 names = pol.plan[len("session:"):].split("+")
@@ -1337,7 +1377,7 @@ def main(argv=None):
     s = sub.add_parser("code", help="start an optimized Claude Code session with a local usage report",
                        description="Open Claude Code or queue tasks in a shared chat. Automatically group repeated "
                                    "tool output, check Python and JSON syntax after edits and report usage. "
-                                   "Queued tasks use acceptEdits and a smaller startup when appropriate. "
+                                   "Queued tasks use acceptEdits unless you set a permission mode, and a smaller startup when appropriate. "
                                    "No idle requests by default. Options after -- go to Claude Code.")
     s.add_argument("--verify-usd", type=float, metavar="USD",
                    help="run a separate paid, paired pilot with a target list-price budget. "
@@ -1660,15 +1700,19 @@ def main(argv=None):
     s.add_argument("--no-subagents", action="store_true", help="leave subagent conversations out")
     s.add_argument("--prices", help="price table JSON for usage logs without costs")
     s.add_argument("--apply", action="store_true", help="deliver the plan: rollout policies and a per-session holdout")
-    s.add_argument("--holdout", type=float, default=10.0,
-                   help="percent of sessions kept plain once certified, to keep measuring (default 10)")
+    s.add_argument("--holdout", type=float, default=5.0,
+                   help="percent of sessions kept plain, so the saving and the pass rate are measured (default 5)")
+    s.add_argument("--trial", action="store_true", default=None,
+                   help="with --apply, also run the levers not yet tested in paired chats, in half of sessions, until "
+                        "their pass rate is certified (remembered for later re-plans)")
+    s.add_argument("--no-trial", dest="trial", action="store_false", help="with --apply, stop running trial levers")
     s.add_argument("--detail", action="store_true", help="every replayed policy variant (as carpool session simulate)")
     s.add_argument("--status", action="store_true", help="realized cost and quality per arm of an applied plan")
     s.add_argument("--now", action="store_true", help="this session's cost without and with Carpool's plan, as "
                    "/carpool:status shows it")
     s.add_argument("--levers", action="store_true", help="with --now: every lever, its saving, range and why")
     s.add_argument("--start", action="store_true", help="a starting plan for a machine with no history (a fresh cloud "
-                   "container): trim and the start-up deferral, with the holdout")
+                   "container): the plugin's four levers, with the holdout")
     s.add_argument("--estimate", help="with --start: SAVING,LOW,HIGH replayed elsewhere, shown until both arms measure")
     s.add_argument("--plan-estimate", help="with --start: the same replay in plan-meter units, for claude.ai plans")
     s.add_argument("--review", action="store_true", help="with --status: run the guard, drift and certify now")
@@ -1763,6 +1807,29 @@ def main(argv=None):
     s.add_argument("--json")
     s.add_argument("--yes", action="store_true")
     s.set_defaults(fn=cmd_drift)
+
+    s = sub.add_parser("code-bench", help="paid, paired benchmark of the Claude Code plugin on bench/claude-code: "
+                       "each task once per arm (control, text, all) in a throwaway copy, hidden checks run here")
+    s.add_argument("--repo", default=".", help="a checkout of this repository (default: here)")
+    s.add_argument("--arms", default="control,text,all", help="from control, text, all, lean (startup-audit and "
+                   "startup-text only), all5m (every lever and a 5-minute cache, as Carpool ships)")
+    s.add_argument("--plan", help="replay a frozen plan instead of --arms/--modes/--tasks, e.g. "
+                   "bench/claude-code/plans/five-minute.jsonl or results/claude-code-full/frozen/runplan.jsonl")
+    s.add_argument("--published-code", action="store_true", help="with a results folder's frozen plan: run each chat "
+                   "on the commit the plan names for it, as published, not on this checkout's code")
+    s.add_argument("--modes", default="queued,interactive", help="from queued, interactive and open")
+    s.add_argument("--tasks", default="pilot", help="pilot (the two projects' 10 tasks), exercism (145 exercises), "
+                   "all, or task ids, comma-separated")
+    s.add_argument("--pause", type=float, default=65, help="minutes between an interactive chat's two steps")
+    s.add_argument("--open-pause", type=float, default=30, help="minutes an open chat (mode open: one Claude Code "
+                   "process for both steps, as a terminal) stays idle between them")
+    s.add_argument("--jobs", type=int, default=6, help="chats at a time")
+    s.add_argument("--claude", default="claude")
+    s.add_argument("--model", help="model for every chat (default: your Claude Code default)")
+    s.add_argument("--out", default="code-bench.jsonl", help="results, one line a chat; appended")
+    s.add_argument("--report", action="store_true", help="only print the report of --out")
+    s.add_argument("--yes", action="store_true", help="start without asking: this spends money or plan quota")
+    s.set_defaults(fn=cmd_code_bench)
 
     s = sub.add_parser("bench", help="baseline vs carpool, paired")
     s.add_argument("tasks", nargs="?")

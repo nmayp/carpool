@@ -161,7 +161,7 @@ once lets more weights fit, and with no limit on how the use ran, every weight d
 ## Reproduce
 
 ```bash
-git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/plan-meter/fit.py
 python3 results/plan-meter/one_change.py
 ```

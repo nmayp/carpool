@@ -8,6 +8,8 @@ cd "$(dirname "$(readlink -f "$0")")/.." || exit 1 # the copy itself, also when 
 [ -f .carpool-follow ] || exit 0
 ref="$(head -n 1 .carpool-follow | tr -d '[:space:]')"
 [ -n "$ref" ] && [ "$ref" != HEAD ] || ref=main
+# the old branch name: its work is merged into main, so a copy marked with it follows main
+if [ "$ref" = claude-code-setup ]; then ref=main; echo main > .carpool-follow; fi
 if ! git fetch -q --depth 1 origin "$ref" 2>/dev/null; then
   [ "$ref" = main ] && exit 1
   ref=main # the branch was merged and deleted: follow main from now on

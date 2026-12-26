@@ -96,7 +96,7 @@ choice **1.96%** (the pilot's two codebases picked the arm). Both are under the 
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/claude-code-concept/analyze.py
 ```
 

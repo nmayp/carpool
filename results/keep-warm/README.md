@@ -109,7 +109,7 @@ One chat on commit `bce601e` (v6's every-lever tree plus keep-warm), first versi
 Check the published figures, free, in a few seconds (Python 3.9 or later, nothing to install):
 
 ```bash
-git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/keep-warm/analyze.py
 ```
 

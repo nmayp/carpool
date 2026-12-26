@@ -28,11 +28,10 @@ if [ -d carpool ]; then bash carpool/scripts/cloud-setup.sh; fi
 
 It installs the package from the checkout, loads the plugin from the checkout (`--plugin-dir`) and writes the starting plan.
 
-For every cloud session of an environment, whatever repositories it has, clone Carpool's own copy to `/opt/carpool` instead. That copy then follows its branch (`scripts/follow.sh`):
+For every cloud session of an environment, whatever repositories it has, clone Carpool's own copy to `/opt/carpool` instead. That copy then follows `main` (`scripts/follow.sh`):
 
 ```bash
-ref=claude-code-setup
-git ls-remote --exit-code --heads https://github.com/nmayp/carpool "$ref" >/dev/null 2>&1 || ref=main
+ref=main
 dir="${CARPOOL_DIR:-/opt/carpool}"
 if [ ! -d "$dir/.git" ]; then git clone -q --depth 1 -b "$ref" https://github.com/nmayp/carpool "$dir" || echo "carpool setup: clone failed"; fi
 # this copy follows its branch from then on (scripts/follow.sh), also in a container restored from a saved setup
@@ -41,13 +40,12 @@ if [ -f "$dir/scripts/cloud-setup.sh" ]; then bash "$dir/scripts/cloud-setup.sh"
 exit 0
 ```
 
-Claude Code on the web saves the container a setup script made and starts later sessions from it, so a copy cloned there can be older than its branch: following its branch is what brings those sessions the newest build. In an environment whose sessions sometimes carry the repository and sometimes not, use both, in place of the one-line version:
+Claude Code on the web saves the container a setup script made and starts later sessions from it, so a copy cloned there can be older than its branch: following `main` is what brings those sessions the newest build. In an environment whose sessions sometimes carry the repository and sometimes not, use both, in place of the one-line version:
 
 ```bash
 if [ -d carpool ]; then bash carpool/scripts/cloud-setup.sh
 else
-  ref=claude-code-setup dir=/opt/carpool
-  git ls-remote --exit-code --heads https://github.com/nmayp/carpool "$ref" >/dev/null 2>&1 || ref=main
+  ref=main dir=/opt/carpool
   [ -d "$dir/.git" ] || git clone -q --depth 1 -b "$ref" https://github.com/nmayp/carpool "$dir"
   [ ! -d "$dir/.git" ] || [ -f "$dir/.carpool-follow" ] || echo "$ref" > "$dir/.carpool-follow"
   [ ! -f "$dir/scripts/cloud-setup.sh" ] || bash "$dir/scripts/cloud-setup.sh"

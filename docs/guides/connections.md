@@ -66,7 +66,7 @@ claude plugin install carpool@carpool
 
 `--trim` also applies the shorter startup tool list. Restart Claude Code afterwards. `carpool uninstall` removes exactly what was added, and `--minimal` installs only the MCP tools and skill. A cache setting of your own always wins. With the [plugin](#claude-code-plugin) enabled, its hooks and skill are not added twice; it brings slash commands including `/carpool:savings`. Without the plugin, the install adds `/carpool:status` on its own. In a cloud session, run the install from the environment's setup script, because the container's settings do not last.
 
-The marketplace serves the default branch, `main`. Until `claude-code-setup` is merged into it, `main` has an older plugin without the levers measured in the [paired tests](../../README.md#claude-code-plugin-paired-tests); to try this branch's, start Claude Code with `--plugin-dir` set to a checkout of it.
+The marketplace serves the default branch, `main`, which has the plugin with the levers measured in the [paired tests](../../README.md#claude-code-plugin-paired-tests). To try an unmerged branch, start Claude Code with `--plugin-dir` set to a checkout of it.
 
 In a cloud session (Claude Code on the web), plugins come from your claude.ai account: add the marketplace `nmayp/carpool` and the plugin at claude.ai/customize/plugins once, and new sessions start with it, with no setup script.
 

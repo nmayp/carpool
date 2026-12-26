@@ -1,0 +1,83 @@
+{
+  "name": "cuad",
+  "instructions": "You are given an excerpt of a commercial contract. Extract four items as verbatim spans copied exactly from the excerpt, character for character: document_name (the title of the agreement, as it appears), agreement_date (the date the agreement is made or signed, as written), effective_date (the date the agreement takes effect, as written, only if the excerpt states it), governing_law (the sentence or clause naming the governing law or jurisdiction). Use null for any item that is not stated in this excerpt. Never paraphrase, correct, shorten or join text from different places.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "document_name",
+      "agreement_date",
+      "effective_date",
+      "governing_law"
+    ],
+    "properties": {
+      "document_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "agreement_date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "effective_date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "governing_law": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "grounded",
+      "fields": [
+        "document_name",
+        "agreement_date",
+        "effective_date",
+        "governing_law"
+      ]
+    }
+  ],
+  "records": "records.jsonl",
+  "provenance": {
+    "generator": "bench/suite/real_cuad.py",
+    "seed": 5,
+    "records": 150,
+    "synthetic": false,
+    "kind": "long-ish extraction with verbatim spans (real data)",
+    "source": "theatticusproject/cuad CUAD_v1/CUAD_v1.json on huggingface.co",
+    "source_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+    "license": "CC BY 4.0",
+    "citation": "Hendrycks, Burns, Chen, Ball 2021 (CUAD, NeurIPS D&B)",
+    "window_chars": 3000,
+    "non_null_expected": {
+      "document_name": 67,
+      "agreement_date": 66,
+      "effective_date": 50,
+      "governing_law": 78
+    },
+    "records_sha256": "84ed68a86e545453fa61fa644ec264270291ed0289adce22515a2c85158dadfe",
+    "mock": {
+      "large": {
+        "overhead": 500,
+        "error_rate": 0.1,
+        "undetectable": 0.5
+      },
+      "small": {
+        "overhead": 500,
+        "error_rate": 0.25,
+        "undetectable": 0.5
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "proposed": 5,
+  "kept": [
+    {
+      "type": "required",
+      "fields": [
+        "vendor",
+        "invoice_no",
+        "total",
+        "currency"
+      ]
+    },
+    {
+      "type": "grounded",
+      "fields": [
+        "vendor",
+        "invoice_no"
+      ]
+    },
+    {
+      "type": "one_of",
+      "field": "currency",
+      "values": [
+        "EUR",
+        "USD",
+        "GBP"
+      ]
+    },
+    {
+      "type": "matches",
+      "field": "invoice_no",
+      "pattern": "[A-Z]{2,4}-\\d{3,8}"
+    }
+  ],
+  "evaluations": [
+    {
+      "check": {
+        "type": "required",
+        "fields": [
+          "vendor",
+          "invoice_no",
+          "total",
+          "currency"
+        ]
+      },
+      "valid": true,
+      "records": 120,
+      "false_rejections": 0,
+      "false_rejection_ids": [],
+      "corrupted_answers": 1440,
+      "caught": 480,
+      "catch_rate": 0.3333,
+      "keep": true
+    },
+    {
+      "check": {
+        "type": "grounded",
+        "fields": [
+          "vendor",
+          "invoice_no"
+        ]
+      },
+      "valid": true,
+      "records": 120,
+      "false_rejections": 0,
+      "false_rejection_ids": [],
+      "corrupted_answers": 1440,
+      "caught": 480,
+      "catch_rate": 0.3333,
+      "keep": true
+    },
+    {
+      "check": {
+        "type": "one_of",
+        "field": "currency",
+        "values": [
+          "EUR",
+          "USD",
+          "GBP"
+        ]
+      },
+      "valid": true,
+      "records": 120,
+      "false_rejections": 0,
+      "false_rejection_ids": [],
+      "corrupted_answers": 1440,
+      "caught": 240,
+      "catch_rate": 0.1667,
+      "keep": true
+    },
+    {
+      "check": {
+        "type": "matches",
+        "field": "invoice_no",
+        "pattern": "[A-Z]{2,4}-\\d{3,8}"
+      },
+      "valid": true,
+      "records": 120,
+      "false_rejections": 0,
+      "false_rejection_ids": [],
+      "corrupted_answers": 1440,
+      "caught": 240,
+      "catch_rate": 0.1667,
+      "keep": true
+    },
+    {
+      "check": {
+        "type": "in_range",
+        "field": "total",
+        "min": -10000000,
+        "max": 10000000
+      },
+      "valid": true,
+      "records": 120,
+      "false_rejections": 0,
+      "false_rejection_ids": [],
+      "corrupted_answers": 1440,
+      "caught": 0,
+      "catch_rate": 0.0,
+      "keep": false
+    }
+  ],
+  "sample_size": 12,
+  "tested_on": 120,
+  "cost_usd": 0.025328,
+  "model": "claude-sonnet-5-5",
+  "note": "tested offline on records with known answers; a kept check rejected no correct answer"
+}

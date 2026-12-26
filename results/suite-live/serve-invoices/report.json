@@ -1,0 +1,39 @@
+{
+  "workload": "invoices",
+  "backend": "claude-lean:claude-sonnet-5-5",
+  "records": 30,
+  "runs": [
+    {
+      "max_batch": 1,
+      "max_wait_ms": 0,
+      "requests": 30,
+      "correct": 30,
+      "wall_seconds": 14.66,
+      "grouped_items": 0,
+      "groups": 0,
+      "fallbacks": 0,
+      "passthrough": 30,
+      "upstream_calls": 30,
+      "upstream_input_tokens": 82809,
+      "upstream_output_tokens": 1482,
+      "upstream_cost_usd": 0.345936
+    },
+    {
+      "max_batch": 10,
+      "max_wait_ms": 1500,
+      "requests": 30,
+      "correct": 30,
+      "wall_seconds": 7.16,
+      "grouped_items": 30,
+      "groups": 3,
+      "fallbacks": 0,
+      "passthrough": 0,
+      "upstream_calls": 3,
+      "upstream_input_tokens": 12221,
+      "upstream_output_tokens": 1705,
+      "upstream_cost_usd": 0.065922
+    }
+  ],
+  "cost_change": -0.8094,
+  "note": "client sends one plain chat request per record, concurrently; carpool serve groups them"
+}

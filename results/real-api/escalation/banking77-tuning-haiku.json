@@ -1,0 +1,545 @@
+{
+ "cost_usd": 0.0036590999999999998,
+ "records": {
+  "b77-000": {
+   "data": {
+    "intent": "card_delivery_estimate"
+   },
+   "ok": true,
+   "len": 42,
+   "gold": {
+    "intent": "order_physical_card"
+   }
+  },
+  "b77-006": {
+   "data": {
+    "intent": "transfer_not_received_by_recipient"
+   },
+   "ok": true,
+   "len": 154,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-007": {
+   "data": {
+    "intent": "transfer_fee_charged"
+   },
+   "ok": true,
+   "len": 57,
+   "gold": {
+    "intent": "top_up_by_bank_transfer_charge"
+   }
+  },
+  "b77-009": {
+   "data": {
+    "intent": "transfer_not_received_by_recipient"
+   },
+   "ok": true,
+   "len": 204,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-012": {
+   "data": {
+    "intent": "get_physical_card"
+   },
+   "ok": true,
+   "len": 30,
+   "gold": {
+    "intent": "order_physical_card"
+   }
+  },
+  "b77-013": {
+   "data": {
+    "intent": "cancel_transfer"
+   },
+   "ok": true,
+   "len": 55,
+   "gold": {
+    "intent": "cancel_transfer"
+   }
+  },
+  "b77-018": {
+   "data": {
+    "intent": "pending_top_up"
+   },
+   "ok": true,
+   "len": 28,
+   "gold": {
+    "intent": "pending_top_up"
+   }
+  },
+  "b77-019": {
+   "data": {
+    "intent": "transfer_fee_charged"
+   },
+   "ok": true,
+   "len": 48,
+   "gold": {
+    "intent": "top_up_by_bank_transfer_charge"
+   }
+  },
+  "b77-021": {
+   "data": {
+    "intent": "declined_card_payment"
+   },
+   "ok": true,
+   "len": 47,
+   "gold": {
+    "intent": "virtual_card_not_working"
+   }
+  },
+  "b77-024": {
+   "data": {
+    "intent": "transfer_not_received_by_recipient"
+   },
+   "ok": true,
+   "len": 122,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-025": {
+   "data": {
+    "intent": "top_up_failed"
+   },
+   "ok": true,
+   "len": 156,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-026": {
+   "data": {
+    "intent": "topping_up_by_card"
+   },
+   "ok": true,
+   "len": 45,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-027": {
+   "data": {
+    "intent": "get_physical_card"
+   },
+   "ok": true,
+   "len": 38,
+   "gold": {
+    "intent": "order_physical_card"
+   }
+  },
+  "b77-028": {
+   "data": {
+    "intent": "cancel_transfer"
+   },
+   "ok": true,
+   "len": 38,
+   "gold": {
+    "intent": "cancel_transfer"
+   }
+  },
+  "b77-032": {
+   "data": {
+    "intent": "supported_cards_and_currencies"
+   },
+   "ok": true,
+   "len": 41,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-035": {
+   "data": {
+    "intent": "balance_not_updated_after_bank_transfer"
+   },
+   "ok": true,
+   "len": 206,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-038": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 70,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-041": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 29,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-042": {
+   "data": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   },
+   "ok": true,
+   "len": 62,
+   "gold": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   }
+  },
+  "b77-045": {
+   "data": {
+    "intent": "supported_cards_and_currencies"
+   },
+   "ok": true,
+   "len": 52,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-049": {
+   "data": {
+    "intent": "transfer_not_received_by_recipient"
+   },
+   "ok": true,
+   "len": 286,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-050": {
+   "data": {
+    "intent": "top_up_by_bank_transfer_charge"
+   },
+   "ok": true,
+   "len": 72,
+   "gold": {
+    "intent": "top_up_by_bank_transfer_charge"
+   }
+  },
+  "b77-053": {
+   "data": {
+    "intent": "cancel_transfer"
+   },
+   "ok": true,
+   "len": 23,
+   "gold": {
+    "intent": "cancel_transfer"
+   }
+  },
+  "b77-057": {
+   "data": {
+    "intent": "receiving_money"
+   },
+   "ok": true,
+   "len": 52,
+   "gold": {
+    "intent": "top_up_by_bank_transfer_charge"
+   }
+  },
+  "b77-058": {
+   "data": {
+    "intent": "card_payment_fee_charged"
+   },
+   "ok": true,
+   "len": 61,
+   "gold": {
+    "intent": "card_payment_fee_charged"
+   }
+  },
+  "b77-059": {
+   "data": {
+    "intent": "extra_charge_on_statement"
+   },
+   "ok": true,
+   "len": 40,
+   "gold": {
+    "intent": "card_payment_not_recognised"
+   }
+  },
+  "b77-061": {
+   "data": {
+    "intent": "get_physical_card"
+   },
+   "ok": true,
+   "len": 43,
+   "gold": {
+    "intent": "order_physical_card"
+   }
+  },
+  "b77-063": {
+   "data": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   },
+   "ok": true,
+   "len": 71,
+   "gold": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   }
+  },
+  "b77-066": {
+   "data": {
+    "intent": "pending_transfer"
+   },
+   "ok": true,
+   "len": 210,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-075": {
+   "data": {
+    "intent": "card_payment_fee_charged"
+   },
+   "ok": true,
+   "len": 55,
+   "gold": {
+    "intent": "card_payment_fee_charged"
+   }
+  },
+  "b77-083": {
+   "data": {
+    "intent": "transfer_not_received_by_recipient"
+   },
+   "ok": true,
+   "len": 52,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-084": {
+   "data": {
+    "intent": "supported_cards_and_currencies"
+   },
+   "ok": true,
+   "len": 71,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-086": {
+   "data": {
+    "intent": "pending_top_up"
+   },
+   "ok": true,
+   "len": 72,
+   "gold": {
+    "intent": "pending_top_up"
+   }
+  },
+  "b77-090": {
+   "data": {
+    "intent": "supported_cards_and_currencies"
+   },
+   "ok": true,
+   "len": 48,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-092": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 49,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-094": {
+   "data": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   },
+   "ok": true,
+   "len": 77,
+   "gold": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   }
+  },
+  "b77-098": {
+   "data": {
+    "intent": "pending_transfer"
+   },
+   "ok": true,
+   "len": 52,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  },
+  "b77-099": {
+   "data": {
+    "intent": "top_up_by_cash_or_cheque"
+   },
+   "ok": true,
+   "len": 45,
+   "gold": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   }
+  },
+  "b77-101": {
+   "data": {
+    "intent": "visa_or_mastercard"
+   },
+   "ok": true,
+   "len": 56,
+   "gold": {
+    "intent": "supported_cards_and_currencies"
+   }
+  },
+  "b77-102": {
+   "data": {
+    "intent": "card_payment_fee_charged"
+   },
+   "ok": true,
+   "len": 35,
+   "gold": {
+    "intent": "card_payment_fee_charged"
+   }
+  },
+  "b77-113": {
+   "data": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   },
+   "ok": true,
+   "len": 101,
+   "gold": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   }
+  },
+  "b77-119": {
+   "data": {
+    "intent": "card_payment_fee_charged"
+   },
+   "ok": true,
+   "len": 34,
+   "gold": {
+    "intent": "card_payment_fee_charged"
+   }
+  },
+  "b77-122": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 38,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-123": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 32,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-125": {
+   "data": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   },
+   "ok": true,
+   "len": 53,
+   "gold": {
+    "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+   }
+  },
+  "b77-128": {
+   "data": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   },
+   "ok": true,
+   "len": 56,
+   "gold": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   }
+  },
+  "b77-129": {
+   "data": {
+    "intent": "wrong_amount_of_cash_received"
+   },
+   "ok": true,
+   "len": 83,
+   "gold": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   }
+  },
+  "b77-132": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 74,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-133": {
+   "data": {
+    "intent": "exchange_charge"
+   },
+   "ok": true,
+   "len": 35,
+   "gold": {
+    "intent": "wrong_exchange_rate_for_cash_withdrawal"
+   }
+  },
+  "b77-140": {
+   "data": {
+    "intent": "virtual_card_not_working"
+   },
+   "ok": true,
+   "len": 37,
+   "gold": {
+    "intent": "virtual_card_not_working"
+   }
+  },
+  "b77-141": {
+   "data": {
+    "intent": "top_up_reverted"
+   },
+   "ok": true,
+   "len": 28,
+   "gold": {
+    "intent": "top_up_reverted"
+   }
+  },
+  "b77-142": {
+   "data": {
+    "intent": "card_payment_fee_charged"
+   },
+   "ok": true,
+   "len": 43,
+   "gold": {
+    "intent": "card_payment_fee_charged"
+   }
+  },
+  "b77-144": {
+   "data": {
+    "intent": "disposable_card_limits"
+   },
+   "ok": true,
+   "len": 61,
+   "gold": {
+    "intent": "virtual_card_not_working"
+   }
+  },
+  "b77-147": {
+   "data": {
+    "intent": "transfer_timing"
+   },
+   "ok": true,
+   "len": 49,
+   "gold": {
+    "intent": "transfer_not_received_by_recipient"
+   }
+  }
+ }
+}

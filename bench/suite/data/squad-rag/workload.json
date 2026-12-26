@@ -1,0 +1,12 @@
+{
+  "name": "squad-rag",
+  "conversations": "conversations.jsonl",
+  "provenance": {
+    "source": "bench/data/squad48-holdout.jsonl (SQuAD 1.1 dev)",
+    "license": "CC BY-SA 4.0",
+    "kind": "RAG question answering",
+    "synthetic": false,
+    "conversations": 48,
+    "sha256": "39108ab4933c477c32c164d669f4c17055817442e127221ddf46c82bf6a77cf1"
+  }
+}

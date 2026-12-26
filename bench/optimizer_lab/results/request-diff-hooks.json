@@ -1,0 +1,26 @@
+{
+ "A": {
+  "tool_requests": 7,
+  "pairs": 6,
+  "append_only": 6,
+  "not_append_only": 0,
+  "first_differences": [],
+  "marker_distance_blocks": {
+   "max": 4,
+   "over_20": 0
+  },
+  "system_reminder_blocks_in_last_request": 1
+ },
+ "B": {
+  "tool_requests": 7,
+  "pairs": 6,
+  "append_only": 6,
+  "not_append_only": 0,
+  "first_differences": [],
+  "marker_distance_blocks": {
+   "max": 4,
+   "over_20": 0
+  },
+  "system_reminder_blocks_in_last_request": 1
+ }
+}

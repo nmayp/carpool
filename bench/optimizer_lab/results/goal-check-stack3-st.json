@@ -1,0 +1,141 @@
+{
+ "label": "replay estimate per set; mechanisms credited only where their paired local-model test (open models) passed its pre-registered rule; not a live measurement",
+ "target": 0.25,
+ "gates": {
+  "B": {
+   "pass": true,
+   "detail": [
+    {
+     "regressions": 0,
+     "improvements": 0,
+     "sign_p": 1.0,
+     "null_regressions": 1,
+     "margin": 5,
+     "pairs": 120
+    },
+    {
+     "regressions": 8,
+     "improvements": 6,
+     "sign_p": 0.3953,
+     "null_regressions": 7,
+     "margin": 5,
+     "pairs": 120
+    }
+   ]
+  },
+  "S": {
+   "pass": false,
+   "detail": {
+    "regressions": 2,
+    "improvements": 0,
+    "sign_p": 0.25,
+    "null_regressions": 0,
+    "margin": 3,
+    "pairs": 120
+   },
+   "excluded": true
+  },
+  "E": {
+   "pass": true,
+   "detail": {
+    "regressions": 1,
+    "improvements": 0,
+    "sign_p": 0.5,
+    "null_regressions": 0,
+    "margin": 3,
+    "pairs": 120
+   },
+   "thinking_cut": 0.33734611895814437,
+   "source": "stack arm THY"
+  },
+  "R": {
+   "pass": false,
+   "weak": true,
+   "realisation": -0.20379999999999998,
+   "detail": [
+    {
+     "regressions": 22,
+     "improvements": 2,
+     "sign_p": 0.0,
+     "null_regressions": 27,
+     "margin": 3,
+     "pairs": 117
+    }
+   ]
+  },
+  "stack": {
+   "arm": "THY",
+   "pass": true,
+   "thinking_cut": 0.33734611895814437,
+   "detail": {
+    "st": {
+     "regressions": 0,
+     "acceptance": 1.0,
+     "a_acceptance": 1.0,
+     "thinking_cut": 0.33734611895814437,
+     "pairs": 120
+    }
+   },
+   "escalation": {
+    "c": 0.3543,
+    "steps_ratio": 1.0263,
+    "escalation_rate": 0.0,
+    "position": 0.5
+   }
+  }
+ },
+ "sets": [
+  {
+   "set": "set1",
+   "credited": {
+    "byte_identical": 0.0303,
+    "thinking_drops": 0.1646,
+    "stubs_first_write": 0.0,
+    "caps_first_write": 0.0,
+    "thinking_cut": 0.105,
+    "step_inflation": -0.0151
+   },
+   "total": 0.2847,
+   "meets_target": true
+  },
+  {
+   "set": "set2",
+   "credited": {
+    "byte_identical": 0.2147,
+    "thinking_drops": 0.0235,
+    "stubs_first_write": 0.0,
+    "caps_first_write": 0.0,
+    "thinking_cut": 0.1175,
+    "step_inflation": -0.0148
+   },
+   "total": 0.3409,
+   "meets_target": true
+  },
+  {
+   "set": "heldout_short",
+   "credited": {
+    "byte_identical": 0.0817,
+    "thinking_drops": -0.0065,
+    "stubs_first_write": 0.0,
+    "caps_first_write": 0.0,
+    "thinking_cut": 0.0238,
+    "step_inflation": -0.0245
+   },
+   "total": 0.0745,
+   "meets_target": false
+  },
+  {
+   "set": "lead",
+   "credited": {
+    "byte_identical": 0.0004,
+    "thinking_drops": -0.0014,
+    "stubs_first_write": 0.0,
+    "caps_first_write": 0.0,
+    "thinking_cut": 0.0832,
+    "step_inflation": -0.0156
+   },
+   "total": 0.0666,
+   "meets_target": false
+  }
+ ]
+}

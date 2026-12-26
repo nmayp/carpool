@@ -1,0 +1,91 @@
+{
+  "name": "invoices",
+  "instructions": "Extract the vendor, invoice number, amount due (total) and currency of each invoice.\n- Rule 1: the vendor is the issuing company, never the customer or a bank\n- Rule 2: the invoice number keeps its prefix and dash exactly as printed\n- Rule 3: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 4: currency is the ISO code printed next to the amount due\n- Rule 5: credit notes have a negative amount due; keep the minus sign\n- Rule 6: ignore payment instructions, IBANs and remittance addresses\n- Rule 7: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 8: dates and purchase-order numbers are not part of the output\n- Rule 9: the vendor is the issuing company, never the customer or a bank\n- Rule 10: the invoice number keeps its prefix and dash exactly as printed\n- Rule 11: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 12: currency is the ISO code printed next to the amount due\n- Rule 13: credit notes have a negative amount due; keep the minus sign\n- Rule 14: ignore payment instructions, IBANs and remittance addresses\n- Rule 15: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 16: dates and purchase-order numbers are not part of the output\n- Rule 17: the vendor is the issuing company, never the customer or a bank\n- Rule 18: the invoice number keeps its prefix and dash exactly as printed\n- Rule 19: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 20: currency is the ISO code printed next to the amount due\n- Rule 21: credit notes have a negative amount due; keep the minus sign\n- Rule 22: ignore payment instructions, IBANs and remittance addresses\n- Rule 23: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 24: dates and purchase-order numbers are not part of the output\n- Rule 25: the vendor is the issuing company, never the customer or a bank\n- Rule 26: the invoice number keeps its prefix and dash exactly as printed\n- Rule 27: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 28: currency is the ISO code printed next to the amount due\n- Rule 29: credit notes have a negative amount due; keep the minus sign\n- Rule 30: ignore payment instructions, IBANs and remittance addresses\n- Rule 31: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 32: dates and purchase-order numbers are not part of the output\n- Rule 33: the vendor is the issuing company, never the customer or a bank\n- Rule 34: the invoice number keeps its prefix and dash exactly as printed\n- Rule 35: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 36: currency is the ISO code printed next to the amount due\n- Rule 37: credit notes have a negative amount due; keep the minus sign\n- Rule 38: ignore payment instructions, IBANs and remittance addresses\n- Rule 39: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 40: dates and purchase-order numbers are not part of the output\n- Rule 41: the vendor is the issuing company, never the customer or a bank\n- Rule 42: the invoice number keeps its prefix and dash exactly as printed\n- Rule 43: total means the amount due including tax; never report the subtotal or the tax line\n- Rule 44: currency is the ISO code printed next to the amount due\n- Rule 45: credit notes have a negative amount due; keep the minus sign\n- Rule 46: ignore payment instructions, IBANs and remittance addresses\n- Rule 47: if a reprint shows two amounts, use the one labelled 'amount due'\n- Rule 48: dates and purchase-order numbers are not part of the output",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "vendor",
+      "invoice_no",
+      "total",
+      "currency"
+    ],
+    "properties": {
+      "vendor": {
+        "type": "string"
+      },
+      "invoice_no": {
+        "type": "string"
+      },
+      "total": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "EUR",
+          "USD",
+          "GBP"
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "grounded",
+      "fields": [
+        "vendor",
+        "invoice_no",
+        "total"
+      ]
+    },
+    {
+      "type": "matches",
+      "field": "invoice_no",
+      "pattern": "[A-Z]{2}-\\d{4,6}"
+    }
+  ],
+  "provenance": {
+    "generator": "bench/suite/generate.py invoices",
+    "seed": 101,
+    "records": 120,
+    "synthetic": true,
+    "kind": "bulk extraction",
+    "mock": {
+      "large": {
+        "overhead": 600,
+        "error_rate": 0.02,
+        "crowding": 0.002,
+        "undetectable": 0.3
+      },
+      "small": {
+        "overhead": 600,
+        "error_rate": 0.06,
+        "crowding": 0.004,
+        "undetectable": 0.3,
+        "hard_error": 0.5
+      },
+      "hard": [
+        "inv-000",
+        "inv-003",
+        "inv-017",
+        "inv-031",
+        "inv-047",
+        "inv-049",
+        "inv-055",
+        "inv-063",
+        "inv-065",
+        "inv-071",
+        "inv-077",
+        "inv-110",
+        "inv-114",
+        "inv-115",
+        "inv-116",
+        "inv-118",
+        "inv-119"
+      ]
+    },
+    "records_sha256": "3be213958c772ba086234c26a5c5da5dff429e1814219f443ff72c07b14590b1"
+  },
+  "records": "records.jsonl"
+}

@@ -1,0 +1,258 @@
+{
+ "about": "R79: savings meter v4 (v3 plus the fresh chat's look-around, read from the session's first task) on set D, 16 paired Claude Code helper sessions (Sonnet 5.5) never used for any meter: the six-task sessions of rounds 13, 15, 16 and 20, truth from the same rounds' one-task runs (4 per task for confirm3, 2 for spread20). Saved usage numbers only, no text, no model calls. Cost USD 0.",
+ "method": "look-around O = max(0, first task's own work - median own work of the later tasks); every fresh chat pays it: R4 = R3 + n*O, own4 = own3 + n*O; range R4 +/- q*own4, q the 90% split-conformal quantile of |solo - R4| / own4 over 63 dev sessions (q usd 0.525). Code: carpool/savings.py (look_around, replay_session, estimate_v4); calibration: carpool/data/savings_calibration_v4.json",
+ "registered": {
+  "plan_sha256": "7f414695142975c51bfd6518a665974a5f46c8f5c070db09e50e450f5418910a",
+  "hashed_at": "2026-12-17T07:31:30Z",
+  "scored_once": true
+ },
+ "gate": "PASS if dollars and plan each cover >= 14/16 and both median +/- <= 15; COVERS, WIDE if only a width fails",
+ "verdict": "PASS",
+ "predictions": [
+  [
+   "v4 dollars covered >= 14/16 (60%)",
+   "14/16",
+   "held"
+  ],
+  [
+   "v4 median dollar +/- <= 10 (75%)",
+   "6.2",
+   "held"
+  ],
+  [
+   "v3 covers fewer set D sessions than v4 (70%)",
+   "8 vs 14",
+   "held"
+  ],
+  [
+   "v3 mean log(solo/replay) > +0.05 (70%)",
+   "+0.121",
+   "held"
+  ],
+  [
+   "v4 |mean log(solo/replay)| < 0.05 (50%)",
+   "0.036",
+   "held"
+  ],
+  [
+   "v4 plan covered >= 14/16 (60%)",
+   "15/16",
+   "held"
+  ],
+  [
+   "spread20 median dollar +/- > 15 under v4 (60%)",
+   "22.7",
+   "held"
+  ],
+  [
+   "v4 on set C (fresh truth) covers >= 25/30 in dollars (40%)",
+   "27/30",
+   "held"
+  ]
+ ],
+ "development_not_held_out": {
+  "note": "leave-package-out on already-seen sessions; the main chats (R57, R78) are in the v4 calibration",
+  "v4": {
+   "A (22 helper sessions, ~72k start)": "22/22 +/-7.4, plan 22/22 +/-12.0",
+   "B (36 API-harness sessions, ~17k start)": "30/36 +/-31.5, plan 30/36 +/-35.5 (bias -0.17: v4 overshoots here)",
+   "main chats (5 Claude Opus 5.5 chats, R57 and R78)": "5/5 +/-14.7, plan 5/5 +/-21.5"
+  },
+  "v3": {
+   "A": "21/22 +/-7.2",
+   "B": "33/36 +/-37.4",
+   "main chats": "2/5 +/-13.5"
+  }
+ },
+ "rows_not_accepted": 0,
+ "full": {
+  "sessions": 16,
+  "dollars_covered": "14/16",
+  "dollars_median_hw": 6.2,
+  "plan_covered": "15/16",
+  "plan_median_hw": 9.6,
+  "mean_truth": 56.7,
+  "verdict": "PASS"
+ },
+ "by_fixture": {
+  "confirm3": {
+   "sessions": 12,
+   "dollars_covered": "11/12",
+   "dollars_median_hw": 5.9,
+   "plan_covered": "12/12",
+   "plan_median_hw": 8.6,
+   "mean_truth": 67.8,
+   "verdict": "PASS"
+  },
+  "spread20": {
+   "sessions": 4,
+   "dollars_covered": "3/4",
+   "dollars_median_hw": 22.7,
+   "plan_covered": "3/4",
+   "plan_median_hw": 27.0,
+   "mean_truth": 23.5,
+   "verdict": "FAIL"
+  }
+ },
+ "prefixes": {
+  "2": {
+   "sessions": 16,
+   "dollars_covered": "14/16",
+   "dollars_median_hw": 6.0,
+   "plan_covered": "14/16",
+   "plan_median_hw": 9.3,
+   "mean_truth": 61.3,
+   "verdict": "PASS"
+  },
+  "3": {
+   "sessions": 16,
+   "dollars_covered": "13/16",
+   "dollars_median_hw": 6.0,
+   "plan_covered": "13/16",
+   "plan_median_hw": 9.3,
+   "mean_truth": 59.8,
+   "verdict": "FAIL"
+  },
+  "4": {
+   "sessions": 16,
+   "dollars_covered": "14/16",
+   "dollars_median_hw": 6.0,
+   "plan_covered": "13/16",
+   "plan_median_hw": 9.4,
+   "mean_truth": 58.0,
+   "verdict": "FAIL"
+  },
+  "5": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 6.1,
+   "plan_covered": "14/16",
+   "plan_median_hw": 9.5,
+   "mean_truth": 56.2,
+   "verdict": "PASS"
+  }
+ },
+ "v3_on_set_D": {
+  "sessions": 16,
+  "dollars_covered": "8/16",
+  "dollars_median_hw": 5.2,
+  "plan_covered": "12/16",
+  "plan_median_hw": 9.6,
+  "mean_truth": 56.7,
+  "verdict": "FAIL"
+ },
+ "bias_log_truth_over_replay": {
+  "v3": 0.121,
+  "v4": -0.036
+ },
+ "set_C_fresh_truth": {
+  "v4": {
+   "sessions": 30,
+   "dollars_covered": "27/30",
+   "dollars_median_hw": 6.7,
+   "plan_covered": "25/30",
+   "plan_median_hw": 11.0,
+   "mean_truth": 59.2,
+   "verdict": "FAIL"
+  },
+  "v3": {
+   "sessions": 30,
+   "dollars_covered": "14/30",
+   "dollars_median_hw": 5.9,
+   "plan_covered": "20/30",
+   "plan_median_hw": 10.9,
+   "mean_truth": 59.2,
+   "verdict": "FAIL"
+  },
+  "bias_v4": 0.034
+ },
+ "misses": {
+  "r16:c1": "true 71.2%, range 62.2 to 70.8 (just above)",
+  "r20:d4": "true 1.1%, range 31.8 to 71.9: the first task took 18 calls and 6,793 output tokens (later tasks 4 to 13 calls); a hard first task was counted as look-around in every fresh chat (55% of the fresh-chat cost), overstating the saving; v3 covered it (-23.4 to 30.1)"
+ },
+ "post_hoc": [
+  "across 109 sessions (dev, set D, set C) a look-around above 40% of the fresh-chat cost occurs in 5, and 4 of them are misses (4 of all 10 misses); the meter adds a note above 40%, picked after seeing set D; it changes no range",
+  "main chats have no held-out check of v4 yet: that needs a live run"
+ ],
+ "per_session": {
+  "r13:s1c": [
+   62.6,
+   54.0,
+   66.7
+  ],
+  "r13:s2": [
+   62.6,
+   56.2,
+   70.8
+  ],
+  "r13:s3": [
+   69.2,
+   62.1,
+   73.1
+  ],
+  "r13:s4": [
+   73.6,
+   64.2,
+   75.9
+  ],
+  "r15:b1r": [
+   73.3,
+   63.6,
+   74.9
+  ],
+  "r15:b2r": [
+   67.8,
+   62.5,
+   74.7
+  ],
+  "r15:b3r": [
+   70.0,
+   63.5,
+   75.2
+  ],
+  "r15:b4r": [
+   68.5,
+   60.9,
+   72.1
+  ],
+  "r16:c1": [
+   71.2,
+   62.2,
+   70.8
+  ],
+  "r16:c2": [
+   69.0,
+   62.1,
+   73.1
+  ],
+  "r16:c3": [
+   62.7,
+   53.6,
+   66.3
+  ],
+  "r16:c4": [
+   62.5,
+   52.3,
+   65.4
+  ],
+  "r20:d1": [
+   27.6,
+   -9.0,
+   41.6
+  ],
+  "r20:d2": [
+   17.2,
+   -0.5,
+   53.3
+  ],
+  "r20:d3": [
+   48.0,
+   22.4,
+   51.3
+  ],
+  "r20:d4": [
+   1.1,
+   31.8,
+   71.9
+  ]
+ }
+}

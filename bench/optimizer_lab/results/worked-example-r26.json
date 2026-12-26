@@ -1,0 +1,514 @@
+{
+ "label": "round 26 worked example (demonstration, nothing gated): counts per run, one session of six tasks and two solo runs per task",
+ "model": "claude-sonnet-5-5",
+ "report": {
+  "by_task_total": [
+   {
+    "pos": 1,
+    "saving": -0.0004237979786483326,
+    "session": 334027.0,
+    "solo_f1": 333419.0,
+    "solo_f2": 334352.0,
+    "solo_mean": 333885.5,
+    "task": "jsonschema_cli_b"
+   },
+   {
+    "pos": 2,
+    "saving": -0.40317359973497613,
+    "session": 461682.0,
+    "solo_f1": 326775.0,
+    "solo_f2": 331279.0,
+    "solo_mean": 329027.0,
+    "task": "jsonschema_validators_a"
+   },
+   {
+    "pos": 3,
+    "saving": -0.05234857751020594,
+    "session": 397491.0,
+    "solo_f1": 335044.0,
+    "solo_f2": 420392.0,
+    "solo_mean": 377718.0,
+    "task": "jsonschema_cli_c"
+   },
+   {
+    "pos": 4,
+    "saving": -0.7212061415529285,
+    "session": 423915.0,
+    "solo_f1": 246154.0,
+    "solo_f2": 246425.0,
+    "solo_mean": 246289.5,
+    "task": "jsonschema_cli_a"
+   },
+   {
+    "pos": 5,
+    "saving": -0.5245791349938522,
+    "session": 887193.0,
+    "solo_f1": 579303.0,
+    "solo_f2": 584550.0,
+    "solo_mean": 581926.5,
+    "task": "jsonschema_validators_b"
+   },
+   {
+    "pos": 6,
+    "saving": -0.8884479585057077,
+    "session": 940804.0,
+    "solo_f1": 495902.0,
+    "solo_f2": 500476.0,
+    "solo_mean": 498189.0,
+    "task": "jsonschema_validators_c"
+   }
+  ],
+  "history": {
+   "calls": {
+    "high": 0.2524200359883955,
+    "low": 0.09904153354632583,
+    "saving": 0.17218543046357615,
+    "sessions": 6
+   },
+   "total": {
+    "high": -0.014117996076375539,
+    "low": -0.14729273281643218,
+    "saving": -0.08177462446495531,
+    "sessions": 6
+   },
+   "usd": {
+    "high": 0.5657252562446222,
+    "low": 0.5050475325107127,
+    "saving": 0.5346923954692012,
+    "sessions": 6
+   }
+  },
+  "judged": {
+   "cache_read": {
+    "saving": -0.9344604778271355,
+    "session": 3071399.0,
+    "solo_mean": 1587729.0
+   },
+   "calls": {
+    "saving": -0.18367346938775508,
+    "session": 29.0,
+    "solo_mean": 24.5
+   },
+   "output": {
+    "saving": -0.030013169751160973,
+    "session": 7430.0,
+    "solo_mean": 7213.5
+   },
+   "total": {
+    "saving": -0.5301797703071589,
+    "session": 3111085.0,
+    "solo_mean": 2033150.0
+   },
+   "uncached": {
+    "saving": 0.9263910362100146,
+    "session": 32256.0,
+    "solo_mean": 438207.5
+   },
+   "usd": {
+    "saving": 0.6516355427569251,
+    "session": 0.9241598,
+    "solo_mean": 2.6528533
+   }
+  },
+  "list_price_usd": {
+   "fresh_runs": 6.3271174,
+   "session": 1.4353264
+  },
+  "measured_vs_history": {
+   "calls": {
+    "gap_points": -35.58588998513312,
+    "history_pct": 17.218543046357617,
+    "inside_range": false,
+    "measured_pct": -18.36734693877551
+   },
+   "total": {
+    "gap_points": -44.84051458422036,
+    "history_pct": -8.177462446495532,
+    "inside_range": false,
+    "measured_pct": -53.01797703071589
+   },
+   "usd": {
+    "gap_points": 11.694314728772392,
+    "history_pct": 53.46923954692012,
+    "inside_range": false,
+    "measured_pct": 65.16355427569252
+   }
+  },
+  "noise_judged": {
+   "cache_read": {
+    "saving_vs_f1": -0.9921705091990518,
+    "saving_vs_f2": -0.8799998530962716,
+    "task_gap_max": 0.29471410759591626,
+    "task_gap_median": 0.0058008982464614256
+   },
+   "calls": {
+    "saving_vs_f1": -0.20833333333333326,
+    "saving_vs_f2": -0.15999999999999992,
+    "task_gap_max": 0.2222222222222222,
+    "task_gap_median": 0.0
+   },
+   "output": {
+    "saving_vs_f1": -0.21544249959103556,
+    "saving_vs_f2": 0.10632667789271111,
+    "task_gap_max": 0.700756211739287,
+    "task_gap_median": 0.32671540382214537
+   },
+   "total": {
+    "saving_vs_f1": -0.5687371481531158,
+    "saving_vs_f2": -0.49347229782989177,
+    "task_gap_max": 0.22595693083199636,
+    "task_gap_median": 0.009098928557999184
+   },
+   "uncached": {
+    "saving_vs_f1": 0.925904486251809,
+    "saving_vs_f2": 0.9268712379700058,
+    "task_gap_max": 0.02584115057637299,
+    "task_gap_median": 0.011038663306607334
+   },
+   "usd": {
+    "saving_vs_f1": 0.6455432663523388,
+    "saving_vs_f2": 0.6575219340765157,
+    "task_gap_max": 0.06040800116032208,
+    "task_gap_median": 0.03477366008714339
+   }
+  },
+  "printed_by_estimate_saving": {
+   "calls": {
+    "currency": "calls",
+    "high_pct": 32.1837120471687,
+    "level": 0.9,
+    "low_pct": 4.110201838318761,
+    "method": "randomization",
+    "saving_pct": 19.354838709677413,
+    "sessions": {
+     "junyir": 6,
+     "solo": 6
+    },
+    "u_pct": 15.24463687135865,
+    "users": 1
+   },
+   "total": {
+    "currency": "total",
+    "high_pct": 12.348266793054885,
+    "level": 0.9,
+    "low_pct": -27.17205104033087,
+    "method": "randomization",
+    "saving_pct": -5.296519214601658,
+    "sessions": {
+     "junyir": 6,
+     "solo": 6
+    },
+    "u_pct": 21.87553182572921,
+    "users": 1
+   },
+   "usd": {
+    "currency": "usd",
+    "high_pct": 59.9457472158798,
+    "level": 0.9,
+    "low_pct": 46.55873270569455,
+    "method": "randomization",
+    "saving_pct": 53.40208274644116,
+    "sessions": {
+     "junyir": 6,
+     "solo": 6
+    },
+    "u_pct": 6.843350040746607,
+    "users": 1
+   }
+  },
+  "runs": {
+   "continues": 0,
+   "fresh": 12,
+   "turns": 6,
+   "unaccepted": []
+  },
+  "whole_session": {
+   "cache_read": {
+    "saving": -0.8096535752911427,
+    "session": 3316382.0,
+    "solo_mean": 1832606.0
+   },
+   "calls": {
+    "saving": -0.1578947368421053,
+    "session": 33.0,
+    "solo_mean": 28.5
+   },
+   "output": {
+    "saving": -0.028104732164304647,
+    "session": 8560.0,
+    "solo_mean": 8326.0
+   },
+   "total": {
+    "saving": -0.4554543013824677,
+    "session": 3445112.0,
+    "solo_mean": 2367035.5
+   },
+   "uncached": {
+    "saving": 0.7715848687568131,
+    "session": 120170.0,
+    "solo_mean": 526103.5
+   },
+   "usd": {
+    "saving": 0.5462937355959288,
+    "session": 1.4353264,
+    "solo_mean": 3.1635587
+   }
+  },
+  "without_junyir": {
+   "calls": {
+    "estimate": 35.032,
+    "high": 38.7918368549934,
+    "low": 32.187943262411345,
+    "measured": 24.5
+   },
+   "total": {
+    "estimate": 2875908.650139339,
+    "high": 3067774.1762169627,
+    "low": 2711674.9814694207,
+    "measured": 2033150.0
+   },
+   "usd": {
+    "estimate": 1.9861265773463836,
+    "high": 2.1280532964186585,
+    "low": 1.8671687903445038,
+    "measured": 2.6528533
+   }
+  }
+ },
+ "rows": [
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 157377,
+   "cw": 87899,
+   "inp": 6,
+   "k": 3,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 872,
+   "pos": null,
+   "task": "jsonschema_cli_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 157513,
+   "cw": 88035,
+   "inp": 6,
+   "k": 3,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 871,
+   "pos": null,
+   "task": "jsonschema_cli_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 244720,
+   "cw": 87731,
+   "inp": 8,
+   "k": 4,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 960,
+   "pos": null,
+   "task": "jsonschema_cli_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 245034,
+   "cw": 88045,
+   "inp": 8,
+   "k": 4,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 1265,
+   "pos": null,
+   "task": "jsonschema_cli_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 245160,
+   "cw": 88296,
+   "inp": 8,
+   "k": 4,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 1580,
+   "pos": null,
+   "task": "jsonschema_cli_c"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 329899,
+   "cw": 88993,
+   "inp": 10,
+   "k": 5,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 1490,
+   "pos": null,
+   "task": "jsonschema_cli_c"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 239431,
+   "cw": 86434,
+   "inp": 8,
+   "k": 4,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 902,
+   "pos": null,
+   "task": "jsonschema_validators_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 240699,
+   "cw": 88697,
+   "inp": 8,
+   "k": 4,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 1875,
+   "pos": null,
+   "task": "jsonschema_validators_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 491646,
+   "cw": 86126,
+   "inp": 14,
+   "k": 7,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 1517,
+   "pos": null,
+   "task": "jsonschema_validators_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 494763,
+   "cw": 87546,
+   "inp": 14,
+   "k": 7,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 2227,
+   "pos": null,
+   "task": "jsonschema_validators_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 408121,
+   "cw": 86527,
+   "inp": 12,
+   "k": 6,
+   "kind": "fresh",
+   "label": "f1",
+   "out": 1242,
+   "pos": null,
+   "task": "jsonschema_validators_c"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 410849,
+   "cw": 87764,
+   "inp": 12,
+   "k": 6,
+   "kind": "fresh",
+   "label": "f2",
+   "out": 1851,
+   "pos": null,
+   "task": "jsonschema_validators_c"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 244983,
+   "cw": 87906,
+   "inp": 8,
+   "k": 4,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 1130,
+   "pos": 1,
+   "task": "jsonschema_cli_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 453966,
+   "cw": 6513,
+   "inp": 12,
+   "k": 5,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 1191,
+   "pos": 2,
+   "task": "jsonschema_validators_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 389832,
+   "cw": 6380,
+   "inp": 10,
+   "k": 4,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 1269,
+   "pos": 3,
+   "task": "jsonschema_cli_c"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 416244,
+   "cw": 6622,
+   "inp": 10,
+   "k": 4,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 1039,
+   "pos": 4,
+   "task": "jsonschema_cli_a"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 879342,
+   "cw": 5919,
+   "inp": 18,
+   "k": 8,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 1914,
+   "pos": 5,
+   "task": "jsonschema_validators_b"
+  },
+  {
+   "accepted": true,
+   "continues": 0,
+   "cr": 932015,
+   "cw": 6754,
+   "inp": 18,
+   "k": 8,
+   "kind": "grouped",
+   "label": "session-d1",
+   "out": 2017,
+   "pos": 6,
+   "task": "jsonschema_validators_c"
+  }
+ ]
+}

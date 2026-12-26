@@ -1,0 +1,76 @@
+{
+ "sessions": 1,
+ "uncached_input_plus_output": 2292068,
+ "rewrite_tokens": 165349,
+ "rewrite_share_of_uncached": 0.0721,
+ "classes": {
+  "T": {
+   "calls": 0,
+   "misses": 0,
+   "miss_rate": 0.0,
+   "rewrite_tokens": 0,
+   "share_of_rewrite_tokens": 0.0,
+   "excess_over_baseline_tokens": 0,
+   "excess_share_of_rewrite_tokens": 0.0
+  },
+  "U": {
+   "calls": 10,
+   "misses": 0,
+   "miss_rate": 0.0,
+   "rewrite_tokens": 0,
+   "share_of_rewrite_tokens": 0.0,
+   "excess_over_baseline_tokens": 0,
+   "excess_share_of_rewrite_tokens": 0.0
+  },
+  "X": {
+   "calls": 9,
+   "misses": 0,
+   "miss_rate": 0.0,
+   "rewrite_tokens": 0,
+   "share_of_rewrite_tokens": 0.0,
+   "excess_over_baseline_tokens": 0,
+   "excess_share_of_rewrite_tokens": 0.0
+  },
+  "O": {
+   "calls": 415,
+   "misses": 0,
+   "miss_rate": 0.0,
+   "rewrite_tokens": 0,
+   "share_of_rewrite_tokens": 0.0,
+   "excess_over_baseline_tokens": 0,
+   "excess_share_of_rewrite_tokens": 0.0
+  },
+  "S": {
+   "calls": 1,
+   "misses": 1,
+   "miss_rate": 1.0,
+   "rewrite_tokens": 165349,
+   "share_of_rewrite_tokens": 1.0,
+   "excess_over_baseline_tokens": 165349,
+   "excess_share_of_rewrite_tokens": 1.0
+  }
+ },
+ "baseline_miss_rate": 0.0,
+ "miss_after_a_miss": {
+  "calls": 1,
+  "misses": 0,
+  "rate": 0.0
+ },
+ "miss_rate_after_user_message_by_thinking_in_previous_turn": {
+  "with_thinking": {
+   "calls": 10,
+   "misses": 0,
+   "rate": 0.0
+  },
+  "without_thinking": {
+   "calls": 0,
+   "misses": 0,
+   "rate": 0.0
+  }
+ },
+ "marker_bound_share_of_uncached": {
+  "conservative_user_message_misses_only": 0.0,
+  "optimistic_all_misses": 0.0721
+ },
+ "assumptions": "a marker at the end of each user message would have been written by the call that answered it and still be alive; a miss after a user message is assumed to change context only after the previous user message (conservative); for other misses the latest user message is the boundary (optimistic)"
+}

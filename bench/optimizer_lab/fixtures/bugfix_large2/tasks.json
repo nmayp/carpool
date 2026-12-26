@@ -1,0 +1,26 @@
+{
+ "fizzbuzz_large": {
+  "issue": "fizzbuzz(15) should return 'FizzBuzz'. (the function is in solution.py, which has 287 lines)",
+  "function": "fizzbuzz"
+ },
+ "vowels_large": {
+  "issue": "count_vowels misses some vowels. (the function is in solution.py, which has 297 lines)",
+  "function": "count_vowels"
+ },
+ "flatten_large": {
+  "issue": "flatten should flatten lists nested to any depth. (the function is in solution.py, which has 284 lines)",
+  "function": "flatten"
+ },
+ "wordcount_large": {
+  "issue": "word_count should treat any run of whitespace as a separator. (the function is in solution.py, which has 285 lines)",
+  "function": "word_count"
+ },
+ "dedupe_large": {
+  "issue": "remove_duplicates should keep the first occurrence order. (the function is in solution.py, which has 267 lines)",
+  "function": "remove_duplicates"
+ },
+ "capwords_large": {
+  "issue": "capitalize_words should capitalize every word. (the function is in solution.py, which has 274 lines)",
+  "function": "capitalize_words"
+ }
+}

@@ -1,0 +1,15 @@
+{"block": "aligned-1", "layout": "aligned", "arm": "dedup", "input": 998, "cached": 0, "output": 58, "calls": 1, "seconds": 14.693287023999801, "parse_failures": 0, "retries": 0, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "guarded", "input": 998, "cached": 0, "output": 58, "calls": 1, "seconds": 13.076573976999498, "parse_failures": 0, "retries": 0, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "grouped", "input": 4112, "cached": 0, "output": 70, "calls": 2, "seconds": 60.66926256900024, "parse_failures": 1, "retries": 1, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "lexical", "input": 1022, "cached": 0, "output": 58, "calls": 1, "seconds": 13.639842563999991, "parse_failures": 0, "retries": 0, "accepted": ["1", "2", "3"]}
+{"block": "aligned-1", "layout": "aligned", "arm": "individual", "input": 3375, "cached": 0, "output": 91, "calls": 4, "seconds": 39.906396295999, "accepted": ["1", "2", "3"]}
+{"block": "overlap-1", "layout": "overlap", "arm": "grouped", "input": 5553, "cached": 0, "output": 122, "calls": 3, "seconds": 75.7629072439986, "parse_failures": 0, "verifier_failures": 2, "retries": 2, "accepted": ["1", "2"]}
+{"block": "overlap-1", "layout": "overlap", "arm": "lexical", "input": 1964, "cached": 0, "output": 63, "calls": 2, "seconds": 23.670890449999206, "parse_failures": 1, "retries": 1, "accepted": ["1", "2", "3"]}
+{"block": "overlap-1", "layout": "overlap", "arm": "dedup", "input": 4637, "cached": 0, "output": 58, "calls": 2, "seconds": 64.00376873500045, "parse_failures": 1, "retries": 1, "accepted": ["1", "2", "3"]}
+{"block": "overlap-1", "layout": "overlap", "arm": "individual", "input": 3839, "cached": 0, "output": 65, "calls": 4, "seconds": 50.80258535899975, "accepted": ["1", "2", "3"]}
+{"block": "overlap-1", "layout": "overlap", "arm": "guarded", "input": 2596, "cached": 0, "output": 70, "calls": 2, "seconds": 34.67933353199987, "parse_failures": 1, "retries": 1, "accepted": ["1", "2", "3"]}
+{"block": "disjoint-1", "layout": "disjoint", "arm": "grouped", "input": 5155, "cached": 0, "output": 96, "calls": 3, "seconds": 82.06979090299956, "parse_failures": 1, "verifier_failures": 1, "retries": 2, "accepted": ["1", "4"]}
+{"block": "disjoint-1", "layout": "disjoint", "arm": "individual", "input": 3394, "cached": 0, "output": 98, "calls": 4, "seconds": 42.80570305499987, "accepted": ["1", "3", "4"]}
+{"block": "disjoint-1", "layout": "disjoint", "arm": "dedup", "input": 4887, "cached": 0, "output": 90, "calls": 3, "seconds": 68.11109058700094, "parse_failures": 1, "verifier_failures": 1, "retries": 2, "accepted": ["1", "2", "3", "4"]}
+{"block": "disjoint-1", "layout": "disjoint", "arm": "lexical", "input": 2375, "cached": 0, "output": 100, "calls": 2, "seconds": 36.16252924099899, "parse_failures": 0, "verifier_failures": 1, "retries": 1, "accepted": ["1", "4"]}
+{"block": "disjoint-1", "layout": "disjoint", "arm": "guarded", "input": 5155, "cached": 0, "output": 96, "calls": 3, "seconds": 80.99597595499927, "parse_failures": 1, "verifier_failures": 1, "retries": 2, "accepted": ["1", "4"]}

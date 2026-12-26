@@ -1,0 +1,218 @@
+{
+ "impl00_bsearch_factorial": {
+  "issue": "Implement the 5 functions in solution.py (binary_search, factorial, days_in_month, is_prime, second_largest); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "binary_search",
+   "factorial",
+   "days_in_month",
+   "is_prime",
+   "second_largest"
+  ],
+  "members": [
+   "bsearch",
+   "factorial",
+   "leapyear",
+   "prime",
+   "second"
+  ]
+ },
+ "impl01_fizzbuzz_merge": {
+  "issue": "Implement the 5 functions in solution.py (fizzbuzz, merge_sorted, rotate, count_vowels, clamp); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "fizzbuzz",
+   "merge_sorted",
+   "rotate",
+   "count_vowels",
+   "clamp"
+  ],
+  "members": [
+   "fizzbuzz",
+   "merge",
+   "rotate",
+   "vowels",
+   "clamp"
+  ]
+ },
+ "impl02_parsekv_safediv": {
+  "issue": "Implement the 5 functions in solution.py (parse_kv, safe_div, binary_search, factorial, days_in_month); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "parse_kv",
+   "safe_div",
+   "binary_search",
+   "factorial",
+   "days_in_month"
+  ],
+  "members": [
+   "parsekv",
+   "safediv",
+   "bsearch",
+   "factorial",
+   "leapyear"
+  ]
+ },
+ "impl03_spaces_chunk": {
+  "issue": "Implement the 5 functions in solution.py (normalize_whitespace, chunk, fizzbuzz, merge_sorted, rotate); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "normalize_whitespace",
+   "chunk",
+   "fizzbuzz",
+   "merge_sorted",
+   "rotate"
+  ],
+  "members": [
+   "spaces",
+   "chunk",
+   "fizzbuzz",
+   "merge",
+   "rotate"
+  ]
+ },
+ "impl04_dedupe_gcd": {
+  "issue": "Implement the 5 functions in solution.py (remove_duplicates, gcd, parse_kv, safe_div, binary_search); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "remove_duplicates",
+   "gcd",
+   "parse_kv",
+   "safe_div",
+   "binary_search"
+  ],
+  "members": [
+   "dedupe",
+   "gcd",
+   "parsekv",
+   "safediv",
+   "bsearch"
+  ]
+ },
+ "impl05_median_roman": {
+  "issue": "Implement the 5 functions in solution.py (median, roman_to_int, normalize_whitespace, chunk, fizzbuzz); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "median",
+   "roman_to_int",
+   "normalize_whitespace",
+   "chunk",
+   "fizzbuzz"
+  ],
+  "members": [
+   "median",
+   "roman",
+   "spaces",
+   "chunk",
+   "fizzbuzz"
+  ]
+ },
+ "impl06_runsum_wordcount": {
+  "issue": "Implement the 5 functions in solution.py (running_sum, word_count, remove_duplicates, gcd, parse_kv); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "running_sum",
+   "word_count",
+   "remove_duplicates",
+   "gcd",
+   "parse_kv"
+  ],
+  "members": [
+   "runsum",
+   "wordcount",
+   "dedupe",
+   "gcd",
+   "parsekv"
+  ]
+ },
+ "impl07_capwords_fahrenheit": {
+  "issue": "Implement the 5 functions in solution.py (capitalize_words, celsius_to_fahrenheit, median, roman_to_int, normalize_whitespace); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "capitalize_words",
+   "celsius_to_fahrenheit",
+   "median",
+   "roman_to_int",
+   "normalize_whitespace"
+  ],
+  "members": [
+   "capwords",
+   "fahrenheit",
+   "median",
+   "roman",
+   "spaces"
+  ]
+ },
+ "impl08_flatten_palindrome": {
+  "issue": "Implement the 5 functions in solution.py (flatten, is_palindrome, running_sum, word_count, remove_duplicates); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "flatten",
+   "is_palindrome",
+   "running_sum",
+   "word_count",
+   "remove_duplicates"
+  ],
+  "members": [
+   "flatten",
+   "palindrome",
+   "runsum",
+   "wordcount",
+   "dedupe"
+  ]
+ },
+ "impl09_prime_second": {
+  "issue": "Implement the 5 functions in solution.py (is_prime, second_largest, capitalize_words, celsius_to_fahrenheit, median); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "is_prime",
+   "second_largest",
+   "capitalize_words",
+   "celsius_to_fahrenheit",
+   "median"
+  ],
+  "members": [
+   "prime",
+   "second",
+   "capwords",
+   "fahrenheit",
+   "median"
+  ]
+ },
+ "impl10_vowels_clamp": {
+  "issue": "Implement the 5 functions in solution.py (count_vowels, clamp, flatten, is_palindrome, running_sum); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "count_vowels",
+   "clamp",
+   "flatten",
+   "is_palindrome",
+   "running_sum"
+  ],
+  "members": [
+   "vowels",
+   "clamp",
+   "flatten",
+   "palindrome",
+   "runsum"
+  ]
+ },
+ "impl11_factorial_leapyear": {
+  "issue": "Implement the 5 functions in solution.py (factorial, days_in_month, is_prime, second_largest, capitalize_words); each body currently raises NotImplementedError. Follow the docstrings.",
+  "kind": "implement",
+  "functions": [
+   "factorial",
+   "days_in_month",
+   "is_prime",
+   "second_largest",
+   "capitalize_words"
+  ],
+  "members": [
+   "factorial",
+   "leapyear",
+   "prime",
+   "second",
+   "capwords"
+  ]
+ }
+}

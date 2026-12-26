@@ -1,0 +1,61 @@
+{
+  "name": "agent-fanout",
+  "instructions": "Answer each sub-task from its manifest lines. Deprecated manifests never count.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "owner",
+      "tier1"
+    ],
+    "properties": {
+      "owner": {
+        "type": "string",
+        "enum": [
+          "payments",
+          "search",
+          "identity",
+          "growth",
+          "platform",
+          "data",
+          "mobile",
+          "billing-ops"
+        ]
+      },
+      "tier1": {
+        "type": "boolean"
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "grounded",
+      "fields": [
+        "owner"
+      ]
+    }
+  ],
+  "provenance": {
+    "generator": "bench/suite/generate.py agent_fanout",
+    "seed": 404,
+    "records": 96,
+    "synthetic": true,
+    "kind": "agent fan-out",
+    "note": "overhead 20,000 stands for an agent harness (system prompt and tool schemas) paid per call",
+    "mock": {
+      "large": {
+        "overhead": 20000,
+        "error_rate": 0.02,
+        "crowding": 0.002,
+        "min_cache_tokens": 1024
+      },
+      "small": {
+        "overhead": 20000,
+        "error_rate": 0.06,
+        "crowding": 0.004
+      }
+    },
+    "records_sha256": "3f0a0b65fd11fb11ef1df3fbd89b84059f4fcec973b45ff014f71f2cdaf803fc"
+  },
+  "records": "records.jsonl"
+}

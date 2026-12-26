@@ -1,0 +1,625 @@
+{
+ "cost_usd": 0.0032481,
+ "records": {
+  "clinc-000": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 30,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-007": {
+   "data": {
+    "intent": "redeem_rewards"
+   },
+   "ok": true,
+   "len": 40,
+   "gold": {
+    "intent": "redeem_rewards"
+   }
+  },
+  "clinc-009": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 41,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-012": {
+   "data": {
+    "intent": "order"
+   },
+   "ok": true,
+   "len": 48,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-013": {
+   "data": {
+    "intent": "shopping_list_update"
+   },
+   "ok": true,
+   "len": 41,
+   "gold": {
+    "intent": "shopping_list_update"
+   }
+  },
+  "clinc-018": {
+   "data": {
+    "intent": "change_language"
+   },
+   "ok": true,
+   "len": 27,
+   "gold": {
+    "intent": "change_language"
+   }
+  },
+  "clinc-021": {
+   "data": {
+    "intent": "timezone"
+   },
+   "ok": true,
+   "len": 26,
+   "gold": {
+    "intent": "timezone"
+   }
+  },
+  "clinc-023": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 31,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-027": {
+   "data": {
+    "intent": "recipe"
+   },
+   "ok": true,
+   "len": 30,
+   "gold": {
+    "intent": "recipe"
+   }
+  },
+  "clinc-042": {
+   "data": {
+    "intent": "play_music"
+   },
+   "ok": true,
+   "len": 14,
+   "gold": {
+    "intent": "play_music"
+   }
+  },
+  "clinc-043": {
+   "data": {
+    "intent": "find_phone"
+   },
+   "ok": true,
+   "len": 16,
+   "gold": {
+    "intent": "find_phone"
+   }
+  },
+  "clinc-045": {
+   "data": {
+    "intent": "change_language"
+   },
+   "ok": true,
+   "len": 33,
+   "gold": {
+    "intent": "change_language"
+   }
+  },
+  "clinc-046": {
+   "data": {
+    "intent": "rewards_balance"
+   },
+   "ok": true,
+   "len": 55,
+   "gold": {
+    "intent": "rewards_balance"
+   }
+  },
+  "clinc-048": {
+   "data": {
+    "intent": "improve_credit_score"
+   },
+   "ok": true,
+   "len": 48,
+   "gold": {
+    "intent": "improve_credit_score"
+   }
+  },
+  "clinc-050": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 42,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-051": {
+   "data": {
+    "intent": "apr"
+   },
+   "ok": true,
+   "len": 26,
+   "gold": {
+    "intent": "apr"
+   }
+  },
+  "clinc-054": {
+   "data": {
+    "intent": "exchange_rate"
+   },
+   "ok": true,
+   "len": 50,
+   "gold": {
+    "intent": "exchange_rate"
+   }
+  },
+  "clinc-059": {
+   "data": {
+    "intent": "routing"
+   },
+   "ok": true,
+   "len": 33,
+   "gold": {
+    "intent": "routing"
+   }
+  },
+  "clinc-062": {
+   "data": {
+    "intent": "date"
+   },
+   "ok": true,
+   "len": 29,
+   "gold": {
+    "intent": "date"
+   }
+  },
+  "clinc-069": {
+   "data": {
+    "intent": "sync_device"
+   },
+   "ok": true,
+   "len": 37,
+   "gold": {
+    "intent": "sync_device"
+   }
+  },
+  "clinc-072": {
+   "data": {
+    "intent": "calendar"
+   },
+   "ok": true,
+   "len": 61,
+   "gold": {
+    "intent": "calendar"
+   }
+  },
+  "clinc-076": {
+   "data": {
+    "intent": "report_fraud"
+   },
+   "ok": true,
+   "len": 43,
+   "gold": {
+    "intent": "report_fraud"
+   }
+  },
+  "clinc-077": {
+   "data": {
+    "intent": "mpg"
+   },
+   "ok": true,
+   "len": 42,
+   "gold": {
+    "intent": "mpg"
+   }
+  },
+  "clinc-080": {
+   "data": {
+    "intent": "transfer"
+   },
+   "ok": true,
+   "len": 55,
+   "gold": {
+    "intent": "transfer"
+   }
+  },
+  "clinc-082": {
+   "data": {
+    "intent": "todo_list_update"
+   },
+   "ok": true,
+   "len": 41,
+   "gold": {
+    "intent": "todo_list_update"
+   }
+  },
+  "clinc-089": {
+   "data": {
+    "intent": "confirm_reservation"
+   },
+   "ok": true,
+   "len": 61,
+   "gold": {
+    "intent": "confirm_reservation"
+   }
+  },
+  "clinc-092": {
+   "data": {
+    "intent": "direct_deposit"
+   },
+   "ok": true,
+   "len": 50,
+   "gold": {
+    "intent": "direct_deposit"
+   }
+  },
+  "clinc-094": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 58,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-097": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 37,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-098": {
+   "data": {
+    "intent": "damaged_card"
+   },
+   "ok": true,
+   "len": 31,
+   "gold": {
+    "intent": "damaged_card"
+   }
+  },
+  "clinc-099": {
+   "data": {
+    "intent": "ingredients_list"
+   },
+   "ok": true,
+   "len": 35,
+   "gold": {
+    "intent": "ingredients_list"
+   }
+  },
+  "clinc-104": {
+   "data": {
+    "intent": "weather"
+   },
+   "ok": true,
+   "len": 18,
+   "gold": {
+    "intent": "weather"
+   }
+  },
+  "clinc-105": {
+   "data": {
+    "intent": "meaning_of_life"
+   },
+   "ok": true,
+   "len": 24,
+   "gold": {
+    "intent": "meaning_of_life"
+   }
+  },
+  "clinc-109": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 40,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-118": {
+   "data": {
+    "intent": "reset_settings"
+   },
+   "ok": true,
+   "len": 38,
+   "gold": {
+    "intent": "reset_settings"
+   }
+  },
+  "clinc-119": {
+   "data": {
+    "intent": "update_playlist"
+   },
+   "ok": true,
+   "len": 49,
+   "gold": {
+    "intent": "update_playlist"
+   }
+  },
+  "clinc-121": {
+   "data": {
+    "intent": "travel_alert"
+   },
+   "ok": true,
+   "len": 33,
+   "gold": {
+    "intent": "travel_alert"
+   }
+  },
+  "clinc-124": {
+   "data": {
+    "intent": "pto_used"
+   },
+   "ok": true,
+   "len": 51,
+   "gold": {
+    "intent": "pto_used"
+   }
+  },
+  "clinc-125": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 36,
+   "gold": {
+    "intent": "what_can_i_ask_you"
+   }
+  },
+  "clinc-131": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 33,
+   "gold": {
+    "intent": "directions"
+   }
+  },
+  "clinc-134": {
+   "data": {
+    "intent": "calendar_update"
+   },
+   "ok": true,
+   "len": 35,
+   "gold": {
+    "intent": "calendar_update"
+   }
+  },
+  "clinc-135": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 83,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-139": {
+   "data": {
+    "intent": "todo_list"
+   },
+   "ok": true,
+   "len": 23,
+   "gold": {
+    "intent": "todo_list"
+   }
+  },
+  "clinc-141": {
+   "data": {
+    "intent": "next_holiday"
+   },
+   "ok": true,
+   "len": 43,
+   "gold": {
+    "intent": "next_holiday"
+   }
+  },
+  "clinc-146": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 36,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-147": {
+   "data": {
+    "intent": "restaurant_suggestion"
+   },
+   "ok": true,
+   "len": 63,
+   "gold": {
+    "intent": "restaurant_suggestion"
+   }
+  },
+  "clinc-150": {
+   "data": {
+    "intent": "reminder"
+   },
+   "ok": true,
+   "len": 48,
+   "gold": {
+    "intent": "reminder_update"
+   }
+  },
+  "clinc-151": {
+   "data": {
+    "intent": "credit_limit"
+   },
+   "ok": true,
+   "len": 36,
+   "gold": {
+    "intent": "credit_limit"
+   }
+  },
+  "clinc-152": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 26,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-155": {
+   "data": {
+    "intent": "account_blocked"
+   },
+   "ok": true,
+   "len": 29,
+   "gold": {
+    "intent": "account_blocked"
+   }
+  },
+  "clinc-156": {
+   "data": {
+    "intent": "weather"
+   },
+   "ok": true,
+   "len": 47,
+   "gold": {
+    "intent": "weather"
+   }
+  },
+  "clinc-157": {
+   "data": {
+    "intent": "tire_change"
+   },
+   "ok": true,
+   "len": 60,
+   "gold": {
+    "intent": "tire_change"
+   }
+  },
+  "clinc-161": {
+   "data": {
+    "intent": "alarm"
+   },
+   "ok": true,
+   "len": 15,
+   "gold": {
+    "intent": "alarm"
+   }
+  },
+  "clinc-167": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 60,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-170": {
+   "data": {
+    "intent": "todo_list"
+   },
+   "ok": true,
+   "len": 26,
+   "gold": {
+    "intent": "todo_list"
+   }
+  },
+  "clinc-178": {
+   "data": {
+    "intent": "redeem_rewards"
+   },
+   "ok": true,
+   "len": 64,
+   "gold": {
+    "intent": "redeem_rewards"
+   }
+  },
+  "clinc-181": {
+   "data": {
+    "intent": "repeat"
+   },
+   "ok": true,
+   "len": 30,
+   "gold": {
+    "intent": "repeat"
+   }
+  },
+  "clinc-186": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 40,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-191": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 37,
+   "gold": {
+    "intent": "oos"
+   }
+  },
+  "clinc-194": {
+   "data": {
+    "intent": "change_user_name"
+   },
+   "ok": true,
+   "len": 21,
+   "gold": {
+    "intent": "change_user_name"
+   }
+  },
+  "clinc-195": {
+   "data": {
+    "intent": "oos"
+   },
+   "ok": true,
+   "len": 35,
+   "gold": {
+    "intent": "order"
+   }
+  },
+  "clinc-197": {
+   "data": {
+    "intent": "yes"
+   },
+   "ok": true,
+   "len": 10,
+   "gold": {
+    "intent": "yes"
+   }
+  }
+ }
+}

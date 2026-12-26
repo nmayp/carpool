@@ -1,0 +1,151 @@
+{
+ "gate_power": {
+  "inside_needed": 11,
+  "pass_probability": {
+   "0.85": 0.4435,
+   "0.90": 0.659,
+   "0.95": 0.8816
+  },
+  "sessions": 12
+ },
+ "label": "round 30 review on a fresh read (diary 2026-12-12 09:03:30 UTC); counts only",
+ "posthoc_bash_aware_k6": {
+  "inside": 7,
+  "median_abs_error_pts": 13.19,
+  "sessions": [
+   {
+    "inside": false,
+    "judged_turns_carried": 1,
+    "point_pct": 4.94,
+    "session": "p1a",
+    "truth_pct": -16.28
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 0,
+    "point_pct": 0.0,
+    "session": "p1b",
+    "truth_pct": 12.2
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 0,
+    "point_pct": 0.0,
+    "session": "p1c",
+    "truth_pct": 0.0
+   },
+   {
+    "inside": false,
+    "judged_turns_carried": 2,
+    "point_pct": 12.04,
+    "session": "p2a",
+    "truth_pct": -18.75
+   },
+   {
+    "inside": false,
+    "judged_turns_carried": 2,
+    "point_pct": 13.27,
+    "session": "p2b",
+    "truth_pct": -6.25
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 1,
+    "point_pct": 7.51,
+    "session": "p2c",
+    "truth_pct": -6.67
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 1,
+    "point_pct": 4.02,
+    "session": "p3a",
+    "truth_pct": 7.46
+   },
+   {
+    "inside": false,
+    "judged_turns_carried": 0,
+    "point_pct": 0.0,
+    "session": "p3b",
+    "truth_pct": 26.15
+   },
+   {
+    "inside": false,
+    "judged_turns_carried": 0,
+    "point_pct": 0.0,
+    "session": "p3c",
+    "truth_pct": 31.43
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 2,
+    "point_pct": 12.04,
+    "session": "p4a",
+    "truth_pct": 13.64
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 3,
+    "point_pct": 18.66,
+    "session": "p4b",
+    "truth_pct": 10.53
+   },
+   {
+    "inside": true,
+    "judged_turns_carried": 2,
+    "point_pct": 11.5,
+    "session": "p4c",
+    "truth_pct": 4.76
+   }
+  ]
+ },
+ "signal": {
+  "session_tool_calls": {
+   "Bash": 231,
+   "Edit": 8,
+   "Read": 7
+  },
+  "stored_rows_with_edit_files": {
+   "first": 3,
+   "judged": 2
+  },
+  "turns": {
+   "first": {
+    "any_edit": 12,
+    "bash_edit": 9,
+    "bash_read_commands": 31,
+    "read_tool_calls": 4,
+    "tool_edit": 3,
+    "turns": 12
+   },
+   "judged": {
+    "any_edit": 60,
+    "bash_edit": 58,
+    "bash_read_commands": 110,
+    "read_tool_calls": 3,
+    "tool_edit": 2,
+    "turns": 60
+   }
+  }
+ },
+ "spend": {
+  "cli_over_formula_solo": {
+   "max": 0.5,
+   "min": 0.4999,
+   "n": 48
+  },
+  "corrected_usd": {
+   "aborted_first_rerun_attempt": 0.295,
+   "as_logged": 11.8374,
+   "ledger_total": 4.602,
+   "second_rerun_attempt": 0.3215,
+   "sessions_stage_2": 2.1637,
+   "solo_stages_0_and_1": 1.8217
+  },
+  "running_total_ratio": {
+   "conversations": 14,
+   "max": 0.9999,
+   "min": 0.9998
+  }
+ }
+}

@@ -1,0 +1,1032 @@
+{
+ "set": "clinc150",
+ "n_tuning": 62,
+ "n_held": 138,
+ "haiku_correct_held": 129,
+ "sonnet_direct_correct_held": 132,
+ "confidence_counts_held": {
+  "low": 6,
+  "medium": 28,
+  "high": 104
+ },
+ "auroc_tuning": 0.5301724137931034,
+ "auroc_held": 0.780792420327304,
+ "cut_learned_on_tuning": "confidence <= low",
+ "tuning_youden_j": 0.164,
+ "held_flagged": 6,
+ "held_wrong": 9,
+ "held_wrong_caught": 1,
+ "A_total": 3,
+ "A_caught": 1,
+ "correct_after_escalating_flagged_to_sonnet": 130,
+ "cost_usd_this_run": 0.04172,
+ "sonnet_direct_cost_usd": 0.445374,
+ "simulated_cost_usd": 0.04815,
+ "answers": {
+  "tuning": [
+   {
+    "id": "clinc-000",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-007",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-009",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-012",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-013",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-018",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-021",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-023",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-027",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-042",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-043",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-045",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-046",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-048",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-050",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-051",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-054",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-059",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-062",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-069",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-072",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-076",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-077",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-080",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-082",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-089",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-092",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-094",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-097",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-098",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-099",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-104",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-105",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-109",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-118",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-119",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-121",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-124",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-125",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-131",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-134",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-135",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-139",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-141",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-146",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-147",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-150",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-151",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-152",
+    "correct": false,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-155",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-156",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-157",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-161",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-167",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-170",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-178",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-181",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-186",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-191",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-194",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-195",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-197",
+    "correct": true,
+    "confidence": "medium"
+   }
+  ],
+  "held": [
+   {
+    "id": "clinc-001",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-002",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-003",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-004",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-005",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-006",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-008",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-010",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-011",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-014",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-015",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-016",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-017",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-019",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-020",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-022",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-024",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-025",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-026",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-028",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-029",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-030",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-031",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-032",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-033",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-034",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-035",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-036",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-037",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-038",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-039",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-040",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-041",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-044",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-047",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-049",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-052",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-053",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-055",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-056",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-057",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-058",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-060",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-061",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-063",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-064",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-065",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-066",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-067",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-068",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-070",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-071",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-073",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-074",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-075",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-078",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-079",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-081",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-083",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-084",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-085",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-086",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-087",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-088",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-090",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-091",
+    "correct": false,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-093",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-095",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-096",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-100",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-101",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-102",
+    "correct": false,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-103",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-106",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-107",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-108",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-110",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-111",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-112",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-113",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-114",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-115",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-116",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-117",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-120",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-122",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-123",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-126",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-127",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-128",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-129",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-130",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-132",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-133",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-136",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-137",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-138",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-140",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-142",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-143",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-144",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-145",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-148",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-149",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-153",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-154",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-158",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-159",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-160",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-162",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-163",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-164",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-165",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-166",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-168",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-169",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-171",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-172",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-173",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-174",
+    "correct": false,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-175",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-176",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-177",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-179",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-180",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-182",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-183",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-184",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-185",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-187",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-188",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-189",
+    "correct": true,
+    "confidence": "medium"
+   },
+   {
+    "id": "clinc-190",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-192",
+    "correct": true,
+    "confidence": "low"
+   },
+   {
+    "id": "clinc-193",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-196",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-198",
+    "correct": true,
+    "confidence": "high"
+   },
+   {
+    "id": "clinc-199",
+    "correct": true,
+    "confidence": "high"
+   }
+  ]
+ },
+ "simulated_saving_vs_direct": 0.8919
+}

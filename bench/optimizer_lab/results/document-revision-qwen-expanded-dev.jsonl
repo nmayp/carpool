@@ -1,0 +1,12 @@
+{"block": "replaced-start-1", "layout": "replaced-start", "arm": "latest-only", "input": 1008, "cached": 56, "output": 40, "calls": 2, "seconds": 25.632087728001352, "followup_uncached": 467, "accepted": []}
+{"block": "replaced-start-1", "layout": "replaced-start", "arm": "overlay", "input": 1177, "cached": 502, "output": 25, "calls": 2, "seconds": 18.220152261001203, "followup_uncached": 175, "accepted": ["1"]}
+{"block": "replaced-start-1", "layout": "replaced-start", "arm": "latest-bm25", "input": 882, "cached": 56, "output": 32, "calls": 2, "seconds": 19.296814837001875, "followup_uncached": 333, "accepted": []}
+{"block": "replaced-middle-1", "layout": "replaced-middle", "arm": "latest-bm25", "input": 918, "cached": 208, "output": 23, "calls": 2, "seconds": 13.946343288997014, "followup_uncached": 208, "accepted": ["1"]}
+{"block": "replaced-middle-1", "layout": "replaced-middle", "arm": "latest-only", "input": 1036, "cached": 209, "output": 19, "calls": 2, "seconds": 16.83986062299664, "followup_uncached": 321, "accepted": ["1"]}
+{"block": "replaced-middle-1", "layout": "replaced-middle", "arm": "overlay", "input": 1177, "cached": 502, "output": 19, "calls": 2, "seconds": 13.817027093999059, "followup_uncached": 169, "accepted": ["1"]}
+{"block": "replaced-start-2", "layout": "replaced-start", "arm": "latest-only", "input": 1234, "cached": 55, "output": 26, "calls": 2, "seconds": 44.36060342500059, "followup_uncached": 547, "accepted": []}
+{"block": "replaced-start-2", "layout": "replaced-start", "arm": "latest-bm25", "input": 1043, "cached": 55, "output": 29, "calls": 2, "seconds": 22.430993173002207, "followup_uncached": 359, "accepted": []}
+{"block": "replaced-start-2", "layout": "replaced-start", "arm": "overlay", "input": 1498, "cached": 637, "output": 20, "calls": 2, "seconds": 22.253404584997043, "followup_uncached": 223, "accepted": ["1"]}
+{"block": "replaced-middle-2", "layout": "replaced-middle", "arm": "latest-only", "input": 1292, "cached": 303, "output": 20, "calls": 2, "seconds": 25.920724464998784, "followup_uncached": 351, "accepted": []}
+{"block": "replaced-middle-2", "layout": "replaced-middle", "arm": "latest-bm25", "input": 1043, "cached": 55, "output": 20, "calls": 2, "seconds": 22.89777703800064, "followup_uncached": 350, "accepted": []}
+{"block": "replaced-middle-2", "layout": "replaced-middle", "arm": "overlay", "input": 1498, "cached": 637, "output": 20, "calls": 2, "seconds": 24.18005909599742, "followup_uncached": 223, "accepted": []}

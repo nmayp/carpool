@@ -1,0 +1,1 @@
+{"repeated": {"retrieved_request_hit": 12, "tasks": 12, "whole_document_hit": 12}, "replaced-middle": {"retrieved_request_hit": 5, "tasks": 12, "whole_document_hit": 0}, "replaced-start": {"retrieved_request_hit": 0, "tasks": 12, "whole_document_hit": 0}, "unrelated": {"retrieved_request_hit": 0, "tasks": 12, "whole_document_hit": 0}}

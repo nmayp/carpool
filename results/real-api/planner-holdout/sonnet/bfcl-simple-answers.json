@@ -1,0 +1,568 @@
+{
+ "expected_from": "workload",
+ "split": "evaluation = old tuning (u >= holdout); example pool = old held-out",
+ "plans": {
+  "direct": {
+   "simple_47": {
+    "data": {
+     "name": "get_boiling_melting_points",
+     "arguments": {
+      "substance": "water",
+      "sea_level": 5000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_262": {
+    "data": {
+     "name": "modify_painting",
+     "arguments": {
+      "size": "12x18",
+      "medium": "oil",
+      "dominant_color": "red"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_184": {
+    "data": {
+     "name": "lawsuit.check_case",
+     "arguments": {
+      "case_id": 1234,
+      "closed_status": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_300": {
+    "data": {
+     "name": "music.calculate_note_duration",
+     "arguments": {
+      "first_note_frequency": 440,
+      "second_note_frequency": 880
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_372": {
+    "data": {
+     "name": "whole_foods.find_top_brands",
+     "arguments": {
+      "product": "bananas",
+      "number": 5,
+      "organic": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_21": {
+    "data": {
+     "name": "number_theory.gcd",
+     "arguments": {
+      "number1": 36,
+      "number2": 48
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_131": {
+    "data": {
+     "name": "calculate_compound_interest",
+     "arguments": {
+      "principal": 10000,
+      "rate": 0.05,
+      "time": 10,
+      "n": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_43": {
+    "data": {
+     "name": "calculate_magnetic_field_strength",
+     "arguments": {
+      "current": 20,
+      "distance": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_8": {
+    "data": {
+     "name": "geometry.area_circle",
+     "arguments": {
+      "radius": 10
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_97": {
+    "data": {
+     "name": "math.factorial",
+     "arguments": {
+      "number": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_259": {
+    "data": {
+     "name": "calculate_paint_needed",
+     "arguments": {
+      "coverage_rate": 400,
+      "length": 30,
+      "height": 12
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_58": {
+    "data": {
+     "name": "cell_biology.function_lookup",
+     "arguments": {
+      "molecule": "ATP synthase",
+      "organelle": "mitochondria",
+      "specific_function": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_388": {
+    "data": {
+     "name": "currency_exchange.convert",
+     "arguments": {
+      "base_currency": "USD",
+      "target_currency": "CAD",
+      "amount": 500
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_68": {
+    "data": {
+     "name": "forest_growth_forecast",
+     "arguments": {
+      "location": "Yellowstone National Park",
+      "years": 5,
+      "include_human_impact": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_303": {
+    "data": {
+     "name": "soccer_stat.get_player_stats",
+     "arguments": {
+      "player_name": "Cristiano Ronaldo",
+      "season": "2019-2020"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_1": {
+    "data": {
+     "name": "math.factorial",
+     "arguments": {
+      "number": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_93": {
+    "data": {
+     "name": "get_theater_movie_releases",
+     "arguments": {
+      "location": "LA",
+      "timeframe": 7,
+      "format": "IMAX"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_32": {
+    "data": {
+     "name": "calculate_final_speed",
+     "arguments": {
+      "initial_velocity": 0,
+      "height": 100
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_279": {
+    "data": {
+     "name": "instrument_price.get",
+     "arguments": {
+      "brand": "Fender",
+      "model": "American Professional II Stratocaster",
+      "finish": "Rosewood"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_295": {
+    "data": {
+     "name": "get_song_lyrics",
+     "arguments": {
+      "song_title": "Bohemian Rhapsody",
+      "artist_name": "Queen"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_114": {
+    "data": {
+     "name": "prob_dist.binomial",
+     "arguments": {
+      "trials": 10,
+      "successes": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_132": {
+    "data": {
+     "name": "calculate_return_on_equity",
+     "arguments": {
+      "net_income": 2000000,
+      "shareholder_equity": 10000000,
+      "dividends_paid": 200000
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_367": {
+    "data": {
+     "name": "find_recipe",
+     "arguments": {
+      "dietary_restrictions": "vegan",
+      "recipe_type": "dessert",
+      "time": 30
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_317": {
+    "data": {
+     "name": "get_team_rank",
+     "arguments": {
+      "team_name": "LA Lakers",
+      "league": "NBA",
+      "season": "2021",
+      "type": "regular"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_26": {
+    "data": {
+     "name": "calculate_velocity",
+     "arguments": {
+      "distance": 50,
+      "duration": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_17": {
+    "data": {
+     "name": "get_prime_factors",
+     "arguments": {
+      "number": 450,
+      "formatted": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_100": {
+    "data": {
+     "name": "light_travel_time",
+     "arguments": {
+      "distance_in_light_years": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_105": {
+    "data": {
+     "name": "math.power",
+     "arguments": {
+      "base": 3,
+      "exponent": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_67": {
+    "data": {
+     "name": "identify_bird",
+     "arguments": {
+      "color": "green",
+      "habitat": "forest",
+      "size": "small"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_29": {
+    "data": {
+     "name": "calculate_final_speed",
+     "arguments": {
+      "time": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_57": {
+    "data": {
+     "name": "calculate_cell_density",
+     "arguments": {
+      "optical_density": 0.6,
+      "dilution": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_75": {
+    "data": {
+     "name": "elephant_population_estimate",
+     "arguments": {
+      "current_population": 35000,
+      "growth_rate": 0.015,
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_137": {
+    "data": {
+     "name": "calculate_stock_return",
+     "arguments": {
+      "investment_amount": 5000,
+      "annual_growth_rate": 0.06,
+      "holding_period": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_212": {
+    "data": {
+     "name": "get_stock_info",
+     "arguments": {
+      "company_name": "Apple Inc.",
+      "detail_level": "detailed"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_5": {
+    "data": {
+     "name": "solve_quadratic",
+     "arguments": {
+      "a": 3,
+      "b": -11,
+      "c": -4,
+      "root_type": "all"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_49": {
+    "data": {
+     "name": "calc_absolute_pressure",
+     "arguments": {
+      "atm_pressure": 1,
+      "gauge_pressure": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_181": {
+    "data": {
+     "name": "get_lawsuit_details",
+     "arguments": {
+      "case_number": "123456-ABC",
+      "court_location": "Los Angeles",
+      "with_verdict": true
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_228": {
+    "data": {
+     "name": "get_personality_traits",
+     "arguments": {
+      "hobby": "jogging",
+      "trait_count": 3
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_20": {
+    "data": {
+     "name": "math.hcf",
+     "arguments": {
+      "number1": 36,
+      "number2": 24
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_40": {
+    "data": {
+     "name": "calculate_magnetic_field",
+     "arguments": {
+      "current": 5,
+      "radius": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_220": {
+    "data": {
+     "name": "calculate_neuronal_activity",
+     "arguments": {
+      "input_synaptic_rate": 200,
+      "weight": 0.5,
+      "decay_rate": 0.1
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_140": {
+    "data": {
+     "name": "calculate_cagr",
+     "arguments": {
+      "initial_value": 2000,
+      "final_value": 3000,
+      "period_in_years": 4
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_61": {
+    "data": {
+     "name": "diabetes_prediction",
+     "arguments": {
+      "weight": 150,
+      "height": 70,
+      "activity_level": "lightly active"
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_135": {
+    "data": {
+     "name": "calculate_return_on_investment",
+     "arguments": {
+      "purchase_price": 20,
+      "sale_price": 25,
+      "dividend": 2
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   },
+   "simple_134": {
+    "data": {
+     "name": "investment.predictProfit",
+     "arguments": {
+      "investment_amount": 5000,
+      "annual_return": 0.07,
+      "years": 5
+     }
+    },
+    "ok": true,
+    "tier": "primary",
+    "route": "single"
+   }
+  }
+ }
+}

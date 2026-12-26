@@ -1,0 +1,489 @@
+{
+ "constants": {
+  "c6": 1.3,
+  "cap_usd": 20.0,
+  "coverage_min": 0.85,
+  "e": {
+   "calls": 0.193065476190476,
+   "total": 0.2082627072917423,
+   "usd": 0.12449674383819698
+  },
+  "limits": {
+   "calls": 20.0,
+   "total": 25.0,
+   "usd": 15.0
+  },
+  "max_unaccepted": 3,
+  "min_packages": 4,
+  "min_sessions": 8,
+  "model": "claude-sonnet-5-5"
+ },
+ "currencies": {
+  "calls": {
+   "coverage": 0.8333333333333334,
+   "coverage_by_package": {
+    "einops": 1.0,
+    "jeepney": 1.0,
+    "networkx": 0.3333333333333333,
+    "referencing": 1.0
+   },
+   "e": 0.193065476190476,
+   "inside": 10,
+   "max_half_width": 19.3065476190476,
+   "median_abs_point_error": 11.360718870346599,
+   "median_half_width": 19.3065476190476,
+   "n_packages": 4,
+   "n_sessions": 12,
+   "rows": [
+    {
+     "high_pct": 19.30654761904759,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "einops",
+     "point_error_pts": 16.279069767441868,
+     "point_pct": 0.0,
+     "session": "p1a",
+     "truth_pct": -16.279069767441868
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "einops",
+     "point_error_pts": -12.195121951219512,
+     "point_pct": 0.0,
+     "session": "p1b",
+     "truth_pct": 12.195121951219512
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "einops",
+     "point_error_pts": 0.0,
+     "point_pct": 0.0,
+     "session": "p1c",
+     "truth_pct": 0.0
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "jeepney",
+     "point_error_pts": 18.75,
+     "point_pct": 0.0,
+     "session": "p2a",
+     "truth_pct": -18.75
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "jeepney",
+     "point_error_pts": 6.25,
+     "point_pct": 0.0,
+     "session": "p2b",
+     "truth_pct": -6.25
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "jeepney",
+     "point_error_pts": 6.666666666666665,
+     "point_pct": 0.0,
+     "session": "p2c",
+     "truth_pct": -6.666666666666665
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "networkx",
+     "point_error_pts": -7.462686567164178,
+     "point_pct": 0.0,
+     "session": "p3a",
+     "truth_pct": 7.462686567164178
+    },
+    {
+     "high_pct": 19.30654761904759,
+     "inside": false,
+     "low_pct": -19.3065476190476,
+     "package": "networkx",
+     "point_error_pts": -26.15384615384615,
+     "point_pct": 0.0,
+     "session": "p3b",
+     "truth_pct": 26.15384615384615
+    },
+    {
+     "high_pct": 19.30654761904759,
+     "inside": false,
+     "low_pct": -19.3065476190476,
+     "package": "networkx",
+     "point_error_pts": -31.428571428571427,
+     "point_pct": 0.0,
+     "session": "p3c",
+     "truth_pct": 31.428571428571427
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "referencing",
+     "point_error_pts": -13.636363636363635,
+     "point_pct": 0.0,
+     "session": "p4a",
+     "truth_pct": 13.636363636363635
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "referencing",
+     "point_error_pts": -10.526315789473683,
+     "point_pct": 0.0,
+     "session": "p4b",
+     "truth_pct": 10.526315789473683
+    },
+    {
+     "high_pct": 19.3065476190476,
+     "inside": true,
+     "low_pct": -19.3065476190476,
+     "package": "referencing",
+     "point_error_pts": -4.761904761904767,
+     "point_pct": 0.0,
+     "session": "p4c",
+     "truth_pct": 4.761904761904767
+    }
+   ]
+  },
+  "total": {
+   "coverage": 0.6666666666666666,
+   "coverage_by_package": {
+    "einops": 0.6666666666666666,
+    "jeepney": 0.6666666666666666,
+    "networkx": 0.3333333333333333,
+    "referencing": 1.0
+   },
+   "e": 0.2082627072917423,
+   "inside": 8,
+   "max_half_width": 36.45453179143765,
+   "median_abs_point_error": 18.904860665098028,
+   "median_half_width": 32.301326463984395,
+   "n_packages": 4,
+   "n_sessions": 12,
+   "rows": [
+    {
+     "high_pct": -10.106340413907144,
+     "inside": false,
+     "low_pct": -68.03223264047476,
+     "package": "einops",
+     "point_error_pts": 33.324734769185234,
+     "point_pct": -39.06928652719095,
+     "session": "p1a",
+     "truth_pct": -72.39402129637618
+    },
+    {
+     "high_pct": -15.752839852654477,
+     "inside": true,
+     "low_pct": -76.64930140989561,
+     "package": "einops",
+     "point_error_pts": -20.979485630605563,
+     "point_pct": -46.20107063127505,
+     "session": "p1b",
+     "truth_pct": -25.22158500066949
+    },
+    {
+     "high_pct": -27.158458101349424,
+     "inside": true,
+     "low_pct": -94.05530629361694,
+     "package": "einops",
+     "point_error_pts": -1.4121288965797802,
+     "point_pct": -60.60688219748318,
+     "session": "p1c",
+     "truth_pct": -59.1947533009034
+    },
+    {
+     "high_pct": -18.4367816614311,
+     "inside": false,
+     "low_pct": -80.74523932510115,
+     "package": "jeepney",
+     "point_error_pts": 79.91607551611943,
+     "point_pct": -49.59101049326613,
+     "session": "p2a",
+     "truth_pct": -129.50708600938557
+    },
+    {
+     "high_pct": -29.117870875562012,
+     "inside": true,
+     "low_pct": -97.04554738125573,
+     "package": "jeepney",
+     "point_error_pts": 14.813471661389862,
+     "point_pct": -63.08170912840887,
+     "session": "p2b",
+     "truth_pct": -77.89518078979873
+    },
+    {
+     "high_pct": -30.700346114130728,
+     "inside": true,
+     "low_pct": -99.46054770217626,
+     "package": "jeepney",
+     "point_error_pts": -6.524252997027034,
+     "point_pct": -65.08044690815346,
+     "session": "p2c",
+     "truth_pct": -58.55619391112643
+    },
+    {
+     "high_pct": -37.08703249794565,
+     "inside": true,
+     "low_pct": -109.2072086865731,
+     "package": "networkx",
+     "point_error_pts": -18.720343978290884,
+     "point_pct": -73.14712059225937,
+     "session": "p3a",
+     "truth_pct": -54.426776613968485
+    },
+    {
+     "high_pct": -38.58656061293011,
+     "inside": false,
+     "low_pct": -111.49562419580539,
+     "package": "networkx",
+     "point_error_pts": -55.673221717152764,
+     "point_pct": -75.04109240436776,
+     "session": "p3b",
+     "truth_pct": -19.367870687214996
+    },
+    {
+     "high_pct": -15.4264115889003,
+     "inside": false,
+     "low_pct": -76.15114235975031,
+     "package": "networkx",
+     "point_error_pts": -55.84968906573182,
+     "point_pct": -45.78877697432531,
+     "session": "p3c",
+     "truth_pct": 10.060912091406514
+    },
+    {
+     "high_pct": -7.5620381598285435,
+     "inside": true,
+     "low_pct": -64.14939731366356,
+     "package": "referencing",
+     "point_error_pts": -19.089377351905167,
+     "point_pct": -35.85571773674605,
+     "session": "p4a",
+     "truth_pct": -16.766340384840884
+    },
+    {
+     "high_pct": -17.18324402875162,
+     "inside": true,
+     "low_pct": -78.83222753734962,
+     "package": "referencing",
+     "point_error_pts": -13.009313190541796,
+     "point_pct": -48.00773578305062,
+     "session": "p4b",
+     "truth_pct": -34.998422592508824
+    },
+    {
+     "high_pct": -28.65634095177445,
+     "inside": true,
+     "low_pct": -96.34121098034657,
+     "package": "referencing",
+     "point_error_pts": -6.114064481844814,
+     "point_pct": -62.49877596606053,
+     "session": "p4c",
+     "truth_pct": -56.384711484215714
+    }
+   ]
+  },
+  "usd": {
+   "coverage": 0.5833333333333334,
+   "coverage_by_package": {
+    "einops": 0.6666666666666666,
+    "jeepney": 0.3333333333333333,
+    "networkx": 0.3333333333333333,
+    "referencing": 1.0
+   },
+   "e": 0.12449674383819698,
+   "inside": 7,
+   "max_half_width": 12.135596875262044,
+   "median_abs_point_error": 7.2172960726789865,
+   "median_half_width": 9.45318882659578,
+   "n_packages": 4,
+   "n_sessions": 12,
+   "rows": [
+    {
+     "high_pct": 37.72912497559232,
+     "inside": false,
+     "low_pct": 20.019262397853833,
+     "package": "einops",
+     "point_error_pts": 14.252894762006962,
+     "point_pct": 28.874193686723082,
+     "session": "p1a",
+     "truth_pct": 14.62129892471612
+    },
+    {
+     "high_pct": 34.244417403395424,
+     "inside": true,
+     "low_pct": 15.543502552776168,
+     "package": "einops",
+     "point_error_pts": -4.702697246752997,
+     "point_pct": 24.8939599780858,
+     "session": "p1b",
+     "truth_pct": 29.596657224838797
+    },
+    {
+     "high_pct": 29.400944221729187,
+     "inside": true,
+     "low_pct": 9.322543597662081,
+     "package": "einops",
+     "point_error_pts": 5.6503037057628696,
+     "point_pct": 19.361743909695626,
+     "session": "p1c",
+     "truth_pct": 13.711440203932757
+    },
+    {
+     "high_pct": 56.1464714007496,
+     "inside": false,
+     "low_pct": 43.67450975355517,
+     "package": "jeepney",
+     "point_error_pts": 38.63754914541488,
+     "point_pct": 49.91049057715239,
+     "session": "p2a",
+     "truth_pct": 11.272941431737504
+    },
+    {
+     "high_pct": 42.384876818619944,
+     "inside": true,
+     "low_pct": 25.999111988082745,
+     "package": "jeepney",
+     "point_error_pts": 8.0256587948234,
+     "point_pct": 34.191994403351345,
+     "session": "p2b",
+     "truth_pct": 26.166335608527945
+    },
+    {
+     "high_pct": 32.799533407827106,
+     "inside": false,
+     "low_pct": 13.687692952063257,
+     "package": "jeepney",
+     "point_error_pts": -11.160367896115673,
+     "point_pct": 23.24361317994518,
+     "session": "p2c",
+     "truth_pct": 34.40398107606085
+    },
+    {
+     "high_pct": 14.658373767851728,
+     "inside": true,
+     "low_pct": -9.61281998267236,
+     "package": "networkx",
+     "point_error_pts": -3.171199679677505,
+     "point_pct": 2.5227768925896843,
+     "session": "p3a",
+     "truth_pct": 5.693976572267189
+    },
+    {
+     "high_pct": 21.51399178619784,
+     "inside": false,
+     "low_pct": -0.8074613682162779,
+     "package": "networkx",
+     "point_error_pts": -17.03368180314653,
+     "point_pct": 10.35326520899078,
+     "session": "p3b",
+     "truth_pct": 27.38694701213731
+    },
+    {
+     "high_pct": 27.67907336905949,
+     "inside": false,
+     "low_pct": 7.110971963279578,
+     "package": "networkx",
+     "point_error_pts": -25.06527785747984,
+     "point_pct": 17.395022666169535,
+     "session": "p3c",
+     "truth_pct": 42.46030052364937
+    },
+    {
+     "high_pct": 35.840157581557996,
+     "inside": true,
+     "low_pct": 17.593071896723856,
+     "package": "referencing",
+     "point_error_pts": -1.7938974599731061,
+     "point_pct": 26.71661473914093,
+     "session": "p4a",
+     "truth_pct": 28.510512199114036
+    },
+    {
+     "high_pct": 37.86972711958234,
+     "inside": true,
+     "low_pct": 20.19985184966989,
+     "package": "referencing",
+     "point_error_pts": 4.460108259016401,
+     "point_pct": 29.03478948462611,
+     "session": "p4b",
+     "truth_pct": 24.57468122560971
+    },
+    {
+     "high_pct": 29.505056260522355,
+     "inside": true,
+     "low_pct": 9.456265143291187,
+     "package": "referencing",
+     "point_error_pts": 6.408933350534573,
+     "point_pct": 19.48066070190677,
+     "session": "p4c",
+     "truth_pct": 13.071727351372198
+    }
+   ]
+  }
+ },
+ "gate": {
+  "calls": {
+   "coverage_ok": false,
+   "enough_sessions": true,
+   "go": false,
+   "width_ok": true
+  },
+  "total": {
+   "coverage_ok": false,
+   "enough_sessions": true,
+   "go": false,
+   "width_ok": false
+  },
+  "usd": {
+   "coverage_ok": false,
+   "enough_sessions": true,
+   "go": false,
+   "width_ok": true
+  }
+ },
+ "label": "round 30 confirmation of candidate B on four new packages (pkgs30)",
+ "m0": {
+  "all_ok": true,
+  "cache_identity": true,
+  "cache_miss_calls": 0,
+  "complete": true,
+  "continues": 0,
+  "continuity_min": 1.013273,
+  "fresh_complete": true,
+  "launch_comparable": true,
+  "launch_deviation_max": {
+   "ctx1": 0.000499,
+   "ctx2": 0.000557,
+   "cw1": 0.002409
+  },
+  "no_compaction": true,
+  "unaccepted_fresh": 0,
+  "unaccepted_judged": 0
+ },
+ "replaced_sessions": [
+  "p1a",
+  "p2c"
+ ],
+ "verdict": {
+  "closed": [],
+  "failed": [
+   "calls",
+   "total",
+   "usd"
+  ],
+  "valid": true
+ }
+}

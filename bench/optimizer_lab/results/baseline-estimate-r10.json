@@ -1,0 +1,257 @@
+{
+ "chosen_by_category": {
+  "code_generation": {
+   "sessions": 213,
+   "y_out": {
+    "mae_log": 1.7421237891665444,
+    "median_ratio_err": 0.8410662019781066,
+    "r2": -4.526605909659972,
+    "spearman": -0.07579131914299578
+   },
+   "y_tot": {
+    "mae_log": 1.4059439454342753,
+    "median_ratio_err": 0.7819003467889681,
+    "r2": -3.1678479166161244,
+    "spearman": 0.02510094700961344
+   }
+  },
+  "hf_trace": {
+   "sessions": 57,
+   "y_out": {
+    "mae_log": 3.6355959465842314,
+    "median_ratio_err": 1.4977550841229479,
+    "r2": -2.009205509092227,
+    "spearman": -0.6010890001212439
+   },
+   "y_tot": {
+    "mae_log": 2.9541863702077613,
+    "median_ratio_err": 0.9914215062499829,
+    "r2": -3.9347882779385808,
+    "spearman": -0.4987359826305242
+   }
+  },
+  "math_problems": {
+   "sessions": 76,
+   "y_out": {
+    "mae_log": 1.14750167780637,
+    "median_ratio_err": 0.8589122039964785,
+    "r2": -0.41022577827202866,
+    "spearman": -0.6561611365023495
+   },
+   "y_tot": {
+    "mae_log": 0.9033432968699924,
+    "median_ratio_err": 0.8179264371829689,
+    "r2": -0.5579175414385795,
+    "spearman": -0.5673539810795909
+   }
+  },
+  "shell_devops": {
+   "sessions": 70,
+   "y_out": {
+    "mae_log": 0.7863777419054446,
+    "median_ratio_err": 0.6566705889400009,
+    "r2": -0.15662338151570654,
+    "spearman": -0.13699232263610273
+   },
+   "y_tot": {
+    "mae_log": 0.708244269161061,
+    "median_ratio_err": 0.615219232447475,
+    "r2": -0.007782033656640763,
+    "spearman": 0.18075983785530483
+   }
+  }
+ },
+ "claims": {
+  "chosen": "P1",
+  "m1": {
+   "holds": false,
+   "mae_gain_over_median": {
+    "y_out": -0.08325079740635566,
+    "y_tot": -0.12417244820972417
+   }
+  },
+  "m2": {
+   "holds": false,
+   "median_ratio_error": {
+    "y_out": 0.8533371683167741,
+    "y_tot": 0.7806686609109765
+   }
+  },
+  "verdict": "NOT SUPPORTED"
+ },
+ "data": {
+  "dev_sessions": 601,
+  "dropped_without_usage_or_prompt": 0,
+  "held_out_sessions": 416,
+  "sd_of_log_output_held_out": 1.56228849283261,
+  "sd_of_log_total_held_out": 1.171441423204507,
+  "sessions": 1017
+ },
+ "dev_selection": {
+  "P0": {
+   "dev_loco_mae": 1.4666626341398894,
+   "hp": null
+  },
+  "P1": {
+   "dev_loco_mae": 1.064934161009294,
+   "hp": null
+  },
+  "P2": {
+   "dev_loco_mae": 1.1989546245356837,
+   "hp": 1
+  },
+  "P3": {
+   "dev_loco_mae": 1.1583328874337133,
+   "hp": null
+  },
+  "P4": {
+   "dev_loco_mae": 1.1344772402886503,
+   "hp": 1
+  },
+  "P5": {
+   "dev_loco_mae": 1.122757659634388,
+   "hp": null
+  },
+  "P6": {
+   "dev_loco_mae": 1.2871838334137935,
+   "hp": null
+  },
+  "P7": {
+   "dev_loco_mae": 1.1173789879522058,
+   "hp": null
+  }
+ },
+ "held_out": {
+  "y_out": {
+   "P0": {
+    "mae_log": 1.5989929145618629,
+    "median_ratio_err": 0.8388229213936371,
+    "r2": -0.47235136543671086,
+    "spearman": null
+   },
+   "P1": {
+    "mae_log": 1.7321103497462507,
+    "median_ratio_err": 0.8533371683167741,
+    "r2": -0.9292393046483516,
+    "spearman": -0.4754554719579484
+   },
+   "P2": {
+    "mae_log": 1.2527388392760441,
+    "median_ratio_err": 0.7332680024831635,
+    "r2": -0.030326923896323743,
+    "spearman": 0.26265849711486944
+   },
+   "P3": {
+    "mae_log": 1.5577470663800335,
+    "median_ratio_err": 0.8647790515924763,
+    "r2": -0.545431806985573,
+    "spearman": -0.08089216023399017
+   },
+   "P4": {
+    "mae_log": 1.3280645899536776,
+    "median_ratio_err": 0.7748312271735989,
+    "r2": -0.09187181936497169,
+    "spearman": 0.1400863770092938
+   },
+   "P5": {
+    "mae_log": 1.3228336044122706,
+    "median_ratio_err": 0.7833186804772518,
+    "r2": -0.08753890817030885,
+    "spearman": 0.10303647586462059
+   },
+   "P6": {
+    "mae_log": 1.5556103685065532,
+    "median_ratio_err": 0.8259295459449398,
+    "r2": -0.408235359496256,
+    "spearman": 0.07502475240118812
+   },
+   "P7": {
+    "mae_log": 1.3315253927742499,
+    "median_ratio_err": 0.7716689771777809,
+    "r2": -0.10312708795407377,
+    "spearman": 0.0991875761580945
+   }
+  },
+  "y_tot": {
+   "P0": {
+    "mae_log": 1.2532421281062187,
+    "median_ratio_err": 0.752362525596912,
+    "r2": -0.6519425229321518,
+    "spearman": null
+   },
+   "P1": {
+    "mae_log": 1.4088602713527327,
+    "median_ratio_err": 0.7806686609109765,
+    "r2": -1.3312677397168589,
+    "spearman": -0.3272595223268559
+   },
+   "P2": {
+    "mae_log": 0.8985695318642097,
+    "median_ratio_err": 0.6190632007452168,
+    "r2": 0.04962182275473104,
+    "spearman": 0.3196003130947001
+   },
+   "P3": {
+    "mae_log": 1.2555377726095018,
+    "median_ratio_err": 0.7739695770751547,
+    "r2": -0.7897893388586603,
+    "spearman": -0.051691398624411806
+   },
+   "P4": {
+    "mae_log": 1.0034697006349407,
+    "median_ratio_err": 0.6872383666432511,
+    "r2": -0.0943789427462669,
+    "spearman": 0.1286661077928738
+   },
+   "P5": {
+    "mae_log": 0.9856353101787799,
+    "median_ratio_err": 0.6639962886512787,
+    "r2": -0.06557045253292348,
+    "spearman": 0.13690358441991463
+   },
+   "P6": {
+    "mae_log": 1.2833080212336108,
+    "median_ratio_err": 0.7564994571803338,
+    "r2": -0.7594808231484591,
+    "spearman": 0.05590984315770234
+   },
+   "P7": {
+    "mae_log": 0.9961733374024784,
+    "median_ratio_err": 0.6680090980347091,
+    "r2": -0.0879425825568958,
+    "spearman": 0.11520434735084568
+   }
+  }
+ },
+ "label": "offline scoring of public Claude Code transcripts (real usage records; the model is not Claude); no model call, no spend",
+ "noise_floor_real_claude_code": {
+  "by_model": {
+   "claude-fable-5": 2
+  },
+  "group_size_median": 2.0,
+  "groups": 1,
+  "sessions": 2,
+  "y_out": {
+   "within_sd": 0.2276300739879308
+  },
+  "y_tot": {
+   "within_sd": 0.28918117194590043
+  }
+ },
+ "split": {
+  "development_categories": [
+   "debugging",
+   "algorithms",
+   "refactoring",
+   "api_integration",
+   "supplement",
+   "data_processing"
+  ],
+  "held_out_categories": [
+   "math_problems",
+   "code_generation",
+   "hf_trace",
+   "shell_devops"
+  ]
+ }
+}

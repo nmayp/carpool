@@ -1,0 +1,3724 @@
+{
+ "claims": {
+  "S1_verdict": "CANDIDATE",
+  "H1a": false,
+  "H1b": false,
+  "H1c": true,
+  "H2_h1": false,
+  "H2_h2": true,
+  "H3_s1": true,
+  "H3_o1": true,
+  "H4": true,
+  "H5": true,
+  "H6": true,
+  "H7": true
+ },
+ "H1a": {
+  "pooled": {
+   "n": 15,
+   "med_abs_e": 0.003268051072348989,
+   "max_abs_e": 0.06109498009399228,
+   "med_abs_d": 0.0031804561403245835,
+   "max_abs_d": 0.04706649967095988,
+   "mean_e": 0.020301942943967324
+  },
+  "cells": {
+   "ollama:qwen2.5:1.5b / ops24": {
+    "n": 1,
+    "med_abs_e": 0.006683804627249357,
+    "max_abs_e": 0.006683804627249357,
+    "med_abs_d": 0.005799319094278332,
+    "max_abs_d": 0.005799319094278332,
+    "mean_e": -0.006683804627249357
+   },
+   "claude-code / squad48": {
+    "n": 8,
+    "med_abs_e": 0.002743629793885336,
+    "max_abs_e": 0.004144070671001033,
+    "med_abs_d": 0.0007262107817074259,
+    "max_abs_d": 0.0032626067707524076,
+    "mean_e": 0.0020531849349205173
+   },
+   "claude-lean / squad48": {
+    "n": 4,
+    "med_abs_e": 0.0606160385547939,
+    "max_abs_e": 0.06109498009399228,
+    "med_abs_d": 0.020309132959757892,
+    "max_abs_d": 0.02652769038065228,
+    "mean_e": 0.0606759062471937
+   },
+   "ollama:qwen2.5:1.5b / squad48": {
+    "n": 2,
+    "med_abs_e": 0.027830544386278282,
+    "max_abs_e": 0.053872466545588416,
+    "med_abs_d": 0.025123477905642233,
+    "max_abs_d": 0.04706649967095988,
+    "mean_e": 0.026041922159310133
+   }
+  },
+  "cells_failing": [
+   "claude-lean / squad48"
+  ],
+  "pooled_ok": true,
+  "holds": false
+ },
+ "H1b": {
+  "stats": {
+   "n": 12,
+   "med_abs_e": 0.1116116444411889,
+   "max_abs_e": 0.6671318398824826,
+   "med_abs_d": 0.04253277985092996,
+   "max_abs_d": 0.8859566767771567,
+   "mean_e": -0.29579641584271715
+  },
+  "holds": false
+ },
+ "H1c": {
+  "n": 15,
+  "n_true_nonpositive": 2,
+  "false_savings": 0,
+  "wrong_sign": 0,
+  "holds": true
+ },
+ "H2": {
+  "h1": {
+   "pooled": {
+    "n": 18,
+    "med_abs_e": 0.029175173269143956,
+    "max_abs_e": 2.218407322249735,
+    "med_abs_d": 0.0013713557412630695,
+    "max_abs_d": 0.41149803750238867,
+    "mean_e": 0.6095690160790546
+   },
+   "backends": {
+    "claude-code": {
+     "n": 10,
+     "med_abs_e": 0.027625630868384182,
+     "max_abs_e": 0.029175954288499176,
+     "med_abs_d": 0.001258822453776287,
+     "max_abs_d": 0.0013714135521859516,
+     "mean_e": 0.019172004134134675
+    },
+    "claude-lean": {
+     "n": 4,
+     "med_abs_e": 0.5381034382114296,
+     "max_abs_e": 0.5525947113420115,
+     "med_abs_d": 0.054151465855233116,
+     "max_abs_d": 0.060167846002310954,
+     "mean_e": 0.5376145584028953
+    },
+    "ollama:qwen2.5:1.5b": {
+     "n": 4,
+     "med_abs_e": 2.1451743843132016,
+     "max_abs_e": 2.218407322249735,
+     "med_abs_d": 0.39667141052928884,
+     "max_abs_d": 0.41149803750238867,
+     "mean_e": 2.1575160036175136
+    }
+   },
+   "holds": false
+  },
+  "h2": {
+   "pooled": {
+    "n": 18,
+    "med_abs_e": 0.0009921438426277835,
+    "max_abs_e": 0.07613514062723437,
+    "med_abs_d": 4.650428125019257e-05,
+    "max_abs_d": 0.04062167904499614,
+    "mean_e": -0.004842440733017552
+   },
+   "backends": {
+    "claude-code": {
+     "n": 10,
+     "med_abs_e": 0.0006585718515194689,
+     "max_abs_e": 0.000992924861983005,
+     "med_abs_d": 3.289189372546186e-05,
+     "max_abs_d": 4.65401502990348e-05,
+     "mean_e": -0.0002889457246938843
+    },
+    "claude-lean": {
+     "n": 4,
+     "med_abs_e": 0.014462086276341136,
+     "max_abs_e": 0.025650897899415926,
+     "med_abs_d": 0.0021407210848836677,
+     "max_abs_d": 0.0036359676282221587,
+     "mean_e": -0.009692985343231233
+    },
+    "ollama:qwen2.5:1.5b": {
+     "n": 4,
+     "med_abs_e": 0.020724795243393965,
+     "max_abs_e": 0.07613514062723437,
+     "med_abs_d": 0.012109194856553818,
+     "max_abs_d": 0.04062167904499614,
+     "mean_e": -0.011375633643613043
+    }
+   },
+   "holds": true
+  }
+ },
+ "H3": {
+  "s1": {
+   "n": 15,
+   "med_abs_e": 0.09696092619392185,
+   "max_abs_e": 0.3724755361232564,
+   "med_abs_d": 0.12053789096814249,
+   "max_abs_d": 0.3522470406845237,
+   "mean_e": 0.12841890436304557
+  },
+  "o1": {
+   "n": 33,
+   "med_abs_e": 0.10309278350515463,
+   "max_abs_e": 0.9837642814191221,
+   "med_abs_d": 0.10309278350515472,
+   "max_abs_d": 59.06229259927396,
+   "mean_e": 0.07945099996234367
+  },
+  "s1_holds": true,
+  "o1_holds": true
+ },
+ "H4": {
+  "n": 33,
+  "pooled_coverage": 0.9696969696969697,
+  "cell_coverage": {
+   "claude-code / ops24": 1.0,
+   "claude-lean / ops24": 1.0,
+   "ollama:qwen2.5:1.5b / ops24": 0.8,
+   "claude-code / squad48": 1.0,
+   "claude-lean / squad48": 1.0,
+   "ollama:qwen2.5:1.5b / squad48": 1.0
+  },
+  "mean_half_width": 0.023335383237742438,
+  "holds": true,
+  "rows": [
+   {
+    "file": "ops24-claude-code.json",
+    "route": "batch-only#1",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.00295390265168631,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-code.json",
+    "route": "junyir#1",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.002863630134523323,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-code.json",
+    "route": "batch-only#2",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.00295381188359579,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-code.json",
+    "route": "junyir#2",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.0028653600336751434,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-code.json",
+    "route": "batch-only#3",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.00295381188359579,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-code.json",
+    "route": "junyir#3",
+    "family": "ops24",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.002863721184409593,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-lean.json",
+    "route": "batch-only#1",
+    "family": "ops24",
+    "backend": "claude-lean",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.010270851747710322,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-lean.json",
+    "route": "junyir#1",
+    "family": "ops24",
+    "backend": "claude-lean",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.008768255814923366,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-lean.json",
+    "route": "batch-only#2",
+    "family": "ops24",
+    "backend": "claude-lean",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.010273802937129178,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-claude-lean.json",
+    "route": "junyir#2",
+    "family": "ops24",
+    "backend": "claude-lean",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.008660101129391475,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-ollama-qwen2.5-1.5b.json",
+    "route": "batch-only",
+    "family": "ops24",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.035307358469115424,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-ollama-qwen2.5-1.5b.json",
+    "route": "junyir",
+    "family": "ops24",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": false,
+    "half_width": 0.032597045886992394,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-fresh-ollama-qwen2.5-1.5b.json",
+    "route": "batch-only",
+    "family": "ops24",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.03503650531318669,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-fresh2-ollama-qwen2.5-1.5b.json",
+    "route": "batch-only",
+    "family": "ops24",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "h2",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.036095555963529466,
+    "n_cal": 18
+   },
+   {
+    "file": "ops24-fresh2-ollama-qwen2.5-1.5b.json",
+    "route": "junyir",
+    "family": "ops24",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "s1",
+    "q": 0.06109498009399228,
+    "covered": true,
+    "half_width": 0.05301011989176797,
+    "n_cal": 18
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "batch-only#1",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.003881302129550961,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir#1",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.013656213641169097,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "batch-only#2",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.003884220959457337,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir#2",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.01841296702979299,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir k=1",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.09068347687736707,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir k=4",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.03212612224807303,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir k=12",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.0214343232378664,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir k=24",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.018362327960308737,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-code.json",
+    "route": "batch-only#1",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.0038918198253695127,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-code.json",
+    "route": "junyir#1",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.004238766761808406,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-code.json",
+    "route": "batch-only#2",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "h2",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.0038892319853140772,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-code.json",
+    "route": "junyir#2",
+    "family": "squad48",
+    "backend": "claude-code",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.004241262988313984,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-lean.json",
+    "route": "batch-only#1",
+    "family": "squad48",
+    "backend": "claude-lean",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.03306953641491129,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-lean.json",
+    "route": "junyir#1",
+    "family": "squad48",
+    "backend": "claude-lean",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.01794794116276472,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-lean.json",
+    "route": "batch-only#2",
+    "family": "squad48",
+    "backend": "claude-lean",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.03305818963422992,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-claude-lean.json",
+    "route": "junyir#2",
+    "family": "squad48",
+    "backend": "claude-lean",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.017919039232990683,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-ollama-qwen2.5-1.5b.json",
+    "route": "batch-only",
+    "family": "squad48",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.1353804463857212,
+    "n_cal": 15
+   },
+   {
+    "file": "squad48-holdout-ollama-k8-qwen2.5-1.5b.json",
+    "route": "junyir k=8",
+    "family": "squad48",
+    "backend": "ollama:qwen2.5:1.5b",
+    "estimator": "s1",
+    "q": 0.07613514062723437,
+    "covered": true,
+    "half_width": 0.06651662344525876,
+    "n_cal": 15
+   }
+  ]
+ },
+ "H5": {
+  "p1_med_abs_e": 0.9478157696534277,
+  "p2_med_abs_e": 12.086119675517107,
+  "n1": 15,
+  "n2": 15,
+  "holds": true
+ },
+ "H6": {
+  "cases": [
+   {
+    "file": "squad48-claude-code.json",
+    "route": "junyir k=1",
+    "s_true": -0.19434830163224714,
+    "s_hat": -0.19108569486149474,
+    "d": 0.0032626067707524076
+   },
+   {
+    "file": "squad48-holdout-ollama-qwen2.5-1.5b.json",
+    "route": "batch-only",
+    "s_true": -0.774979343268966,
+    "s_hat": -0.7781597994092906,
+    "d": -0.0031804561403245835
+   }
+  ],
+  "holds": true
+ },
+ "H7": {
+  "n": 13,
+  "share_within": 1.0,
+  "holds": true
+ },
+ "descriptive": {
+  "rho2_log": 0.9998216543083309,
+  "rectifier_by_backend_and_estimator": {
+   "claude-code (h2)": {
+    "n": 10,
+    "mean_e": -0.0002889457246938843
+   },
+   "claude-lean (h2)": {
+    "n": 4,
+    "mean_e": -0.009692985343231233
+   },
+   "ollama:qwen2.5:1.5b (h2)": {
+    "n": 4,
+    "mean_e": -0.011375633643613043
+   },
+   "ollama:qwen2.5:1.5b (s1)": {
+    "n": 3,
+    "mean_e": 0.015133346563790303
+   },
+   "claude-code (s1)": {
+    "n": 8,
+    "mean_e": 0.0020531849349205173
+   },
+   "claude-lean (s1)": {
+    "n": 4,
+    "mean_e": 0.0606759062471937
+   }
+  }
+ },
+ "aa_noise": {
+  "n": 3,
+  "totals": [
+   5654,
+   5775,
+   5835
+  ],
+  "cv": 0.016021301953606574
+ },
+ "cases": [
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "batch-only#1",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 30970,
+    "output": 642,
+    "cached": 15016,
+    "uncached_output": 15954,
+    "usd": 0.06917
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 658867.125,
+      "y": 640189,
+      "e": 0.029175954288499176,
+      "s_true": 0.9516236611375704,
+      "s_hat": 0.9529950746897563,
+      "d": 0.0013714135521859516
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 640546.340425532,
+      "y": 640189,
+      "e": 0.0005581795774872139,
+      "s_true": 0.9516236611375704,
+      "s_hat": 0.9516506487580183,
+      "d": 2.6987620447949112e-05
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "junyir#1",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 29977,
+    "output": 642,
+    "cached": 15016,
+    "uncached_output": 14961,
+    "usd": 0.06519
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 657874.125,
+      "y": 640189,
+      "e": 0.027624849849028958,
+      "s_true": 0.9531747655770405,
+      "s_hat": 0.9544335324025701,
+      "d": 0.0012587668255296114
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 639553.340425532,
+      "y": 640189,
+      "e": -0.000992924861983005,
+      "s_true": 0.9531747655770405,
+      "s_hat": 0.9531282254267415,
+      "d": -4.65401502990348e-05
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "batch-only#2",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 30969,
+    "output": 642,
+    "cached": 19498,
+    "uncached_output": 11471,
+    "usd": 0.05168
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 658866.125,
+      "y": 640189,
+      "e": 0.029174392249788735,
+      "s_true": 0.9516252231762807,
+      "s_hat": 0.9529965211066209,
+      "d": 0.0013712979303401873
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 640545.340425532,
+      "y": 640189,
+      "e": 0.0005566175387767705,
+      "s_true": 0.9516252231762807,
+      "s_hat": 0.9516521344462104,
+      "d": 2.6911269929708048e-05
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "junyir#2",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 29996,
+    "output": 658,
+    "cached": 18508,
+    "uncached_output": 11488,
+    "usd": 0.05175
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 657893.125,
+      "y": 640189,
+      "e": 0.027654528584527382,
+      "s_true": 0.9531450868415421,
+      "s_hat": 0.9544059682946223,
+      "d": 0.0012608814530802315
+     },
+     "output": {
+      "y_hat": 658,
+      "y": 582,
+      "e": 0.13058419243986255,
+      "s_true": -0.13058419243986252,
+      "s_hat": 0.0,
+      "d": 0.13058419243986252
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 639572.340425532,
+      "y": 640189,
+      "e": -0.000963246126484582,
+      "s_true": 0.9531450868415421,
+      "s_hat": 0.953099910512011,
+      "d": -4.517632953104922e-05
+     },
+     "output": {
+      "y_hat": 658,
+      "y": 582,
+      "e": 0.13058419243986255,
+      "s_true": -0.13058419243986252,
+      "s_hat": 0.0,
+      "d": 0.13058419243986252
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 658,
+      "y": 582,
+      "e": 0.13058419243986255,
+      "s_true": -0.13058419243986252,
+      "s_hat": 0.0,
+      "d": 0.13058419243986252
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "batch-only#3",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 30969,
+    "output": 642,
+    "cached": 19498,
+    "uncached_output": 11471,
+    "usd": 0.05168
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 658866.125,
+      "y": 640189,
+      "e": 0.029174392249788735,
+      "s_true": 0.9516252231762807,
+      "s_hat": 0.9529965211066209,
+      "d": 0.0013712979303401873
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 640545.340425532,
+      "y": 640189,
+      "e": 0.0005566175387767705,
+      "s_true": 0.9516252231762807,
+      "s_hat": 0.9516521344462104,
+      "d": 2.6911269929708048e-05
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-code.json",
+   "family": "ops24",
+   "backend": "claude-code",
+   "route": "junyir#3",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 29978,
+    "output": 642,
+    "cached": 18508,
+    "uncached_output": 11470,
+    "usd": 0.05158
+   },
+   "truth": {
+    "total": 640189,
+    "output": 582,
+    "cached": 360384,
+    "uncached_output": 279805,
+    "usd": 1.1587
+   },
+   "cv_c_base": 0.0002669197020789387,
+   "h_f": {
+    "h1": 27299.875,
+    "h2": 26503.31914893617
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 657875.125,
+      "y": 640189,
+      "e": 0.027626411887739403,
+      "s_true": 0.9531732035383301,
+      "s_hat": 0.9544320816203531,
+      "d": 0.0012588780820229628
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 639554.340425532,
+      "y": 640189,
+      "e": -0.0009913628232725619,
+      "s_true": 0.9531732035383301,
+      "s_hat": 0.9531267351261288,
+      "d": -4.646841220135034e-05
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 582,
+      "e": 0.10309278350515463,
+      "s_true": -0.10309278350515472,
+      "s_hat": 0.0,
+      "d": 0.10309278350515472
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-lean.json",
+   "family": "ops24",
+   "backend": "claude-lean",
+   "route": "batch-only#1",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 5790,
+    "output": 713,
+    "cached": 0,
+    "uncached_output": 5790,
+    "usd": 0.05487
+   },
+   "truth": {
+    "total": 34262,
+    "output": 584,
+    "cached": 0,
+    "uncached_output": 34262,
+    "usd": 0.2809
+   },
+   "cv_c_base": 0.004865903538126632,
+   "h_f": {
+    "h1": 2061.0,
+    "h2": 1245.7021276595744
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 53193.0,
+      "y": 34262,
+      "e": 0.5525363376335298,
+      "s_true": 0.831008113945479,
+      "s_hat": 0.8911510913090068,
+      "d": 0.060142977363527805
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 34441.14893617021,
+      "y": 34262,
+      "e": 0.00522879388740329,
+      "s_true": 0.831008113945479,
+      "s_hat": 0.8318871414327493,
+      "d": 0.0008790274872703119
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-lean.json",
+   "family": "ops24",
+   "backend": "claude-lean",
+   "route": "junyir#1",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 4801,
+    "output": 713,
+    "cached": 0,
+    "uncached_output": 4801,
+    "usd": 0.04696
+   },
+   "truth": {
+    "total": 34262,
+    "output": 584,
+    "cached": 0,
+    "uncached_output": 34262,
+    "usd": 0.2809
+   },
+   "cv_c_base": 0.004865903538126632,
+   "h_f": {
+    "h1": 2061.0,
+    "h2": 1245.7021276595744
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 52204.0,
+      "y": 34262,
+      "e": 0.5236705387893292,
+      "s_true": 0.8598739127896795,
+      "s_hat": 0.9080338671366179,
+      "d": 0.04815995434693843
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 33452.14893617021,
+      "y": 34262,
+      "e": -0.023637004956797283,
+      "s_true": 0.8598739127896795,
+      "s_hat": 0.8564815668745003,
+      "d": -0.003392345915179229
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-lean.json",
+   "family": "ops24",
+   "backend": "claude-lean",
+   "route": "batch-only#2",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 5792,
+    "output": 713,
+    "cached": 4478,
+    "uncached_output": 1314,
+    "usd": 0.01996
+   },
+   "truth": {
+    "total": 34262,
+    "output": 584,
+    "cached": 0,
+    "uncached_output": 34262,
+    "usd": 0.2809
+   },
+   "cv_c_base": 0.004865903538126632,
+   "h_f": {
+    "h1": 2061.0,
+    "h2": 1245.7021276595744
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 53195.0,
+      "y": 34262,
+      "e": 0.5525947113420115,
+      "s_true": 0.8309497402369972,
+      "s_hat": 0.8911175862393081,
+      "d": 0.060167846002310954
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 34443.14893617021,
+      "y": 34262,
+      "e": 0.00528716759588499,
+      "s_true": 0.8309497402369972,
+      "s_hat": 0.8318388364915853,
+      "d": 0.0008890962545881065
+     },
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 713,
+      "y": 584,
+      "e": 0.2208904109589041,
+      "s_true": -0.22089041095890405,
+      "s_hat": 0.0,
+      "d": 0.22089041095890405
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-claude-lean.json",
+   "family": "ops24",
+   "backend": "claude-lean",
+   "route": "junyir#2",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 4732,
+    "output": 642,
+    "cached": 3488,
+    "uncached_output": 1244,
+    "usd": 0.01835
+   },
+   "truth": {
+    "total": 34262,
+    "output": 584,
+    "cached": 0,
+    "uncached_output": 34262,
+    "usd": 0.2809
+   },
+   "cv_c_base": 0.004865903538126632,
+   "h_f": {
+    "h1": 2061.0,
+    "h2": 1245.7021276595744
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 52135.0,
+      "y": 34262,
+      "e": 0.5216566458467107,
+      "s_true": 0.8618878057322982,
+      "s_hat": 0.9092356382468592,
+      "d": 0.047347832514560984
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 584,
+      "e": 0.09931506849315068,
+      "s_true": -0.09931506849315075,
+      "s_hat": 0.0,
+      "d": 0.09931506849315075
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 33383.14893617021,
+      "y": 34262,
+      "e": -0.025650897899415926,
+      "s_true": 0.8618878057322982,
+      "s_hat": 0.858251838104076,
+      "d": -0.0036359676282221587
+     },
+     "output": {
+      "y_hat": 642,
+      "y": 584,
+      "e": 0.09931506849315068,
+      "s_true": -0.09931506849315075,
+      "s_hat": 0.0,
+      "d": 0.09931506849315075
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 642,
+      "y": 584,
+      "e": 0.09931506849315068,
+      "s_true": -0.09931506849315075,
+      "s_hat": 0.0,
+      "d": 0.09931506849315075
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-ollama-qwen2.5-1.5b.json",
+   "family": "ops24",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "batch-only",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 3336,
+    "output": 780,
+    "cached": 0,
+    "uncached_output": 3336,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 5654,
+    "output": 687,
+    "cached": 0,
+    "uncached_output": 5654,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.023548162540361704,
+   "h_f": {
+    "h1": 646.125,
+    "h2": 105.93617021276596
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 18196.875,
+      "y": 5654,
+      "e": 2.218407322249735,
+      "s_true": 0.4099752387690131,
+      "s_hat": 0.8166718186501803,
+      "d": 0.40669657988116725
+     },
+     "output": {
+      "y_hat": 780,
+      "y": 687,
+      "e": 0.13537117903930132,
+      "s_true": -0.1353711790393013,
+      "s_hat": 0.0,
+      "d": 0.1353711790393013
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 5772.531914893617,
+      "y": 5654,
+      "e": 0.020964258028584523,
+      "s_true": 0.4099752387690131,
+      "s_hat": 0.42209067889380747,
+      "d": 0.012115440124794374
+     },
+     "output": {
+      "y_hat": 780,
+      "y": 687,
+      "e": 0.13537117903930132,
+      "s_true": -0.1353711790393013,
+      "s_hat": 0.0,
+      "d": 0.1353711790393013
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 780,
+      "y": 687,
+      "e": 0.13537117903930132,
+      "s_true": -0.1353711790393013,
+      "s_hat": 0.0,
+      "d": 0.1353711790393013
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-ollama-qwen2.5-1.5b.json",
+   "family": "ops24",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "junyir",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 2787,
+    "output": 876,
+    "cached": 0,
+    "uncached_output": 2787,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 5654,
+    "output": 687,
+    "cached": 0,
+    "uncached_output": 5654,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.023548162540361704,
+   "h_f": {
+    "h1": 646.125,
+    "h2": 105.93617021276596
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 17647.875,
+      "y": 5654,
+      "e": 2.121307923593916,
+      "s_true": 0.507074637424832,
+      "s_hat": 0.8420773039246935,
+      "d": 0.33500266649986143
+     },
+     "output": {
+      "y_hat": 876,
+      "y": 687,
+      "e": 0.27510917030567683,
+      "s_true": -0.27510917030567694,
+      "s_hat": 0.0,
+      "d": 0.27510917030567694
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 5223.531914893617,
+      "y": 5654,
+      "e": -0.07613514062723437,
+      "s_true": 0.507074637424832,
+      "s_hat": 0.4664529583798359,
+      "d": -0.04062167904499614
+     },
+     "output": {
+      "y_hat": 876,
+      "y": 687,
+      "e": 0.27510917030567683,
+      "s_true": -0.27510917030567694,
+      "s_hat": 0.0,
+      "d": 0.27510917030567694
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 876,
+      "y": 687,
+      "e": 0.27510917030567683,
+      "s_true": -0.27510917030567694,
+      "s_hat": 0.0,
+      "d": 0.27510917030567694
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-fresh-ollama-qwen2.5-1.5b.json",
+   "family": "ops24",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "batch-only",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 3276,
+    "output": 610,
+    "cached": 0,
+    "uncached_output": 3276,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 5775,
+    "output": 698,
+    "cached": 0,
+    "uncached_output": 5775,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.02465683279880129,
+   "h_f": {
+    "h1": 646.125,
+    "h2": 105.93617021276596
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 18136.875,
+      "y": 5775,
+      "e": 2.1405844155844154,
+      "s_true": 0.43272727272727274,
+      "s_hat": 0.8193735139046832,
+      "d": 0.3866462411774104
+     },
+     "output": {
+      "y_hat": 610,
+      "y": 698,
+      "e": -0.12607449856733524,
+      "s_true": 0.1260744985673352,
+      "s_hat": 0.0,
+      "d": -0.1260744985673352
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 5712.531914893617,
+      "y": 5775,
+      "e": -0.010816984434005734,
+      "s_true": 0.43272727272727274,
+      "s_hat": 0.426523991671912,
+      "d": -0.006203281055360721
+     },
+     "output": {
+      "y_hat": 610,
+      "y": 698,
+      "e": -0.12607449856733524,
+      "s_true": 0.1260744985673352,
+      "s_hat": 0.0,
+      "d": -0.1260744985673352
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 610,
+      "y": 698,
+      "e": -0.12607449856733524,
+      "s_true": 0.1260744985673352,
+      "s_hat": 0.0,
+      "d": -0.1260744985673352
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-fresh2-ollama-qwen2.5-1.5b.json",
+   "family": "ops24",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "batch-only",
+   "n": 24,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 3518,
+    "output": 785,
+    "cached": 0,
+    "uncached_output": 3518,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 5835,
+    "output": 691,
+    "cached": 0,
+    "uncached_output": 5835,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.02377736454965204,
+   "h_f": {
+    "h1": 646.125,
+    "h2": 105.93617021276596
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 18378.875,
+      "y": 5835,
+      "e": 2.149764353041988,
+      "s_true": 0.39708654670094257,
+      "s_hat": 0.8085845842033312,
+      "d": 0.41149803750238867
+     },
+     "output": {
+      "y_hat": 785,
+      "y": 691,
+      "e": 0.13603473227206947,
+      "s_true": -0.13603473227206941,
+      "s_hat": 0.0,
+      "d": 0.13603473227206941
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 5954.531914893617,
+      "y": 5835,
+      "e": 0.020485332458203408,
+      "s_true": 0.39708654670094257,
+      "s_hat": 0.4091894962892558,
+      "d": 0.012102949588313261
+     },
+     "output": {
+      "y_hat": 785,
+      "y": 691,
+      "e": 0.13603473227206947,
+      "s_true": -0.13603473227206941,
+      "s_hat": 0.0,
+      "d": 0.13603473227206941
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 785,
+      "y": 691,
+      "e": 0.13603473227206947,
+      "s_true": -0.13603473227206941,
+      "s_hat": 0.0,
+      "d": 0.13603473227206941
+     }
+    }
+   }
+  },
+  {
+   "file": "ops24-fresh2-ollama-qwen2.5-1.5b.json",
+   "family": "ops24",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "junyir",
+   "n": 24,
+   "n_calls": 9,
+   "m": 8,
+   "actual": {
+    "total": 5029,
+    "output": 1257,
+    "cached": 0,
+    "uncached_output": 5029,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 5835,
+    "output": 691,
+    "cached": 0,
+    "uncached_output": 5835,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.02377736454965204,
+   "h_f": {
+    "h1": 646.125,
+    "h2": 105.93617021276596
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 5796.0,
+      "y": 5835,
+      "e": -0.006683804627249357,
+      "s_true": 0.13813196229648672,
+      "s_hat": 0.1323326432022084,
+      "d": -0.005799319094278332
+     },
+     "output": {
+      "y_hat": 624.0,
+      "y": 691,
+      "e": -0.09696092619392185,
+      "s_true": -0.8191027496382055,
+      "s_hat": -1.014423076923077,
+      "d": -0.1953203272848716
+     },
+     "uncached_output": {
+      "y_hat": 5796.0,
+      "y": 5835,
+      "e": -0.006683804627249357,
+      "s_true": 0.13813196229648672,
+      "s_hat": 0.1323326432022084,
+      "d": -0.005799319094278332
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 17957.875,
+      "y": 5835,
+      "e": 2.07761353898886,
+      "s_true": 0.13813196229648672,
+      "s_hat": 0.719955729728601,
+      "d": 0.5818237674321143
+     },
+     "output": {
+      "y_hat": 1049,
+      "y": 691,
+      "e": 0.5180897250361794,
+      "s_true": -0.8191027496382055,
+      "s_hat": -0.19828408007626308,
+      "d": 0.6208186695619424
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 5533.531914893617,
+      "y": 5835,
+      "e": -0.05166548159492427,
+      "s_true": 0.13813196229648672,
+      "s_hat": 0.09117719435857208,
+      "d": -0.04695476793791464
+     },
+     "output": {
+      "y_hat": 1049,
+      "y": 691,
+      "e": 0.5180897250361794,
+      "s_true": -0.8191027496382055,
+      "s_hat": -0.19828408007626308,
+      "d": 0.6208186695619424
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1049,
+      "y": 691,
+      "e": 0.5180897250361794,
+      "s_true": -0.8191027496382055,
+      "s_hat": -0.19828408007626308,
+      "d": 0.6208186695619424
+     }
+    }
+   },
+   "s1_m": 8,
+   "s1_cv_c": 0.017427885078564017
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "batch-only#1",
+   "n": 48,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 66881,
+    "output": 1630,
+    "cached": 15016,
+    "uncached_output": 51865,
+    "usd": 0.21874
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 1319444.7083333335,
+      "y": 1311995,
+      "e": 0.005678152990928691,
+      "s_true": 0.94902343377833,
+      "s_hat": 0.9493112522430127,
+      "d": 0.000287818464682732
+     },
+     "output": {
+      "y_hat": 1630,
+      "y": 1601,
+      "e": 0.01811367895065584,
+      "s_true": -0.018113678950655743,
+      "s_hat": 0.0,
+      "d": 0.018113678950655743
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1311929.391304348,
+      "y": 1311995,
+      "e": -5.0006818358380216e-05,
+      "s_true": 0.94902343377833,
+      "s_hat": 0.9490208844749598,
+      "d": -2.5493033701806667e-06
+     },
+     "output": {
+      "y_hat": 1630,
+      "y": 1601,
+      "e": 0.01811367895065584,
+      "s_true": -0.018113678950655743,
+      "s_hat": 0.0,
+      "d": 0.018113678950655743
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1630,
+      "y": 1601,
+      "e": 0.01811367895065584,
+      "s_true": -0.018113678950655743,
+      "s_hat": 0.0,
+      "d": 0.018113678950655743
+     }
+    }
+   }
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir#1",
+   "n": 48,
+   "n_calls": 8,
+   "m": 7,
+   "actual": {
+    "total": 235975,
+    "output": 2009,
+    "cached": 130752,
+    "uncached_output": 105223,
+    "usd": 0.446
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1315590.857142857,
+      "y": 1311995,
+      "e": 0.0027407552184703777,
+      "s_true": 0.8201403206567098,
+      "s_hat": 0.8206319246452654,
+      "d": 0.0004916039885555223
+     },
+     "output": {
+      "y_hat": 2194.285714285714,
+      "y": 1601,
+      "e": 0.3705719639511019,
+      "s_true": -0.254840724547158,
+      "s_hat": 0.08444010416666659,
+      "d": 0.3392808287138246
+     },
+     "cached": {
+      "y_hat": 793618.2857142857,
+      "y": 720768,
+      "e": 0.10107314103051979,
+      "s_true": 0.8185935002663826,
+      "s_hat": 0.835245731665169,
+      "d": 0.016652231398786466
+     },
+     "uncached_output": {
+      "y_hat": 521972.5714285714,
+      "y": 591227,
+      "e": -0.1171367826087587,
+      "s_true": 0.8220260576732794,
+      "s_hat": 0.7984127792155472,
+      "d": -0.0236132784577322
+     },
+     "usd": {
+      "y_hat": 2.180297142857143,
+      "y": 2.4464,
+      "e": -0.10877324114734188,
+      "s_true": 0.8176913015042512,
+      "s_hat": 0.7954407262968088,
+      "d": -0.022250575207442336
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1296681.7083333335,
+      "y": 1311995,
+      "e": -0.011671760690144788,
+      "s_true": 0.8201403206567098,
+      "s_hat": 0.8180162498757646,
+      "d": -0.002124070780945231
+     },
+     "output": {
+      "y_hat": 1689,
+      "y": 1601,
+      "e": 0.05496564647095565,
+      "s_true": -0.254840724547158,
+      "s_hat": -0.18946121965660145,
+      "d": 0.06537950489055655
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1289166.391304348,
+      "y": 1311995,
+      "e": -0.01739992049943186,
+      "s_true": 0.8201403206567098,
+      "s_hat": 0.8169553584458201,
+      "d": -0.003184962210889708
+     },
+     "output": {
+      "y_hat": 1689,
+      "y": 1601,
+      "e": 0.05496564647095565,
+      "s_true": -0.254840724547158,
+      "s_hat": -0.18946121965660145,
+      "d": 0.06537950489055655
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1689,
+      "y": 1601,
+      "e": 0.05496564647095565,
+      "s_true": -0.254840724547158,
+      "s_hat": -0.18946121965660145,
+      "d": 0.06537950489055655
+     }
+    }
+   },
+   "s1_m": 7,
+   "s1_cv_c": 0.007490834800647721
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "batch-only#2",
+   "n": 48,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 66934,
+    "output": 1683,
+    "cached": 54422,
+    "uncached_output": 12512,
+    "usd": 0.06558
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 1319497.7083333335,
+      "y": 1311995,
+      "e": 0.005718549486342165,
+      "s_true": 0.9489830372829164,
+      "s_hat": 0.9492731214482026,
+      "d": 0.0002900841652861974
+     },
+     "output": {
+      "y_hat": 1683,
+      "y": 1601,
+      "e": 0.05121798875702686,
+      "s_true": -0.05121798875702677,
+      "s_hat": 0.0,
+      "d": 0.05121798875702677
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1311982.391304348,
+      "y": 1311995,
+      "e": -9.610322944906842e-06,
+      "s_true": 0.9489830372829164,
+      "s_hat": 0.9489825469887172,
+      "d": -4.902941992401821e-07
+     },
+     "output": {
+      "y_hat": 1683,
+      "y": 1601,
+      "e": 0.05121798875702686,
+      "s_true": -0.05121798875702677,
+      "s_hat": 0.0,
+      "d": 0.05121798875702677
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1683,
+      "y": 1601,
+      "e": 0.05121798875702686,
+      "s_true": -0.05121798875702677,
+      "s_hat": 0.0,
+      "d": 0.05121798875702677
+     }
+    }
+   }
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir#2",
+   "n": 48,
+   "n_calls": 11,
+   "m": 10,
+   "actual": {
+    "total": 318172,
+    "output": 2082,
+    "cached": 196972,
+    "uncached_output": 121200,
+    "usd": 0.51695
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1315598.4000000001,
+      "y": 1311995,
+      "e": 0.002746504369300294,
+      "s_true": 0.7574899294585726,
+      "s_hat": 0.7581541601145152,
+      "d": 0.0006642306559425659
+     },
+     "output": {
+      "y_hat": 2020.8000000000002,
+      "y": 1601,
+      "e": 0.2622111180512181,
+      "s_true": -0.30043722673329176,
+      "s_hat": -0.030285035629453505,
+      "d": 0.27015219110383826
+     },
+     "cached": {
+      "y_hat": 793785.6000000001,
+      "y": 720768,
+      "e": 0.10130527437400119,
+      "s_true": 0.7267192772154147,
+      "s_hat": 0.751857428504624,
+      "d": 0.025138151289209265
+     },
+     "uncached_output": {
+      "y_hat": 521812.8,
+      "y": 591227,
+      "e": -0.11740701963881896,
+      "s_true": 0.7950025962955007,
+      "s_hat": 0.7677327961291865,
+      "d": -0.027269800166314195
+     },
+     "usd": {
+      "y_hat": 2.1785759999999996,
+      "y": 2.4464,
+      "e": -0.10947678221059536,
+      "s_true": 0.7886895029431,
+      "s_hat": 0.7627119733256953,
+      "d": -0.025977529617404738
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1296652.7083333335,
+      "y": 1311995,
+      "e": -0.011693864432918198,
+      "s_true": 0.7574899294585726,
+      "s_hat": 0.7546204947900307,
+      "d": -0.002869434668541948
+     },
+     "output": {
+      "y_hat": 1661,
+      "y": 1601,
+      "e": 0.037476577139287946,
+      "s_true": -0.30043722673329176,
+      "s_hat": -0.25346177001806147,
+      "d": 0.04697545671523029
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1289137.391304348,
+      "y": 1311995,
+      "e": -0.01742202424220527,
+      "s_true": 0.7574899294585726,
+      "s_hat": 0.753189999649243,
+      "d": -0.0042999298093295835
+     },
+     "output": {
+      "y_hat": 1661,
+      "y": 1601,
+      "e": 0.037476577139287946,
+      "s_true": -0.30043722673329176,
+      "s_hat": -0.25346177001806147,
+      "d": 0.04697545671523029
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1661,
+      "y": 1601,
+      "e": 0.037476577139287946,
+      "s_true": -0.30043722673329176,
+      "s_hat": -0.25346177001806147,
+      "d": 0.04697545671523029
+     }
+    }
+   },
+   "s1_m": 10,
+   "s1_cv_c": 0.008403807643697513
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir k=1",
+   "n": 48,
+   "n_calls": 58,
+   "m": 10,
+   "actual": {
+    "total": 1566979,
+    "output": 2437,
+    "cached": 886140,
+    "uncached_output": 680839,
+    "usd": 2.82639
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1315588.8,
+      "y": 1311995,
+      "e": 0.002739187268244198,
+      "s_true": -0.19434830163224714,
+      "s_hat": -0.19108569486149474,
+      "d": 0.0032626067707524076
+     },
+     "output": {
+      "y_hat": 2044.8000000000002,
+      "y": 1601,
+      "e": 0.2772017489069333,
+      "s_true": -0.5221736414740787,
+      "s_hat": -0.1918035993740217,
+      "d": 0.33037004210005705
+     },
+     "cached": {
+      "y_hat": 793785.6000000001,
+      "y": 720768,
+      "e": 0.10130527437400119,
+      "s_true": -0.22943859882791684,
+      "s_hat": -0.1163467818010302,
+      "d": 0.11309181702688664
+     },
+     "uncached_output": {
+      "y_hat": 521803.1999999999,
+      "y": 591227,
+      "e": -0.11742325705693432,
+      "s_true": -0.15156953251458405,
+      "s_hat": -0.30478118953659195,
+      "d": -0.1532116570220079
+     },
+     "usd": {
+      "y_hat": 2.17872,
+      "y": 2.4464,
+      "e": -0.10941792020928708,
+      "s_true": -0.15532619359058208,
+      "s_hat": -0.2972708746419914,
+      "d": -0.14194468105140934
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1292898.0,
+      "y": 1311995,
+      "e": -0.014555695715303792,
+      "s_true": -0.19434830163224714,
+      "s_hat": -0.21198965424960048,
+      "d": -0.017641352617353334
+     },
+     "output": {
+      "y_hat": 2011,
+      "y": 1601,
+      "e": 0.2560899437851343,
+      "s_true": -0.5221736414740787,
+      "s_hat": -0.21183490800596716,
+      "d": 0.3103387334681116
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1292898.0,
+      "y": 1311995,
+      "e": -0.014555695715303792,
+      "s_true": -0.19434830163224714,
+      "s_hat": -0.21198965424960048,
+      "d": -0.017641352617353334
+     },
+     "output": {
+      "y_hat": 2011,
+      "y": 1601,
+      "e": 0.2560899437851343,
+      "s_true": -0.5221736414740787,
+      "s_hat": -0.21183490800596716,
+      "d": 0.3103387334681116
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 2011,
+      "y": 1601,
+      "e": 0.2560899437851343,
+      "s_true": -0.5221736414740787,
+      "s_hat": -0.21183490800596716,
+      "d": 0.3103387334681116
+     }
+    }
+   },
+   "s1_m": 10,
+   "s1_cv_c": 0.008501327041525671
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir k=4",
+   "n": 48,
+   "n_calls": 20,
+   "m": 8,
+   "actual": {
+    "total": 555906,
+    "output": 2047,
+    "cached": 312809,
+    "uncached_output": 243097,
+    "usd": 1.0159
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1317432.0,
+      "y": 1311995,
+      "e": 0.004144070671001033,
+      "s_true": 0.5762895437863711,
+      "s_hat": 0.5780381833749294,
+      "d": 0.0017486395885583095
+     },
+     "output": {
+      "y_hat": 1950.0,
+      "y": 1601,
+      "e": 0.21798875702685822,
+      "s_true": -0.278575890068707,
+      "s_hat": -0.04974358974358983,
+      "d": 0.22883230032511714
+     },
+     "cached": {
+      "y_hat": 795702.0,
+      "y": 720768,
+      "e": 0.10396410495471498,
+      "s_true": 0.5660059825075475,
+      "s_hat": 0.6068766950441246,
+      "d": 0.040870712536577036
+     },
+     "uncached_output": {
+      "y_hat": 521730.0,
+      "y": 591227,
+      "e": -0.1175470673700626,
+      "s_true": 0.5888262883799285,
+      "s_hat": 0.5340559293120963,
+      "d": -0.05477035906783212
+     },
+     "usd": {
+      "y_hat": 2.17806,
+      "y": 2.4464,
+      "e": -0.10968770438194908,
+      "s_true": 0.5847367560497057,
+      "s_hat": 0.5335757508975878,
+      "d": -0.051161005152117855
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1295744.5,
+      "y": 1311995,
+      "e": -0.012386099032389606,
+      "s_true": 0.5762895437863711,
+      "s_hat": 0.5709756051443784,
+      "d": -0.005313938641992699
+     },
+     "output": {
+      "y_hat": 1722,
+      "y": 1601,
+      "e": 0.07557776389756403,
+      "s_true": -0.278575890068707,
+      "s_hat": -0.18873403019744472,
+      "d": 0.08984185987126225
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1289988.086956522,
+      "y": 1311995,
+      "e": -0.016773625694822037,
+      "s_true": 0.5762895437863711,
+      "s_hat": 0.5690611365942511,
+      "d": -0.007228407192120034
+     },
+     "output": {
+      "y_hat": 1722,
+      "y": 1601,
+      "e": 0.07557776389756403,
+      "s_true": -0.278575890068707,
+      "s_hat": -0.18873403019744472,
+      "d": 0.08984185987126225
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1722,
+      "y": 1601,
+      "e": 0.07557776389756403,
+      "s_true": -0.278575890068707,
+      "s_hat": -0.18873403019744472,
+      "d": 0.08984185987126225
+     }
+    }
+   },
+   "s1_m": 8,
+   "s1_cv_c": 0.008777554289370345
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir k=12",
+   "n": 48,
+   "n_calls": 13,
+   "m": 9,
+   "actual": {
+    "total": 370564,
+    "output": 2061,
+    "cached": 208991,
+    "uncached_output": 161573,
+    "usd": 0.6795100000000001
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1316250.6666666667,
+      "y": 1311995,
+      "e": 0.0032436607354957483,
+      "s_true": 0.7175568504453143,
+      "s_hat": 0.7184700381285024,
+      "d": 0.0009131876831881547
+     },
+     "output": {
+      "y_hat": 2186.666666666667,
+      "y": 1601,
+      "e": 0.3658130335207164,
+      "s_true": -0.2873204247345409,
+      "s_hat": 0.057469512195122086,
+      "d": 0.344789936929663
+     },
+     "cached": {
+      "y_hat": 794277.3333333334,
+      "y": 720768,
+      "e": 0.10198750961936902,
+      "s_true": 0.710044008613035,
+      "s_hat": 0.7368790581962975,
+      "d": 0.02683504958326255
+     },
+     "uncached_output": {
+      "y_hat": 521973.3333333333,
+      "y": 591227,
+      "e": -0.11713549392478131,
+      "s_true": 0.72671579613245,
+      "s_hat": 0.6904573669152958,
+      "d": -0.036258429217154164
+     },
+     "usd": {
+      "y_hat": 2.180266666666667,
+      "y": 2.4464,
+      "e": -0.10878569871375626,
+      "s_true": 0.7222408436886854,
+      "s_hat": 0.6883362891389433,
+      "d": -0.03390455454974206
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1296379.8333333335,
+      "y": 1311995,
+      "e": -0.011901849219445586,
+      "s_true": 0.7175568504453143,
+      "s_hat": 0.7141547635408809,
+      "d": -0.0034020869044333324
+     },
+     "output": {
+      "y_hat": 1651,
+      "y": 1601,
+      "e": 0.03123048094940662,
+      "s_true": -0.2873204247345409,
+      "s_hat": -0.24833434282253175,
+      "d": 0.03898608191200914
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1289344.2173913044,
+      "y": 1311995,
+      "e": -0.01726438180686326,
+      "s_true": 0.7175568504453143,
+      "s_hat": 0.7125949804546747,
+      "d": -0.0049618699906395225
+     },
+     "output": {
+      "y_hat": 1651,
+      "y": 1601,
+      "e": 0.03123048094940662,
+      "s_true": -0.2873204247345409,
+      "s_hat": -0.24833434282253175,
+      "d": 0.03898608191200914
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1651,
+      "y": 1601,
+      "e": 0.03123048094940662,
+      "s_true": -0.2873204247345409,
+      "s_hat": -0.24833434282253175,
+      "d": 0.03898608191200914
+     }
+    }
+   },
+   "s1_m": 9,
+   "s1_cv_c": 0.008901315586905972
+  },
+  {
+   "file": "squad48-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir k=24",
+   "n": 48,
+   "n_calls": 11,
+   "m": 9,
+   "actual": {
+    "total": 317462,
+    "output": 2078,
+    "cached": 178959,
+    "uncached_output": 138503,
+    "usd": 0.58434
+   },
+   "truth": {
+    "total": 1311995,
+    "output": 1601,
+    "cached": 720768,
+    "uncached_output": 591227,
+    "usd": 2.4464
+   },
+   "cv_c_base": 0.009693128167759248,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1316282.6666666665,
+      "y": 1311995,
+      "e": 0.003268051072348989,
+      "s_true": 0.7580310900575078,
+      "s_hat": 0.7588192809649801,
+      "d": 0.0007881909074722859
+     },
+     "output": {
+      "y_hat": 2197.3333333333335,
+      "y": 1601,
+      "e": 0.3724755361232564,
+      "s_true": -0.2979387882573392,
+      "s_hat": 0.05430825242718451,
+      "d": 0.3522470406845237
+     },
+     "cached": {
+      "y_hat": 794277.3333333334,
+      "y": 720768,
+      "e": 0.10198750961936902,
+      "s_true": 0.7517106752797016,
+      "s_hat": 0.7746895290981488,
+      "d": 0.02297885381844722
+     },
+     "uncached_output": {
+      "y_hat": 522005.3333333332,
+      "y": 591227,
+      "e": -0.11708136919773082,
+      "s_true": 0.7657363415405589,
+      "s_hat": 0.7346712932690342,
+      "d": -0.031065048271524676
+     },
+     "usd": {
+      "y_hat": 2.1804799999999998,
+      "y": 2.4464,
+      "e": -0.10869849574885561,
+      "s_true": 0.7611429038587312,
+      "s_hat": 0.7320131347226299,
+      "d": -0.029129769136101324
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1296572.4166666667,
+      "y": 1311995,
+      "e": -0.01175506258280958,
+      "s_true": 0.7580310900575078,
+      "s_hat": 0.7551528970389815,
+      "d": -0.0028781930185263205
+     },
+     "output": {
+      "y_hat": 1666,
+      "y": 1601,
+      "e": 0.04059962523422861,
+      "s_true": -0.2979387882573392,
+      "s_hat": -0.24729891956782724,
+      "d": 0.05063986868951198
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1289217.0,
+      "y": 1311995,
+      "e": -0.01736134665147352,
+      "s_true": 0.7580310900575078,
+      "s_hat": 0.7537559619520996,
+      "d": -0.004275128105408199
+     },
+     "output": {
+      "y_hat": 1666,
+      "y": 1601,
+      "e": 0.04059962523422861,
+      "s_true": -0.2979387882573392,
+      "s_hat": -0.24729891956782724,
+      "d": 0.05063986868951198
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1666,
+      "y": 1601,
+      "e": 0.04059962523422861,
+      "s_true": -0.2979387882573392,
+      "s_hat": -0.24729891956782724,
+      "d": 0.05063986868951198
+     }
+    }
+   },
+   "s1_m": 9,
+   "s1_cv_c": 0.008908205136474785
+  },
+  {
+   "file": "squad48-holdout-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "batch-only#1",
+   "n": 48,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 67072,
+    "output": 1422,
+    "cached": 15016,
+    "uncached_output": 52056,
+    "usd": 0.21825
+   },
+   "truth": {
+    "total": 1313117,
+    "output": 1298,
+    "cached": 720768,
+    "uncached_output": 592349,
+    "usd": 2.4491
+   },
+   "cv_c_base": 0.006957574832852677,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 1319635.7083333335,
+      "y": 1313117,
+      "e": 0.0049643012262681,
+      "s_true": 0.9489215355524299,
+      "s_hat": 0.949173851861958,
+      "d": 0.00025231630952815554
+     },
+     "output": {
+      "y_hat": 1422,
+      "y": 1298,
+      "e": 0.09553158705701079,
+      "s_true": -0.09553158705701081,
+      "s_hat": 0.0,
+      "d": 0.09553158705701081
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1312120.391304348,
+      "y": 1313117,
+      "e": -0.000758964125551724,
+      "s_true": 0.9489215355524299,
+      "s_hat": 0.9488827393854269,
+      "d": -3.879616700297461e-05
+     },
+     "output": {
+      "y_hat": 1422,
+      "y": 1298,
+      "e": 0.09553158705701079,
+      "s_true": -0.09553158705701081,
+      "s_hat": 0.0,
+      "d": 0.09553158705701081
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1422,
+      "y": 1298,
+      "e": 0.09553158705701079,
+      "s_true": -0.09553158705701081,
+      "s_hat": 0.0,
+      "d": 0.09553158705701081
+     }
+    }
+   }
+  },
+  {
+   "file": "squad48-holdout-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir#1",
+   "n": 48,
+   "n_calls": 2,
+   "m": 1,
+   "actual": {
+    "total": 73017,
+    "output": 1410,
+    "cached": 31483,
+    "uncached_output": 41534,
+    "usd": 0.17773999999999998
+   },
+   "truth": {
+    "total": 1313117,
+    "output": 1298,
+    "cached": 720768,
+    "uncached_output": 592349,
+    "usd": 2.4491
+   },
+   "cv_c_base": 0.006957574832852677,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1311504.0,
+      "y": 1313117,
+      "e": -0.001228374927748251,
+      "s_true": 0.9443941400499727,
+      "s_hat": 0.9443257511986238,
+      "d": -6.838885134885508e-05
+     },
+     "output": {
+      "y_hat": 1296.0,
+      "y": 1298,
+      "e": -0.0015408320493066256,
+      "s_true": -0.08628659476117106,
+      "s_hat": -0.08796296296296302,
+      "d": -0.0016763682017919557
+     },
+     "cached": {
+      "y_hat": 790416.0,
+      "y": 720768,
+      "e": 0.0966302610548748,
+      "s_true": 0.9563202028946901,
+      "s_hat": 0.9601690755247869,
+      "d": 0.0038488726300968112
+     },
+     "uncached_output": {
+      "y_hat": 521088.0,
+      "y": 592349,
+      "e": -0.12030238930090201,
+      "s_true": 0.929882552346674,
+      "s_hat": 0.920293693195775,
+      "d": -0.00958885915089902
+     },
+     "usd": {
+      "y_hat": 2.17104,
+      "y": 2.4491,
+      "e": -0.11353558450042872,
+      "s_true": 0.9274264015352579,
+      "s_hat": 0.9181314024614932,
+      "d": -0.009294999073764743
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1298257.7083333335,
+      "y": 1313117,
+      "e": -0.011316045460280014,
+      "s_true": 0.9443941400499727,
+      "s_hat": 0.9437576996221058,
+      "d": -0.0006364404278669245
+     },
+     "output": {
+      "y_hat": 1383,
+      "y": 1298,
+      "e": 0.06548536209553159,
+      "s_true": -0.08628659476117106,
+      "s_hat": -0.01952277657266821,
+      "d": 0.06676381818850285
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1290742.391304348,
+      "y": 1313117,
+      "e": -0.017039310812099837,
+      "s_true": 0.9443941400499727,
+      "s_hat": 0.9434302301590843,
+      "d": -0.0009639098908883481
+     },
+     "output": {
+      "y_hat": 1383,
+      "y": 1298,
+      "e": 0.06548536209553159,
+      "s_true": -0.08628659476117106,
+      "s_hat": -0.01952277657266821,
+      "d": 0.06676381818850285
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1383,
+      "y": 1298,
+      "e": 0.06548536209553159,
+      "s_true": -0.08628659476117106,
+      "s_hat": -0.01952277657266821,
+      "d": 0.06676381818850285
+     }
+    }
+   },
+   "s1_m": 1,
+   "s1_cv_c": null
+  },
+  {
+   "file": "squad48-holdout-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "batch-only#2",
+   "n": 48,
+   "n_calls": 1,
+   "m": 0,
+   "actual": {
+    "total": 67025,
+    "output": 1373,
+    "cached": 54822,
+    "uncached_output": 12203,
+    "usd": 0.06253
+   },
+   "truth": {
+    "total": 1313117,
+    "output": 1298,
+    "cached": 720768,
+    "uncached_output": 592349,
+    "usd": 2.4491
+   },
+   "cv_c_base": 0.006957574832852677,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "h1": {
+     "total": {
+      "y_hat": 1319588.7083333335,
+      "y": 1313117,
+      "e": 0.004928508528435386,
+      "s_true": 0.9489573282502626,
+      "s_hat": 0.9492076587373547,
+      "d": 0.0002503304870921097
+     },
+     "output": {
+      "y_hat": 1373,
+      "y": 1298,
+      "e": 0.05778120184899846,
+      "s_true": -0.05778120184899849,
+      "s_hat": 0.0,
+      "d": 0.05778120184899849
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1312073.391304348,
+      "y": 1313117,
+      "e": -0.000794756823384438,
+      "s_true": 0.9489573282502626,
+      "s_hat": 0.94891672947245,
+      "d": -4.059877781259491e-05
+     },
+     "output": {
+      "y_hat": 1373,
+      "y": 1298,
+      "e": 0.05778120184899846,
+      "s_true": -0.05778120184899849,
+      "s_hat": 0.0,
+      "d": 0.05778120184899849
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1373,
+      "y": 1298,
+      "e": 0.05778120184899846,
+      "s_true": -0.05778120184899849,
+      "s_hat": 0.0,
+      "d": 0.05778120184899849
+     }
+    }
+   }
+  },
+  {
+   "file": "squad48-holdout-claude-code.json",
+   "family": "squad48",
+   "backend": "claude-code",
+   "route": "junyir#2",
+   "n": 48,
+   "n_calls": 2,
+   "m": 1,
+   "actual": {
+    "total": 73060,
+    "output": 1452,
+    "cached": 49949,
+    "uncached_output": 23111,
+    "usd": 0.10614
+   },
+   "truth": {
+    "total": 1313117,
+    "output": 1298,
+    "cached": 720768,
+    "uncached_output": 592349,
+    "usd": 2.4491
+   },
+   "cv_c_base": 0.006957574832852677,
+   "h_f": {
+    "h1": 26650.291666666668,
+    "h2": 26490.391304347828
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 1311504.0,
+      "y": 1313117,
+      "e": -0.001228374927748251,
+      "s_true": 0.9443613935391896,
+      "s_hat": 0.9442929644133757,
+      "d": -6.842912581384031e-05
+     },
+     "output": {
+      "y_hat": 1296.0,
+      "y": 1298,
+      "e": -0.0015408320493066256,
+      "s_true": -0.11864406779661008,
+      "s_hat": -0.12037037037037046,
+      "d": -0.0017263025737603854
+     },
+     "cached": {
+      "y_hat": 790416.0,
+      "y": 720768,
+      "e": 0.0966302610548748,
+      "s_true": 0.9307003085597585,
+      "s_hat": 0.9368066941964738,
+      "d": 0.0061063856367152836
+     },
+     "uncached_output": {
+      "y_hat": 521088.0,
+      "y": 592349,
+      "e": -0.12030238930090201,
+      "s_true": 0.9609841495469732,
+      "s_hat": 0.9556485660771309,
+      "d": -0.005335583469842309
+     },
+     "usd": {
+      "y_hat": 2.17104,
+      "y": 2.4491,
+      "e": -0.11353558450042872,
+      "s_true": 0.9566616308031521,
+      "s_hat": 0.9511109882821136,
+      "d": -0.00555064252103854
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 1298300.7083333335,
+      "y": 1313117,
+      "e": -0.011283298949496893,
+      "s_true": 0.9443613935391896,
+      "s_hat": 0.9437264421631648,
+      "d": -0.0006349513760247616
+     },
+     "output": {
+      "y_hat": 1425,
+      "y": 1298,
+      "e": 0.09784283513097072,
+      "s_true": -0.11864406779661008,
+      "s_hat": -0.0189473684210526,
+      "d": 0.09969669937555747
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 1290785.391304348,
+      "y": 1313117,
+      "e": -0.017006564301316716,
+      "s_true": 0.9443613935391896,
+      "s_hat": 0.9433988016193983,
+      "d": -0.0009625919197913113
+     },
+     "output": {
+      "y_hat": 1425,
+      "y": 1298,
+      "e": 0.09784283513097072,
+      "s_true": -0.11864406779661008,
+      "s_hat": -0.0189473684210526,
+      "d": 0.09969669937555747
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1425,
+      "y": 1298,
+      "e": 0.09784283513097072,
+      "s_true": -0.11864406779661008,
+      "s_hat": -0.0189473684210526,
+      "d": 0.09969669937555747
+     }
+    }
+   },
+   "s1_m": 1,
+   "s1_cv_c": null
+  },
+  {
+   "file": "squad48-holdout-claude-lean.json",
+   "family": "squad48",
+   "backend": "claude-lean",
+   "route": "batch-only#1",
+   "n": 48,
+   "n_calls": 3,
+   "m": 2,
+   "actual": {
+    "total": 46170,
+    "output": 1416,
+    "cached": 3172,
+    "uncached_output": 42998,
+    "usd": 0.36159
+   },
+   "truth": {
+    "total": 100221,
+    "output": 1293,
+    "cached": 0,
+    "uncached_output": 100221,
+    "usd": 0.8169
+   },
+   "cv_c_base": 0.09113830653975895,
+   "h_f": {
+    "h1": 1403.25,
+    "h2": 1243.5217391304348
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 106296.0,
+      "y": 100221,
+      "e": 0.0606160385547939,
+      "s_true": 0.5393181069835663,
+      "s_hat": 0.5656468728832693,
+      "d": 0.02632876589970301
+     },
+     "output": {
+      "y_hat": 1320.0,
+      "y": 1293,
+      "e": 0.02088167053364269,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.07272727272727275,
+      "d": 0.02240033748154402
+     },
+     "uncached_output": {
+      "y_hat": 30168.0,
+      "y": 100221,
+      "e": -0.6989852426138234,
+      "s_true": 0.5709681603655921,
+      "s_hat": -0.425285070273137,
+      "d": -0.9962532306387291
+     },
+     "usd": {
+      "y_hat": 0.27215999999999996,
+      "y": 0.8169,
+      "e": -0.6668380462724937,
+      "s_true": 0.5573632023503488,
+      "s_hat": -0.328593474426808,
+      "d": -0.8859566767771567
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 107693.75,
+      "y": 100221,
+      "e": 0.07456271639676315,
+      "s_true": 0.5393181069835663,
+      "s_hat": 0.5712843131565202,
+      "d": 0.03196620617295387
+     },
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 100186.52173913043,
+      "y": 100221,
+      "e": -0.00034402231936987005,
+      "s_true": 0.5393181069835663,
+      "s_hat": 0.539159567589149,
+      "d": -0.00015853939441734521
+     },
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    }
+   },
+   "s1_m": 2,
+   "s1_cv_c": 0.10313636952957997
+  },
+  {
+   "file": "squad48-holdout-claude-lean.json",
+   "family": "squad48",
+   "backend": "claude-lean",
+   "route": "junyir#1",
+   "n": 48,
+   "n_calls": 3,
+   "m": 2,
+   "actual": {
+    "total": 25058,
+    "output": 1642,
+    "cached": 3172,
+    "uncached_output": 21886,
+    "usd": 0.19540000000000002
+   },
+   "truth": {
+    "total": 100221,
+    "output": 1293,
+    "cached": 0,
+    "uncached_output": 100221,
+    "usd": 0.8169
+   },
+   "cv_c_base": 0.09113830653975895,
+   "h_f": {
+    "h1": 1403.25,
+    "h2": 1243.5217391304348
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 106296.0,
+      "y": 100221,
+      "e": 0.0606160385547939,
+      "s_true": 0.7499725606409835,
+      "s_hat": 0.7642620606607963,
+      "d": 0.014289500019812773
+     },
+     "output": {
+      "y_hat": 1320.0,
+      "y": 1293,
+      "e": 0.02088167053364269,
+      "s_true": -0.26991492652745563,
+      "s_hat": -0.2439393939393939,
+      "d": 0.025975532588061734
+     },
+     "uncached_output": {
+      "y_hat": 30168.0,
+      "y": 100221,
+      "e": -0.6989852426138234,
+      "s_true": 0.7816226140230091,
+      "s_hat": 0.27452930257226205,
+      "d": -0.5070933114507471
+     },
+     "usd": {
+      "y_hat": 0.27192,
+      "y": 0.8169,
+      "e": -0.6671318398824826,
+      "s_true": 0.7608030358673032,
+      "s_hat": 0.2814062959694027,
+      "d": -0.47939673989790055
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 86581.75,
+      "y": 100221,
+      "e": -0.13609173726065396,
+      "s_true": 0.7499725606409835,
+      "s_hat": 0.7105856603730001,
+      "d": -0.039386900267983416
+     },
+     "output": {
+      "y_hat": 1587,
+      "y": 1293,
+      "e": 0.2273781902552204,
+      "s_true": -0.26991492652745563,
+      "s_hat": -0.03465658475110267,
+      "d": 0.23525834177635296
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 79074.52173913043,
+      "y": 100221,
+      "e": -0.21099847597678698,
+      "s_true": 0.7499725606409835,
+      "s_hat": 0.6831090539799001,
+      "d": -0.06686350666108343
+     },
+     "output": {
+      "y_hat": 1587,
+      "y": 1293,
+      "e": 0.2273781902552204,
+      "s_true": -0.26991492652745563,
+      "s_hat": -0.03465658475110267,
+      "d": 0.23525834177635296
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1587,
+      "y": 1293,
+      "e": 0.2273781902552204,
+      "s_true": -0.26991492652745563,
+      "s_hat": -0.03465658475110267,
+      "d": 0.23525834177635296
+     }
+    }
+   },
+   "s1_m": 2,
+   "s1_cv_c": 0.10185913894717032
+  },
+  {
+   "file": "squad48-holdout-claude-lean.json",
+   "family": "squad48",
+   "backend": "claude-lean",
+   "route": "batch-only#2",
+   "n": 48,
+   "n_calls": 3,
+   "m": 2,
+   "actual": {
+    "total": 46175,
+    "output": 1416,
+    "cached": 42953,
+    "uncached_output": 3222,
+    "usd": 0.05133
+   },
+   "truth": {
+    "total": 100221,
+    "output": 1293,
+    "cached": 0,
+    "uncached_output": 100221,
+    "usd": 0.8169
+   },
+   "cv_c_base": 0.09113830653975895,
+   "h_f": {
+    "h1": 1403.25,
+    "h2": 1243.5217391304348
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 106344.0,
+      "y": 100221,
+      "e": 0.06109498009399228,
+      "s_true": 0.5392682172398998,
+      "s_hat": 0.5657959076205521,
+      "d": 0.02652769038065228
+     },
+     "output": {
+      "y_hat": 1320.0,
+      "y": 1293,
+      "e": 0.02088167053364269,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.07272727272727275,
+      "d": 0.02240033748154402
+     },
+     "uncached_output": {
+      "y_hat": 30216.0,
+      "y": 100221,
+      "e": -0.6985063010746251,
+      "s_true": 0.9678510491813093,
+      "s_hat": 0.8933677521842732,
+      "d": -0.07448329699703604
+     },
+     "usd": {
+      "y_hat": 0.2724,
+      "y": 0.8169,
+      "e": -0.6665442526625046,
+      "s_true": 0.9371648916636063,
+      "s_hat": 0.8115638766519824,
+      "d": -0.1256010150116239
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 107696.75,
+      "y": 100221,
+      "e": 0.07459265024296305,
+      "s_true": 0.5392682172398998,
+      "s_hat": 0.5712498288017047,
+      "d": 0.0319816115618049
+     },
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 100189.52173913043,
+      "y": 100221,
+      "e": -0.00031408847316997186,
+      "s_true": 0.5392682172398998,
+      "s_hat": 0.5391234612315181,
+      "d": -0.00014475600838170788
+     },
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1361,
+      "y": 1293,
+      "e": 0.05259087393658159,
+      "s_true": -0.09512761020881677,
+      "s_hat": -0.040411462160176326,
+      "d": 0.054716148048640445
+     }
+    }
+   },
+   "s1_m": 2,
+   "s1_cv_c": 0.10245149030055598
+  },
+  {
+   "file": "squad48-holdout-claude-lean.json",
+   "family": "squad48",
+   "backend": "claude-lean",
+   "route": "junyir#2",
+   "n": 48,
+   "n_calls": 3,
+   "m": 2,
+   "actual": {
+    "total": 25012,
+    "output": 1597,
+    "cached": 21613,
+    "uncached_output": 3399,
+    "usd": 0.05066
+   },
+   "truth": {
+    "total": 100221,
+    "output": 1293,
+    "cached": 0,
+    "uncached_output": 100221,
+    "usd": 0.8169
+   },
+   "cv_c_base": 0.09113830653975895,
+   "h_f": {
+    "h1": 1403.25,
+    "h2": 1243.5217391304348
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 106272.0,
+      "y": 100221,
+      "e": 0.06037656778519472,
+      "s_true": 0.7504315462827151,
+      "s_hat": 0.7646416741945197,
+      "d": 0.014210127911804538
+     },
+     "output": {
+      "y_hat": 1320.0,
+      "y": 1293,
+      "e": 0.02088167053364269,
+      "s_true": -0.23511214230471777,
+      "s_hat": -0.20984848484848495,
+      "d": 0.025263657456232824
+     },
+     "uncached_output": {
+      "y_hat": 30144.0,
+      "y": 100221,
+      "e": -0.6992247133834226,
+      "s_true": 0.9660849522555153,
+      "s_hat": 0.8872412420382165,
+      "d": -0.07884371021729875
+     },
+     "usd": {
+      "y_hat": 0.27192,
+      "y": 0.8169,
+      "e": -0.6671318398824826,
+      "s_true": 0.9379850654914922,
+      "s_hat": 0.8136952044719035,
+      "d": -0.12428986101958872
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 86536.75,
+      "y": 100221,
+      "e": -0.13654074495365243,
+      "s_true": 0.7504315462827151,
+      "s_hat": 0.7109667280086206,
+      "d": -0.03946481827409454
+     },
+     "output": {
+      "y_hat": 1542,
+      "y": 1293,
+      "e": 0.1925754060324826,
+      "s_true": -0.23511214230471777,
+      "s_hat": -0.03566796368352798,
+      "d": 0.1994441786211898
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 79029.52173913043,
+      "y": 100221,
+      "e": -0.21144748366978544,
+      "s_true": 0.7504315462827151,
+      "s_hat": 0.6835106748771372,
+      "d": -0.0669208714055779
+     },
+     "output": {
+      "y_hat": 1542,
+      "y": 1293,
+      "e": 0.1925754060324826,
+      "s_true": -0.23511214230471777,
+      "s_hat": -0.03566796368352798,
+      "d": 0.1994441786211898
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1542,
+      "y": 1293,
+      "e": 0.1925754060324826,
+      "s_true": -0.23511214230471777,
+      "s_hat": -0.03566796368352798,
+      "d": 0.1994441786211898
+     }
+    }
+   },
+   "s1_m": 2,
+   "s1_cv_c": 0.10284028163598387
+  },
+  {
+   "file": "squad48-holdout-ollama-qwen2.5-1.5b.json",
+   "family": "squad48",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "batch-only",
+   "n": 48,
+   "n_calls": 48,
+   "m": 47,
+   "actual": {
+    "total": 58001,
+    "output": 1621,
+    "cached": 0,
+    "uncached_output": 58001,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 32677,
+    "output": 1663,
+    "cached": 0,
+    "uncached_output": 32677,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.19049429311681765,
+   "h_f": {
+    "h1": 206.95833333333334,
+    "h2": 104.82608695652173
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 32618.55319148936,
+      "y": 32677,
+      "e": -0.0017886222269681495,
+      "s_true": -0.774979343268966,
+      "s_hat": -0.7781597994092906,
+      "d": -0.0031804561403245835
+     },
+     "output": {
+      "y_hat": 1627.9148936170213,
+      "y": 1663,
+      "e": -0.021097478282007615,
+      "s_true": 0.02525556223692127,
+      "s_hat": 0.004247699707235486,
+      "d": -0.021007862529685783
+     },
+     "uncached_output": {
+      "y_hat": 32618.55319148936,
+      "y": 32677,
+      "e": -0.0017886222269681495,
+      "s_true": -0.774979343268966,
+      "s_hat": -0.7781597994092906,
+      "d": -0.0031804561403245835
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 35789.04166666667,
+      "y": 32677,
+      "e": 0.09523645581499744,
+      "s_true": -0.774979343268966,
+      "s_hat": -0.6206357392917057,
+      "d": 0.15434360397726032
+     },
+     "output": {
+      "y_hat": 27,
+      "y": 1663,
+      "e": -0.9837642814191221,
+      "s_true": 0.02525556223692127,
+      "s_hat": -59.03703703703704,
+      "d": -59.06229259927396
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 30988.82608695652,
+      "y": 32677,
+      "e": -0.05166245105252869,
+      "s_true": -0.774979343268966,
+      "s_hat": -0.8716746428937219,
+      "d": -0.09669529962475587
+     },
+     "output": {
+      "y_hat": 27,
+      "y": 1663,
+      "e": -0.9837642814191221,
+      "s_true": 0.02525556223692127,
+      "s_hat": -59.03703703703704,
+      "d": -59.06229259927396
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 27,
+      "y": 1663,
+      "e": -0.9837642814191221,
+      "s_true": 0.02525556223692127,
+      "s_hat": -59.03703703703704,
+      "d": -59.06229259927396
+     }
+    }
+   },
+   "s1_m": 47,
+   "s1_cv_c": 0.1918778207059024
+  },
+  {
+   "file": "squad48-holdout-ollama-k8-qwen2.5-1.5b.json",
+   "family": "squad48",
+   "backend": "ollama:qwen2.5:1.5b",
+   "route": "junyir k=8",
+   "n": 48,
+   "n_calls": 28,
+   "m": 22,
+   "actual": {
+    "total": 30049,
+    "output": 2198,
+    "cached": 0,
+    "uncached_output": 30049,
+    "usd": 0.0
+   },
+   "truth": {
+    "total": 32636,
+    "output": 1622,
+    "cached": 0,
+    "uncached_output": 32636,
+    "usd": 0.0
+   },
+   "cv_c_base": 0.18976026214427033,
+   "h_f": {
+    "h1": 206.95833333333334,
+    "h2": 104.82608695652173
+   },
+   "est": {
+    "s1": {
+     "total": {
+      "y_hat": 34394.18181818182,
+      "y": 32636,
+      "e": 0.053872466545588416,
+      "s_true": 0.07926829268292679,
+      "s_hat": 0.12633479235388667,
+      "d": 0.04706649967095988
+     },
+     "output": {
+      "y_hat": 1780.3636363636365,
+      "y": 1622,
+      "e": 0.0976347943055712,
+      "s_true": -0.35511713933415545,
+      "s_hat": -0.23457924836601296,
+      "d": 0.12053789096814249
+     },
+     "uncached_output": {
+      "y_hat": 34394.18181818182,
+      "y": 32636,
+      "e": 0.053872466545588416,
+      "s_true": 0.07926829268292679,
+      "s_hat": 0.12633479235388667,
+      "d": 0.04706649967095988
+     }
+    },
+    "h1": {
+     "total": {
+      "y_hat": 22977.25,
+      "y": 32636,
+      "e": -0.2959538546390489,
+      "s_true": 0.07926829268292679,
+      "s_hat": -0.3077718177762787,
+      "d": -0.3870401104592055
+     },
+     "output": {
+      "y_hat": 1382,
+      "y": 1622,
+      "e": -0.14796547472256474,
+      "s_true": -0.35511713933415545,
+      "s_hat": -0.5904486251808974,
+      "d": -0.2353314858467419
+     }
+    },
+    "h2": {
+     "total": {
+      "y_hat": 18687.695652173912,
+      "y": 32636,
+      "e": -0.42739013199614195,
+      "s_true": 0.07926829268292679,
+      "s_hat": -0.6079564093556096,
+      "d": -0.6872247020385364
+     },
+     "output": {
+      "y_hat": 1382,
+      "y": 1622,
+      "e": -0.14796547472256474,
+      "s_true": -0.35511713933415545,
+      "s_hat": -0.5904486251808974,
+      "d": -0.2353314858467419
+     }
+    },
+    "o1": {
+     "output": {
+      "y_hat": 1382,
+      "y": 1622,
+      "e": -0.14796547472256474,
+      "s_true": -0.35511713933415545,
+      "s_hat": -0.5904486251808974,
+      "d": -0.2353314858467419
+     }
+    }
+   },
+   "s1_m": 22,
+   "s1_cv_c": 0.19853342751420924
+  }
+ ],
+ "unusable": [],
+ "excluded_files": {
+  "squad48-holdout-adaptive-claude-code.json": "no per-call usage in the file"
+ },
+ "excluded_routes": [
+  "compact-only"
+ ]
+}

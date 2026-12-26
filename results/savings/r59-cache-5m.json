@@ -1,0 +1,118 @@
+{
+ "about": "R59: does Claude Code's own setting FORCE_PROMPT_CACHING_5M=1 make it write its prompt cache for 5 minutes instead of 1 hour, and what would that save? One real run of one small task (R57's task 1, a planted bug in a toy Python package), plus a reprice of saved logs from R56 and R57. Plan, runner and predictions were hashed before the run. No prompts, replies, paths or IDs are stored.",
+ "why": "Claude Code writes its prompt cache for 1 hour, listed at 2x the input price; a 5-minute write is listed at 1.25x. Every cache write in the saved R56 and R57 logs was a 1-hour write. Tasks sent one after another reuse the cache within seconds, so the hour is not needed. Nothing the model reads or writes changes: only how long the cache is kept.",
+ "setup": {
+  "claude_code": "2.1.348",
+  "model": "claude-opus-5-5",
+  "command": "claude -p --output-format json --permission-mode acceptEdits --model claude-opus-5-5 --allowedTools Bash,Read,Edit,Write,Glob,Grep --max-budget-usd 0.5",
+  "env": {
+   "FORCE_PROMPT_CACHING_5M": "1"
+  },
+  "config_dir": "fresh",
+  "billing": "subscription (host-managed sign-in); dollars are Claude Code's own list-price estimate"
+ },
+ "run": {
+  "exit": 0,
+  "subtype": "success",
+  "fixed": true,
+  "calls": 4,
+  "tokens": {
+   "input": 8,
+   "cache_write_5m": 8324,
+   "cache_write_1h": 0,
+   "cache_read": 75262,
+   "output": 998
+  },
+  "cli_usd": 0.0767,
+  "usd_if_every_write_is_5m": 0.0767,
+  "same_task_without_the_setting_r57_solo_1": {
+   "cli_usd": 0.1021,
+   "cache_write_1h": 8315,
+   "cache_write_5m": 0
+  }
+ },
+ "pass_rule": "5-minute writes > 0, 1-hour writes = 0, and the task fixed",
+ "passed": true,
+ "predictions": [
+  {
+   "said": "the setting alone gives 5-minute writes only (run B, CLAUDE_CODE_PROMPT_CACHE_TTL=5m, not needed)",
+   "held": true
+  },
+  {
+   "said": "Claude Code's cost is within 5% of the cost with every write priced at 1.25x",
+   "held": true
+  },
+  {
+   "said": "the run costs USD 0.06 to 0.10",
+   "held": true
+  }
+ ],
+ "reprice_of_saved_logs": {
+  "how": "Each saved Claude Code log (claude-opus-5-5, Claude Code 2.1.347, all writes 1-hour) priced in input-price units twice: cache writes at 2x (as run) and at 1.25x (with the setting). Input 1, cache read 0.05, output 5. Streamed copies of one response count once.",
+  "one_task_chats": [
+   {
+    "log": "R56 pilot django-11400 off",
+    "calls": 5,
+    "saving_pct": 22.2,
+    "cache_write_share_of_bill_pct": 59.1
+   },
+   {
+    "log": "R56 pilot django-11400 on",
+    "calls": 5,
+    "saving_pct": 21.0,
+    "cache_write_share_of_bill_pct": 56.1
+   },
+   {
+    "log": "R56 pilot django-11815 off",
+    "calls": 4,
+    "saving_pct": 26.2,
+    "cache_write_share_of_bill_pct": 69.9
+   },
+   {
+    "log": "R56 pilot django-11815 on",
+    "calls": 5,
+    "saving_pct": 24.7,
+    "cache_write_share_of_bill_pct": 65.9
+   },
+   {
+    "log": "R57 solo 1",
+    "calls": 4,
+    "saving_pct": 24.4,
+    "cache_write_share_of_bill_pct": 65.2
+   },
+   {
+    "log": "R57 solo 2",
+    "calls": 4,
+    "saving_pct": 23.6,
+    "cache_write_share_of_bill_pct": 62.9
+   },
+   {
+    "log": "R57 solo 3",
+    "calls": 4,
+    "saving_pct": 25.0,
+    "cache_write_share_of_bill_pct": 66.8
+   }
+  ],
+  "one_task_range_pct": [
+   21.0,
+   26.2
+  ],
+  "grouped_3_tasks": {
+   "log": "R57 grouped (carpool code)",
+   "calls": 9,
+   "saving_pct": 18.7,
+   "cache_write_share_of_bill_pct": 49.8
+  }
+ },
+ "limits": [
+  "One real run of one toy task. It shows the setting works on this Claude Code version; it is not a measured saving over many sessions.",
+  "The saving is a price effect computed from token counts at list prices. The bigger the share of cache writes in the bill, the bigger the saving: short chats gain most, long chats with many cache reads gain less.",
+  "Plan (subscription) usage: not known whether the plan meter counts a 5-minute write as cheaper than a 1-hour one. No meter reading was taken.",
+  "If more than 5 minutes pass between two calls (a long test run, a long pause), the cache expires and is written again. With 1-hour writes it would still be there.",
+  "FORCE_PROMPT_CACHING_5M is read by Claude Code but not documented by it; a later version may change or drop it. `carpool code --long-cache` turns it off.",
+  "Earlier Carpool tests found ways to make a cached Claude Code chat more expensive (e.g. +53.9% when clearing older content); this setting does not change the content, only how long the cache is kept."
+ ],
+ "cost_usd": {
+  "live_run_cli": 0.0767
+ }
+}

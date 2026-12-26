@@ -1,0 +1,41 @@
+{
+ "sessions": 1,
+ "uncached": 2415920,
+ "loop_steps": 385,
+ "always": {
+  "drops": 385,
+  "saved_share": 0.0258,
+  "cost_share": 0.2881,
+  "net_share": -0.2623,
+  "per_session_net": [
+   -0.262
+  ]
+ },
+ "miss_aware": {
+  "drops": 98,
+  "saved_share": 0.019,
+  "cost_share": 0.0545,
+  "net_share": -0.0355,
+  "per_session_net": [
+   -0.035
+  ]
+ },
+ "miss_aware_capped": {
+  "drops": 7,
+  "saved_share": 0.0,
+  "cost_share": 0.0024,
+  "net_share": -0.0024,
+  "per_session_net": [
+   -0.002
+  ]
+ },
+ "miss_aware_capped_after_keepalive": {
+  "drops": 7,
+  "saved_share": 0.0,
+  "cost_share": 0.0024,
+  "net_share": -0.0024,
+  "per_session_net": [
+   -0.002
+  ]
+ }
+}

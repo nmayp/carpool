@@ -1,0 +1,34 @@
+{
+ "sessions": 1,
+ "calls": 253,
+ "M_tokens": 1044548,
+ "B_fixed_overhead": {
+  "regression_intercept_output_tokens_per_call": 1545.0,
+  "regression_slope_output_tokens_per_read_token": -0.0343,
+  "fixed_share_of_output": 1.0305,
+  "output_tokens_per_call_mean": 1499.2,
+  "output_tokens_per_call_25th_percentile": 395,
+  "read_only_calls_share": 0.083,
+  "mergeable_calls_share": 0.0079,
+  "ceiling_share_of_M": 0.0059,
+  "measured_output_of_mergeable_calls_share_of_M": 0.0011,
+  "all_read_only_calls_output_share_of_M": 0.0329
+ },
+ "C_base_prefix": {
+  "median_first_prompt_tokens": 73901,
+  "first_prompts_with_cache_read": 1,
+  "initial_and_reset_share_of_M": 0.071,
+  "by_session_length": {
+   "over 60 calls": {
+    "sessions": 1,
+    "initial_and_reset_share_of_M": 0.071,
+    "median_first_prompt_tokens": 73901
+   }
+  }
+ },
+ "E_tail": {
+  "exact_repeat_share_of_tool_calls": 0.0276,
+  "error_share_of_result_tokens": 0.0104,
+  "top_20_percent_sessions_share_of_M": 1.0
+ }
+}

@@ -1,0 +1,90 @@
+{"family": "banking77", "row": 0, "seen": true, "passed": ["neighbor", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 1, "seen": true, "passed": ["shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 2, "seen": true, "passed": ["neighbor", "mixture", "shrink"]}
+{"family": "banking77", "row": 3, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 4, "seen": true, "passed": ["neighbor"]}
+{"family": "banking77", "row": 5, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 6, "seen": true, "passed": []}
+{"family": "banking77", "row": 7, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 8, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 9, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 10, "seen": true, "passed": ["neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 11, "seen": true, "passed": ["neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 12, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 13, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 14, "seen": true, "passed": []}
+{"family": "banking77", "row": 15, "seen": true, "passed": []}
+{"family": "banking77", "row": 16, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 17, "seen": true, "passed": []}
+{"family": "banking77", "row": 18, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 19, "seen": true, "passed": ["neighbor", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 20, "seen": true, "passed": ["neighbor", "mixture", "shrink", "shuffled"]}
+{"family": "banking77", "row": 21, "seen": true, "passed": []}
+{"family": "banking77", "row": 22, "seen": true, "passed": ["neighbor", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 23, "seen": true, "passed": ["neighbor", "shrink"]}
+{"family": "banking77", "row": 24, "seen": true, "passed": []}
+{"family": "banking77", "row": 25, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 26, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 27, "seen": true, "passed": ["neighbor"]}
+{"family": "banking77", "row": 28, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 29, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 30, "seen": true, "passed": ["neighbor"]}
+{"family": "banking77", "row": 31, "seen": true, "passed": ["name", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 32, "seen": true, "passed": []}
+{"family": "banking77", "row": 33, "seen": true, "passed": ["neighbor"]}
+{"family": "banking77", "row": 34, "seen": true, "passed": ["neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 35, "seen": true, "passed": []}
+{"family": "banking77", "row": 36, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "row": 37, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "banking77", "encoder_name_tokens": 428, "encoder_bank_tokens": 664, "encoder_query_tokens": 702, "encoding_seconds": 1.2981653140013805}
+{"family": "clinc150", "row": 0, "seen": false, "passed": []}
+{"family": "clinc150", "row": 1, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 2, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 3, "seen": true, "passed": ["name", "neighbor", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 4, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 5, "seen": true, "passed": ["neighbor"]}
+{"family": "clinc150", "row": 6, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 7, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 8, "seen": false, "passed": []}
+{"family": "clinc150", "row": 9, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 10, "seen": false, "passed": []}
+{"family": "clinc150", "row": 11, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 12, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 13, "seen": true, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 14, "seen": false, "passed": ["name", "mixture"]}
+{"family": "clinc150", "row": 15, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 16, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 17, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 18, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 19, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 20, "seen": true, "passed": []}
+{"family": "clinc150", "row": 21, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 22, "seen": false, "passed": []}
+{"family": "clinc150", "row": 23, "seen": true, "passed": ["name", "neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 24, "seen": true, "passed": []}
+{"family": "clinc150", "row": 25, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 26, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 27, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 28, "seen": true, "passed": []}
+{"family": "clinc150", "row": 29, "seen": false, "passed": []}
+{"family": "clinc150", "row": 30, "seen": true, "passed": []}
+{"family": "clinc150", "row": 31, "seen": false, "passed": ["mixture"]}
+{"family": "clinc150", "row": 32, "seen": true, "passed": []}
+{"family": "clinc150", "row": 33, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 34, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 35, "seen": true, "passed": []}
+{"family": "clinc150", "row": 36, "seen": false, "passed": []}
+{"family": "clinc150", "row": 37, "seen": true, "passed": ["neighbor"]}
+{"family": "clinc150", "row": 38, "seen": false, "passed": []}
+{"family": "clinc150", "row": 39, "seen": true, "passed": ["neighbor"]}
+{"family": "clinc150", "row": 40, "seen": true, "passed": ["name", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 41, "seen": false, "passed": []}
+{"family": "clinc150", "row": 42, "seen": true, "passed": []}
+{"family": "clinc150", "row": 43, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 44, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 45, "seen": false, "passed": []}
+{"family": "clinc150", "row": 46, "seen": true, "passed": ["neighbor", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 47, "seen": false, "passed": ["name", "mixture", "shrink", "diffuse", "shuffled"]}
+{"family": "clinc150", "row": 48, "seen": false, "passed": []}
+{"family": "clinc150", "row": 49, "seen": false, "passed": []}
+{"family": "clinc150", "encoder_name_tokens": 615, "encoder_bank_tokens": 565, "encoder_query_tokens": 531, "encoding_seconds": 0.5729424940000172}

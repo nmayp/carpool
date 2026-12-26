@@ -1,0 +1,2573 @@
+{
+ "summary": {
+  "backend": "anthropic:claude-sonnet-5-5",
+  "records": 102,
+  "correct": 59,
+  "retried_records": 2,
+  "unresolved": 1,
+  "field_outcomes": {
+   "correct": 350,
+   "extra: gave a value where the gold has none": 11,
+   "missed: gave null where the gold has a span": 19,
+   "verbatim, different span": 2,
+   "verbatim, longer than gold": 19,
+   "verbatim, shorter than gold": 7
+  },
+  "cost_usd": 0.4363,
+  "cost_basis": "price table",
+  "requests": 105
+ },
+ "records": [
+  {
+   "id": "cuad-000",
+   "expected": {
+    "document_name": "SPONSORSHIP AGREEMENT",
+    "agreement_date": "June 13, 2012",
+    "effective_date": "June 13, 2012",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SPONSORSHIP AGREEMENT",
+    "agreement_date": "June 13, 2012",
+    "effective_date": "June 13, 2012",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-002",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement is entered into in the State of Texas and shall be governed, interpreted and construed in accordance with the laws of the State of Texas without regard to the conflicts of laws provisions thereof."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "Governing Law. This Agreement is entered into in the State of Texas and shall be governed, interpreted and construed in accordance with the laws of the State of Texas without regard to the conflicts of laws provisions thereof."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-003",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by         the laws of the State of California, USA, excluding conflict of laws         provisions and excluding the 1980 United Nations Convention on Contracts         for the International Sale of Goods."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by         the laws of the State of California, USA, excluding conflict of laws         provisions and excluding the 1980 United Nations Convention on Contracts         for the International Sale of Goods."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-005",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The parties to this Agreement hereby agree that the law         of the State of New York shall govern their rights and duties in whole         without regard to the conflict of law provisions thereof (other than New         York General Obligations Law Sections 5-1401 and 5-1402)."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The parties to this Agreement hereby agree that the law         of the State of New York shall govern their rights and duties in whole         without regard to the conflict of law provisions thereof (other than New         York General Obligations Law Sections 5-1401 and 5-1402)."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-006",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the internal laws of the State of Ohio."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the internal laws of the State of Ohio."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-007",
+   "expected": {
+    "document_name": "STRATEGIC ALLIANCE AGREEMENT",
+    "agreement_date": "November 6, 2016",
+    "effective_date": "November 6, 2016",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "STRATEGIC ALLIANCE AGREEMENT",
+    "agreement_date": "November 6, 2016",
+    "effective_date": "November 6, 2016",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-009",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "Agreement shall be governed by, and construed in accordance with the laws of the State of New York without regard to the conflicts of laws principles thereof."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "Agreement shall be governed by, and construed in accordance with the laws of the State of New York without regard to the conflicts of laws principles thereof."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-010",
+   "expected": {
+    "document_name": "EXCLUSIVE DISTRIBUTOR AGREEMENT",
+    "agreement_date": "17t h day of May, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "EXCLUSIVE DISTRIBUTOR AGREEMENT",
+    "agreement_date": "17t h day of May, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-011",
+   "expected": {
+    "document_name": "AFFILIATE OFFICE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "AFFILIATE OFFICE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-012",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be construed in accordance with, and governed by, the\n\n\n\n\n\nlaws of the State of Georgia, without regard to the conflicts of law rules of such state."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "laws of the State of Georgia, without regard to the conflicts of law rules of such state."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, shorter than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-013",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by, and any dispute arising hereunder shall be determined in accordance with, the laws of State of New York (without giving effect to conflict of laws principles) including all matters of construction, validity and performance."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by, and any dispute arising hereunder shall be determined in accordance with, the laws of State of New York (without giving effect to conflict of laws principles) including all matters of construction, validity and performance."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-014",
+   "expected": {
+    "document_name": "EVENT SPONSORSHIP AGREEMENT",
+    "agreement_date": "February 1, 2019",
+    "effective_date": "February 1, 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "EVENT SPONSORSHIP AGREEMENT",
+    "agreement_date": "February 1, 2019",
+    "effective_date": "February 1, 2019",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-015",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This IP Agreement and the legal relations among the Parties will be governed by and construed in accordance with the rules and  substantive Laws of the State of California, United States of America, without regard to conflicts of law provisions."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This IP Agreement and the legal relations among the Parties will be governed by and construed in accordance with the rules and  substantive Laws of the State of California, United States of America, without regard to conflicts of law provisions."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-016",
+   "expected": {
+    "document_name": "FORM OF CONTENT LICENSE AGREEMENT",
+    "agreement_date": "___________, 2015",
+    "effective_date": "__________, 2015",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "FORM OF CONTENT LICENSE AGREEMENT",
+    "agreement_date": "dated as of ___________, 2015",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-019",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement has been entered into in the State of                   Tennessee, and the validity, interpretation and legal effect                   of this Agreement will be governed by the laws of the State of                   Tennessee applicable to contracts entered into and performed                   entirely within the State of Tennessee."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement has been entered into in the State of                   Tennessee, and the validity, interpretation and legal effect                   of this Agreement will be governed by the laws of the State of                   Tennessee applicable to contracts entered into and performed                   entirely within the State of Tennessee."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-020",
+   "expected": {
+    "document_name": "TALENT ENDORSEMENT AGREEMENT",
+    "agreement_date": "____ day of ______________ 2013",
+    "effective_date": "\"Commencement Date\" means: 1st January 2013.",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "TALENT ENDORSEMENT AGREEMENT",
+    "agreement_date": "made as of this _____ day of ______________ 2013",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-024",
+   "expected": {
+    "document_name": "JOINT VENTURE AGREEMEN",
+    "agreement_date": "27th day of November 2018",
+    "effective_date": "The Joint Venture is a fixed term Joint Venture beginning November 27, 2018 and ending November 30th, 2019 or as otherwise provided in this Agreement.",
+    "governing_law": "By this Agreement the Participants enter into a general Joint Venture (the \"Joint Venture\") in accordance with the laws of The State of Florida."
+   },
+   "got": {
+    "document_name": "JOINT VENTURE AGREEMENT",
+    "agreement_date": "27th day of November 2018",
+    "effective_date": null,
+    "governing_law": "By this Agreement the Participants enter into a general Joint Venture (the \"Joint Venture\") in accordance with the laws of The State of Florida."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "verbatim, longer than gold",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-025",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "this ____ day of ___________, 2000,",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "FRANCHISE AGREEMENT",
+    "agreement_date": "this ____ day of ___________, 2000",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "verbatim, shorter than gold",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-026",
+   "expected": {
+    "document_name": "STRATEGIC ALLIANCE AGREEMENT",
+    "agreement_date": "December 14, 2016",
+    "effective_date": "December 14, 2016",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "STRATEGIC ALLIANCE AGREEMENT",
+    "agreement_date": "December 14, 2016",
+    "effective_date": "December 14, 2016",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-027",
+   "expected": {
+    "document_name": "SERVICING AGREEMENT",
+    "agreement_date": "April 8, 2020,",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SERVICING AGREEMENT",
+    "agreement_date": "April 8, 2020",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, shorter than gold",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-028",
+   "expected": {
+    "document_name": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+    "agreement_date": "FEBRUARY 4, 2020",
+    "effective_date": "February 4, 2020",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+    "agreement_date": "DATED AS OF FEBRUARY 4, 2020",
+    "effective_date": "dated as of February 4, 2020 (the \"Effective Date\")",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "verbatim, longer than gold",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-030",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed and interpreted according to the laws           of the State of California, without reference to principles of           conflicts of laws."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed and interpreted according to the laws           of the State of California, without reference to principles of           conflicts of laws."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-032",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the Commonwealth of Virginia applicable to contracts entered into and wholly to be performed within the Commonwealth of Virginia and, in the event of any litigation arising out of this Agreement, venue shall be the Commonwealth of Virginia."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the Commonwealth of Virginia applicable to contracts entered into and wholly to be performed within the Commonwealth of Virginia and, in the event of any litigation arising out of this Agreement, venue shall be the Commonwealth of Virginia."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-033",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and all matters pertaining hereto shall be governed by and construed under the laws of the State of Louisiana, except to the extent that the conflict of law rules of said state would require that the laws of another state would govern its validity, construction, or interpretation."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and all matters pertaining hereto shall be governed by and construed under the laws of the State of Louisiana, except to the extent that the conflict of law rules of said state would require that the laws of another state would govern its validity, construction, or interpretation."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-034",
+   "expected": {
+    "document_name": "Strategic Alliance Agreement",
+    "agreement_date": ", 2013",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "Strategic Alliance Agreement",
+    "agreement_date": "AGREEMENT made as of  , 2013",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-037",
+   "expected": {
+    "document_name": "NETWORK AFFILIATE AGREEMENT",
+    "agreement_date": "14th day of March, 2011",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "NETWORK AFFILIATE AGREEMENT",
+    "agreement_date": "14th day of March, 2011",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-038",
+   "expected": {
+    "document_name": "JOINT VENTURE AGREEMENT",
+    "agreement_date": "December 19, 2019",
+    "effective_date": "December 19, 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "JOINT VENTURE AGREEMENT",
+    "agreement_date": "December 19, 2019",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-040",
+   "expected": {
+    "document_name": "SERVICE AGREEMENT",
+    "agreement_date": "26 September 2019",
+    "effective_date": "26 September 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SERVICE AGREEMENT",
+    "agreement_date": "26 September 2019",
+    "effective_date": "26  September 2019",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-041",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement is entered into in the State of Texas and shall be interpreted according to the laws of the State of Texas."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": "November 30, 2017",
+    "effective_date": null,
+    "governing_law": "This Agreement is entered into in the State of Texas and shall be interpreted according to the laws of the State of Texas."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "extra: gave a value where the gold has none",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-042",
+   "expected": {
+    "document_name": "SOFTWARE DEVELOPMENT AGREEMENT",
+    "agreement_date": "December 3rd, 2018 (",
+    "effective_date": "December 3rd, 2018",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SOFTWARE DEVELOPMENT AGREEMENT",
+    "agreement_date": "December 3rd, 2018",
+    "effective_date": "December 3rd, 2018",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, shorter than gold",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-044",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be construed and the provisions hereof interpreted under and in accordance with the laws of the Commonwealth of Massachusetts."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be construed and the provisions hereof interpreted under and in accordance with the laws of the Commonwealth of Massachusetts."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-045",
+   "expected": {
+    "document_name": "Strategic Alliance Agreement",
+    "agreement_date": "15 April, 2009",
+    "effective_date": "15 April, 2009",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "STRATEGIC ALLIANCE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "15 April, 2009",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "missed: gave null where the gold has a span",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-047",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and any disputes, claims, or actions related thereto shall be governed by and construed in accordance with the laws of the State of California, USA, without regard to the conflicts of law provisions thereof."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and any disputes, claims, or actions related thereto shall be governed by and construed in accordance with the laws of the State of California, USA, without regard to the conflicts of law provisions thereof."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-049",
+   "expected": {
+    "document_name": "SUPPORT AND MAINTENANCE AGREEMENT",
+    "agreement_date": "April __, 2005",
+    "effective_date": "April __, 2005",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SUPPORT AND MAINTENANCE AGREEMENT",
+    "agreement_date": "April __, 2005",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-051",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "May 20, 1992",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "TRANSPORTATION SERVICE AGREEMENT                          UNDER RATE SCHEDULE FTS OR ITS",
+    "agreement_date": "May 20, 1992",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-052",
+   "expected": {
+    "document_name": "COOPERATION AGREEMENT",
+    "agreement_date": "March 13, 2014",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "COOPERATION AGREEMENT",
+    "agreement_date": "March 13, 2014",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-054",
+   "expected": {
+    "document_name": "DISTRIBUTOR AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement, including its attachment and order acknowledgments under the Agreement, constitutes the entire agreement between Distributor and NETGEAR with respect to the purchase, resale and distribution of the Products and is governed by the laws of the State of California except that body of law dealing with conflicts of law."
+   },
+   "got": {
+    "document_name": "INGRAM NETGEAR Distributor Agreement",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement, including its attachment and order acknowledgments under the Agreement, constitutes the entire agreement between Distributor and NETGEAR with respect to the purchase, resale and distribution of the Products and is governed by the laws of the State of California except that body of law dealing with conflicts of law."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "verbatim, longer than gold",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-055",
+   "expected": {
+    "document_name": "MARINE TRANSPORTATION AGREEMENT",
+    "agreement_date": "23rd day of December, 2003",
+    "effective_date": "23rd day of December, 2003",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "TRANSPORTATION SERVICES AGREEMENT",
+    "agreement_date": "23rd day of December, 2003",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "verbatim, different span",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-057",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement (including any dispute hereunder) and the documents to be entered into pursuant to it, save as expressly otherwise provided therein, will be governed by and construed in accordance with the Laws of the Netherlands"
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement (including any dispute hereunder) and the documents to be entered into pursuant to it, save as expressly otherwise provided therein, will be governed by and construed in accordance with the Laws of the Netherlands."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-059",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": "This Software Hosting Agreement (the \"Agreement\") is entered into and effective as of the later of the two signature dates below (the \"Effective Date\")",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SOFTWARE HOSTING AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "the later of the two signature dates below",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "verbatim, shorter than gold",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-060",
+   "expected": {
+    "document_name": "Supply Agreement",
+    "agreement_date": "March 27, 2019",
+    "effective_date": "March 27, 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SUPPLY AGREEMENT",
+    "agreement_date": "March 27, 2019",
+    "effective_date": "March 27, 2019",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-061",
+   "expected": {
+    "document_name": "OUTSOURCING AGREEMENT",
+    "agreement_date": "November 28, 2001",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "OUTSOURCING AGREEMENT",
+    "agreement_date": "November 28, 2001",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-063",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "February 13, 2018",
+    "effective_date": "February 13, 2018",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "MASTER DEVELOPMENT AND MANUFACTURING AGREEMENT",
+    "agreement_date": "February 13, 2018",
+    "effective_date": "February 13, 2018",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-065",
+   "expected": {
+    "document_name": "ENDORSEMENT AGREEMENT",
+    "agreement_date": "October 30, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "ENDORSEMENT AGREEMENT",
+    "agreement_date": "October 30, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-066",
+   "expected": {
+    "document_name": "Distributor Agreement",
+    "agreement_date": "31st day of March, 2000",
+    "effective_date": "31st day of March, 2000",
+    "governing_law": "South Dakota"
+   },
+   "got": {
+    "document_name": "Distributor Agreement",
+    "agreement_date": null,
+    "effective_date": "31st day of March, 2000",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "missed: gave null where the gold has a span",
+    "effective_date": "correct",
+    "governing_law": "missed: gave null where the gold has a span"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-068",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "19 Jan. 1998",
+    "effective_date": "19 Jan. 1998",
+    "governing_law": "Any lawsuit relating to any matter arising under this Agreement may be initiated in a State or Federal Court located in the Commonwealth of Massachusetts or in any court in the Netherlands having jurisdiction over the matter."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "Any lawsuit relating to any matter arising under this Agreement may be initiated in a State or Federal Court located in the Commonwealth of Massachusetts or in any court in the Netherlands having jurisdiction over the matter."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "missed: gave null where the gold has a span",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-069",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Development Agreement shall be governed by and construed in accordance with the laws of the State of Minnesota,  United States of America, disregarding its conflicts of law rules."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Development Agreement shall be governed by and construed in accordance with the laws of the State of Minnesota,  United States of America, disregarding its conflicts of law rules."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-070",
+   "expected": {
+    "document_name": "ENDORSEMENT AGREEMENT",
+    "agreement_date": "21s t day of February 2011",
+    "effective_date": "February 21, 2011",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "ENDORSEMENT AGREEMENT",
+    "agreement_date": "21s t day of February 2011",
+    "effective_date": "Effective February 21, 2011",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "verbatim, longer than gold",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-071",
+   "expected": {
+    "document_name": "CHARTER AFFILIATE AFFILIATION AGREEMENT",
+    "agreement_date": "6t h day of March, 2006",
+    "effective_date": "6t h day of March, 2006",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "CHARTER AFFILIATE AFFILIATION AGREEMENT",
+    "agreement_date": "6t h day of March, 2006",
+    "effective_date": "6t h day of March, 2006",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-073",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "September 26, 2018",
+    "effective_date": "September 26, 2018",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "CO-PROMOTION AGREEMENT",
+    "agreement_date": "September 26, 2018",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-074",
+   "expected": {
+    "document_name": "AGENCY AGREEMENT",
+    "agreement_date": "___________ __, 2000",
+    "effective_date": "___________ __, 2000",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "AGENCY AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "missed: gave null where the gold has a span",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-075",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement between EM and Buyer shall be governed by the laws of Belgium (excluding its rules on conflict of laws)."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement between EM and Buyer shall be governed by the laws of Belgium (excluding its rules on conflict of laws)."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-076",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and all questions regarding its existence, validity, interpretation, breach or performance and any dispute or claim arising out of or in connection with it (whether contractual or non-contractual in nature such as claims in tort, from breach of statute or regulation or otherwise) shall be governed by, and construed and enforced in accordance with, the laws of the State of New York, United States, without reference to its conflicts of law principles to the extent those principles would require applying another jurisdiction's laws."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "14.1 Governing Law. This Agreement and all questions regarding its existence, validity, interpretation, breach or performance and any dispute or claim arising out of or in connection with it (whether contractual or non-contractual in nature such as claims in tort, from breach of statute or regulation or otherwise) shall be governed by, and construed and enforced in accordance with, the laws of the State of New York, United States, without reference to its conflicts of law principles to the extent those principles would require applying another jurisdiction's laws."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-077",
+   "expected": {
+    "document_name": "SECOND AMENDMENT TO SERVICES AGREEMENT",
+    "agreement_date": "March 1, 2016",
+    "effective_date": "March 1, 2016",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SECOND AMENDMENT TO SERVICES AGREEMENT",
+    "agreement_date": "March 1, 2016",
+    "effective_date": "March 1, 2016",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-080",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This contract shall be governed by and construed in accordance with the laws of the State of Texas, excluding any binding conflict of laws rule which might refer such construction to the laws of another state."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This contract shall be governed by and construed in accordance with the laws of the State of Texas, excluding any binding conflict of laws rule which might refer such construction to the laws of another state."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-081",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by, construed in accordance with the laws of Ontario, Canada."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by, construed in accordance with the laws of Ontario, Canada."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-082",
+   "expected": {
+    "document_name": "MUTUAL TERMINATION AGREEMENT",
+    "agreement_date": "day of , 2009",
+    "effective_date": null,
+    "governing_law": "This Termination Agreement shall be governed by the laws of the PRC, without regard to conflicts of law principles."
+   },
+   "got": {
+    "document_name": "MUTUAL TERMINATION AGREEMENT",
+    "agreement_date": "this day of , 2009",
+    "effective_date": null,
+    "governing_law": "3. This Termination Agreement shall be governed by the laws of the PRC, without regard to conflicts of law principles."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-083",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed by and construed in accordance with the Laws of the State of Illinois applicable to agreements made and to be performed wholly within that State without regard to its conflicts of laws provisions."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed by and construed in accordance with the Laws of the State of Illinois applicable to agreements made and to be performed wholly within that State without regard to its conflicts of laws provisions."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-086",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The laws of the State of Florida shall govern this      Agreement, without reference to conflicts of law provisions."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "13.3 GOVERNING LAW. The laws of the State of Florida shall govern this      Agreement, without reference to conflicts of law provisions."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-091",
+   "expected": {
+    "document_name": "NON-COMPETITION AGREEMENT AMENDMENT NO. 1",
+    "agreement_date": "August 16, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "NON-COMPETITION AGREEMENT AMENDMENT NO. 1",
+    "agreement_date": "August 16, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-092",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and all related business transactions will be governed by the laws of the Commonwealth of Massachusetts (without reference to principles of conflicts or choice of law which would cause the application of the internal laws of any other jurisdiction)."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and all related business transactions will be governed by the laws of the Commonwealth of Massachusetts (without reference to principles of conflicts or choice of law which would cause the application of the internal laws of any other jurisdiction)."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-095",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "May 13, 2020",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "COOPERATION AGREEMENT",
+    "agreement_date": "May 13, 2020",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-096",
+   "expected": {
+    "document_name": "MAINTENANCE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "COMMENCEMENT DATE FOR MAINTENANCE UNDER THIS ADDENDUM:  MARCH 1, 2001",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "MAINTENANCE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "MARCH 1, 2001",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "verbatim, shorter than gold",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-099",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by the laws of the State of New York and all disputes and controversies arising out of or in connection with the Agreement shall be brought exclusively before the competent courts in New York County, New York; provided however that judgment shall be enforceable in any country and that nothing in this Section shall prevent or restrict either Party from seeking interim relief in any competent jurisdiction as it may deem fit."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by the laws of the State of New York and all disputes and controversies arising out of or in connection with the Agreement shall be brought exclusively before the competent courts in New York County, New York; provided however that judgment shall be enforceable in any country and that nothing in this Section shall prevent or restrict either Party from seeking interim relief in any competent jurisdiction as it may deem fit."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-100",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed in all respects, including as to validity, interpretation and effect, by the Laws of the State of Illinois, without giving effect to its principles or rules of conflict of laws, to the extent such principles or rules are not mandatorily applicable by statute and would permit or require the application of the Laws of another jurisdiction."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed in all respects, including as to validity, interpretation and effect, by the Laws of the State of Illinois, without giving effect to its principles or rules of conflict of laws, to the extent such principles or rules are not mandatorily applicable by statute and would permit or require the application of the Laws of another jurisdiction."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-101",
+   "expected": {
+    "document_name": "e-business Hosting Agreement",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "e-business Hosting Agreement",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-102",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "THIS AGREEMENT AND THE RIGHTS AND OBLIGATIONS OF THE PARTIES HEREUNDER SHALL BE CONSTRUED ACCORDING TO AND GOVERNED BY THE SUBSTANTIVE LAWS OF THE STATE OF DELAWARE, EXCLUDING ITS CONFLICTS OF LAWS PRINCIPLES TO THE EXTENT SUCH PRINCIPLES WOULD LEAD TO THE APPLICATION OF A SUBSTANTIVE LAW OTHER THAN THE LAW OF THE STATE OF DELAWARE."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "THIS AGREEMENT AND THE RIGHTS AND OBLIGATIONS OF THE PARTIES HEREUNDER SHALL BE CONSTRUED ACCORDING TO AND GOVERNED BY THE SUBSTANTIVE LAWS OF THE STATE OF DELAWARE, EXCLUDING ITS CONFLICTS OF LAWS PRINCIPLES TO THE EXTENT SUCH PRINCIPLES WOULD LEAD TO THE APPLICATION OF A SUBSTANTIVE LAW OTHER THAN THE LAW OF THE STATE OF DELAWARE."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-103",
+   "expected": {
+    "document_name": "Master Services Agreement",
+    "agreement_date": "the 5th day of February, 2020",
+    "effective_date": "the 5th day of February, 2020",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "MASTER SERVICES AGREEMENT",
+    "agreement_date": "dated as of the 5th day of February, 2020",
+    "effective_date": "the 5th day of February, 2020",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 2,
+   "rejected_errors": [
+    "attempt 1: unparseable reply"
+   ],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-104",
+   "expected": {
+    "document_name": "Amendment n° 01   to the Global Maintenance Agreement ref. DS/C-3957/14 Issue 7",
+    "agreement_date": "January 6th, 2016",
+    "effective_date": "January 6th, 2016",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "Amendment n° 01   to the Global Maintenance Agreement ref. DS/C-3957/14 Issue 7 dated March 9t h , 2015",
+    "agreement_date": "This amendment (hereinafter referred to as the \"Amendment\") is entered into on January 6th, 2016.",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "verbatim, longer than gold",
+    "agreement_date": "verbatim, longer than gold",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-105",
+   "expected": {
+    "document_name": "Outsourcing Contract on Development of Miaoli Royal Resort Hotel",
+    "agreement_date": "October 29, 2015",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "Outsourcing Contract on Development of Miaoli Royal Resort Hotel",
+    "agreement_date": "October 29, 2015",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-106",
+   "expected": {
+    "document_name": "SPONSORSHIP AGREEMENT",
+    "agreement_date": "January 29, 2007",
+    "effective_date": "January 29, 2007",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SPONSORSHIP AGREEMENT",
+    "agreement_date": "January 29, 2007",
+    "effective_date": "January 29, 2007",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-107",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the law of the State of New York without giving effect to the principles of conflicts of law thereof."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the law of the State of New York without giving effect to the principles of conflicts of law thereof."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-109",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and construed under the laws of the State of New York."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and construed under the laws of the State of New York."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-110",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the substantive laws of the Netherlands, excluding its rules of conflicts of law and the United Nations Convention on Contracts for the International Sale of Goods dated 11 April 1980 (CISG), as amended from time to time."
+   },
+   "got": {
+    "document_name": "License and Development Agreement",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the substantive laws of the Netherlands, excluding its rules of conflicts of law and the United Nations Convention on Contracts for the International Sale of Goods dated 11 April 1980 (CISG), as amended from time to time."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-111",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The parties hereby agree that this Agreement shall be construed in             accordance with English law."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The parties hereby agree that this Agreement shall be construed in             accordance with English law."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-112",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The laws of the State of New York (excluding any laws that direct the application of another jurisdiction's law) govern all matters arising out of or relating to this Agreement and all of the transactions it contemplates, including its validity, interpretation, construction, performance, and enforcement."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The laws of the State of New York (excluding any laws that direct the application of another jurisdiction's law) govern all matters arising out of or relating to this Agreement and all of the transactions it contemplates, including its validity, interpretation, construction, performance, and enforcement."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-113",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The validity and interpretation of this Agreement and the legal relations of the Parties to it will be governed by the laws of the State of New York without recourse to its conflicts of law rules."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The validity and interpretation of this Agreement and the legal relations of the Parties to it will be governed by the laws of the State of New York without recourse to its conflicts of law rules."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-114",
+   "expected": {
+    "document_name": "CONSULTING AGREEMENT",
+    "agreement_date": "10 day of January 2019",
+    "effective_date": "10 day of January 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "CONSULTING AGREEMENT - DR. GAETANO MORELLO N.D. INC.",
+    "agreement_date": "10 day of January 2019",
+    "effective_date": "10 day of January 2019",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "verbatim, longer than gold",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-115",
+   "expected": {
+    "document_name": "Multiple LINAC and Multi-Modality Distributor Agreement",
+    "agreement_date": "June 8, 2010",
+    "effective_date": "June 8, 2010",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "MULTIPLE LINAC AND MULTI-MODALITY   DISTRIBUTOR AGREEMENT",
+    "agreement_date": "June 8, 2010",
+    "effective_date": "June 8, 2010",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-119",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be interpreted, construed and enforced in accordance with the Laws of the State of Washington, without reference to its choice of Laws rules."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be interpreted, construed and enforced in accordance with the Laws of the State of Washington, without reference to its choice of Laws rules."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-120",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The validity, interpretation, and performance of this Agreement shall be controlled by and construed under the laws of the State of New York, United States of America, as if performed wholly within the state and without giving effect to the principles of conflicts of law, and the state and federal courts of California shall have jurisdiction over any claim arising under this Agreement."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The validity, interpretation, and performance of this Agreement shall be controlled by and construed under the laws of the State of New York, United States of America, as if performed wholly within the state and without giving effect to the principles of conflicts of law, and the state and federal courts of California shall have jurisdiction over any claim arising under this Agreement."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-122",
+   "expected": {
+    "document_name": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+    "agreement_date": "May 31, 2017",
+    "effective_date": "May 31, 2017",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
+    "agreement_date": "May 31, 2017",
+    "effective_date": "May 31, 2017",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-123",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "27t h day of March, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "CONSULTING AGREEMENT",
+    "agreement_date": "27t h day of March, 2017",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-124",
+   "expected": {
+    "document_name": "LICENSE AND HOSTING AGREEMENT",
+    "agreement_date": "17t h day of October, 2007",
+    "effective_date": "17t h day of October, 2007",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "LICENSE AND HOSTING AGREEMENT",
+    "agreement_date": "17t h day of October, 2007",
+    "effective_date": "17t h day of October, 2007",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-126",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "January 29, 2020",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "FORM OF TRANSFER AND SERVICING AGREEMENT",
+    "agreement_date": "January 29, 2020",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-127",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the State of  Minnesota, without regard to conflict of law principles."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the State of  Minnesota, without regard to conflict of law principles."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-128",
+   "expected": {
+    "document_name": "DISTRIBUTOR AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "EFFECTIVE DATE:             The earlier of the date Comware orders and                                 pays for a minimum of $22,710 worth of                                 Products, in any combination, or April 15, 2000.",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "DISTRIBUTOR AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "The earlier of the date Comware orders and                                 pays for a minimum of $22,710 worth of                                 Products, in any combination, or April 15, 2000.",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "verbatim, shorter than gold",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-129",
+   "expected": {
+    "document_name": "LICENCE AND MAINTENANCE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "LICENCE AND MAINTENANCE AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-130",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and interpreted in accordance under the laws of the State of New York."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and interpreted in accordance under the laws of the State of New York."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-133",
+   "expected": {
+    "document_name": "PRODUCT MANUFACTURING AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "PRODUCT MANUFACTURING AGREEMENT",
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-134",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed in all respects by the laws of the State of Ohio (without regard to conflicts of law provisions), as such laws are applied to agreements entered into and to be performed entirely within the State of Ohio between Ohio residents."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement will be governed in all respects by the laws of the State of Ohio (without regard to conflicts of law provisions), as such laws are applied to agreements entered into and to be performed entirely within the State of Ohio between Ohio residents."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-135",
+   "expected": {
+    "document_name": "Supply Agreement",
+    "agreement_date": "11 day of January, 2001",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "SUPPLY AGREEMENT",
+    "agreement_date": "11 day of January, 2001",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-137",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be            ------------------------------------- governed by and construed in accordance with the substantive laws of the State  of North Carolina."
+   },
+   "got": null,
+   "status": "unresolved",
+   "attempts": 3,
+   "rejected_errors": [
+    "attempt 1: unparseable reply",
+    "attempt 2: unparseable reply",
+    "attempt 3: unparseable reply"
+   ],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "missed: gave null where the gold has a span"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-138",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The Parties agree that, except to the extent governed by the United States Trademark Act of 1946 (Lanham Act; 15 U.S.C.  lj 1050 et seq.), as amended, this Agreement will be governed by the laws of the State of New York without recourse to New York choice of law or conflicts of law principles."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "The Parties agree that, except to the extent governed by the United States Trademark Act of 1946 (Lanham Act; 15 U.S.C.  lj 1050 et seq.), as amended, this Agreement will be governed by the laws of the State of New York without recourse to New York choice of law or conflicts of law principles."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-139",
+   "expected": {
+    "document_name": "Collaboration Agreement",
+    "agreement_date": "June , 2010",
+    "effective_date": "June , 2010",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "COLLABORATION AGREEMENT",
+    "agreement_date": null,
+    "effective_date": "June , 2010",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "missed: gave null where the gold has a span",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-140",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement is subject to all laws, regulations, license conditions and decisions of the Canadian Radio-television and Telecommunications Commission (\"CRTC\") municipal, provincial and federal governments or other authorities which are applicable to Rogers and/or Licensor, and which are now in force or hereafter adopted (\"Applicable Law\")."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "missed: gave null where the gold has a span"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-141",
+   "expected": {
+    "document_name": null,
+    "agreement_date": "13th day of October, 1999",
+    "effective_date": "The term of this Agreement shall begin on January 1, 2000 and continue for an initial period of five (5) years unless earlier terminated in accordance with Section 7 hereof, and may be renewed under Section 8 hereof (the initial period plus any renewal period, the \"Term\").",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "ENDORSEMENT AGREEMENT",
+    "agreement_date": "13th day of October, 1999",
+    "effective_date": null,
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "extra: gave a value where the gold has none",
+    "agreement_date": "correct",
+    "effective_date": "missed: gave null where the gold has a span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-142",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and enforced according to the laws of the State of California without regard to principles of conflict of laws."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and enforced according to the laws of the State of California without regard to principles of conflict of laws."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-143",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and enforced in accordance with the laws of the State of California as applied to agreements made, entered into and performed entirely in California by California residents, notwithstanding the actual residence of the parties, without giving effect to any choice of laws of California that would require the application of the laws of a state other than California."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be interpreted and enforced in accordance with the laws of the State of California as applied to agreements made, entered into and performed entirely in California by California residents, notwithstanding the actual residence of the parties, without giving effect to any choice of laws of California that would require the application of the laws of a state other than California."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-145",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement and any dispute or claim arising out of or in connection with it or its subject matter or formation (including non-contractual disputes or claims) shall be governed by and construed in accordance with the law of England."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "24.11 This Agreement and any dispute or claim arising out of or in connection with it or its subject matter or formation (including non-contractual disputes or claims) shall be governed by and construed in accordance with the law of England."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "verbatim, longer than gold"
+   },
+   "correct": false
+  },
+  {
+   "id": "cuad-147",
+   "expected": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the State of Colorado excluding its choice of law provisions."
+   },
+   "got": {
+    "document_name": null,
+    "agreement_date": null,
+    "effective_date": null,
+    "governing_law": "This Agreement shall be governed by and construed in accordance with the laws of the State of Colorado excluding its choice of law provisions."
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "correct",
+    "governing_law": "correct"
+   },
+   "correct": true
+  },
+  {
+   "id": "cuad-149",
+   "expected": {
+    "document_name": "Mobile Application Development Agreement",
+    "agreement_date": "5th Day of March, 2019",
+    "effective_date": "This Agreement shall commence on 5th March 2019",
+    "governing_law": null
+   },
+   "got": {
+    "document_name": "MOBILE APPLICATION DEVELOPMENT AGREEMENT",
+    "agreement_date": "5th Day of March, 2019",
+    "effective_date": "5th Day of March, 2019",
+    "governing_law": null
+   },
+   "status": "ok",
+   "attempts": 1,
+   "rejected_errors": [],
+   "field_kinds": {
+    "document_name": "correct",
+    "agreement_date": "correct",
+    "effective_date": "verbatim, different span",
+    "governing_law": "correct"
+   },
+   "correct": false
+  }
+ ]
+}

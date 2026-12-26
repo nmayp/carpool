@@ -1,0 +1,250 @@
+{
+ "sets": {
+  "clinc150": {
+   "n_eval": 62,
+   "n_pool": 138,
+   "sonnet_correct": 56,
+   "sonnet_cost_usd": 0.207186,
+   "choice": "direct",
+   "runs": {
+    "haiku-run1": {
+     "direct": {
+      "correct": 57,
+      "cost_usd": 0.01144,
+      "net_loss_vs_sonnet": -1,
+      "saving": 0.9448,
+      "lost": 1,
+      "gained": 2,
+      "meets": true
+     },
+     "direct+shots:4": {
+      "correct": 57,
+      "cost_usd": 0.012925,
+      "net_loss_vs_sonnet": -1,
+      "saving": 0.9376,
+      "lost": 1,
+      "gained": 2,
+      "meets": true
+     },
+     "direct+shots:12": {
+      "correct": 57,
+      "cost_usd": 0.014953,
+      "net_loss_vs_sonnet": -1,
+      "saving": 0.9278,
+      "lost": 1,
+      "gained": 2,
+      "meets": true
+     }
+    },
+    "haiku-run2": {
+     "direct": {
+      "correct": 59,
+      "cost_usd": 0.011921,
+      "net_loss_vs_sonnet": -3,
+      "saving": 0.9425,
+      "lost": 0,
+      "gained": 3,
+      "meets": true
+     },
+     "direct+shots:4": {
+      "correct": 56,
+      "cost_usd": 0.013162,
+      "net_loss_vs_sonnet": 0,
+      "saving": 0.9365,
+      "lost": 2,
+      "gained": 2,
+      "meets": true
+     },
+     "direct+shots:12": {
+      "correct": 57,
+      "cost_usd": 0.014988,
+      "net_loss_vs_sonnet": -1,
+      "saving": 0.9277,
+      "lost": 1,
+      "gained": 2,
+      "meets": true
+     }
+    }
+   },
+   "works": true
+  },
+  "bfcl-simple": {
+   "n_eval": 45,
+   "n_pool": 105,
+   "sonnet_correct": 43,
+   "sonnet_cost_usd": 0.092816,
+   "choice": "direct+shots:4",
+   "runs": {
+    "haiku-run1": {
+     "direct": {
+      "correct": 39,
+      "cost_usd": 0.008313,
+      "net_loss_vs_sonnet": 4,
+      "saving": 0.9104,
+      "lost": 4,
+      "gained": 0,
+      "meets": false
+     },
+     "direct+shots:4": {
+      "correct": 39,
+      "cost_usd": 0.013231,
+      "net_loss_vs_sonnet": 4,
+      "saving": 0.8574,
+      "lost": 4,
+      "gained": 0,
+      "meets": false
+     },
+     "direct+shots:12": {
+      "correct": 39,
+      "cost_usd": 0.025516,
+      "net_loss_vs_sonnet": 4,
+      "saving": 0.7251,
+      "lost": 4,
+      "gained": 0,
+      "meets": false
+     }
+    },
+    "haiku-run2": {
+     "direct": {
+      "correct": 39,
+      "cost_usd": 0.009139,
+      "net_loss_vs_sonnet": 4,
+      "saving": 0.9015,
+      "lost": 4,
+      "gained": 0,
+      "meets": false
+     },
+     "direct+shots:4": {
+      "correct": 38,
+      "cost_usd": 0.013401,
+      "net_loss_vs_sonnet": 5,
+      "saving": 0.8556,
+      "lost": 5,
+      "gained": 0,
+      "meets": false
+     },
+     "direct+shots:12": {
+      "correct": 40,
+      "cost_usd": 0.025279,
+      "net_loss_vs_sonnet": 3,
+      "saving": 0.7276,
+      "lost": 3,
+      "gained": 0,
+      "meets": false
+     }
+    }
+   },
+   "works": false
+  },
+  "cuad": {
+   "n_eval": 48,
+   "n_pool": 102,
+   "sonnet_correct": 33,
+   "sonnet_cost_usd": 0.212134,
+   "choice": "direct+shots:4",
+   "runs": {
+    "haiku-run1": {
+     "direct": {
+      "correct": 32,
+      "cost_usd": 0.016875,
+      "net_loss_vs_sonnet": 1,
+      "saving": 0.9205,
+      "lost": 4,
+      "gained": 3,
+      "meets": true
+     },
+     "direct+shots:4": {
+      "correct": 38,
+      "cost_usd": 0.038278,
+      "net_loss_vs_sonnet": -5,
+      "saving": 0.8196,
+      "lost": 0,
+      "gained": 5,
+      "meets": true
+     },
+     "direct+shots:12": {
+      "correct": 38,
+      "cost_usd": 0.07961,
+      "net_loss_vs_sonnet": -5,
+      "saving": 0.6247,
+      "lost": 1,
+      "gained": 6,
+      "meets": true
+     }
+    },
+    "haiku-run2": {
+     "direct": {
+      "correct": 34,
+      "cost_usd": 0.017026,
+      "net_loss_vs_sonnet": -1,
+      "saving": 0.9197,
+      "lost": 2,
+      "gained": 3,
+      "meets": true
+     },
+     "direct+shots:4": {
+      "correct": 37,
+      "cost_usd": 0.038293,
+      "net_loss_vs_sonnet": -4,
+      "saving": 0.8195,
+      "lost": 1,
+      "gained": 5,
+      "meets": true
+     },
+     "direct+shots:12": {
+      "correct": 38,
+      "cost_usd": 0.079407,
+      "net_loss_vs_sonnet": -5,
+      "saving": 0.6257,
+      "lost": 1,
+      "gained": 6,
+      "meets": true
+     }
+    }
+   },
+   "works": true
+  },
+  "banking77": {
+   "n_eval": 54,
+   "n_pool": 96,
+   "sonnet_correct": 38,
+   "sonnet_cost_usd": 0.193086,
+   "choice": "direct+shots:4",
+   "runs": {
+    "haiku-run1": {
+     "direct": {
+      "correct": 34,
+      "cost_usd": 0.011551,
+      "net_loss_vs_sonnet": 4,
+      "saving": 0.9402,
+      "lost": 5,
+      "gained": 1,
+      "meets": false
+     },
+     "direct+shots:4": {
+      "correct": 44,
+      "cost_usd": 0.012199,
+      "net_loss_vs_sonnet": -6,
+      "saving": 0.9368,
+      "lost": 1,
+      "gained": 7,
+      "meets": true
+     },
+     "direct+shots:12": {
+      "correct": 42,
+      "cost_usd": 0.014543,
+      "net_loss_vs_sonnet": -4,
+      "saving": 0.9247,
+      "lost": 2,
+      "gained": 6,
+      "meets": true
+     }
+    }
+   },
+   "works": "incomplete (one run only)"
+  }
+ },
+ "max_loss": 2,
+ "min_saving": 0.6,
+ "works_overall": false
+}

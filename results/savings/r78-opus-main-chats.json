@@ -1,0 +1,158 @@
+{
+ "about": "R78: shipped meter (v3) on 4 Claude Opus 5.5 chats made by carpool.code.run (2 with 5-minute, 2 with 1-hour cache), 6 toy bug fixes each, truth from one solo run per task. Usage numbers only. Toy package of 6 one-bug modules; Claude Code 2.1.350, trimmed start-up block (13k tokens).",
+ "registered": {
+  "plan_sha256": "6f33cb97cd8feae24f416135cc71df350c801025a5fc9f20d1cf1dbb72186fb1",
+  "hashed_at": "2026-12-16T23:35:54Z"
+ },
+ "gate": "dollars and plan each covered in all but at most one session, median half-width <= 15 points",
+ "verdict": "MISSES",
+ "all": {
+  "scored": 4,
+  "dollars_covered": "1/4",
+  "dollars_median_hw": 17.1,
+  "plan_covered": "4/4",
+  "plan_median_hw": 23.9,
+  "mean_truth_usd": 50.7,
+  "verdict": "MISSES"
+ },
+ "by_cache": {
+  "5m": {
+   "scored": 2,
+   "verdict": "INCONCLUSIVE",
+   "mean_truth_usd": 47.4
+  },
+  "1h": {
+   "scored": 2,
+   "verdict": "INCONCLUSIVE",
+   "mean_truth_usd": 54.1
+  }
+ },
+ "per_session": {
+  "G5f": {
+   "cache": "5m",
+   "truth_usd": 0.477,
+   "dollars": [
+    0.0658,
+    0.4692
+   ],
+   "dollars_covered": false,
+   "plan": [
+    0.0527,
+    0.5313
+   ],
+   "plan_truths": [
+    0.5181,
+    0.5072,
+    0.4897,
+    0.5165,
+    0.4967,
+    0.4804,
+    0.505,
+    0.4867,
+    0.477
+   ],
+   "plan_covered": true
+  },
+  "G5r": {
+   "cache": "5m",
+   "truth_usd": 0.4709,
+   "dollars": [
+    0.0539,
+    0.464
+   ],
+   "dollars_covered": false,
+   "plan": [
+    0.042,
+    0.5274
+   ],
+   "plan_truths": [
+    0.5132,
+    0.502,
+    0.4839,
+    0.5115,
+    0.4912,
+    0.4744,
+    0.4997,
+    0.4809,
+    0.4709
+   ],
+   "plan_covered": true
+  },
+  "G1f": {
+   "cache": "1h",
+   "truth_usd": 0.5634,
+   "dollars": [
+    0.294,
+    0.5506
+   ],
+   "dollars_covered": false,
+   "plan": [
+    0.1002,
+    0.5467
+   ],
+   "plan_truths": [
+    0.5394,
+    0.5277,
+    0.509,
+    0.5373,
+    0.5164,
+    0.499,
+    0.525,
+    0.5056,
+    0.4952
+   ],
+   "plan_covered": true
+  },
+  "G1r": {
+   "cache": "1h",
+   "truth_usd": 0.518,
+   "dollars": [
+    0.2502,
+    0.5321
+   ],
+   "dollars_covered": true,
+   "plan": [
+    0.0557,
+    0.5317
+   ],
+   "plan_truths": [
+    0.4931,
+    0.4803,
+    0.4605,
+    0.4901,
+    0.468,
+    0.4496,
+    0.4766,
+    0.4562,
+    0.4448
+   ],
+   "plan_covered": true
+  }
+ },
+ "quality": {
+  "grouped_fixed": 24,
+  "grouped_tasks": 24,
+  "solo_fixed": 12,
+  "solo_runs": 12
+ },
+ "cost_usd_reported": 1.986,
+ "predictions": {
+  "held": [
+   1,
+   2,
+   5,
+   6,
+   7
+  ],
+  "failed": [
+   3,
+   4
+  ]
+ },
+ "decision": "the meter's note for small-start chats says the range failed this check (1 of 4 inside, R78)",
+ "post_hoc": [
+  "All 3 misses are on the same side: the actual saving was 0.7 to 1.2 points above the range.",
+  "Alone, a task took 4 or 5 calls and 33% to 45% more output than in the warm chat (3 calls): a fresh chat looks around the package first, and the meter's replay keeps the warm chat's calls.",
+  "Each chat's first task, a fresh start, shows the same extra look-around; a candidate fix, untested."
+ ]
+}

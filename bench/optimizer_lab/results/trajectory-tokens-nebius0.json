@@ -1,0 +1,449 @@
+{
+ "file_rows_read": 6670,
+ "groups": {
+  "all": {
+   "trajectories": 6670,
+   "mean_steps": 26.2,
+   "bytes": {
+    "prompt": 28745942,
+    "assistant_prose": 52200623,
+    "assistant_command": 25385498,
+    "observation": 246410579
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 128116406,
+    "prompt": 0.0561,
+    "assistant_prose": 0.2037,
+    "assistant_command": 0.0991,
+    "observation": 0.6411
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 116382569,
+    "prompt": 0.0617,
+    "assistant_prose": 0.2243,
+    "assistant_command": 0.1091,
+    "observation": 0.6049
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 107582191,
+    "prompt": 0.0668,
+    "assistant_prose": 0.2426,
+    "assistant_command": 0.118,
+    "observation": 0.5726
+   },
+   "observation_in_results_over_8KB": 0.0359,
+   "observation_exact_repeat": 0.2679,
+   "long_line_bytes_seen_in_earlier_observation": 0.5682,
+   "long_line_bytes_seen_earlier_anywhere": 0.5698,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 50280,
+     "command_bytes": 20707547,
+     "observation_bytes": 109911686
+    },
+    "view": {
+     "calls": 29897,
+     "command_bytes": 875345,
+     "observation_bytes": 97240081
+    },
+    "run": {
+     "calls": 25922,
+     "command_bytes": 1066526,
+     "observation_bytes": 18045089
+    },
+    "search": {
+     "calls": 38340,
+     "command_bytes": 1416684,
+     "observation_bytes": 15140949
+    },
+    "other": {
+     "calls": 19159,
+     "command_bytes": 1030730,
+     "observation_bytes": 4897078
+    },
+    "create": {
+     "calls": 6618,
+     "command_bytes": 203830,
+     "observation_bytes": 1175282
+    },
+    "submit": {
+     "calls": 4599,
+     "command_bytes": 84836,
+     "observation_bytes": 414
+    }
+   },
+   "edit_command_bytes": 20911377
+  },
+  "resolved=False": {
+   "trajectories": 5402,
+   "mean_steps": 28.7,
+   "bytes": {
+    "prompt": 23230209,
+    "assistant_prose": 46835684,
+    "assistant_command": 22955673,
+    "observation": 219229117
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 113779603,
+    "prompt": 0.051,
+    "assistant_prose": 0.2058,
+    "assistant_command": 0.1009,
+    "observation": 0.6423
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 103340121,
+    "prompt": 0.0562,
+    "assistant_prose": 0.2266,
+    "assistant_command": 0.1111,
+    "observation": 0.6061
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 95510510,
+    "prompt": 0.0608,
+    "assistant_prose": 0.2452,
+    "assistant_command": 0.1202,
+    "observation": 0.5738
+   },
+   "observation_in_results_over_8KB": 0.0383,
+   "observation_exact_repeat": 0.2889,
+   "long_line_bytes_seen_in_earlier_observation": 0.5826,
+   "long_line_bytes_seen_earlier_anywhere": 0.584,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 44725,
+     "command_bytes": 18788206,
+     "observation_bytes": 97541022
+    },
+    "view": {
+     "calls": 26586,
+     "command_bytes": 769502,
+     "observation_bytes": 86509921
+    },
+    "run": {
+     "calls": 22339,
+     "command_bytes": 907875,
+     "observation_bytes": 15618016
+    },
+    "search": {
+     "calls": 34943,
+     "command_bytes": 1282408,
+     "observation_bytes": 13984995
+    },
+    "other": {
+     "calls": 17809,
+     "command_bytes": 973686,
+     "observation_bytes": 4600375
+    },
+    "create": {
+     "calls": 5366,
+     "command_bytes": 166723,
+     "observation_bytes": 974374
+    },
+    "submit": {
+     "calls": 3396,
+     "command_bytes": 67273,
+     "observation_bytes": 414
+    }
+   },
+   "edit_command_bytes": 18954929
+  },
+  "model=swe-agent-llama-70b": {
+   "trajectories": 6018,
+   "mean_steps": 25.5,
+   "bytes": {
+    "prompt": 25791538,
+    "assistant_prose": 46372915,
+    "assistant_command": 22722425,
+    "observation": 219625415
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 114204026,
+    "prompt": 0.0565,
+    "assistant_prose": 0.203,
+    "assistant_command": 0.0995,
+    "observation": 0.641
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 103745673,
+    "prompt": 0.0622,
+    "assistant_prose": 0.2235,
+    "assistant_command": 0.1095,
+    "observation": 0.6048
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 95901908,
+    "prompt": 0.0672,
+    "assistant_prose": 0.2418,
+    "assistant_command": 0.1185,
+    "observation": 0.5725
+   },
+   "observation_in_results_over_8KB": 0.037,
+   "observation_exact_repeat": 0.2519,
+   "long_line_bytes_seen_in_earlier_observation": 0.5581,
+   "long_line_bytes_seen_earlier_anywhere": 0.5598,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 43472,
+     "command_bytes": 18558570,
+     "observation_bytes": 95996419
+    },
+    "view": {
+     "calls": 26905,
+     "command_bytes": 776115,
+     "observation_bytes": 88378810
+    },
+    "run": {
+     "calls": 22925,
+     "command_bytes": 962628,
+     "observation_bytes": 16231719
+    },
+    "search": {
+     "calls": 32703,
+     "command_bytes": 1192276,
+     "observation_bytes": 13399915
+    },
+    "other": {
+     "calls": 17771,
+     "command_bytes": 974133,
+     "observation_bytes": 4626572
+    },
+    "create": {
+     "calls": 5760,
+     "command_bytes": 179131,
+     "observation_bytes": 991566
+    },
+    "submit": {
+     "calls": 4223,
+     "command_bytes": 79572,
+     "observation_bytes": 414
+    }
+   },
+   "edit_command_bytes": 18737701
+  },
+  "resolved=True": {
+   "trajectories": 1268,
+   "mean_steps": 15.5,
+   "bytes": {
+    "prompt": 5515733,
+    "assistant_prose": 5364939,
+    "assistant_command": 2429825,
+    "observation": 27181462
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 14336803,
+    "prompt": 0.0962,
+    "assistant_prose": 0.1871,
+    "assistant_command": 0.0847,
+    "observation": 0.632
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 13042447,
+    "prompt": 0.1057,
+    "assistant_prose": 0.2057,
+    "assistant_command": 0.0932,
+    "observation": 0.5955
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 12071681,
+    "prompt": 0.1142,
+    "assistant_prose": 0.2222,
+    "assistant_command": 0.1006,
+    "observation": 0.5629
+   },
+   "observation_in_results_over_8KB": 0.0171,
+   "observation_exact_repeat": 0.0988,
+   "long_line_bytes_seen_in_earlier_observation": 0.4509,
+   "long_line_bytes_seen_earlier_anywhere": 0.4538,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 5555,
+     "command_bytes": 1919341,
+     "observation_bytes": 12370664
+    },
+    "view": {
+     "calls": 3311,
+     "command_bytes": 105843,
+     "observation_bytes": 10730160
+    },
+    "run": {
+     "calls": 3583,
+     "command_bytes": 158651,
+     "observation_bytes": 2427073
+    },
+    "search": {
+     "calls": 3397,
+     "command_bytes": 134276,
+     "observation_bytes": 1155954
+    },
+    "other": {
+     "calls": 1350,
+     "command_bytes": 57044,
+     "observation_bytes": 296703
+    },
+    "create": {
+     "calls": 1252,
+     "command_bytes": 37107,
+     "observation_bytes": 200908
+    },
+    "submit": {
+     "calls": 1203,
+     "command_bytes": 17563,
+     "observation_bytes": 0
+    }
+   },
+   "edit_command_bytes": 1956448
+  },
+  "model=swe-agent-llama-8b": {
+   "trajectories": 511,
+   "mean_steps": 33.6,
+   "bytes": {
+    "prompt": 2233153,
+    "assistant_prose": 4854895,
+    "assistant_command": 2190049,
+    "observation": 22298238
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 11513506,
+    "prompt": 0.0485,
+    "assistant_prose": 0.2108,
+    "assistant_command": 0.0951,
+    "observation": 0.6456
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 10451685,
+    "prompt": 0.0534,
+    "assistant_prose": 0.2323,
+    "assistant_command": 0.1048,
+    "observation": 0.6096
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 9655320,
+    "prompt": 0.0578,
+    "assistant_prose": 0.2514,
+    "assistant_command": 0.1134,
+    "observation": 0.5774
+   },
+   "observation_in_results_over_8KB": 0.0223,
+   "observation_exact_repeat": 0.3985,
+   "long_line_bytes_seen_in_earlier_observation": 0.6443,
+   "long_line_bytes_seen_earlier_anywhere": 0.6458,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 5487,
+     "command_bytes": 1757309,
+     "observation_bytes": 11218602
+    },
+    "view": {
+     "calls": 2669,
+     "command_bytes": 88615,
+     "observation_bytes": 7735714
+    },
+    "search": {
+     "calls": 4489,
+     "command_bytes": 184092,
+     "observation_bytes": 1517981
+    },
+    "run": {
+     "calls": 2402,
+     "command_bytes": 86884,
+     "observation_bytes": 1481852
+    },
+    "other": {
+     "calls": 1147,
+     "command_bytes": 49049,
+     "observation_bytes": 222681
+    },
+    "create": {
+     "calls": 704,
+     "command_bytes": 20236,
+     "observation_bytes": 121408
+    },
+    "submit": {
+     "calls": 276,
+     "command_bytes": 3864,
+     "observation_bytes": 0
+    }
+   },
+   "edit_command_bytes": 1777545
+  },
+  "model=swe-agent-llama-405b": {
+   "trajectories": 141,
+   "mean_steps": 27.5,
+   "bytes": {
+    "prompt": 721251,
+    "assistant_prose": 972813,
+    "assistant_command": 473024,
+    "observation": 4486926
+   },
+   "metric_shares_obs_at_3_bytes_per_token": {
+    "M_tokens": 2398873,
+    "prompt": 0.0752,
+    "assistant_prose": 0.2028,
+    "assistant_command": 0.0986,
+    "observation": 0.6235
+   },
+   "metric_shares_obs_at_3.5": {
+    "M_tokens": 2185210,
+    "prompt": 0.0825,
+    "assistant_prose": 0.2226,
+    "assistant_command": 0.1082,
+    "observation": 0.5867
+   },
+   "metric_shares_obs_at_4": {
+    "M_tokens": 2024963,
+    "prompt": 0.089,
+    "assistant_prose": 0.2402,
+    "assistant_command": 0.1168,
+    "observation": 0.554
+   },
+   "observation_in_results_over_8KB": 0.0501,
+   "observation_exact_repeat": 0.4045,
+   "long_line_bytes_seen_in_earlier_observation": 0.6817,
+   "long_line_bytes_seen_earlier_anywhere": 0.6838,
+   "str_replace_old_share_of_arguments": 0.0,
+   "by_action": {
+    "str_replace": {
+     "calls": 1321,
+     "command_bytes": 391668,
+     "observation_bytes": 2696665
+    },
+    "view": {
+     "calls": 323,
+     "command_bytes": 10615,
+     "observation_bytes": 1125557
+    },
+    "run": {
+     "calls": 595,
+     "command_bytes": 17014,
+     "observation_bytes": 331518
+    },
+    "search": {
+     "calls": 1148,
+     "command_bytes": 40316,
+     "observation_bytes": 223053
+    },
+    "create": {
+     "calls": 154,
+     "command_bytes": 4463,
+     "observation_bytes": 62308
+    },
+    "other": {
+     "calls": 241,
+     "command_bytes": 7548,
+     "observation_bytes": 47825
+    },
+    "submit": {
+     "calls": 100,
+     "command_bytes": 1400,
+     "observation_bytes": 0
+    }
+   },
+   "edit_command_bytes": 396131
+  }
+ }
+}

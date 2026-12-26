@@ -1,0 +1,103 @@
+[
+ {
+  "set": "clinc150",
+  "n": 138,
+  "direct_correct": 132,
+  "gate_correct": 131,
+  "net_vs_direct": -1,
+  "escalated": 5,
+  "escalated_share": 0.036,
+  "direct_cost_usd": 0.44537,
+  "gate_cost_usd": 0.07069,
+  "saving": 0.8413,
+  "escalated_ids": [
+   "clinc-078",
+   "clinc-130",
+   "clinc-142",
+   "clinc-166",
+   "clinc-174"
+  ],
+  "meets_criterion": true
+ },
+ {
+  "set": "bfcl-simple",
+  "n": 105,
+  "direct_correct": 100,
+  "gate_correct": 97,
+  "net_vs_direct": -3,
+  "escalated": 3,
+  "escalated_share": 0.029,
+  "direct_cost_usd": 0.19831,
+  "gate_cost_usd": 0.05378,
+  "saving": 0.7288,
+  "escalated_ids": [
+   "simple_150",
+   "simple_323",
+   "simple_203"
+  ],
+  "meets_criterion": false
+ },
+ {
+  "set": "cuad",
+  "n": 102,
+  "direct_correct": 62,
+  "gate_correct": 65,
+  "net_vs_direct": 3,
+  "escalated": 22,
+  "escalated_share": 0.216,
+  "direct_cost_usd": 0.4466,
+  "gate_cost_usd": 0.2154,
+  "saving": 0.5177,
+  "escalated_ids": [
+   "cuad-005",
+   "cuad-016",
+   "cuad-024",
+   "cuad-025",
+   "cuad-027",
+   "cuad-032",
+   "cuad-038",
+   "cuad-045",
+   "cuad-054",
+   "cuad-059",
+   "cuad-066",
+   "cuad-069",
+   "cuad-070",
+   "cuad-071",
+   "cuad-082",
+   "cuad-086",
+   "cuad-096",
+   "cuad-099",
+   "cuad-103",
+   "cuad-114",
+   "cuad-124",
+   "cuad-137"
+  ],
+  "meets_criterion": false
+ },
+ {
+  "set": "banking77",
+  "n": 96,
+  "direct_correct": 68,
+  "gate_correct": 66,
+  "net_vs_direct": -2,
+  "escalated": 11,
+  "escalated_share": 0.115,
+  "direct_cost_usd": 0.33115,
+  "gate_cost_usd": 0.07925,
+  "saving": 0.7607,
+  "escalated_ids": [
+   "b77-036",
+   "b77-037",
+   "b77-055",
+   "b77-078",
+   "b77-100",
+   "b77-109",
+   "b77-111",
+   "b77-124",
+   "b77-131",
+   "b77-134",
+   "b77-139"
+  ],
+  "meets_criterion": true
+ }
+]

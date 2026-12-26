@@ -1,0 +1,569 @@
+{
+ "set": "clinc150",
+ "n": 138,
+ "haiku_shots4_correct": 129,
+ "verified_correct": 132,
+ "sonnet_direct_correct": 132,
+ "sonnet_changed": 5,
+ "parse_failures": 0,
+ "net_vs_direct": 0,
+ "won_back": 4,
+ "broke": 1,
+ "verifier_cost_usd": 0.1735,
+ "answers": {
+  "clinc-001": {
+   "intent": "yes"
+  },
+  "clinc-002": {
+   "intent": "cancel_reservation"
+  },
+  "clinc-003": {
+   "intent": "international_visa"
+  },
+  "clinc-004": {
+   "intent": "oos"
+  },
+  "clinc-005": {
+   "intent": "who_made_you"
+  },
+  "clinc-006": {
+   "intent": "oos"
+  },
+  "clinc-008": {
+   "intent": "last_maintenance"
+  },
+  "clinc-010": {
+   "intent": "maybe"
+  },
+  "clinc-011": {
+   "intent": "shopping_list_update"
+  },
+  "clinc-014": {
+   "intent": "todo_list"
+  },
+  "clinc-015": {
+   "intent": "travel_suggestion"
+  },
+  "clinc-016": {
+   "intent": "shopping_list"
+  },
+  "clinc-017": {
+   "intent": "oos"
+  },
+  "clinc-019": {
+   "intent": "credit_score"
+  },
+  "clinc-020": {
+   "intent": "taxes"
+  },
+  "clinc-022": {
+   "intent": "repeat"
+  },
+  "clinc-024": {
+   "intent": "new_card"
+  },
+  "clinc-025": {
+   "intent": "todo_list_update"
+  },
+  "clinc-026": {
+   "intent": "oos"
+  },
+  "clinc-028": {
+   "intent": "credit_limit_change"
+  },
+  "clinc-029": {
+   "intent": "oos"
+  },
+  "clinc-030": {
+   "intent": "distance"
+  },
+  "clinc-031": {
+   "intent": "oos"
+  },
+  "clinc-032": {
+   "intent": "application_status"
+  },
+  "clinc-033": {
+   "intent": "apr"
+  },
+  "clinc-034": {
+   "intent": "weather"
+  },
+  "clinc-035": {
+   "intent": "change_speed"
+  },
+  "clinc-036": {
+   "intent": "restaurant_reservation"
+  },
+  "clinc-037": {
+   "intent": "shopping_list"
+  },
+  "clinc-038": {
+   "intent": "travel_alert"
+  },
+  "clinc-039": {
+   "intent": "oos"
+  },
+  "clinc-040": {
+   "intent": "ingredients_list"
+  },
+  "clinc-041": {
+   "intent": "play_music"
+  },
+  "clinc-044": {
+   "intent": "accept_reservations"
+  },
+  "clinc-047": {
+   "intent": "what_are_your_hobbies"
+  },
+  "clinc-049": {
+   "intent": "how_busy"
+  },
+  "clinc-052": {
+   "intent": "what_are_your_hobbies"
+  },
+  "clinc-053": {
+   "intent": "oos"
+  },
+  "clinc-055": {
+   "intent": "gas"
+  },
+  "clinc-056": {
+   "intent": "oos"
+  },
+  "clinc-057": {
+   "intent": "restaurant_reviews"
+  },
+  "clinc-058": {
+   "intent": "weather"
+  },
+  "clinc-060": {
+   "intent": "redeem_rewards"
+  },
+  "clinc-061": {
+   "intent": "oos"
+  },
+  "clinc-063": {
+   "intent": "insurance"
+  },
+  "clinc-064": {
+   "intent": "where_are_you_from"
+  },
+  "clinc-065": {
+   "intent": "todo_list"
+  },
+  "clinc-066": {
+   "intent": "calories"
+  },
+  "clinc-067": {
+   "intent": "routing"
+  },
+  "clinc-068": {
+   "intent": "order"
+  },
+  "clinc-070": {
+   "intent": "change_user_name"
+  },
+  "clinc-071": {
+   "intent": "application_status"
+  },
+  "clinc-073": {
+   "intent": "pto_request"
+  },
+  "clinc-074": {
+   "intent": "oos"
+  },
+  "clinc-075": {
+   "intent": "cook_time"
+  },
+  "clinc-078": {
+   "intent": "oos"
+  },
+  "clinc-079": {
+   "intent": "weather"
+  },
+  "clinc-081": {
+   "intent": "timezone"
+  },
+  "clinc-083": {
+   "intent": "definition"
+  },
+  "clinc-084": {
+   "intent": "user_name"
+  },
+  "clinc-085": {
+   "intent": "transactions"
+  },
+  "clinc-086": {
+   "intent": "oos"
+  },
+  "clinc-087": {
+   "intent": "calendar"
+  },
+  "clinc-088": {
+   "intent": "application_status"
+  },
+  "clinc-090": {
+   "intent": "pto_balance"
+  },
+  "clinc-091": {
+   "intent": "who_made_you"
+  },
+  "clinc-093": {
+   "intent": "calendar"
+  },
+  "clinc-095": {
+   "intent": "repeat"
+  },
+  "clinc-096": {
+   "intent": "user_name"
+  },
+  "clinc-100": {
+   "intent": "oos"
+  },
+  "clinc-101": {
+   "intent": "oil_change_how"
+  },
+  "clinc-102": {
+   "intent": "restaurant_reviews"
+  },
+  "clinc-103": {
+   "intent": "meaning_of_life"
+  },
+  "clinc-106": {
+   "intent": "pay_bill"
+  },
+  "clinc-107": {
+   "intent": "translate"
+  },
+  "clinc-108": {
+   "intent": "book_flight"
+  },
+  "clinc-110": {
+   "intent": "oos"
+  },
+  "clinc-111": {
+   "intent": "meeting_schedule"
+  },
+  "clinc-112": {
+   "intent": "oos"
+  },
+  "clinc-113": {
+   "intent": "new_card"
+  },
+  "clinc-114": {
+   "intent": "flip_coin"
+  },
+  "clinc-115": {
+   "intent": "goodbye"
+  },
+  "clinc-116": {
+   "intent": "definition"
+  },
+  "clinc-117": {
+   "intent": "exchange_rate"
+  },
+  "clinc-120": {
+   "intent": "transactions"
+  },
+  "clinc-122": {
+   "intent": "reset_settings"
+  },
+  "clinc-123": {
+   "intent": "last_maintenance"
+  },
+  "clinc-126": {
+   "intent": "text"
+  },
+  "clinc-127": {
+   "intent": "nutrition_info"
+  },
+  "clinc-128": {
+   "intent": "do_you_have_pets"
+  },
+  "clinc-129": {
+   "intent": "oos"
+  },
+  "clinc-130": {
+   "intent": "oos"
+  },
+  "clinc-132": {
+   "intent": "oos"
+  },
+  "clinc-133": {
+   "intent": "update_playlist"
+  },
+  "clinc-136": {
+   "intent": "goodbye"
+  },
+  "clinc-137": {
+   "intent": "apr"
+  },
+  "clinc-138": {
+   "intent": "restaurant_reservation"
+  },
+  "clinc-140": {
+   "intent": "oos"
+  },
+  "clinc-142": {
+   "intent": "oos"
+  },
+  "clinc-143": {
+   "intent": "oos"
+  },
+  "clinc-144": {
+   "intent": "spending_history"
+  },
+  "clinc-145": {
+   "intent": "card_declined"
+  },
+  "clinc-148": {
+   "intent": "damaged_card"
+  },
+  "clinc-149": {
+   "intent": "order_status"
+  },
+  "clinc-153": {
+   "intent": "apr"
+  },
+  "clinc-154": {
+   "intent": "ingredients_list"
+  },
+  "clinc-158": {
+   "intent": "freeze_account"
+  },
+  "clinc-159": {
+   "intent": "credit_limit_change"
+  },
+  "clinc-160": {
+   "intent": "play_music"
+  },
+  "clinc-162": {
+   "intent": "gas"
+  },
+  "clinc-163": {
+   "intent": "no"
+  },
+  "clinc-164": {
+   "intent": "insurance"
+  },
+  "clinc-165": {
+   "intent": "ingredient_substitution"
+  },
+  "clinc-166": {
+   "intent": "bill_balance"
+  },
+  "clinc-168": {
+   "intent": "new_card"
+  },
+  "clinc-169": {
+   "intent": "payday"
+  },
+  "clinc-171": {
+   "intent": "book_hotel"
+  },
+  "clinc-172": {
+   "intent": "international_visa"
+  },
+  "clinc-173": {
+   "intent": "oos"
+  },
+  "clinc-174": {
+   "intent": "order"
+  },
+  "clinc-175": {
+   "intent": "todo_list"
+  },
+  "clinc-176": {
+   "intent": "calories"
+  },
+  "clinc-177": {
+   "intent": "definition"
+  },
+  "clinc-179": {
+   "intent": "routing"
+  },
+  "clinc-180": {
+   "intent": "alarm"
+  },
+  "clinc-182": {
+   "intent": "thank_you"
+  },
+  "clinc-183": {
+   "intent": "change_accent"
+  },
+  "clinc-184": {
+   "intent": "alarm"
+  },
+  "clinc-185": {
+   "intent": "goodbye"
+  },
+  "clinc-187": {
+   "intent": "cancel_reservation"
+  },
+  "clinc-188": {
+   "intent": "pto_balance"
+  },
+  "clinc-189": {
+   "intent": "user_name"
+  },
+  "clinc-190": {
+   "intent": "timezone"
+  },
+  "clinc-192": {
+   "intent": "insurance"
+  },
+  "clinc-193": {
+   "intent": "report_fraud"
+  },
+  "clinc-196": {
+   "intent": "book_flight"
+  },
+  "clinc-198": {
+   "intent": "book_flight"
+  },
+  "clinc-199": {
+   "intent": "book_flight"
+  }
+ },
+ "verdicts": {
+  "clinc-001": "The utterance \"that would be correct\" is an affirmation, which fits the `yes` intent in this schema. The cheaper model's answer is right.\n\n{\"verdict\": \"ok\"}",
+  "clinc-002": "{\"verdict\": \"ok\"}",
+  "clinc-003": "{\"verdict\": \"ok\"}",
+  "clinc-004": "{\"verdict\": \"ok\"}",
+  "clinc-005": "{\"verdict\": \"ok\"}",
+  "clinc-006": "{\"verdict\": \"ok\"}",
+  "clinc-008": "The request asks how long ago the car was in the shop, which matches the last_maintenance intent (when the car was last serviced).\n\n{\"verdict\": \"ok\"}",
+  "clinc-010": "The user request \"both could be\" expresses uncertainty or non-commitment between options, which matches the `maybe` intent in this schema (as in the CLINC150 dataset, where \"maybe\" covers utterances l",
+  "clinc-011": "The request asks to add an item (a gallon of milk) to the grocery list. Between `shopping_list` (querying the list) and `shopping_list_update` (modifying it), adding an item is a modification, so `sho",
+  "clinc-014": "{\"verdict\": \"ok\"}",
+  "clinc-015": "The request asks for fun activities to do in Oklahoma City. That is a travel suggestion, which matches the `travel_suggestion` intent. In the CLINC150 dataset, `travel_suggestion` examples include req",
+  "clinc-016": "{\"verdict\": \"ok\"}",
+  "clinc-017": "{\"verdict\": \"ok\"}",
+  "clinc-019": "The request \"how can i locate my credit score\" is about finding out one's credit score. Two intents could fit: `credit_score` (checking the score) and `improve_credit_score` (raising it). The user wan",
+  "clinc-020": "{\"verdict\": \"ok\"}",
+  "clinc-022": "{\"verdict\": \"ok\"}",
+  "clinc-024": "The request \"how can i request a new credit card\" matches the `new_card` intent, which covers asking for a new card. Alternatives such as `replacement_card_duration`, `damaged_card`, and `report_lost_",
+  "clinc-025": "{\"verdict\": \"ok\"}",
+  "clinc-026": "The request asks for unemployment statistics in the US. Checking the intent list, nothing covers this: \"income\" is about the user's own income, \"definition\" is for word meanings, and \"fun_fact\" is for",
+  "clinc-028": "{\"verdict\": \"ok\"}",
+  "clinc-029": "The request asks about movies playing at a local cinema. None of the listed intents cover movie showtimes. The closest candidates, such as restaurant_reviews, calendar, and travel_suggestion, don't fi",
+  "clinc-030": "The user asks whether they have a ways to go or are close to Penn Station. This is a question about how far away the destination is, which matches the \"distance\" intent. Other candidates, such as \"dir",
+  "clinc-031": "The request asks about remaining phone data for the month. No intent in the list covers mobile data plan usage. The closest candidates (balance, bill_balance, etc.) concern bank accounts or bills, not",
+  "clinc-032": "The request asks whether a credit card application has been approved, which matches the `application_status` intent. The other candidates, such as `new_card`, `card_declined`, and `credit_limit_change",
+  "clinc-033": "{\"verdict\": \"ok\"}",
+  "clinc-034": "{\"verdict\": \"ok\"}",
+  "clinc-035": "{\"verdict\": \"ok\"}",
+  "clinc-036": "The request is to make a reservation at Olive Garden for two at 7:00pm under the name Michael. That is booking a table, so `restaurant_reservation` fits. `accept_reservations` is a different intent th",
+  "clinc-037": "The user is asking to check whether an item is already on their shopping list, which is a read/query action. That matches `shopping_list`. `shopping_list_update` is for adding or removing items, which",
+  "clinc-038": "In the CLINC150 dataset, \"travel_alert\" covers requests like \"is it safe to travel to X\" or \"are there any travel warnings for X\". \"What are the travel conditions for haiti\" is a close match: it asks ",
+  "clinc-039": "The request asks which mythology is older, Greek or Roman. This is a general-knowledge question. The intents that could plausibly apply are fun_fact and definition, but neither fits well. \"definition\"",
+  "clinc-040": "The request asks what ingredients are needed to make spaghetti carbonara. In the CLINC150 intent set, `ingredients_list` covers questions like \"what ingredients do I need for X\", while `recipe` covers",
+  "clinc-041": "The user asks to play a specific song, identified by a lyric (\"starships were meant to fly\"). The request is a command to play music, not a question about what song a lyric belongs to. The `what_song`",
+  "clinc-044": "The user asks whether a specific restaurant takes reservations. That matches `accept_reservations`, which covers whether a restaurant accepts reservations. `restaurant_reservation` would apply to a re",
+  "clinc-047": "{\"verdict\": \"ok\"}",
+  "clinc-049": "{\"verdict\": \"ok\"}",
+  "clinc-052": "{\"verdict\": \"ok\"}",
+  "clinc-053": "The request asks about the best places to look for a job online. None of the listed intents cover job searching. The nearest candidates are application_status (checking on an existing application), pt",
+  "clinc-055": "{\"verdict\": \"ok\"}",
+  "clinc-056": "The request asks for the best local real estate agent. None of the listed intents cover real estate agents. Restaurant_suggestion and travel_suggestion are about other domains, so `oos` is correct.\n\n{",
+  "clinc-057": "The request \"is the review ned's have good\" asks whether a restaurant called Ned's has good reviews. That fits restaurant_reviews, so the answer is correct.\n\n{\"verdict\": \"ok\"}",
+  "clinc-058": "The request \"how does the weather feel\" is about the weather, and the `weather` intent is the best fit.\n\n{\"verdict\": \"ok\"}",
+  "clinc-060": "The request asks whether points can be redeemed on gas. Among the intents, `redeem_rewards` fits best, since it is about redeeming points. `gas` in this schema means checking how much gas is in the ca",
+  "clinc-061": "The request asks whether a polar bear can live in Alabama. None of the listed intents cover this. It is not a definition, fun fact, or travel question, and it isn't about weather or anything else on t",
+  "clinc-063": "Within the CLINC150 intent set, \"insurance\" covers questions like \"what health plan do I have?\" and \"what insurance do I have?\", while \"insurance_change\" covers changing the plan. This request asks on",
+  "clinc-064": "The request \"are you from around here\" asks about the assistant's origin, which matches `where_are_you_from`. The cheaper model's answer fits.\n\n{\"verdict\": \"ok\"}",
+  "clinc-065": "{\"verdict\": \"ok\"}",
+  "clinc-066": "{\"verdict\": \"ok\"}",
+  "clinc-067": "The user is asking where to find the routing number for Wells Fargo, which matches the `routing` intent (bank routing number lookup).\n\n{\"verdict\": \"ok\"}",
+  "clinc-068": "The request asks the assistant to place an order for olive oil the user just ran out of. In the CLINC150 intent set, \"order\" covers requests to place an order for an item, such as \"order more toothpas",
+  "clinc-070": "The request \"call me mike from now on\" asks the assistant to change what it calls the user. That matches `change_user_name`. The alternatives are `user_name`, which asks what the user's name is, and `",
+  "clinc-071": "The request asks about the status of a credit card application, which matches the `application_status` intent.\n\n{\"verdict\": \"ok\"}",
+  "clinc-073": "{\"verdict\": \"ok\"}",
+  "clinc-074": "The request is an opinion or discussion question about vegans and cows' role in climate change. None of the listed intents fit it. It isn't about nutrition info, recipes, or meal suggestions, and it i",
+  "clinc-075": "{\"verdict\": \"ok\"}",
+  "clinc-078": "{\"verdict\": \"ok\"}",
+  "clinc-079": "{\"verdict\": \"ok\"}",
+  "clinc-081": "{\"verdict\": \"ok\"}",
+  "clinc-083": "{\"verdict\": \"ok\"}",
+  "clinc-084": "The utterance \"you call me what\" asks what name the assistant uses for the user. In the CLINC150 dataset, `user_name` covers queries like \"what's my name\" and \"what do you call me\". The cheaper model'",
+  "clinc-085": "{\"verdict\": \"ok\"}",
+  "clinc-086": "The request asks about pipe sizes for sinks. It's a plumbing question, and none of the listed intents covers it. Candidates such as measurement_conversion, definition, and plug_type don't fit. \"oos\" i",
+  "clinc-087": "{\"verdict\": \"ok\"}",
+  "clinc-088": "The request asks about the status of a credit card application. The `application_status` intent covers this directly, and no more specific intent in the list fits better.\n\n{\"verdict\": \"ok\"}",
+  "clinc-090": "{\"verdict\": \"ok\"}",
+  "clinc-091": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"who_made_you\"}}",
+  "clinc-093": "{\"verdict\": \"ok\"}",
+  "clinc-095": "{\"verdict\": \"ok\"}",
+  "clinc-096": "The request \"what is the name you have for me\" asks the assistant to state the name it has on file for the user. That matches `user_name`. The alternatives don't fit: `what_is_your_name` asks for the ",
+  "clinc-100": "The request asks about new job postings on Craigslist in the user's area. None of the listed intents cover job searches or Craigslist listings. The nearest candidates are application_status, which con",
+  "clinc-101": "{\"verdict\": \"ok\"}",
+  "clinc-102": "{\"verdict\": \"ok\"}",
+  "clinc-103": "{\"verdict\": \"ok\"}",
+  "clinc-106": "{\"verdict\": \"ok\"}",
+  "clinc-107": "{\"verdict\": \"ok\"}",
+  "clinc-108": "{\"verdict\": \"ok\"}",
+  "clinc-110": "{\"verdict\": \"ok\"}",
+  "clinc-111": "The request \"when is my meeting with ann\" asks about an existing meeting's time, which fits `meeting_schedule` (checking the schedule), not `schedule_meeting` (creating a new meeting). The cheaper mod",
+  "clinc-112": "The request asks whether it's acceptable to call someone a dirty name under free speech. That's a general legal and ethical question, and none of the listed intents cover it. It isn't a definition loo",
+  "clinc-113": "The request \"how do i apply for american express\" is about applying for a new credit card from American Express. In the CLINC150 intent set, `new_card` covers requests like \"how do I get a new card\" a",
+  "clinc-114": "{\"verdict\": \"ok\"}",
+  "clinc-115": "{\"verdict\": \"ok\"}",
+  "clinc-116": "{\"verdict\": \"ok\"}",
+  "clinc-117": "{\"verdict\": \"ok\"}",
+  "clinc-120": "{\"verdict\": \"ok\"}",
+  "clinc-122": "{\"verdict\": \"ok\"}",
+  "clinc-123": "The user says they can't remember when they last took their car to the shop. That is a statement about when the last maintenance happened, which matches the `last_maintenance` intent (in CLINC150 the ",
+  "clinc-126": "{\"verdict\": \"ok\"}",
+  "clinc-127": "{\"verdict\": \"ok\"}",
+  "clinc-128": "{\"verdict\": \"ok\"}",
+  "clinc-129": "The request asks how to repel a bear on a hike. None of the listed intents covers wilderness safety advice. The closest candidates are `definition`, `fun_fact` and `travel_suggestion`, but none fits w",
+  "clinc-130": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"oos\"}}",
+  "clinc-132": "The request asks who represents the user's district, which is a political lookup. None of the listed intents cover that. The closest candidates, such as `definition` and `current_location`, don't fit.",
+  "clinc-133": "{\"verdict\": \"ok\"}",
+  "clinc-136": "{\"verdict\": \"ok\"}",
+  "clinc-137": "The request asks whether the user's APR is above average. In the CLINC150 dataset, the `apr` intent covers questions like \"what's my APR\" and \"is my apr rate above average\". The `interest_rate` intent",
+  "clinc-138": "The user asks to make a reservation at a restaurant (\"rooth chris\" is likely Ruth's Chris). The intent restaurant_reservation fits this request. The alternative accept_reservations is for asking wheth",
+  "clinc-140": "{\"verdict\": \"ok\"}",
+  "clinc-142": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"oos\"}}",
+  "clinc-143": "The request asks the assistant to look up what men wear to weddings on the GQ website. None of the listed intents covers fashion advice or web lookups. Candidates like \"definition\", \"travel_suggestion",
+  "clinc-144": "The request asks about the total amount spent last week. In the CLINC150 intent set, \"spending_history\" covers requests like \"how much did I spend on X\" and \"what is my spending history\". The other ca",
+  "clinc-145": "{\"verdict\": \"ok\"}",
+  "clinc-148": "The user says their card can't be used because it has been ruined, which matches `damaged_card`. The other card-related intents fit worse: `card_declined` covers a card being refused at a transaction,",
+  "clinc-149": "The request \"tell me where my package is currently\" asks about the status and location of a shipped package, which matches `order_status`. The other candidates fit worse. `current_location` refers to ",
+  "clinc-153": "The user asks for the APR on their credit card, which matches the `apr` intent. Alternatives such as `interest_rate` (for bank accounts or loans in general) are less specific here, so `apr` is the bes",
+  "clinc-154": "The request \"what ingredients are in filet mignon\" asks for the ingredients of a dish, which matches ingredients_list. The alternatives, nutrition_info and recipe, fit less well because the user is no",
+  "clinc-158": "The request \"put a stop on my bank account\" is most naturally a request to freeze the account, and `freeze_account` is the most specific intent that fits. The alternatives are weaker: `account_blocked",
+  "clinc-159": "{\"verdict\": \"ok\"}",
+  "clinc-160": "{\"verdict\": \"ok\"}",
+  "clinc-162": "The request asks for the nearest gas station to Glendale. In the CLINC150 dataset, the `gas` intent covers \"how much gas is in my tank / how far can I go on current gas\", and `directions` covers navig",
+  "clinc-163": "{\"verdict\": \"ok\"}",
+  "clinc-164": "In the CLINC150 dataset, the `insurance` intent covers questions about what an insurance plan includes or its benefits, such as \"what does my insurance cover.\" The `insurance_change` intent is for cha",
+  "clinc-165": "{\"verdict\": \"ok\"}",
+  "clinc-166": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"bill_balance\"}}",
+  "clinc-168": "The request \"tell me how to apply for a credit card\" fits `new_card` in the CLINC150 intent set, which covers applying for or getting a new card. Other candidates are `application_status`, which is ab",
+  "clinc-169": "The user asks when their next pay is coming, which matches the `payday` intent (the CLINC150 intent for \"when is my next payday\").\n\n{\"verdict\": \"ok\"}",
+  "clinc-171": "{\"verdict\": \"ok\"}",
+  "clinc-172": "{\"verdict\": \"ok\"}",
+  "clinc-173": "{\"verdict\": \"ok\"}",
+  "clinc-174": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"order\"}}",
+  "clinc-175": "The user is asking whether a specific item is already on their to-do list. In the CLINC150 label set, `todo_list` covers queries about what is on the list, and `todo_list_update` covers adding or remo",
+  "clinc-176": "The request asks for the calorie count of a taco. Two intents could fit, `calories` and `nutrition_info`. `calories` is the more specific one, since the question is only about calories, so the cheaper",
+  "clinc-177": "{\"verdict\": \"ok\"}",
+  "clinc-179": "{\"verdict\": \"ok\"}",
+  "clinc-180": "The request \"i need an alarm set now\" is about setting an alarm, and `alarm` is the most specific intent for that. The other candidates, `timer` and `reminder`, fit worse.\n\n{\"verdict\": \"ok\"}",
+  "clinc-182": "{\"verdict\": \"ok\"}",
+  "clinc-183": "{\"verdict\": \"ok\"}",
+  "clinc-184": "The request is \"don't forget to set an alarm for noon.\" It asks for an alarm to be set, and there is an `alarm` intent in the list. The phrase \"don't forget\" could suggest `reminder`, but the object b",
+  "clinc-185": "{\"verdict\": \"ok\"}",
+  "clinc-187": "{\"verdict\": \"ok\"}",
+  "clinc-188": "The request asks how much vacation time the user has earned. That is a question about PTO balance. The alternative, pto_used, would cover time already taken, and that is not what is asked. The model's",
+  "clinc-189": "The request \"what do i go by\" asks for the user's own name, as the assistant knows it. That fits the `user_name` intent, which covers \"what's my name\" requests. The alternatives don't fit: `what_is_yo",
+  "clinc-190": "The request asks whether New York is in the mountain timezone, which is a question about time zones. The `timezone` intent is the most specific fit, so the answer is correct.\n\n{\"verdict\": \"ok\"}",
+  "clinc-192": "In the CLINC150 dataset, \"insurance\" covers queries like \"what's my health insurance coverage / tell me about my health benefits.\" The intent \"insurance\" is the standard label for such requests, and \"",
+  "clinc-193": "The user suspects a fraudulent charge on their account and wants to report it. In the CLINC150 intent set, `report_fraud` covers this kind of request, so the cheaper model's label fits. The nearby int",
+  "clinc-196": "{\"verdict\": \"ok\"}",
+  "clinc-198": "The request describes a flight from LAX to PHL, with a price and a date. That fits book_flight. Other candidates, such as flight_status or travel_suggestion, match less well, since the user is specify",
+  "clinc-199": "{\"verdict\": \"ok\"}"
+ }
+}

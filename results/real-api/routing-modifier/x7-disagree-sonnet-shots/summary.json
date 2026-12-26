@@ -1,0 +1,130 @@
+[
+ {
+  "set": "clinc150",
+  "n": 138,
+  "runs": [
+   {
+    "run": 1,
+    "correct": 130,
+    "direct_correct": 132,
+    "net": -2,
+    "escalated": 5,
+    "parse_failures": 0,
+    "sonnet_usd": 0.02246,
+    "gate_cost_usd": 0.07701,
+    "direct_cost_usd": 0.44537,
+    "saving": 0.8271,
+    "passes": true
+   },
+   {
+    "run": 2,
+    "correct": 130,
+    "direct_correct": 132,
+    "net": -2,
+    "escalated": 5,
+    "parse_failures": 0,
+    "sonnet_usd": 0.00938,
+    "gate_cost_usd": 0.06393,
+    "direct_cost_usd": 0.44537,
+    "saving": 0.8565,
+    "passes": true
+   }
+  ]
+ },
+ {
+  "set": "bfcl-simple",
+  "n": 105,
+  "runs": [
+   {
+    "run": 1,
+    "correct": 98,
+    "direct_correct": 100,
+    "net": -2,
+    "escalated": 3,
+    "parse_failures": 0,
+    "sonnet_usd": 0.01222,
+    "gate_cost_usd": 0.06033,
+    "direct_cost_usd": 0.19831,
+    "saving": 0.6958,
+    "passes": true
+   },
+   {
+    "run": 2,
+    "correct": 98,
+    "direct_correct": 100,
+    "net": -2,
+    "escalated": 3,
+    "parse_failures": 0,
+    "sonnet_usd": 0.01222,
+    "gate_cost_usd": 0.06033,
+    "direct_cost_usd": 0.19831,
+    "saving": 0.6958,
+    "passes": true
+   }
+  ]
+ },
+ {
+  "set": "cuad",
+  "n": 102,
+  "runs": [
+   {
+    "run": 1,
+    "correct": 65,
+    "direct_correct": 62,
+    "net": 3,
+    "escalated": 22,
+    "parse_failures": 0,
+    "sonnet_usd": 0.27799,
+    "gate_cost_usd": 0.39707,
+    "direct_cost_usd": 0.4466,
+    "saving": 0.1109,
+    "passes": false
+   },
+   {
+    "run": 2,
+    "correct": 65,
+    "direct_correct": 62,
+    "net": 3,
+    "escalated": 22,
+    "parse_failures": 0,
+    "sonnet_usd": 0.27817,
+    "gate_cost_usd": 0.39725,
+    "direct_cost_usd": 0.4466,
+    "saving": 0.1105,
+    "passes": false
+   }
+  ]
+ },
+ {
+  "set": "banking77",
+  "n": 96,
+  "runs": [
+   {
+    "run": 1,
+    "correct": 74,
+    "direct_correct": 68,
+    "net": 6,
+    "escalated": 11,
+    "parse_failures": 0,
+    "sonnet_usd": 0.03351,
+    "gate_cost_usd": 0.07482,
+    "direct_cost_usd": 0.33115,
+    "saving": 0.7741,
+    "passes": true
+   },
+   {
+    "run": 2,
+    "correct": 74,
+    "direct_correct": 68,
+    "net": 6,
+    "escalated": 11,
+    "parse_failures": 0,
+    "sonnet_usd": 0.01383,
+    "gate_cost_usd": 0.05514,
+    "direct_cost_usd": 0.33115,
+    "saving": 0.8335,
+    "passes": true
+   }
+  ]
+ }
+]

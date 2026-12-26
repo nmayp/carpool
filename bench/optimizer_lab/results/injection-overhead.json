@@ -1,0 +1,89 @@
+{
+ "label": "offline analysis of saved live transcripts (Claude Code subagents); injected-U and no-injection figures are replay estimates, not live measurements",
+ "fit": {
+  "prev_output": 0.8142,
+  "result": 0.4666,
+  "user": 0.4878,
+  "attach": 0.3414,
+  "const": -61.4,
+  "r2": 0.9947,
+  "n": 193
+ },
+ "per_arm": {
+  "default": {
+   "runs": 24,
+   "task_U_per_run": 6901.0,
+   "task_U_parts_per_run": {
+    "output": 906.0,
+    "written_prev_output": 766.9,
+    "written_result": 2607.9,
+    "written_user": 418.2,
+    "written_attach": 2462.5,
+    "written_const": -250.7
+   },
+   "attach_chars_per_run_by_kind": {
+    "auto_mode": 516.0,
+    "deferred_tools_delta": 752.0,
+    "mcp_instructions_delta": 5945.0
+   },
+   "injected_U_per_run": 2462.5,
+   "injected_U_min": 2462.5,
+   "runs_with_injected_U_at_least": {
+    "1500": 24
+   },
+   "injected_share_of_task_U": 0.3568,
+   "tool_calls_per_run_by_name": {
+    "Bash": 1.29,
+    "Edit": 0.83,
+    "Grep": 1.17,
+    "Read": 0.96,
+    "SubagentHandback": 1.0
+   },
+   "result_chars_per_run": 5589.2,
+   "output_per_call": 221.9,
+   "calls_per_run": 4.08
+  },
+  "low": {
+   "runs": 24,
+   "task_U_per_run": 4466.1,
+   "task_U_parts_per_run": {
+    "output": 593.5,
+    "written_prev_output": 449.2,
+    "written_result": 776.7,
+    "written_user": 418.2,
+    "written_attach": 2462.5,
+    "written_const": -243.0
+   },
+   "attach_chars_per_run_by_kind": {
+    "auto_mode": 516.0,
+    "deferred_tools_delta": 752.0,
+    "mcp_instructions_delta": 5945.0
+   },
+   "injected_U_per_run": 2462.5,
+   "injected_U_min": 2462.5,
+   "runs_with_injected_U_at_least": {
+    "1500": 24
+   },
+   "injected_share_of_task_U": 0.5514,
+   "tool_calls_per_run_by_name": {
+    "Bash": 1.79,
+    "Edit": 0.25,
+    "Grep": 0.83,
+    "Read": 0.33,
+    "SubagentHandback": 1.0
+   },
+   "result_chars_per_run": 1664.7,
+   "output_per_call": 149.9,
+   "calls_per_run": 3.96
+  }
+ },
+ "combined_estimate": {
+  "base_U_per_run": 7049.8,
+  "low_U_per_run": 4523.1,
+  "base_without_injection": 4587.3,
+  "low_without_injection": 2060.6,
+  "saving_injection_only": 0.3493,
+  "saving_low_only": 0.3584,
+  "saving_low_and_no_injection": 0.7077
+ }
+}

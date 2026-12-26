@@ -1,0 +1,98 @@
+{
+ "sessions": 9,
+ "calls": 1682,
+ "uncached_input_plus_output": 7194907,
+ "rewrite_share_of_uncached": 0.4907,
+ "attribution_check_total_over_uncached": 1.0237,
+ "attribution": {
+  "thinking": {
+   "share_real": 0.4365,
+   "share_p0": 0.4782,
+   "rewrite_share_of_category_real": 0.4295
+  },
+  "tool_call_arguments": {
+   "share_real": 0.1794,
+   "share_p0": 0.2077,
+   "rewrite_share_of_category_real": 0.3969
+  },
+  "tool_results:Bash": {
+   "share_real": 0.1186,
+   "share_p0": 0.0963,
+   "rewrite_share_of_category_real": 0.5771
+  },
+  "base_prompt": {
+   "share_real": 0.1026,
+   "share_p0": 0.0753,
+   "rewrite_share_of_category_real": 0.6181
+  },
+  "attachments_and_user_text": {
+   "share_real": 0.0626,
+   "share_p0": 0.051,
+   "rewrite_share_of_category_real": 0.5753
+  },
+  "tool_results:Read": {
+   "share_real": 0.0456,
+   "share_p0": 0.0402,
+   "rewrite_share_of_category_real": 0.5413
+  },
+  "assistant_prose": {
+   "share_real": 0.0309,
+   "share_p0": 0.0312,
+   "rewrite_share_of_category_real": 0.4751
+  },
+  "tool_results:other": {
+   "share_real": 0.0191,
+   "share_p0": 0.0165,
+   "rewrite_share_of_category_real": 0.5515
+  },
+  "tool_results:web": {
+   "share_real": 0.0047,
+   "share_p0": 0.0036,
+   "rewrite_share_of_category_real": 0.5994
+  }
+ },
+ "output_by_phase": {
+  "successful_run": {
+   "calls": 940,
+   "share_of_calls": 0.5589,
+   "share_of_output": 0.5248,
+   "mean_output_per_call": 744.2,
+   "thinking_share_within": 0.641
+  },
+  "edit_confirmation": {
+   "calls": 210,
+   "share_of_calls": 0.1249,
+   "share_of_output": 0.14,
+   "mean_output_per_call": 888.4,
+   "thinking_share_within": 0.48
+  },
+  "read_or_search": {
+   "calls": 241,
+   "share_of_calls": 0.1433,
+   "share_of_output": 0.1374,
+   "mean_output_per_call": 760.0,
+   "thinking_share_within": 0.7
+  },
+  "new_message": {
+   "calls": 150,
+   "share_of_calls": 0.0892,
+   "share_of_output": 0.1179,
+   "mean_output_per_call": 1047.3,
+   "thinking_share_within": 0.844
+  },
+  "failing_run": {
+   "calls": 106,
+   "share_of_calls": 0.063,
+   "share_of_output": 0.0574,
+   "mean_output_per_call": 721.8,
+   "thinking_share_within": 0.704
+  },
+  "other": {
+   "calls": 35,
+   "share_of_calls": 0.0208,
+   "share_of_output": 0.0225,
+   "mean_output_per_call": 858.1,
+   "thinking_share_within": 0.786
+  }
+ }
+}

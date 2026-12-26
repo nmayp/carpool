@@ -1,0 +1,64 @@
+{
+ "sessions": 1,
+ "uncached": 2292068,
+ "hits": 434,
+ "hits_reading_exactly_previous_prompt_share": 0.9816,
+ "misses": 1,
+ "misses_with_exact_divergence_point_share": 0.0,
+ "by_class": {
+  "S": {
+   "misses": 1,
+   "tokens": 165349,
+   "read_zero": 0,
+   "version_change": 0,
+   "cwd_change": 0,
+   "branch_change": 0,
+   "share_of_u": 0.0721,
+   "calls_back": {
+    "-1": 1
+   },
+   "misses_with_marker": {
+    "meta_message": 1,
+    "attachment:model": 1,
+    "attachment:deferred_tools_delta": 1,
+    "attachment:edited_text_file": 1,
+    "attachment:auto_mode": 1,
+    "attachment:remote_session_change": 1
+   }
+  }
+ },
+ "by_cause": {
+  "model_switch_or_refusal_fallback": {
+   "misses": 1,
+   "share_of_u": 0.0721
+  }
+ },
+ "switches": [
+  {
+   "from": "claude-sonnet-5-5",
+   "to": "claude-opus-5-5",
+   "to_used_earlier": false
+  }
+ ],
+ "per_miss": [
+  {
+   "class": "S",
+   "cause": "model_switch_or_refusal_fallback",
+   "share_of_u": 0.0721,
+   "tokens": 165349,
+   "gap_seconds": 574.9,
+   "read_share": 0.251,
+   "calls_back": -1,
+   "previous_lifetime": 3600,
+   "markers": {
+    "meta_message": 2,
+    "attachment:model": 1,
+    "attachment:deferred_tools_delta": 1,
+    "attachment:edited_text_file": 2,
+    "attachment:auto_mode": 1,
+    "attachment:remote_session_change": 1
+   },
+   "version_change": false
+  }
+ ]
+}

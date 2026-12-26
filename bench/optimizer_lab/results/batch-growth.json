@@ -1,0 +1,104 @@
+{
+ "label": "offline model check on saved live sessions; bill weights {\"input\": 1.0, \"cache_write\": 1.25, \"cache_read\": 0.1, \"output\": 5.0}",
+ "source": "results/seq-sessions-implement.json",
+ "bootstrap_unit": "whole session",
+ "bootstrap_draws": 4000,
+ "per_arm": {
+  "default": {
+   "sessions": 4,
+   "tasks_per_session": 6,
+   "bill_by_position": {
+    "0": 31547.0,
+    "1": 30771.6,
+    "2": 31250.5,
+    "3": 34176.9,
+    "4": 31058.0,
+    "5": 34414.4
+   },
+   "fit": {
+    "r": 30206.356,
+    "b": 709.309,
+    "a": 354.654,
+    "F": 1340.594,
+    "k_star": 1.944,
+    "reads_per_call_slope": 3645.684
+   },
+   "b_90_interval": [
+    421.1,
+    997.5
+   ],
+   "reads_per_call_slope_90_interval": [
+    3290.7,
+    3995.9
+   ],
+   "k_star_90_interval": [
+    1.0,
+    Infinity
+   ],
+   "model_per_task_at_k": 32203.1,
+   "measured_per_task_at_k": 32203.1,
+   "model_curve": {
+    "1": 31547.0,
+    "2": 31231.3,
+    "3": 31362.5,
+    "4": 31605.5,
+    "5": 31893.1,
+    "6": 32203.1,
+    "7": 32525.8,
+    "8": 32856.5,
+    "9": 33192.5,
+    "10": 33532.3,
+    "11": 33874.8,
+    "12": 34219.3
+   }
+  },
+  "low": {
+   "sessions": 4,
+   "tasks_per_session": 6,
+   "bill_by_position": {
+    "0": 33814.2,
+    "1": 28781.2,
+    "2": 25289.7,
+    "3": 27835.1,
+    "4": 28484.5,
+    "5": 27057.5
+   },
+   "fit": {
+    "r": 27565.439,
+    "b": -25.269,
+    "a": -12.634,
+    "F": 6248.811,
+    "k_star": null,
+    "reads_per_call_slope": 2212.176
+   },
+   "b_90_interval": [
+    -738.6,
+    549.4
+   ],
+   "reads_per_call_slope_90_interval": [
+    2081.0,
+    2332.8
+   ],
+   "k_star_90_interval": [
+    6.07,
+    Infinity
+   ],
+   "model_per_task_at_k": 28543.7,
+   "measured_per_task_at_k": 28543.7,
+   "model_curve": {
+    "1": 33814.2,
+    "2": 30677.2,
+    "3": 29623.1,
+    "4": 29089.7,
+    "5": 28764.7,
+    "6": 28543.7,
+    "7": 28382.3,
+    "8": 28258.1,
+    "9": 28158.7,
+    "10": 28076.6,
+    "11": 28007.2,
+    "12": 27947.2
+   }
+  }
+ }
+}

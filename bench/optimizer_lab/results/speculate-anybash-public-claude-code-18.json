@@ -1,0 +1,47 @@
+{
+ "sessions": 18,
+ "calls": 998,
+ "uncached_total": 12003415,
+ "firings": 118,
+ "hits": 0,
+ "hit_rate": 0.0,
+ "saved_tokens": 0,
+ "wasted_tokens": 20230,
+ "hit_only_ceiling_share_of_u": 0.0,
+ "net_share_of_u": -0.0017,
+ "saved_per_hit": 0.0,
+ "waste_per_miss": 141.4,
+ "breakeven_hit_rate": null,
+ "next_call_after_successful_edit": {
+  "other_bash": {
+   "calls": 51,
+   "share": 0.4322,
+   "twice_output_share_of_u": 0.0024
+  },
+  "edit": {
+   "calls": 28,
+   "share": 0.2373,
+   "twice_output_share_of_u": 0.0038
+  },
+  "stop": {
+   "calls": 18,
+   "share": 0.1525,
+   "twice_output_share_of_u": 0.0017
+  },
+  "mixed": {
+   "calls": 12,
+   "share": 0.1017,
+   "twice_output_share_of_u": 0.0012
+  },
+  "read": {
+   "calls": 7,
+   "share": 0.0593,
+   "twice_output_share_of_u": 0.0002
+  },
+  "other_check": {
+   "calls": 2,
+   "share": 0.0169,
+   "twice_output_share_of_u": 0.0001
+  }
+ }
+}

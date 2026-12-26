@@ -1,0 +1,2 @@
+{"seed": 619, "base_tokens": 374, "corrected_tokens": 1023, "wrong_checks": 2, "base_errors": [0, 5], "corrected_errors": [0, 1, 5]}
+{"seed": 773, "base_tokens": 374, "corrected_tokens": 1023, "wrong_checks": 2, "base_errors": [3, 5, 6], "corrected_errors": [2, 3, 5, 6]}

@@ -1,0 +1,1 @@
+{"block": "overlap-1", "layout": "overlap", "arm": "llmlingua", "compressor_seconds": 5.763134318000084, "input": 3927, "cached": 0, "output": 74, "calls": 3, "model_seconds": 48.48907600199982, "parse_failures": 1, "verifier_failures": 1, "retries": 2, "seconds": 54.25655900599941, "accepted": ["1", "2", "3"]}

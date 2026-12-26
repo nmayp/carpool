@@ -1,0 +1,39 @@
+{
+ "sessions": 18,
+ "uncached_total": 12003415,
+ "gaps_over_lifetime": 3,
+ "misses_after_such_gaps": 3,
+ "gap_hours_quartiles": [
+  1.14,
+  1.14,
+  1.89,
+  1.89,
+  9.87
+ ],
+ "by_read_multiplier": {
+  "generic_0.1": {
+   "avoided_events": 3,
+   "avoided_rewrite_tokens": 202988,
+   "u_saved_share": 0.0169,
+   "pings": 12,
+   "ping_read_tokens": 1135091,
+   "price_weighted_saving_share": 0.0081
+  },
+  "opus_sonnet_5.5_0.05": {
+   "avoided_events": 3,
+   "avoided_rewrite_tokens": 202988,
+   "u_saved_share": 0.0169,
+   "pings": 12,
+   "ping_read_tokens": 1135091,
+   "price_weighted_saving_share": 0.0113
+  },
+  "fable_5.2_0.025": {
+   "avoided_events": 3,
+   "avoided_rewrite_tokens": 202988,
+   "u_saved_share": 0.0169,
+   "pings": 12,
+   "ping_read_tokens": 1135091,
+   "price_weighted_saving_share": 0.0132
+  }
+ }
+}

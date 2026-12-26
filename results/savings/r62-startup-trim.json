@@ -1,0 +1,132 @@
+{
+ "about": "R62: does a smaller start-up block keep the same quality and cost less? 72 one-prompt Claude Code sessions (2.1.348, Claude Opus 5.5, effort medium) on 12 SWE-bench Verified issues (8 Django, 4 SymPy), 2 tries per issue per arm. N = normal; K = kit: deny Workflow, ScheduleWakeup, ReportFindings and ListAgents, skillListingMaxDescChars 150, and a short-reply line appended to the system prompt; E = K at low effort. Plan, predictions and scoring code were hashed before any session; scored once. Usage numbers only; no prompts, replies or paths.",
+ "what_ships": "carpool code with tasks passes the first two kit items with --settings (on by default, --no-trim turns it off, a --settings of your own replaces it). The reply line is not shipped: it did nothing useful. Low effort is not shipped by default: it solved the fewest issues.",
+ "sessions": 72,
+ "complete": true,
+ "kit_vs_normal": {
+  "saving_per_resolved_issue": 0.1984,
+  "interval_90": [
+   0.0944,
+   0.3252
+  ],
+  "resolved_of_24": {
+   "K": 17,
+   "N": 16
+  },
+  "lost_tasks": [],
+  "plan_usage_saving": 0.1929,
+  "plan_usage_interval_90": [
+   0.0853,
+   0.3218
+  ],
+  "by_difficulty": {
+   "1-4 hours": 0.2466,
+   "15 min - 1 hour": 0.185
+  }
+ },
+ "low_effort": {
+  "E_vs_K": {
+   "saving": 0.1462,
+   "interval_90": [
+    0.0004,
+    0.2626
+   ]
+  },
+  "resolved_of_24": {
+   "E": 15,
+   "K": 17,
+   "N": 16
+  }
+ },
+ "startup_block_median_tokens": {
+  "N": 20529.0,
+  "K": 13506.0,
+  "E": 13506.0
+ },
+ "startup_block_cut": 0.3421,
+ "startup_part_of_kit_saving": 1.0735,
+ "startup_saving_positive_in_K_sessions": 24,
+ "reply_line": {
+  "visible_text_change_per_session": 0.0681,
+  "note": "K wrote 6.8% more visible text than N, so the reply line was dropped"
+ },
+ "model_calls": {
+  "N": 144,
+  "K": 145,
+  "E": 121
+ },
+ "output_tokens": {
+  "N": 58801,
+  "K": 54100,
+  "E": 33887
+ },
+ "cost_usd_by_arm": {
+  "N": 4.283,
+  "K": 3.648,
+  "E": 2.7481
+ },
+ "normal_vs_normal_spread_by_issue": {
+  "django__django-10554": 0.063,
+  "django__django-10973": 0.0556,
+  "django__django-11087": 0.0089,
+  "django__django-11138": 0.2233,
+  "django__django-11141": 0.0963,
+  "django__django-11790": 0.0744,
+  "django__django-11885": 0.2229,
+  "django__django-12325": 0.0704,
+  "sympy__sympy-16597": 0.267,
+  "sympy__sympy-16792": 0.0748,
+  "sympy__sympy-17318": 0.0504,
+  "sympy__sympy-17630": 0.6065
+ },
+ "projection_long_human_chats": {
+  "startup_part": 0.0205,
+  "reply_part": -0.0025,
+  "total": 0.018,
+  "chats": 13,
+  "note": "projection on 13 public human chats, not a measurement"
+ },
+ "shipped_settings_size_check": {
+  "about": "Free check after R62 (local fake API, no model call): the first request of one Claude Code 2.1.348 chat with nothing changed, with the shipped --settings JSON, and with --disallowedTools for the same four tools only. The skills list is part of the messages.",
+  "normal": {
+   "total_chars": 123031,
+   "tools": 35,
+   "tool_chars": 79291,
+   "message_chars": 40227,
+   "system_chars": 4909
+  },
+  "settings_json": {
+   "total_chars": 97359,
+   "tools": 31,
+   "tool_chars": 64128,
+   "message_chars": 29444,
+   "system_chars": 4909
+  },
+  "disallowed_tools_only": {
+   "total_chars": 108196,
+   "tools": 31,
+   "tool_chars": 64128,
+   "message_chars": 40227,
+   "system_chars": 4909
+  },
+  "settings_json_cut": 0.2087
+ },
+ "total_usd": 10.6794,
+ "predictions": {
+  "1_block_25_to_45pct_smaller": true,
+  "2_kit_saving_5_to_30pct": true,
+  "3_startup_part_at_least_60pct": true,
+  "4_kit_passes_quality": true,
+  "5_visible_text_30pct_less": false,
+  "6_low_effort_0_to_20pct_and_default_rule_fails": false,
+  "7_projection_2_to_8pct": false,
+  "8_total_at_most_15usd": true
+ },
+ "limits": [
+  "Python bug fixes only, one prompt per chat, Claude Opus 5.5, 24 tries per arm: a large quality drop would show, a small one would not.",
+  "Normal-vs-normal cost spread was over 20% on 4 of 12 issues.",
+  "The measured kit included the reply line; the shipped trim leaves it out. All of the measured saving came from the smaller start-up block (107% of it).",
+  "The trim turns off workflows, /loop timers, review findings and the session list in those chats.",
+  "Tool and skill lists differ by Claude Code version and account, so the cut differs per user."
+ ]
+}

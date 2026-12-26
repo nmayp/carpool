@@ -1,0 +1,5 @@
+{"block": "aligned-1", "layout": "aligned", "arm": "dedup", "input": 4768, "cached": 0, "output": 243, "calls": 5, "seconds": 33.30013477600005, "parse_failures": 4, "retries": 4, "accepted": []}
+{"block": "aligned-1", "layout": "aligned", "arm": "passages", "input": 4828, "cached": 0, "output": 255, "calls": 5, "seconds": 31.489858517001267, "parse_failures": 4, "retries": 4, "accepted": []}
+{"block": "aligned-1", "layout": "aligned", "arm": "grouped", "input": 7022, "cached": 0, "output": 180, "calls": 5, "seconds": 43.28407776000131, "parse_failures": 4, "retries": 4, "accepted": []}
+{"block": "aligned-1", "layout": "aligned", "arm": "lexical", "input": 4792, "cached": 0, "output": 251, "calls": 5, "seconds": 31.552200012999492, "parse_failures": 4, "retries": 4, "accepted": []}
+{"block": "aligned-1", "layout": "aligned", "arm": "individual", "input": 3647, "cached": 0, "output": 135, "calls": 4, "seconds": 20.786609034999856, "accepted": []}

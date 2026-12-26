@@ -1,0 +1,252 @@
+{
+ "about": "R76: the first meter (v1, a fitted factor on the fresh-chat replay) checked on its own 22 calibration sessions cut to their first n tasks (set A, package left out) and on 36 paired helper sessions it was never fit on (set B: rounds 30, 31, 33, 34, a Claude Code start-up block of about 17k tokens instead of about 72k). Free: saved data only. Usage numbers only.",
+ "registered": {
+  "plan_sha256": "baf943b6f9113b65cc505a03920405f8e4e940a98a2e63a0ba4cad3205857da2",
+  "hashed_at": "2026-12-16T23:03:41Z"
+ },
+ "verdict": "FAIL on set B: the shipped range held in 10 of 36 sessions; set A holds from 6 tasks up, not at 2 to 5",
+ "predictions": {
+  "held": [
+   1,
+   4,
+   6,
+   7,
+   8
+  ],
+  "failed": [
+   2,
+   3,
+   5
+  ]
+ },
+ "post_hoc": [
+  "Set B chats start small (first-call context ~17k, fresh write ~3.5k) and their second call writes 0.6k to 10.4k; v1's factor was fit on chats whose second call writes 12.5k to 25.8k, so it over-corrects there. This led to the compute-based meter (v3, R77)."
+ ],
+ "rows_not_accepted": {
+  "A": 0,
+  "B": 0
+ },
+ "set_A": {
+  "2": {
+   "sessions": 22,
+   "dollars_covered": "17/22",
+   "dollars_median_hw": 4.3,
+   "dollars_max_hw": 6.9,
+   "plan_covered": "19/22",
+   "plan_median_hw": 8.3,
+   "mean_saving_usd": 63.2,
+   "pass": false
+  },
+  "3": {
+   "sessions": 22,
+   "dollars_covered": "18/22",
+   "dollars_median_hw": 5.0,
+   "dollars_max_hw": 6.3,
+   "plan_covered": "18/22",
+   "plan_median_hw": 9.1,
+   "mean_saving_usd": 59.6,
+   "pass": false
+  },
+  "4": {
+   "sessions": 22,
+   "dollars_covered": "17/22",
+   "dollars_median_hw": 5.1,
+   "dollars_max_hw": 6.3,
+   "plan_covered": "16/22",
+   "plan_median_hw": 9.2,
+   "mean_saving_usd": 58.6,
+   "pass": false
+  },
+  "5": {
+   "sessions": 22,
+   "dollars_covered": "19/22",
+   "dollars_median_hw": 5.0,
+   "dollars_max_hw": 6.5,
+   "plan_covered": "18/22",
+   "plan_median_hw": 9.2,
+   "mean_saving_usd": 59.0,
+   "pass": false
+  },
+  "6": {
+   "sessions": 22,
+   "dollars_covered": "21/22",
+   "dollars_median_hw": 5.0,
+   "dollars_max_hw": 6.8,
+   "plan_covered": "20/22",
+   "plan_median_hw": 9.5,
+   "mean_saving_usd": 59.5,
+   "pass": true
+  },
+  "7": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 4.8,
+   "dollars_max_hw": 5.5,
+   "plan_covered": "14/16",
+   "plan_median_hw": 9.3,
+   "mean_saving_usd": 61.8,
+   "pass": true
+  },
+  "8": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 4.7,
+   "dollars_max_hw": 5.5,
+   "plan_covered": "15/16",
+   "plan_median_hw": 9.3,
+   "mean_saving_usd": 61.9,
+   "pass": true
+  },
+  "9": {
+   "sessions": 16,
+   "dollars_covered": "16/16",
+   "dollars_median_hw": 5.0,
+   "dollars_max_hw": 5.6,
+   "plan_covered": "16/16",
+   "plan_median_hw": 9.6,
+   "mean_saving_usd": 61.1,
+   "pass": true
+  },
+  "10": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 5.1,
+   "dollars_max_hw": 5.4,
+   "plan_covered": "15/16",
+   "plan_median_hw": 9.8,
+   "mean_saving_usd": 60.2,
+   "pass": true
+  },
+  "11": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 5.1,
+   "dollars_max_hw": 5.4,
+   "plan_covered": "14/16",
+   "plan_median_hw": 9.9,
+   "mean_saving_usd": 60.3,
+   "pass": true
+  },
+  "12": {
+   "sessions": 16,
+   "dollars_covered": "15/16",
+   "dollars_median_hw": 5.2,
+   "dollars_max_hw": 5.7,
+   "plan_covered": "14/16",
+   "plan_median_hw": 10.1,
+   "mean_saving_usd": 60.1,
+   "pass": true
+  }
+ },
+ "set_B": {
+  "2": {
+   "sessions": 36,
+   "dollars_covered": "6/36",
+   "dollars_median_hw": 7.6,
+   "dollars_max_hw": 9.0,
+   "plan_covered": "6/36",
+   "plan_median_hw": 9.6,
+   "mean_saving_usd": 21.2,
+   "pass": false
+  },
+  "3": {
+   "sessions": 36,
+   "dollars_covered": "10/36",
+   "dollars_median_hw": 7.8,
+   "dollars_max_hw": 9.4,
+   "plan_covered": "10/36",
+   "plan_median_hw": 10.2,
+   "mean_saving_usd": 22.2,
+   "pass": false
+  },
+  "4": {
+   "sessions": 36,
+   "dollars_covered": "7/36",
+   "dollars_median_hw": 8.1,
+   "dollars_max_hw": 9.4,
+   "plan_covered": "7/36",
+   "plan_median_hw": 10.7,
+   "mean_saving_usd": 16.6,
+   "pass": false
+  },
+  "5": {
+   "sessions": 36,
+   "dollars_covered": "6/36",
+   "dollars_median_hw": 8.3,
+   "dollars_max_hw": 9.6,
+   "plan_covered": "6/36",
+   "plan_median_hw": 11.1,
+   "mean_saving_usd": 15.9,
+   "pass": false
+  },
+  "6": {
+   "sessions": 36,
+   "dollars_covered": "10/36",
+   "dollars_median_hw": 8.5,
+   "dollars_max_hw": 9.7,
+   "plan_covered": "10/36",
+   "plan_median_hw": 11.8,
+   "mean_saving_usd": 14.4,
+   "pass": false
+  }
+ },
+ "set_B_r30_only": {
+  "2": {
+   "sessions": 12,
+   "dollars_covered": "0/12",
+   "dollars_median_hw": 7.7,
+   "dollars_max_hw": 9.0,
+   "plan_covered": "0/12",
+   "plan_median_hw": 9.9,
+   "mean_saving_usd": 16.4,
+   "pass": false
+  },
+  "3": {
+   "sessions": 12,
+   "dollars_covered": "3/12",
+   "dollars_median_hw": 8.1,
+   "dollars_max_hw": 9.4,
+   "plan_covered": "3/12",
+   "plan_median_hw": 10.4,
+   "mean_saving_usd": 22.7,
+   "pass": false
+  },
+  "4": {
+   "sessions": 12,
+   "dollars_covered": "2/12",
+   "dollars_median_hw": 8.4,
+   "dollars_max_hw": 9.4,
+   "plan_covered": "2/12",
+   "plan_median_hw": 11.4,
+   "mean_saving_usd": 22.2,
+   "pass": false
+  },
+  "5": {
+   "sessions": 12,
+   "dollars_covered": "3/12",
+   "dollars_median_hw": 8.6,
+   "dollars_max_hw": 9.6,
+   "plan_covered": "3/12",
+   "plan_median_hw": 12.0,
+   "mean_saving_usd": 21.4,
+   "pass": false
+  },
+  "6": {
+   "sessions": 12,
+   "dollars_covered": "4/12",
+   "dollars_median_hw": 8.6,
+   "dollars_max_hw": 9.7,
+   "plan_covered": "4/12",
+   "plan_median_hw": 12.3,
+   "mean_saving_usd": 21.2,
+   "pass": false
+  }
+ },
+ "tested_minimum": 6,
+ "same_as_old_meter": true,
+ "followups": {
+  "logs": 661,
+  "tasks": 1201,
+  "merged_followups": 0
+ }
+}

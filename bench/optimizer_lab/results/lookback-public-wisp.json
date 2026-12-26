@@ -1,0 +1,103 @@
+{
+ "sessions": 9,
+ "calls": 1655,
+ "uncached_total": 7194907,
+ "with_attachments": {
+  "position_percentiles_50_90_99_max": [
+   3,
+   4,
+   6,
+   18
+  ],
+  "bins": {
+   "0-10": {
+    "calls": 1653,
+    "misses": 30,
+    "miss_rate": 0.0181,
+    "rewrite_share_of_u": 0.2388
+   },
+   "11-20": {
+    "calls": 2,
+    "misses": 2,
+    "miss_rate": 1.0,
+    "rewrite_share_of_u": 0.0198
+   },
+   "21-30": {
+    "calls": 0,
+    "misses": 0,
+    "miss_rate": null,
+    "rewrite_share_of_u": 0.0
+   },
+   "31-up": {
+    "calls": 0,
+    "misses": 0,
+    "miss_rate": null,
+    "rewrite_share_of_u": 0.0
+   }
+  },
+  "rewrite_over_window_share_of_u": 0.0,
+  "share_of_miss_rewrite_tokens_over_window": 0.0
+ },
+ "without_attachments": {
+  "position_percentiles_50_90_99_max": [
+   3,
+   4,
+   5,
+   18
+  ],
+  "bins": {
+   "0-10": {
+    "calls": 1654,
+    "misses": 31,
+    "miss_rate": 0.0187,
+    "rewrite_share_of_u": 0.2463
+   },
+   "11-20": {
+    "calls": 1,
+    "misses": 1,
+    "miss_rate": 1.0,
+    "rewrite_share_of_u": 0.0122
+   },
+   "21-30": {
+    "calls": 0,
+    "misses": 0,
+    "miss_rate": null,
+    "rewrite_share_of_u": 0.0
+   },
+   "31-up": {
+    "calls": 0,
+    "misses": 0,
+    "miss_rate": null,
+    "rewrite_share_of_u": 0.0
+   }
+  },
+  "rewrite_over_window_share_of_u": 0.0,
+  "share_of_miss_rewrite_tokens_over_window": 0.0
+ },
+ "by_class_with_attachments": {
+  "O": {
+   "calls": 1519,
+   "misses": 21,
+   "over_window_calls": 0,
+   "over_window_misses": 0
+  },
+  "U": {
+   "calls": 124,
+   "misses": 4,
+   "over_window_calls": 0,
+   "over_window_misses": 0
+  },
+  "X": {
+   "calls": 8,
+   "misses": 3,
+   "over_window_calls": 0,
+   "over_window_misses": 0
+  },
+  "S": {
+   "calls": 4,
+   "misses": 4,
+   "over_window_calls": 0,
+   "over_window_misses": 0
+  }
+ }
+}

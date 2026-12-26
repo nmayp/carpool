@@ -1,0 +1,150 @@
+{"id": "b77-000", "text": "What locations can a card be delivered to?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-001", "text": "Why can't I get my virtual card to work?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-002", "text": "I topped up but it didn't complete", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-003", "text": "My top-up has been cancelled.", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-004", "text": "Why is my top-up still outstanding?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-005", "text": "I tried to send someone money but they haven't received it.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-006", "text": "How long do transfers need to come through? I sent some money to a friend, she needs it urgently, but seems it's still not there yet after a couple hours.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-007", "text": "is there a fee for a transfer? if so how much will it be?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-008", "text": "How do I get my disposable virtual card to work?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-009", "text": "I'm having a problem with a money transfer.  I sent some money to a friend a couple of hours ago, and they haven't received it yet.  Why hasn't it gotten to them? How long do transfers need to go through?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-010", "text": "The receipient doesn't see my money transfer.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-011", "text": "Will I be charged a fee if I receive a SEPA transfer", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-012", "text": "can I have a non virtual card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-013", "text": "I accidentally made a transaction to the wrong account.", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-014", "text": "I was at the store earlier and my virtual card didn't work. What's the solution for this problem?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-015", "text": "Can you tell me if my top-up has been cancelled?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-016", "text": "There appears to have been a reversion in my top up", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-017", "text": "What is the fee on my card payment?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-018", "text": "When will my top-up process?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-019", "text": "I need to make a transfer, what will the fee be?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-020", "text": "My disposable virtual card is not working when I try to use it at a point of sale transaction. What do I do now?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-021", "text": "Why is my disposable virtual card being denied?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-022", "text": "My top-up was cancelled; will I receive a refund?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-023", "text": "How do I get an actual card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-024", "text": "I sent my friend some money a few hours ago but she has not received it yet. She really needs it. How long does this take?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-025", "text": "I believed crypto top up with something you offered. This does not seem to be working. The money has been removed from my account though so what's going on?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-026", "text": "I need support options, I want to top my card", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-027", "text": "What are the fees for a physical card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-028", "text": "Is there any way to cancel a transfer?", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-029", "text": "Can you explain your exchange rate policy? I don't think I received the correct amount of cash in my ATM transaction.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-030", "text": "If I make a top-up are there charges applied?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-031", "text": "How can the recipient see my money transaction?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-032", "text": "What cards and currencies do you support?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-033", "text": "How much does it cost in fees to use your card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-034", "text": "Do I have to pay for topping up by transfer?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-035", "text": "I completed an in country transfer a few days ago and was sure to check the account information several times since the transaction was completed, but the funds are still not available. What is the problem?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-036", "text": "How much is the fee for a SEPA transfer?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-037", "text": "What is the fee to receive money?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-038", "text": "For what reason would a top up be reverted and returned to my account?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-039", "text": "My disposable virtual card is not working", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-040", "text": "I sent you a cheque couple days ago, nothing happened to my account yet! This is unacceptable, where is my money??", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-041", "text": "Causes of top-up cancellation", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-042", "text": "Why didn't my balance update after my cash or checque deposit?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-043", "text": "What currencies are accepted for adding money?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-044", "text": "The see the rate applied to my transaction was wrong at the atm.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-045", "text": "What is accepted in regards to cards and currencies?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-046", "text": "There was an error in exchange rate for my cash withdrawal", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-047", "text": "I just finished sending money, but it's not logging on the recipient side.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-048", "text": "The app reverted what I topped up.", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-049", "text": "I transferred the rent payment for my new place a couple days ago but the landlord says it's not there yet, despite showing up as done on my side. I checked the account number I sent it to and it's definitely correct. Can you please verify if the transaction really went through or not?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-050", "text": "If I transfer money from my bank to top-up my account will I be charged?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-051", "text": "For the first time I got a fee on my account. How do I know when you charge these fees?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-052", "text": "I found an unauthorized card payment", "expected": {"intent": "card_payment_not_recognised"}}
+{"id": "b77-053", "text": "Can I cancel a transfer", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-054", "text": "My friend still hasn't gotten a transaction I made.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-055", "text": "What will I be charged for a physical card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-056", "text": "I topped up by card a while ago and it's still pending, surely it should be done by now?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-057", "text": "Do I have to pay any fees in order to receive money?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-058", "text": "When would my card be charged an extra fee for a transaction?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-059", "text": "I have a strange payment in my statement", "expected": {"intent": "card_payment_not_recognised"}}
+{"id": "b77-060", "text": "I sent a cheque  a few days ago and nothing has happened to my account yet. Can you please check on this for me?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-061", "text": "Can I get a physical card through this app?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-062", "text": "Can i cancel a charge?", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-063", "text": "In receiving cash, the wrong exchange rate was used for my transaction.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-064", "text": "why hasn't my top up gone through yet", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-065", "text": "Payment i did not do", "expected": {"intent": "card_payment_not_recognised"}}
+{"id": "b77-066", "text": "The day before yesterday, I performed a transfer which was within this country. It still hasn't gone through. Can you check on that? The account number is definitely correct, as I've checked and double checked.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-067", "text": "I was charged a fee after using my card and I shouldn't have been.", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-068", "text": "I need to cancel my recent transfer immediately, I made a mistake there, please help quickly before it goes through", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-069", "text": "How long does it take for a transfer to get to a recipient?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-070", "text": "I made a cash deposit almost a week ago but it's still not there!! please sort this out asap I need the money", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-071", "text": "Can you look into my top up please.  I made it over three hours ago and yet it's still pending.", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-072", "text": "Where do you deliver cards by mail?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-073", "text": "A cheque deposit hasn't posted to my account, when will my balance update?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-074", "text": "I had a cheque deposited, but I still haven't seen the cash.", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-075", "text": "I have been charged with a fee for paying with my card.", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-076", "text": "I tired to deposit some cash into my account but it's not there", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-077", "text": "How do I fix a reverted top up?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-078", "text": "How can I get a real-life card of my own?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-079", "text": "top up did not complete", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-080", "text": "What is the fee charged with this card payment?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-081", "text": "Is there a trick to get the disposable virtual card to work?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-082", "text": "Why is my top up still pending?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-083", "text": "I need to find out why my transfer didn't get there.", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-084", "text": "Which cards do you guys support? I want to top up using my credit card.", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-085", "text": "top-up is slow to process", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-086", "text": "I'm attempting to top-up my account but it has been pending for an hour.", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-087", "text": "Is a SWIFT transfer okay?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-088", "text": "I only own one other credit card from the USA. Will it be accepted?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-089", "text": "I used my card for a purchase and was charged a fee", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-090", "text": "If I only have 1 other US card, can you take it?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-091", "text": "It seems I was overcharged when I used an ATM while on vacation. If I knew about your fees in advance I sure would have gone somewhere else.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-092", "text": "Is it possible to tell if my top up has reverted?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-093", "text": "I feel like too much money was taken during my currency exchange.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-094", "text": "What happened to the cash that I tried to deposit into my account? It's gone!", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-095", "text": "Why can't I use my virtual card for subscription services?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-096", "text": "I topped up my account and even though it was confirmed at first, the money isn't there anymore! why did this happen, and where did my money go?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-097", "text": "I have 1 other US card.  Can you take that?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-098", "text": "I am still waiting for a transaction to be completed", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-099", "text": "Why does my account not accept cash deposits?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-100", "text": "What'll it charge me for a SEPA transfer?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-101", "text": "Can I use American Express to add money into my account?", "expected": {"intent": "supported_cards_and_currencies"}}
+{"id": "b77-102", "text": "Why was I charged for card payment?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-103", "text": "there's a delay in my top-up", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-104", "text": "I made a deposit this morning but it is still pending?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-105", "text": "I need you to cancel a transfer that I made.  It is the wrong account number and the app won't let me stop the transaction.  Please stop it!", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-106", "text": "Why is my virtual card is being declined?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-107", "text": "How do I make my virtual card work?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-108", "text": "Why is the cash deposit not showing up in my account?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-109", "text": "Can I get a real card?", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-110", "text": "The top-up has a definite problem! I regularly use your service and haven't had a problem before, but now the top-up just shows pending. Please tell my why it continues to show pending.", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-111", "text": "How can I get a physical card", "expected": {"intent": "order_physical_card"}}
+{"id": "b77-112", "text": "When I deposit cheques and cash, my balance does not update.", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-113", "text": "I checked the exchange rate when I withdrew cash. But the actual rate that you applied was different.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-114", "text": "How can I cancel a transfer?", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-115", "text": "I was trying to use my virtual card at a merchant and it was rejected. How can I fix this?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-116", "text": "There is a charge on my card that I did not make", "expected": {"intent": "card_payment_not_recognised"}}
+{"id": "b77-117", "text": "I put money into my account for the minimum balance but the application didn't accept.", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-118", "text": "Do you know if my top-up has been cancelled?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-119", "text": "Why are there fees for card usage?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-120", "text": "My ecchange rate was wrong for a cash transaction.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-121", "text": "What happened to my top-up?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-122", "text": "I see my top-up was canceled, but why?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-123", "text": "has my top-up has been cancelled", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-124", "text": "How long does it take to process cheque deposits?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-125", "text": "I deposited a check but my balance is still the same.", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-126", "text": "Where is the money I topped off with?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-127", "text": "So what items  actually come  with  extra  fees", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-128", "text": "The rate of exchange isn't right for my cash withdrawal.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-129", "text": "I did not get the right amount of money when I used a different country's currency.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-130", "text": "Will I always be charged a fee for using my card?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-131", "text": "I made a transaction but did it to the wrong account.", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-132", "text": "I tryed to make a top-up with cryptocurrency but the payment was referted.", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-133", "text": "Is there a fee for exchanging cash?", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-134", "text": "Is there a local ATM that will provide British pounds, I have no money for my homeward journey and do not feel comfortable waiting until  I arrive in Britain. Will a withdrawal involve extra charges?", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-135", "text": "Can you freeze my account?  I just saw there are transactions on my account that I don't recognize.  How can I fix this?", "expected": {"intent": "card_payment_not_recognised"}}
+{"id": "b77-136", "text": "My cash deposit from a week ago hasn't shown up. I need the money - how quickly can you sort this out?", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-137", "text": "Is using my card free?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-138", "text": "Can I cancel a transfer if is already processed?", "expected": {"intent": "cancel_transfer"}}
+{"id": "b77-139", "text": "How much am I charged to receive money?", "expected": {"intent": "top_up_by_bank_transfer_charge"}}
+{"id": "b77-140", "text": "I cannot get my virtual card to work.", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-141", "text": "Has my top up been reverted?", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-142", "text": "Why was a charged a fee for using the card?", "expected": {"intent": "card_payment_fee_charged"}}
+{"id": "b77-143", "text": "I made a withdraw from the ATM this past holiday and it seems like a was charged too much. If I would have   known about these charges I wouldn't have made a withdraw.", "expected": {"intent": "wrong_exchange_rate_for_cash_withdrawal"}}
+{"id": "b77-144", "text": "Can I make multiple online transactions with my virtual card?", "expected": {"intent": "virtual_card_not_working"}}
+{"id": "b77-145", "text": "OMG!  I'm trying to load my card and it wont top up!  I desperately need the money either on my card or in my bank, where is it?", "expected": {"intent": "pending_top_up"}}
+{"id": "b77-146", "text": "My bank statement doesn't show the cash deposit I made recently.", "expected": {"intent": "balance_not_updated_after_cheque_or_cash_deposit"}}
+{"id": "b77-147", "text": "How long until my friend receives my transaction?", "expected": {"intent": "transfer_not_received_by_recipient"}}
+{"id": "b77-148", "text": "I topped up but the app reverted it", "expected": {"intent": "top_up_reverted"}}
+{"id": "b77-149", "text": "Where do I order my card?", "expected": {"intent": "order_physical_card"}}

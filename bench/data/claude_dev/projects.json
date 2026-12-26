@@ -1,0 +1,14 @@
+{
+ "about": "Public projects for the paired Claude Code benchmark, pinned by commit. Their own test suites pass in the sandbox at these commits. dev: tuning and development comparisons. heldout: never used for tuning; far fewer than a final evaluation needs.",
+ "projects": [
+  {"name": "cachetools", "split": "dev", "repo": "https://github.com/tkem/cachetools.git", "commit": "e1d6511a04d61a819c61691965b5bbdc7511418c", "pythonpath": "src"},
+  {"name": "inflection", "split": "dev", "repo": "https://github.com/jpvanhal/inflection.git", "commit": "1d1699df2a988bc3038326d1663ee2510df33a69", "pythonpath": "."},
+  {"name": "more-itertools", "split": "dev", "repo": "https://github.com/more-itertools/more-itertools.git", "commit": "38a26e64cb4527d8130cc1c64bb182cd3841946e", "pythonpath": "."},
+  {"name": "six", "split": "dev", "repo": "https://github.com/benjaminp/six.git", "commit": "c8e394065cd541a16c040515dc0afb85cf22a7c3", "pythonpath": "."},
+  {"name": "tomli", "split": "dev", "repo": "https://github.com/hukkin/tomli.git", "commit": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f", "pythonpath": "src"},
+  {"name": "tabulate", "split": "dev", "repo": "https://github.com/astanin/python-tabulate.git", "commit": "268615a5c27dc40e5c22454c07b44d5c50410da0", "pythonpath": "."},
+  {"name": "markupsafe", "split": "heldout", "repo": "https://github.com/pallets/markupsafe.git", "commit": "4e111271b1494995708a9e878a10829b5e10c7ba", "pythonpath": "src"},
+  {"name": "pathspec", "split": "heldout", "repo": "https://github.com/cpburnz/python-pathspec.git", "commit": "74b1b133598d30c10203db11d7ac50b780e769c0", "pythonpath": "."},
+  {"name": "sortedcontainers", "split": "heldout", "repo": "https://github.com/grantjenks/python-sortedcontainers.git", "commit": "3ac358631f58c1347f1d6d2d92784117db0f38ed", "pythonpath": "src"}
+ ]
+}

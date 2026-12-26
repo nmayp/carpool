@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "source": "allenai/WildChat-1M train split via datasets-server.huggingface.co",
+    "license": "ODC-BY 1.0",
+    "citation": "Zhao et al. 2024 (WildChat, ICLR)",
+    "synthetic": false,
+    "kind": "public chat traffic replay (not production)",
+    "generator": "bench/suite/real_wildchat.py",
+    "seed": 11,
+    "rows_read": 6000,
+    "conversations_kept": 2821
+  },
+  "max_chars": 8000,
+  "pages": 60,
+  "counts": {
+    "usage": 4103,
+    "convos": 40,
+    "triage": 220
+  },
+  "sha256": {
+    "usage.jsonl": "b194215610b436516b0bf537fef3540d2d479f4d11e67d40d5480fbe674a23d0",
+    "convos.jsonl": "b6a9257428aa290e5d7ec9760c50b4d50665d5f1f41e977a1a1837b567a55ce3",
+    "triage.jsonl": "b0b3e7274584645756c8ac9577c8eaa056dd021e601c2561313c809b7aab1579"
+  },
+  "note": "The converted text is not committed (user-written). Rerun the script; the hashes say whether the datasets server returned the same rows."
+}

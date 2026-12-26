@@ -1,0 +1,133 @@
+{
+  "repositories": {
+    "flask": {"name": "pallets/flask", "commit": "49943b5a94413a530761350f04e896f76e8d620e"},
+    "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
+  },
+  "tasks": [
+    {
+      "id": "redirect-method",
+      "repo": "requests",
+      "category": "diagnosis",
+      "prompt": "I found a redirect in a failing API integration. Which method rewrites the prepared request's verb, and what verb does a POST become after a 302 response?",
+      "files": ["src/requests/sessions.py"],
+      "expect": {"method": ["rebuild_method"], "verb": ["GET"]}
+    },
+    {
+      "id": "flask-options",
+      "repo": "flask",
+      "category": "diagnosis",
+      "prompt": "Trace the automatic OPTIONS branch in Flask's request dispatch. Give the rule attribute that enables it and the name of the helper Flask calls to return the response.",
+      "files": ["src/flask/app.py"],
+      "expect": {"attribute": ["provide_automatic_options"], "helper": ["make_default_options_response"]}
+    },
+    {
+      "id": "local-test-selection",
+      "repo": "requests",
+      "category": "quick-help",
+      "prompt": "What single pytest flag selects tests by a keyword expression? Give only the flag.",
+      "expect": {"flag": ["-k"]}
+    },
+    {
+      "id": "lines-pending",
+      "repo": "requests",
+      "category": "inspection",
+      "prompt": "Review Response.iter_lines when a line spans chunks. Which iterator supplies the chunks, and what local variable carries the unfinished line forward?",
+      "files": ["src/requests/models.py"],
+      "expect": {"iterator": ["iter_content"], "variable": ["pending"]}
+    },
+    {
+      "id": "response-hooks",
+      "repo": "flask",
+      "category": "inspection",
+      "prompt": "Trace registered after_request callbacks for a blueprint. Are callbacks within one blueprint run in reverse registration order? Is the session saved before those callbacks? Use booleans.",
+      "files": ["src/flask/app.py"],
+      "expect": {"reverse_registration": [true], "session_saved_before_callbacks": [false]}
+    },
+    {
+      "id": "response-status-review",
+      "repo": "requests",
+      "category": "change-review",
+      "prompt": "Read the entire models file for a planned change to raise_for_status. What is the lowest response status code that causes it to raise, and what exception class does it raise?",
+      "files": ["src/requests/models.py"],
+      "expect": {"status": [400], "exception": ["HTTPError"]}
+    },
+    {
+      "id": "flask-flash-store",
+      "repo": "flask",
+      "category": "inspection",
+      "prompt": "Find the flash message cache used for repeated calls in one Flask request. What key is popped from the session, and what attribute on the app context stores the messages?",
+      "files": ["src/flask/helpers.py"],
+      "expect": {"session_key": ["_flashes"], "context_attribute": ["_flashes"]}
+    },
+    {
+      "id": "rewind-file",
+      "repo": "requests",
+      "category": "diagnosis",
+      "prompt": "A request with an uploaded file is redirected. Which helper restores the file pointer to the recorded body position, and which exception class does that helper raise when the body cannot be rewound?",
+      "files": ["src/requests/utils.py"],
+      "expect": {"helper": ["rewind_body"], "exception": ["UnrewindableBodyError"]}
+    },
+    {
+      "id": "git-last-path",
+      "repo": "flask",
+      "category": "quick-help",
+      "prompt": "Which flag limits git log to the most recent commit, without using the long spelling? Give the combined short form with its count.",
+      "expect": {"flag": ["-1", "-n1"]}
+    },
+    {
+      "id": "flask-hook-review",
+      "repo": "flask",
+      "category": "change-review",
+      "prompt": "Review the entire application file before we change before_request dispatch. Does a before_request callback that returns an empty string short-circuit the remaining callbacks? Give the method that invokes it and a boolean.",
+      "files": ["src/flask/app.py"],
+      "expect": {"method": ["preprocess_request"], "short_circuits": [true]}
+    },
+    {
+      "id": "http-adapter-prefix",
+      "repo": "requests",
+      "category": "inspection",
+      "prompt": "Which Session method registers an adapter by prefix, and is the prefix list ordered longest-first? Use a boolean for ordering.",
+      "files": ["src/requests/sessions.py"],
+      "expect": {"method": ["mount"], "longest_first": [true]}
+    },
+    {
+      "id": "empty-session",
+      "repo": "flask",
+      "category": "diagnosis",
+      "prompt": "Trace cookie removal when a session becomes empty. Give the boolean session attribute Flask checks before deleting the cookie and the method it invokes on the response.",
+      "files": ["src/flask/sessions.py"],
+      "expect": {"attribute": ["modified"], "method": ["delete_cookie"]}
+    },
+    {
+      "id": "cookie-jar-bridge",
+      "repo": "requests",
+      "category": "inspection",
+      "prompt": "Trace extraction from a raw HTTP response into a cookie jar. Name the helper function that writes the cookies into the jar and the response attribute it inspects before it can read the original message.",
+      "files": ["src/requests/cookies.py"],
+      "expect": {"helper": ["extract_cookies_to_jar"], "attribute": ["_original_response"]}
+    },
+    {
+      "id": "tag-dict",
+      "repo": "flask",
+      "category": "diagnosis",
+      "prompt": "Which tagged-JSON class escapes a one-item dictionary whose key is already a registered tag, and what exact suffix does it add to the key?",
+      "files": ["src/flask/json/tag.py"],
+      "expect": {"tag_class": ["TagDict"], "suffix": ["__"]}
+    },
+    {
+      "id": "requests-ca-review",
+      "repo": "requests",
+      "category": "change-review",
+      "prompt": "Review the entire session file before changing certificate bundle precedence. When verify is true and both Requests and cURL CA bundle environment variables are set, which environment variable takes priority?",
+      "files": ["src/requests/sessions.py"],
+      "expect": {"env_var": ["REQUESTS_CA_BUNDLE"]}
+    },
+    {
+      "id": "flask-json-format",
+      "repo": "flask",
+      "category": "quick-help",
+      "prompt": "Which standard-library module provides the python -m json.tool command for validating and pretty-printing JSON? Give the exact dotted module name for that command.",
+      "expect": {"module": ["json.tool"]}
+    }
+  ]
+}

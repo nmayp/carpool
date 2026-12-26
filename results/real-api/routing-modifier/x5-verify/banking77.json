@@ -1,0 +1,401 @@
+{
+ "set": "banking77",
+ "n": 96,
+ "haiku_shots4_correct": 74,
+ "verified_correct": 70,
+ "sonnet_direct_correct": 68,
+ "sonnet_changed": 13,
+ "parse_failures": 0,
+ "net_vs_direct": 2,
+ "won_back": 3,
+ "broke": 7,
+ "verifier_cost_usd": 0.1927,
+ "answers": {
+  "b77-001": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-002": {
+   "intent": "top_up_failed"
+  },
+  "b77-003": {
+   "intent": "top_up_reverted"
+  },
+  "b77-004": {
+   "intent": "pending_top_up"
+  },
+  "b77-005": {
+   "intent": "transfer_not_received_by_recipient"
+  },
+  "b77-008": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-010": {
+   "intent": "transfer_not_received_by_recipient"
+  },
+  "b77-011": {
+   "intent": "receiving_money"
+  },
+  "b77-014": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-015": {
+   "intent": "top_up_reverted"
+  },
+  "b77-016": {
+   "intent": "top_up_reverted"
+  },
+  "b77-017": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-020": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-022": {
+   "intent": "top_up_reverted"
+  },
+  "b77-023": {
+   "intent": "get_physical_card"
+  },
+  "b77-029": {
+   "intent": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  "b77-030": {
+   "intent": "top_up_by_card_charge"
+  },
+  "b77-031": {
+   "intent": "transfer_not_received_by_recipient"
+  },
+  "b77-033": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-034": {
+   "intent": "top_up_by_bank_transfer_charge"
+  },
+  "b77-036": {
+   "intent": "transfer_fee_charged"
+  },
+  "b77-037": {
+   "intent": "receiving_money"
+  },
+  "b77-039": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-040": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-043": {
+   "intent": "supported_cards_and_currencies"
+  },
+  "b77-044": {
+   "intent": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  "b77-046": {
+   "intent": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  "b77-047": {
+   "intent": "transfer_not_received_by_recipient"
+  },
+  "b77-048": {
+   "intent": "top_up_reverted"
+  },
+  "b77-051": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-052": {
+   "intent": "card_payment_not_recognised"
+  },
+  "b77-054": {
+   "intent": "transfer_not_received_by_recipient"
+  },
+  "b77-055": {
+   "intent": "order_physical_card"
+  },
+  "b77-056": {
+   "intent": "pending_top_up"
+  },
+  "b77-060": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-062": {
+   "intent": "reverted_card_payment?"
+  },
+  "b77-064": {
+   "intent": "pending_top_up"
+  },
+  "b77-065": {
+   "intent": "card_payment_not_recognised"
+  },
+  "b77-067": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-068": {
+   "intent": "cancel_transfer"
+  },
+  "b77-069": {
+   "intent": "transfer_timing"
+  },
+  "b77-070": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-071": {
+   "intent": "pending_top_up"
+  },
+  "b77-072": {
+   "intent": "country_support"
+  },
+  "b77-073": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-074": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-076": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-077": {
+   "intent": "top_up_reverted"
+  },
+  "b77-078": {
+   "intent": "get_physical_card"
+  },
+  "b77-079": {
+   "intent": "top_up_failed"
+  },
+  "b77-080": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-081": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-082": {
+   "intent": "pending_top_up"
+  },
+  "b77-085": {
+   "intent": "pending_top_up"
+  },
+  "b77-087": {
+   "intent": "receiving_money"
+  },
+  "b77-088": {
+   "intent": "supported_cards_and_currencies"
+  },
+  "b77-089": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-091": {
+   "intent": "cash_withdrawal_charge"
+  },
+  "b77-093": {
+   "intent": "exchange_charge"
+  },
+  "b77-095": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-096": {
+   "intent": "top_up_reverted"
+  },
+  "b77-097": {
+   "intent": "supported_cards_and_currencies"
+  },
+  "b77-100": {
+   "intent": "transfer_fee_charged"
+  },
+  "b77-103": {
+   "intent": "pending_top_up"
+  },
+  "b77-104": {
+   "intent": "pending_top_up"
+  },
+  "b77-105": {
+   "intent": "cancel_transfer"
+  },
+  "b77-106": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-107": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-108": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-109": {
+   "intent": "get_physical_card"
+  },
+  "b77-110": {
+   "intent": "pending_top_up"
+  },
+  "b77-111": {
+   "intent": "get_physical_card"
+  },
+  "b77-112": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-114": {
+   "intent": "cancel_transfer"
+  },
+  "b77-115": {
+   "intent": "virtual_card_not_working"
+  },
+  "b77-116": {
+   "intent": "card_payment_not_recognised"
+  },
+  "b77-117": {
+   "intent": "top_up_failed"
+  },
+  "b77-118": {
+   "intent": "top_up_reverted"
+  },
+  "b77-120": {
+   "intent": "wrong_exchange_rate_for_cash_withdrawal"
+  },
+  "b77-121": {
+   "intent": "top_up_failed"
+  },
+  "b77-124": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-126": {
+   "intent": "pending_top_up"
+  },
+  "b77-127": {
+   "intent": "extra_charge_on_statement"
+  },
+  "b77-130": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-131": {
+   "intent": "cancel_transfer"
+  },
+  "b77-134": {
+   "intent": "cash_withdrawal_charge"
+  },
+  "b77-135": {
+   "intent": "card_payment_not_recognised"
+  },
+  "b77-136": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-137": {
+   "intent": "card_payment_fee_charged"
+  },
+  "b77-138": {
+   "intent": "cancel_transfer"
+  },
+  "b77-139": {
+   "intent": "receiving_money"
+  },
+  "b77-143": {
+   "intent": "cash_withdrawal_charge"
+  },
+  "b77-145": {
+   "intent": "top_up_failed"
+  },
+  "b77-146": {
+   "intent": "balance_not_updated_after_cheque_or_cash_deposit"
+  },
+  "b77-148": {
+   "intent": "top_up_reverted"
+  },
+  "b77-149": {
+   "intent": "order_physical_card"
+  }
+ },
+ "verdicts": {
+  "b77-001": "{\"verdict\": \"ok\"}",
+  "b77-002": "{\"verdict\": \"ok\"}",
+  "b77-003": "{\"verdict\": \"ok\"}",
+  "b77-004": "{\"verdict\": \"ok\"}",
+  "b77-005": "{\"verdict\": \"ok\"}",
+  "b77-008": "{\"verdict\": \"ok\"}",
+  "b77-010": "{\"verdict\": \"ok\"}",
+  "b77-011": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"receiving_money\"}}",
+  "b77-014": "{\"verdict\": \"ok\"}",
+  "b77-015": "{\"verdict\": \"ok\"}",
+  "b77-016": "{\"verdict\": \"ok\"}",
+  "b77-017": "{\"verdict\": \"ok\"}",
+  "b77-020": "{\"verdict\": \"ok\"}",
+  "b77-022": "The message says the top-up was cancelled and asks about a refund. In the Banking77 dataset, \"top_up_reverted\" covers messages like \"my top-up was reverted\" or \"top-up got cancelled, where's my money\"",
+  "b77-023": "{\"verdict\": \"ok\"}",
+  "b77-029": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"wrong_exchange_rate_for_cash_withdrawal\"}}",
+  "b77-030": "{\"verdict\": \"ok\"}",
+  "b77-031": "{\"verdict\": \"ok\"}",
+  "b77-033": "{\"verdict\": \"ok\"}",
+  "b77-034": "{\"verdict\": \"ok\"}",
+  "b77-036": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"transfer_fee_charged\"}}",
+  "b77-037": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"receiving_money\"}}",
+  "b77-039": "{\"verdict\": \"ok\"}",
+  "b77-040": "{\"verdict\": \"ok\"}",
+  "b77-043": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"supported_cards_and_currencies\"}}",
+  "b77-044": "{\"verdict\": \"ok\"}",
+  "b77-046": "{\"verdict\": \"ok\"}",
+  "b77-047": "The message says money was sent but isn't showing on the recipient's side. That matches transfer_not_received_by_recipient. Alternatives such as pending_transfer or balance_not_updated_after_bank_tran",
+  "b77-048": "{\"verdict\": \"ok\"}",
+  "b77-051": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"card_payment_fee_charged\"}}",
+  "b77-052": "{\"verdict\": \"ok\"}",
+  "b77-054": "{\"verdict\": \"ok\"}",
+  "b77-055": "{\"verdict\": \"ok\"}",
+  "b77-056": "{\"verdict\": \"ok\"}",
+  "b77-060": "The message says \"I sent a cheque a few days ago and nothing has happened to my account yet.\" This is most likely a cheque deposit that has not appeared in the balance. The intent balance_not_updated_",
+  "b77-062": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"reverted_card_payment?\"}}",
+  "b77-064": "The message asks why a top up hasn't gone through yet. That is most consistent with a top-up that is still pending, as opposed to one that failed or was reverted. In the Banking77 dataset, \"pending_to",
+  "b77-065": "The message \"Payment i did not do\" is ambiguous. It could refer to a card payment or a direct debit, but the message says only \"payment\", and card_payment_not_recognised is the most natural fit for an",
+  "b77-067": "The message says a fee was charged after using the card. In this banking intent set, that could be card_payment_fee_charged, cash_withdrawal_charge, or extra_charge_on_statement. The message doesn't m",
+  "b77-068": "{\"verdict\": \"ok\"}",
+  "b77-069": "{\"verdict\": \"ok\"}",
+  "b77-070": "{\"verdict\": \"ok\"}",
+  "b77-071": "{\"verdict\": \"ok\"}",
+  "b77-072": "{\"verdict\": \"ok\"}",
+  "b77-073": "{\"verdict\": \"ok\"}",
+  "b77-074": "The message says a cheque was deposited but the money hasn't appeared. That matches balance_not_updated_after_cheque_or_cash_deposit. The other candidate is top_up_by_cash_or_cheque, but that intent c",
+  "b77-076": "{\"verdict\": \"ok\"}",
+  "b77-077": "The message asks how to fix a reverted top up, which fits the \"top_up_reverted\" intent directly. The cheaper model's answer is correct.\n\n{\"verdict\": \"ok\"}",
+  "b77-078": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"get_physical_card\"}}",
+  "b77-079": "{\"verdict\": \"ok\"}",
+  "b77-080": "The message asks about a fee on a card payment, which matches card_payment_fee_charged in the banking intents list.\n\n{\"verdict\": \"ok\"}",
+  "b77-081": "{\"verdict\": \"ok\"}",
+  "b77-082": "{\"verdict\": \"ok\"}",
+  "b77-085": "The message \"top-up is slow to process\" describes a top-up that has not yet completed, which matches pending_top_up. The other top-up intents fit worse: top_up_failed means the top-up did not go throu",
+  "b77-087": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"receiving_money\"}}",
+  "b77-088": "{\"verdict\": \"ok\"}",
+  "b77-089": "{\"verdict\": \"ok\"}",
+  "b77-091": "The message is about being charged a fee for an ATM withdrawal while abroad and not knowing about the fees in advance. In the banking77 dataset, \"cash_withdrawal_charge\" covers questions about fees ch",
+  "b77-093": "The message is about too much money being taken during a currency exchange. In the Banking77 dataset, \"exchange_charge\" covers questions about fees charged for exchanging currency, like \"What are the ",
+  "b77-095": "The message asks why the user can't use their virtual card for subscription services. That is a virtual card that isn't working, and virtual_card_not_working is the most specific intent that fits. The",
+  "b77-096": "{\"verdict\": \"ok\"}",
+  "b77-097": "{\"verdict\": \"ok\"}",
+  "b77-100": "The user asks about the fee for a SEPA transfer, which is a general transfer fee question. In the Banking77 dataset, \"transfer_fee_charged\" is for questions like \"Why was I charged a fee for my transf",
+  "b77-103": "The message \"there's a delay in my top-up\" fits pending_top_up, which covers top-ups that are still processing. The other top-up intents (top_up_failed, top_up_reverted, verify_top_up) describe differ",
+  "b77-104": "{\"verdict\": \"ok\"}",
+  "b77-105": "{\"verdict\": \"ok\"}",
+  "b77-106": "{\"verdict\": \"ok\"}",
+  "b77-107": "{\"verdict\": \"ok\"}",
+  "b77-108": "{\"verdict\": \"ok\"}",
+  "b77-109": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"get_physical_card\"}}",
+  "b77-110": "{\"verdict\": \"ok\"}",
+  "b77-111": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"get_physical_card\"}}",
+  "b77-112": "{\"verdict\": \"ok\"}",
+  "b77-114": "{\"verdict\": \"ok\"}",
+  "b77-115": "The message is about a virtual card being rejected at a merchant. The candidate intents are virtual_card_not_working and declined_card_payment. Since the user specifically says \"virtual card\", the mor",
+  "b77-116": "{\"verdict\": \"ok\"}",
+  "b77-117": "This looks like the banking77 dataset. The message \"I put money into my account for the minimum balance but the application didn't accept\" most plausibly fits top_up_failed, since the user's deposit w",
+  "b77-118": "Banking77 has the intent \"top_up_reverted\" for messages like \"Why was my top-up reverted?\" or \"My top-up was cancelled\". The message \"Do you know if my top-up has been cancelled?\" matches this, so I t",
+  "b77-120": "{\"verdict\": \"ok\"}",
+  "b77-121": "{\"verdict\": \"ok\"}",
+  "b77-124": "{\"verdict\": \"ok\"}",
+  "b77-126": "{\"verdict\": \"ok\"}",
+  "b77-127": "{\"verdict\": \"ok\"}",
+  "b77-130": "{\"verdict\": \"ok\"}",
+  "b77-131": "{\"verdict\": \"ok\"}",
+  "b77-134": "{\"verdict\": \"ok\"}",
+  "b77-135": "{\"verdict\": \"ok\"}",
+  "b77-136": "{\"verdict\": \"ok\"}",
+  "b77-137": "{\"verdict\": \"ok\"}",
+  "b77-138": "{\"verdict\": \"ok\"}",
+  "b77-139": "{\"verdict\": \"fix\", \"answer\": {\"intent\": \"receiving_money\"}}",
+  "b77-143": "The message says the customer withdrew cash from an ATM and was charged too much, and that they would not have withdrawn if they had known about the charges. This matches cash_withdrawal_charge, which",
+  "b77-145": "{\"verdict\": \"ok\"}",
+  "b77-146": "{\"verdict\": \"ok\"}",
+  "b77-148": "{\"verdict\": \"ok\"}",
+  "b77-149": "{\"verdict\": \"ok\"}"
+ }
+}

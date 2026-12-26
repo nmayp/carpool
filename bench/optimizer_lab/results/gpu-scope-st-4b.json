@@ -1,0 +1,67 @@
+{
+ "label": "local-model measurement (Qwen3-4B vLLM fp16, two T4s TP2, small toolset, harness v3, 12 steps, seeds 0-4); arm A only; not replay",
+ "families": {
+  "implement": {
+   "arm": "A",
+   "episodes": 60,
+   "complete": 60,
+   "incomplete": 0,
+   "accepted": 40,
+   "acceptance_incomplete_as_failures": 0.6667,
+   "acceptance_incomplete_left_out": 0.6667,
+   "gate": 0.9,
+   "verdict": "below",
+   "stop_reasons": {
+    "no_tool_call": 53,
+    "max_steps": 7
+   },
+   "steps_per_episode": 5.25,
+   "u_p0_per_accepted": 12168.5,
+   "per_task_accepted": {
+    "impl00_bsearch_factorial": 4,
+    "impl01_fizzbuzz_merge": 3,
+    "impl02_parsekv_safediv": 0,
+    "impl03_spaces_chunk": 0,
+    "impl04_dedupe_gcd": 3,
+    "impl05_median_roman": 3,
+    "impl06_runsum_wordcount": 4,
+    "impl07_capwords_fahrenheit": 5,
+    "impl08_flatten_palindrome": 4,
+    "impl09_prime_second": 5,
+    "impl10_vowels_clamp": 5,
+    "impl11_factorial_leapyear": 4
+   }
+  },
+  "bugfix_large": {
+   "arm": "A",
+   "episodes": 60,
+   "complete": 60,
+   "incomplete": 0,
+   "accepted": 1,
+   "acceptance_incomplete_as_failures": 0.0167,
+   "acceptance_incomplete_left_out": 0.0167,
+   "gate": 0.9,
+   "verdict": "below",
+   "stop_reasons": {
+    "no_tool_call": 55,
+    "max_steps": 5
+   },
+   "steps_per_episode": 4.23,
+   "u_p0_per_accepted": 450884.0,
+   "per_task_accepted": {
+    "bsearch_large": 0,
+    "chunk_large": 0,
+    "clamp_large": 0,
+    "factorial_large": 0,
+    "fahrenheit_large": 0,
+    "gcd_large": 0,
+    "median_large": 0,
+    "merge_large": 1,
+    "palindrome_large": 0,
+    "roman_large": 0,
+    "runsum_large": 0,
+    "spaces_large": 0
+   }
+  }
+ }
+}

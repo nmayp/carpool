@@ -1,0 +1,449 @@
+{
+ "packages": 11,
+ "fresh_r54": {
+  "sessions": 8,
+  "calib_pkgs": [
+   10
+  ],
+  "dollars": {
+   "covered": "8/8",
+   "median_hw": 5.3,
+   "max_hw": 5.7,
+   "mean_saving": 59.8,
+   "pass": true
+  },
+  "plan_union": {
+   "covered_at_every_weight": "8/8",
+   "median_hw": 10.3,
+   "max_hw": 10.9,
+   "pass": true
+  },
+  "per_session": {
+   "r54:y1ab": {
+    "dollars": [
+     59.2,
+     52.8,
+     63.5
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     52.8,
+     74.1
+    ]
+   },
+   "r54:y1ba": {
+    "dollars": [
+     58.2,
+     53.3,
+     63.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     53.3,
+     74.2
+    ]
+   },
+   "r54:y2ab": {
+    "dollars": [
+     55.4,
+     50.2,
+     61.5
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     50.2,
+     72.1
+    ]
+   },
+   "r54:y2ba": {
+    "dollars": [
+     57.9,
+     52.2,
+     63.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     52.2,
+     73.4
+    ]
+   },
+   "r54:y3ab": {
+    "dollars": [
+     64.9,
+     58.3,
+     67.4
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     58.3,
+     77.1
+    ]
+   },
+   "r54:y3ba": {
+    "dollars": [
+     63.6,
+     57.3,
+     66.6
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     57.3,
+     76.1
+    ]
+   },
+   "r54:y4ab": {
+    "dollars": [
+     60.2,
+     54.7,
+     64.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     54.7,
+     75.0
+    ]
+   },
+   "r54:y4ba": {
+    "dollars": [
+     59.1,
+     53.5,
+     64.0
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     53.5,
+     74.0
+    ]
+   }
+  }
+ },
+ "all_subagent": {
+  "sessions": 22,
+  "calib_pkgs": [
+   10
+  ],
+  "dollars": {
+   "covered": "21/22",
+   "median_hw": 5.3,
+   "max_hw": 6.8,
+   "mean_saving": 58.4,
+   "pass": true
+  },
+  "plan_union": {
+   "covered_at_every_weight": "20/22",
+   "median_hw": 10.2,
+   "max_hw": 11.3,
+   "pass": true
+  },
+  "per_session": {
+   "r25:p1a": {
+    "dollars": [
+     53.0,
+     47.6,
+     59.2
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     47.6,
+     67.9
+    ]
+   },
+   "r25:p1b": {
+    "dollars": [
+     61.0,
+     52.5,
+     63.0
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     52.5,
+     70.4
+    ]
+   },
+   "r25:p2a": {
+    "dollars": [
+     51.7,
+     47.1,
+     59.2
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     47.1,
+     68.1
+    ]
+   },
+   "r25:p2b": {
+    "dollars": [
+     56.9,
+     50.6,
+     61.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     50.6,
+     69.8
+    ]
+   },
+   "r25:p3a": {
+    "dollars": [
+     52.7,
+     44.0,
+     56.4
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     44.0,
+     65.7
+    ]
+   },
+   "r25:p3b": {
+    "dollars": [
+     47.0,
+     38.3,
+     51.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     38.3,
+     60.9
+    ]
+   },
+   "r38s:x1ab": {
+    "dollars": [
+     59.9,
+     54.7,
+     65.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     54.7,
+     75.3
+    ]
+   },
+   "r38s:x1ba": {
+    "dollars": [
+     56.9,
+     53.6,
+     64.3
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     53.6,
+     74.2
+    ]
+   },
+   "r38s:x2ab": {
+    "dollars": [
+     59.5,
+     55.3,
+     65.6
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     55.3,
+     75.5
+    ]
+   },
+   "r38s:x2ba": {
+    "dollars": [
+     59.4,
+     54.7,
+     65.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     54.7,
+     74.9
+    ]
+   },
+   "r38s:x3ab": {
+    "dollars": [
+     54.1,
+     56.0,
+     62.9
+    ],
+    "dollars_covered": false,
+    "plan_union": [
+     56.0,
+     74.1
+    ]
+   },
+   "r38s:x3ba": {
+    "dollars": [
+     61.8,
+     60.2,
+     66.5
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     60.2,
+     77.2
+    ]
+   },
+   "r38s:x4ab": {
+    "dollars": [
+     63.2,
+     56.8,
+     66.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     56.8,
+     75.1
+    ]
+   },
+   "r38s:x4ba": {
+    "dollars": [
+     68.3,
+     60.6,
+     69.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     60.6,
+     77.6
+    ]
+   },
+   "r54:y1ab": {
+    "dollars": [
+     59.2,
+     52.8,
+     63.5
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     52.8,
+     74.1
+    ]
+   },
+   "r54:y1ba": {
+    "dollars": [
+     58.2,
+     53.3,
+     63.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     53.3,
+     74.2
+    ]
+   },
+   "r54:y2ab": {
+    "dollars": [
+     55.4,
+     50.2,
+     61.5
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     50.2,
+     72.1
+    ]
+   },
+   "r54:y2ba": {
+    "dollars": [
+     57.9,
+     52.2,
+     63.1
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     52.2,
+     73.4
+    ]
+   },
+   "r54:y3ab": {
+    "dollars": [
+     64.9,
+     58.3,
+     67.4
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     58.3,
+     77.1
+    ]
+   },
+   "r54:y3ba": {
+    "dollars": [
+     63.6,
+     57.3,
+     66.6
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     57.3,
+     76.1
+    ]
+   },
+   "r54:y4ab": {
+    "dollars": [
+     60.2,
+     54.7,
+     64.9
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     54.7,
+     75.0
+    ]
+   },
+   "r54:y4ba": {
+    "dollars": [
+     59.1,
+     53.5,
+     64.0
+    ],
+    "dollars_covered": true,
+    "plan_union": [
+     53.5,
+     74.0
+    ]
+   }
+  }
+ },
+ "kappa_all": 0.3689,
+ "cold_start_sessions": [
+  "r38s:x4ab",
+  "r38s:x4ba",
+  "r54:y2ab",
+  "r54:y2ba"
+ ],
+ "r54_constants_for_comparison": {
+  "fresh_r54": {
+   "dollars": {
+    "covered": "8/8",
+    "median_hw": 5.5,
+    "max_hw": 5.9,
+    "mean_saving": 59.8,
+    "pass": true
+   },
+   "plan_union": {
+    "covered_at_every_weight": "8/8",
+    "median_hw": 10.4,
+    "max_hw": 10.9,
+    "pass": true
+   }
+  },
+  "all_subagent": {
+   "dollars": {
+    "covered": "21/22",
+    "median_hw": 5.5,
+    "max_hw": 7.1,
+    "mean_saving": 58.4,
+    "pass": true
+   },
+   "plan_union": {
+    "covered_at_every_weight": "20/22",
+    "median_hw": 10.2,
+    "max_hw": 11.4,
+    "pass": true
+   }
+  }
+ },
+ "gate": {
+  "dollars_pass": true,
+  "plan_pass": true,
+  "both_pass": true
+ }
+}

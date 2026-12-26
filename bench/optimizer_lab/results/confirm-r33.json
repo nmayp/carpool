@@ -1,0 +1,290 @@
+{
+ "calls": {
+  "coverage": 0.875,
+  "coverage_by_package": {
+   "parsimonious": 1.0,
+   "pyflakes": 1.0,
+   "transaction": 0.5,
+   "zict": 1.0
+  },
+  "inside": 7,
+  "median_abs_point_error": 11.112143309346685,
+  "median_half_width": 20.97476983256685,
+  "n_packages": 4,
+  "n_sessions": 8,
+  "rows": [
+   {
+    "half_width": 22.160757318768546,
+    "high_pct": 15.045511773324826,
+    "inside": true,
+    "low_pct": -25.35844332934203,
+    "package": "parsimonious",
+    "point_pct": -3.197686010573486,
+    "session": "q1a",
+    "truth_pct": 7.9999999999999964
+   },
+   {
+    "half_width": 24.055057342733942,
+    "high_pct": 13.253558297165691,
+    "inside": true,
+    "low_pct": -30.419761082440154,
+    "package": "parsimonious",
+    "point_pct": -6.364703739706212,
+    "session": "q1b",
+    "truth_pct": -17.391304347826097
+   },
+   {
+    "half_width": 19.023282750898574,
+    "high_pct": 17.946685066075098,
+    "inside": true,
+    "low_pct": -17.007029623377946,
+    "package": "pyflakes",
+    "point_pct": 2.0162531275206286,
+    "session": "q2a",
+    "truth_pct": -16.666666666666675
+   },
+   {
+    "half_width": 21.485886754469895,
+    "high_pct": 12.602711516263343,
+    "inside": true,
+    "low_pct": -26.726222162462943,
+    "package": "pyflakes",
+    "point_pct": -5.240335407993046,
+    "session": "q2b",
+    "truth_pct": -5.000000000000004
+   },
+   {
+    "half_width": 20.691986563702812,
+    "high_pct": 6.532527123086118,
+    "inside": false,
+    "low_pct": -31.59791179459164,
+    "package": "transaction",
+    "point_pct": -10.905925230888824,
+    "session": "q3a",
+    "truth_pct": -37.5
+   },
+   {
+    "half_width": 21.25755310143089,
+    "high_pct": -1.9137298595067742,
+    "inside": true,
+    "low_pct": -41.22918896989336,
+    "package": "transaction",
+    "point_pct": -19.971635868462467,
+    "session": "q3b",
+    "truth_pct": -41.176470588235304
+   },
+   {
+    "half_width": 15.833884438027379,
+    "high_pct": 13.669475486250072,
+    "inside": true,
+    "low_pct": -15.833884438027379,
+    "package": "zict",
+    "point_pct": 0.0,
+    "session": "q4a",
+    "truth_pct": 6.25
+   },
+   {
+    "half_width": 16.987148713565347,
+    "high_pct": 13.073036976071496,
+    "inside": true,
+    "low_pct": -18.46541690312524,
+    "package": "zict",
+    "point_pct": -1.4782681895598948,
+    "session": "q4b",
+    "truth_pct": -6.666666666666665
+   }
+  ]
+ },
+ "constants": {
+  "cap_usd": 20.0,
+  "coverage_min": 0.85,
+  "f_bias_usd": 0.165,
+  "f_ncal": 12,
+  "f_vs_usd": 0.0087,
+  "limits": {
+   "calls": 20.0,
+   "usd": 15.0
+  },
+  "min_packages": 4,
+  "min_sessions": 8,
+  "model": "claude-sonnet-5-5",
+  "s0": 0.320874,
+  "v_r": 0.02322,
+  "z": 1.645
+ },
+ "descriptive": {
+  "measured_saving_pct": {
+   "calls": {
+    "q1a": 7.9999999999999964,
+    "q1b": -17.391304347826097,
+    "q2a": -16.666666666666675,
+    "q2b": -5.000000000000004,
+    "q3a": -37.5,
+    "q3b": -41.176470588235304,
+    "q4a": 6.25,
+    "q4b": -6.666666666666665
+   },
+   "total": {
+    "q1a": -52.59418463204024,
+    "q1b": -95.89108503053743,
+    "q2a": -99.09799444292346,
+    "q2b": -53.28145910805249,
+    "q3a": -85.44847217573708,
+    "q3b": -110.01946303356709,
+    "q4a": -54.940243829199446,
+    "q4b": -75.28858970941081
+   },
+   "usd": {
+    "q1a": 18.476073629829248,
+    "q1b": -1.5672433459964275,
+    "q2a": -2.7382227954197758,
+    "q2b": 13.140595445641857,
+    "q3a": 9.552793251778446,
+    "q3b": -0.0660873637184034,
+    "q4a": 26.758911973219956,
+    "q4b": 8.56137481768846
+   }
+  }
+ },
+ "gate": {
+  "calls": {
+   "coverage_ok": true,
+   "enough_sessions": true,
+   "go": false,
+   "valid": true,
+   "width_ok": false
+  },
+  "usd": {
+   "coverage_ok": false,
+   "enough_sessions": true,
+   "go": false,
+   "valid": true,
+   "width_ok": true
+  }
+ },
+ "label": "round 33 confirmation of F (dollars) and C (calls) (pkgs32, one solo run per task)",
+ "m0": {
+  "all_ok": true,
+  "cache_identity": true,
+  "cache_miss_calls": 0,
+  "complete": true,
+  "continues": 0,
+  "continuity_min": 1.014179,
+  "fresh_complete": true,
+  "launch_comparable": false,
+  "launch_deviation_max": {
+   "ctx1": 0.000411,
+   "ctx2": 0.046718,
+   "cw1": 0.001994
+  },
+  "launch_ok": true,
+  "no_compaction": true,
+  "unaccepted_fresh": 0,
+  "unaccepted_judged": 0
+ },
+ "usd": {
+  "coverage": 0.5,
+  "coverage_by_package": {
+   "parsimonious": 1.0,
+   "pyflakes": 0.5,
+   "transaction": 0.0,
+   "zict": 0.5
+  },
+  "inside": 4,
+  "median_abs_point_error": 14.03616511167035,
+  "median_half_width": 14.223057600420768,
+  "n_packages": 4,
+  "n_sessions": 8,
+  "rows": [
+   {
+    "half_width": 15.432237059793307,
+    "high_pct": 28.590555687976405,
+    "inside": true,
+    "low_pct": 0.11024950852273063,
+    "package": "parsimonious",
+    "point_pct": 15.542486568316038,
+    "session": "q1a",
+    "truth_pct": 18.476073629829248
+   },
+   {
+    "half_width": 16.184287283387466,
+    "high_pct": 26.40148371460319,
+    "inside": true,
+    "low_pct": -3.4347588014536523,
+    "package": "parsimonious",
+    "point_pct": 12.749528481933813,
+    "session": "q1b",
+    "truth_pct": -1.5672433459964275
+   },
+   {
+    "half_width": 14.643707984066399,
+    "high_pct": 31.623713964690403,
+    "inside": false,
+    "low_pct": 4.583693557309132,
+    "package": "pyflakes",
+    "point_pct": 19.22740154137553,
+    "session": "q2a",
+    "truth_pct": -2.7382227954197758
+   },
+   {
+    "half_width": 13.802407216775137,
+    "high_pct": 35.60524774639563,
+    "inside": true,
+    "low_pct": 10.1199976200691,
+    "package": "pyflakes",
+    "point_pct": 23.922404836844237,
+    "session": "q2b",
+    "truth_pct": 13.140595445641857
+   },
+   {
+    "half_width": 13.521151526782837,
+    "high_pct": 36.756146252979526,
+    "inside": false,
+    "low_pct": 11.786328512952405,
+    "package": "transaction",
+    "point_pct": 25.307480039735243,
+    "session": "q3a",
+    "truth_pct": 9.552793251778446
+   },
+   {
+    "half_width": 14.909937105886616,
+    "high_pct": 29.2138208254063,
+    "inside": false,
+    "low_pct": 1.6544060357637447,
+    "package": "transaction",
+    "point_pct": 16.56434314165036,
+    "session": "q3b",
+    "truth_pct": -0.0660873637184034
+   },
+   {
+    "half_width": 13.597928570561558,
+    "high_pct": 34.50788406870263,
+    "inside": true,
+    "low_pct": 9.351821487653444,
+    "package": "zict",
+    "point_pct": 22.949750058215002,
+    "session": "q4a",
+    "truth_pct": 26.758911973219956
+   },
+   {
+    "half_width": 13.696277386705855,
+    "high_pct": 33.960361392469686,
+    "inside": false,
+    "low_pct": 8.620655826393065,
+    "package": "zict",
+    "point_pct": 22.31693321309892,
+    "session": "q4b",
+    "truth_pct": 8.56137481768846
+   }
+  ]
+ },
+ "verdict": {
+  "calls": "NO GO",
+  "usd": "NO GO",
+  "valid": true
+ },
+ "visibility": {
+  "judged_turns": 40,
+  "with_carried": 0
+ }
+}

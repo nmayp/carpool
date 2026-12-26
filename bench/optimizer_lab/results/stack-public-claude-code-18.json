@@ -1,0 +1,141 @@
+{
+ "sessions": 18,
+ "uncached": 12003415,
+ "by_read_multiplier": {
+  "generic_0.1": {
+   "keepalive": 0.0169,
+   "tail": 0.0134,
+   "effort": 0.0,
+   "drop_previous_step": 0.2117,
+   "drop_end_of_turn": 0.0068,
+   "byte_identical": 0.0303,
+   "with_request_equivalent": 0.0303,
+   "with_input_changing": 0.2488,
+   "byte_identical_90pct_interval": [
+    0.0146,
+    0.0515
+   ],
+   "with_input_changing_90pct_interval": [
+    0.2042,
+    0.2798
+   ],
+   "events": {
+    "keepalive_events": 3,
+    "tail_events_over_2000": 22,
+    "effort_events": 0,
+    "drop_previous_step_events": 635,
+    "drop_end_of_turn_events": 78
+   },
+   "per_session_byte_identical": [
+    0.1832,
+    0.1637,
+    0.1156,
+    0.113,
+    0.1084,
+    0.0358,
+    0.0354,
+    0.0266,
+    0.026,
+    0.0231,
+    0.0118,
+    0.0112,
+    0.0091,
+    0.0085,
+    0.0076,
+    0.0049,
+    0.0038,
+    0.0
+   ]
+  },
+  "opus_sonnet_5.5_0.05": {
+   "keepalive": 0.0169,
+   "tail": 0.0134,
+   "effort": 0.0,
+   "drop_previous_step": 0.2117,
+   "drop_end_of_turn": 0.0068,
+   "byte_identical": 0.0303,
+   "with_request_equivalent": 0.0303,
+   "with_input_changing": 0.2488,
+   "byte_identical_90pct_interval": [
+    0.0142,
+    0.0528
+   ],
+   "with_input_changing_90pct_interval": [
+    0.2083,
+    0.2788
+   ],
+   "events": {
+    "keepalive_events": 3,
+    "tail_events_over_2000": 22,
+    "effort_events": 0,
+    "drop_previous_step_events": 635,
+    "drop_end_of_turn_events": 78
+   },
+   "per_session_byte_identical": [
+    0.1832,
+    0.1637,
+    0.1156,
+    0.113,
+    0.1084,
+    0.0358,
+    0.0354,
+    0.0266,
+    0.026,
+    0.0231,
+    0.0118,
+    0.0112,
+    0.0091,
+    0.0085,
+    0.0076,
+    0.0049,
+    0.0038,
+    0.0
+   ]
+  },
+  "fable_5.2_0.025": {
+   "keepalive": 0.0169,
+   "tail": 0.0134,
+   "effort": 0.0,
+   "drop_previous_step": 0.2117,
+   "drop_end_of_turn": 0.0068,
+   "byte_identical": 0.0303,
+   "with_request_equivalent": 0.0303,
+   "with_input_changing": 0.2488,
+   "byte_identical_90pct_interval": [
+    0.0149,
+    0.0516
+   ],
+   "with_input_changing_90pct_interval": [
+    0.2064,
+    0.28
+   ],
+   "events": {
+    "keepalive_events": 3,
+    "tail_events_over_2000": 22,
+    "effort_events": 0,
+    "drop_previous_step_events": 635,
+    "drop_end_of_turn_events": 78
+   },
+   "per_session_byte_identical": [
+    0.1832,
+    0.1637,
+    0.1156,
+    0.113,
+    0.1084,
+    0.0358,
+    0.0354,
+    0.0266,
+    0.026,
+    0.0231,
+    0.0118,
+    0.0112,
+    0.0091,
+    0.0085,
+    0.0076,
+    0.0049,
+    0.0038,
+    0.0
+   ]
+  }
+ }
+}

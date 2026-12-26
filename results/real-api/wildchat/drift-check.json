@@ -1,0 +1,41 @@
+{
+  "kind": "realized",
+  "checked_at": "2026-11-28T17:00:10Z",
+  "window_days": 7,
+  "baseline_days": 28,
+  "tolerance": 0.03,
+  "workflows": {
+    "wildchat-triage": {
+      "status": "ok",
+      "findings": [],
+      "policy_recent": {
+        "runs": 1,
+        "records": 109,
+        "unresolved_rate": 0.0,
+        "check_pass_rate": 1.0,
+        "accuracy": null,
+        "feedback": 0,
+        "cost_per_resolved": 0.0
+      },
+      "policy_previous": {
+        "runs": 0,
+        "records": 0,
+        "unresolved_rate": null,
+        "check_pass_rate": null,
+        "accuracy": null,
+        "feedback": 0,
+        "cost_per_resolved": null
+      },
+      "control_recent": {
+        "runs": 1,
+        "records": 111,
+        "unresolved_rate": 0.009009009009009009,
+        "check_pass_rate": 0.990990990990991,
+        "accuracy": null,
+        "feedback": 0,
+        "cost_per_resolved": 0.0
+      }
+    }
+  },
+  "drift": []
+}

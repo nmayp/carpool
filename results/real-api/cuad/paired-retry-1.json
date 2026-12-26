@@ -1,0 +1,27 @@
+{
+ "summary": {
+  "backend": "anthropic:claude-sonnet-5-5",
+  "records": 102,
+  "unchecked_correct": 59,
+  "direct_correct": 60,
+  "rescued_by_retries": 1,
+  "first_attempts_failed": 1,
+  "first_attempt_failure_kinds": {
+   "unparseable": 1
+  },
+  "failed_and_recovered_to_ok": 1,
+  "still_unresolved": 0,
+  "first_attempt_accepted_by_unchecked_but_failing_checks_or_schema": 0,
+  "cost_usd": 0.4228
+ },
+ "failed_records": [
+  {
+   "id": "cuad-137",
+   "first_attempt_failure": "unparseable",
+   "first_attempt_correct": false,
+   "after_retries_status": "ok",
+   "after_retries_correct": true,
+   "retry_attempts": 1
+  }
+ ]
+}

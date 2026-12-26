@@ -1,0 +1,49 @@
+{
+ "label": "replay estimate: cost of one messages-cache break per multi-call task (mid-task escalation); no quality claim",
+ "sets": [
+  {
+   "set": "set1",
+   "sessions": 18,
+   "calls": 998,
+   "tasks": 97,
+   "multi_call_tasks": 88,
+   "uncached": 12003415,
+   "share_if_all_pct_at_0.25": 42.29,
+   "share_if_all_pct_at_0.5": 49.16,
+   "share_if_all_pct_at_0.75": 51.7
+  },
+  {
+   "set": "set2",
+   "sessions": 9,
+   "calls": 1682,
+   "tasks": 120,
+   "multi_call_tasks": 117,
+   "uncached": 7194907,
+   "share_if_all_pct_at_0.25": 351.31,
+   "share_if_all_pct_at_0.5": 356.65,
+   "share_if_all_pct_at_0.75": 358.88
+  },
+  {
+   "set": "heldout_short",
+   "sessions": 93,
+   "calls": 318,
+   "tasks": 93,
+   "multi_call_tasks": 79,
+   "uncached": 1155928,
+   "share_if_all_pct_at_0.25": 40.11,
+   "share_if_all_pct_at_0.5": 52.0,
+   "share_if_all_pct_at_0.75": 61.23
+  },
+  {
+   "set": "lead",
+   "sessions": 1,
+   "calls": 606,
+   "tasks": 23,
+   "multi_call_tasks": 20,
+   "uncached": 2903039,
+   "share_if_all_pct_at_0.25": 115.37,
+   "share_if_all_pct_at_0.5": 107.17,
+   "share_if_all_pct_at_0.75": 100.99
+  }
+ ]
+}

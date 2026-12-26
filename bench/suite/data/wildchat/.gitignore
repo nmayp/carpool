@@ -1,0 +1,4 @@
+# WildChat text is user-written; only the manifest of hashes is committed. Rebuild with bench/suite/real_wildchat.py.
+*
+!.gitignore
+!manifest.json

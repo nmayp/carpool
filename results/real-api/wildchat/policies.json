@@ -1,0 +1,17 @@
+{
+  "policies": {
+    "wildchat-triage": {
+      "disabled_reason": "",
+      "enabled": true,
+      "max_check_pass_drop": 0.02,
+      "max_unresolved_rate": 0.05,
+      "min_records_for_guard": 50,
+      "plan": "routed",
+      "rollout_pct": 50.0,
+      "source": "results/real-api/wildchat/triage-replay.json",
+      "updated_at": "2026-11-28T16:59:21Z",
+      "version": "0ca182a5eed2",
+      "workflow": "wildchat-triage"
+    }
+  }
+}

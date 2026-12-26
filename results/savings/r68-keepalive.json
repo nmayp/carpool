@@ -1,0 +1,86 @@
+{
+ "about": "Keeping Claude Code's prompt cache warm through a break (carpool keepalive, and carpool code with no tasks). Three small live checks on Claude Code 2.1.348 and Claude Opus 5.5, each planned and hashed before it ran and scored once. Usage numbers only; no prompts, replies or paths.",
+ "r66_resend_check": {
+  "question": "Does a max_tokens 0 copy of the last request keep the cache alive, and what does it cost?",
+  "verdict_by_rule": "inconclusive (the resend worked; turn 2 started with a different request, so the prefix gate failed)",
+  "no_resend": {
+   "turn1_T": 18114,
+   "turn2_read": 0,
+   "turn2_written": 18153,
+   "minutes_after_turn1": 7.27
+  },
+  "resend": {
+   "turn1_T": 18115,
+   "resend_status": 200,
+   "resend_read": 18113,
+   "resend_output": 0,
+   "resend_usd": 0.00363,
+   "turn2_read": 14154,
+   "turn2_written": 4000,
+   "minutes_after_turn1": 7.27
+  },
+  "usd_list_total": 0.2436
+ },
+ "r68_one_hour_break": {
+  "question": "Through carpool keepalive, does an open chat come back warm after a 70-minute break?",
+  "verdict_by_rule": "fail",
+  "gates": {
+   "one_hour_writes": true,
+   "one_resend_accepted_reads_T": true,
+   "message2_reads_T": false,
+   "helper_counts_1_bridged": false
+  },
+  "T": 17972,
+  "message1_one_hour_writes": 17970,
+  "resend": {
+   "min_after_message1": 55.33,
+   "status": 200,
+   "read_share_of_T": 0.9999,
+   "out": 0,
+   "usd": 0.0036
+  },
+  "message2": {
+   "inp": 2,
+   "cw": 4004,
+   "cr": 14011,
+   "out": 3,
+   "read_share_of_T": 0.7796,
+   "min_after_message1": 70.08
+  },
+  "helper_summary": {
+   "resends": 1,
+   "resends_refused": 0,
+   "breaks_bridged": 0,
+   "tokens_kept": 0
+  },
+  "usd_list_total_scored_attempt": 0.1824,
+  "usd_list_total_with_lost_attempt": 0.3263,
+  "post_hoc": [
+   "The resend read the whole chat at 55 minutes, so the entry was alive at 70 minutes.",
+   "Message 2 wrote 4,004 tokens again after the 14,011-token tools and system part. R66's resumed turn 2 lost the same block with no break; this looks like Claude Code changing its own request on turn 2, not the helper.",
+   "Without the resend, message 2 would have written the whole chat again (about USD 0.144 at list price); with it, resend plus message 2 cost USD 0.0385. About USD 0.105 kept on this one break. No control arm, so not measured.",
+   "The helper's counter then credited a break only at 90% read and reported 0; it now credits what was read (up to what the last resend read)."
+  ]
+ },
+ "r70_same_shape_fix": {
+  "question": "Does sending the turn-2 request in turn 1's shape stop that re-write?",
+  "verdict_by_rule": "pass",
+  "post_hoc_reading": "most likely confounded (both arms used one folder, so the fix arm reused the control's entries); the fix probably does nothing and is not shipped",
+  "usd_list_total": 0.1864,
+  "control_arm_no_break": {
+   "seconds_between_messages": 10,
+   "T": 17972,
+   "message2_read": 14011,
+   "message2_written": 4004,
+   "read_share_of_T": 0.7796,
+   "note": "the same partial re-write as R68's message 2, with no break and no resend"
+  }
+ },
+ "what_ships": "carpool keepalive and carpool code with no tasks run Claude Code through a local relay that resends the last request with max_tokens 0 every 55 minutes while the chat is idle, up to 4 hours after the last activity, and only for chats that write 1-hour cache entries. Nothing the model sees changes.",
+ "limits": [
+  "One break, one chat, no control arm: the saving per break is an estimate, not a measurement.",
+  "Each resend costs a cache read of the whole chat (USD 0.0036 for 18k tokens on Opus 5.5).",
+  "Checked only in the test setup, not with a claude.ai subscription login, where Claude Code may reach the API differently.",
+  "With the 5-minute cache (carpool code with tasks) there is nothing to resend for."
+ ]
+}

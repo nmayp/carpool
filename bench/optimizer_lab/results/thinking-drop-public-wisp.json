@@ -1,0 +1,73 @@
+{
+ "sessions": 9,
+ "uncached": 7194907,
+ "loop_steps": 1535,
+ "always": {
+  "drops": 1535,
+  "saved_share": 0.1929,
+  "cost_share": 0.1633,
+  "net_share": 0.0296,
+  "per_session_net": [
+   0.064,
+   0.021,
+   -0.02,
+   -0.043,
+   -0.294,
+   -0.316,
+   -0.372,
+   -0.42,
+   -0.476
+  ]
+ },
+ "miss_aware": {
+  "drops": 1248,
+  "saved_share": 0.185,
+  "cost_share": 0.0956,
+  "net_share": 0.0895,
+  "per_session_net": [
+   0.119,
+   0.05,
+   0.05,
+   0.024,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.023
+  ]
+ },
+ "miss_aware_capped": {
+  "drops": 366,
+  "saved_share": 0.0863,
+  "cost_share": 0.0189,
+  "net_share": 0.0674,
+  "per_session_net": [
+   0.077,
+   0.07,
+   0.052,
+   0.028,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.025
+  ]
+ },
+ "miss_aware_capped_after_keepalive": {
+  "drops": 366,
+  "saved_share": 0.0451,
+  "cost_share": 0.0189,
+  "net_share": 0.0262,
+  "per_session_net": [
+   0.047,
+   0.028,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -0.003,
+   -0.025,
+   -0.05
+  ]
+ }
+}

@@ -1,0 +1,280 @@
+{
+ "about": "R80: shipped meter (v4) on 3 new Claude Opus 5.5 chats made by carpool.code.run, 4 toy bug fixes each (a package no meter has seen), each chat starting with a different task, 5-minute cache; truth from one solo run per task. Usage numbers only. Cost USD 0.83.",
+ "registered": {
+  "plan_sha256": "6d813cae23ec9401f845291ecdd96de8764abee634b435b4f96f9ab9fe5bb0e5",
+  "hashed_at": "2026-12-17T07:56:56Z",
+  "run_once": true,
+  "scored_once": true
+ },
+ "gate": "at least 3 chats; misses = max(dollar, plan misses); HOLDS: 0 misses and both median +/- <= 15; COVERS, WIDE: 0 misses, a width above 15; MIXED: 1 miss; MISSES: 2 or more",
+ "verdict": "COVERS, WIDE",
+ "predictions": [
+  [
+   "total cost <= /bin/bash.90 (80%)",
+   "/bin/bash.83",
+   "held"
+  ],
+  [
+   "all 12 grouped and 4 solo fixes pass (85%)",
+   "12/12, 4/4",
+   "held"
+  ],
+  [
+   "v4 covers >= 2/3 in dollars (75%)",
+   "3/3",
+   "held"
+  ],
+  [
+   "v4 covers 3/3 in dollars (45%)",
+   "3/3",
+   "held"
+  ],
+  [
+   "v4 median dollar +/- > 15 (65%)",
+   "17.9",
+   "held"
+  ],
+  [
+   "v3 covers fewer chats than v4 (60%)",
+   "1 vs 3",
+   "held"
+  ],
+  [
+   "in every chat the first task takes more calls than the median later task (70%)",
+   "4, 5, 5 vs 3",
+   "held"
+  ]
+ ],
+ "v4": {
+  "scored": 3,
+  "dollars_covered": "3/3",
+  "dollars_median_hw": 17.9,
+  "plan_covered": "3/3",
+  "plan_median_hw": 19.6,
+  "mean_truth_usd": 49.7,
+  "truth_above_middle": 0,
+  "verdict": "COVERS, WIDE"
+ },
+ "v3": {
+  "scored": 3,
+  "dollars_covered": "1/3",
+  "dollars_median_hw": 18.8,
+  "plan_covered": "1/3",
+  "plan_median_hw": 22.2,
+  "mean_truth_usd": 49.7,
+  "truth_above_middle": 3,
+  "verdict": "MISSES"
+ },
+ "unscored": {},
+ "guard": {
+  "ceiling_usd": 0.99,
+  "total_usd": 0.8272,
+  "refused_calls": 0,
+  "dearest_call_usd": 0.078
+ },
+ "quality": {
+  "grouped_fixed": 12,
+  "grouped_tasks": 12,
+  "solo_fixed": 4,
+  "solo_runs": 4
+ },
+ "per_session": {
+  "S1": {
+   "truth_usd": 0.5612991072764993,
+   "dollars": [
+    0.3595140213820933,
+    0.6950616134025056
+   ],
+   "middle": 0.5868336629687694,
+   "dollars_covered": true,
+   "dollars_hw": 16.777379601020613,
+   "plan": [
+    0.3595140213820932,
+    0.7337230583344976
+   ],
+   "plan_covered": true,
+   "plan_hw": 18.71045184762022,
+   "notes": [
+    "4 tasks: held out on 6-task chats; shorter ones only in a secondary check, which held for 2 and 5 tasks and missed slightly for 3 and 4 (13 of 16 inside) (R79)",
+    "models claude-opus-5-5: the held-out check used claude-sonnet-5-5 only",
+    "this chat starts with a 13k-token block, unlike the ~72k of the held-out check. Claude Opus 5.5 main chats like this are in the calibration (5 chats, R57 and R78), but no held-out check has run on them yet"
+   ],
+   "look_around_share": 0.3548529028565083
+  },
+  "S2": {
+   "truth_usd": 0.42045234911312845,
+   "dollars": [
+    0.2388952994672795,
+    0.6454999245216453
+   ],
+   "middle": 0.5162952336032283,
+   "dollars_covered": true,
+   "dollars_hw": 20.33023125271829,
+   "plan": [
+    0.23530088543428374,
+    0.6782778666226492
+   ],
+   "plan_covered": true,
+   "plan_hw": 22.148849059418275,
+   "notes": [
+    "4 tasks: held out on 6-task chats; shorter ones only in a secondary check, which held for 2 and 5 tasks and missed slightly for 3 and 4 (13 of 16 inside) (R79)",
+    "models claude-opus-5-5: the held-out check used claude-sonnet-5-5 only",
+    "this chat starts with a 13k-token block, unlike the ~72k of the held-out check. Claude Opus 5.5 main chats like this are in the calibration (5 chats, R57 and R78), but no held-out check has run on them yet"
+   ],
+   "look_around_share": 0.3059655294395095
+  },
+  "S3": {
+   "truth_usd": 0.5106053429191646,
+   "dollars": [
+    0.31275925372746294,
+    0.6708013385442195
+   ],
+   "middle": 0.5548406878941832,
+   "dollars_covered": true,
+   "dollars_hw": 17.90210424083783,
+   "plan": [
+    0.3127592537274628,
+    0.7038817380527047
+   ],
+   "plan_covered": true,
+   "plan_hw": 19.556124216262095,
+   "notes": [
+    "4 tasks: held out on 6-task chats; shorter ones only in a secondary check, which held for 2 and 5 tasks and missed slightly for 3 and 4 (13 of 16 inside) (R79)",
+    "models claude-opus-5-5: the held-out check used claude-sonnet-5-5 only",
+    "this chat starts with a 13k-token block, unlike the ~72k of the held-out check. Claude Opus 5.5 main chats like this are in the calibration (5 chats, R57 and R78), but no held-out check has run on them yet"
+   ],
+   "look_around_share": 0.32770132746871655
+  }
+ },
+ "v3_per_session": {
+  "S1": {
+   "truth_usd": 0.5612991072764993,
+   "dollars": [
+    0.13805681420231797,
+    0.4905164657185871
+   ],
+   "middle": 0.35957808868612895,
+   "dollars_covered": false,
+   "dollars_hw": 17.622982575813456,
+   "plan": [
+    0.1261939034232571,
+    0.5521460440696058
+   ],
+   "plan_covered": false,
+   "plan_hw": 21.297607032317433
+  },
+  "S2": {
+   "truth_usd": 0.42045234911312845,
+   "dollars": [
+    0.01999604431616686,
+    0.45924241002088584
+   ],
+   "middle": 0.3030536854946988,
+   "dollars_covered": true,
+   "dollars_hw": 21.96231828523595,
+   "plan": [
+    0.0061798370207591935,
+    0.5191050706596445
+   ],
+   "plan_covered": true,
+   "plan_hw": 25.646261681944267
+  },
+  "S3": {
+   "truth_usd": 0.5106053429191646,
+   "dollars": [
+    0.1008496975970059,
+    0.4759801366953974
+   ],
+   "middle": 0.33785483997798227,
+   "dollars_covered": false,
+   "dollars_hw": 18.756521954919574,
+   "plan": [
+    0.0930624251883313,
+    0.5378841546846316
+   ],
+   "plan_covered": false,
+   "plan_hw": 22.241086474815013
+  }
+ },
+ "shape": {
+  "S1": {
+   "calls": [
+    4,
+    3,
+    3,
+    3
+   ],
+   "output": [
+    1559,
+    730,
+    769,
+    820
+   ],
+   "solo_calls": {
+    "clamp": [
+     5
+    ],
+    "leap": [
+     5
+    ],
+    "ordinal": [
+     4
+    ]
+   }
+  },
+  "S2": {
+   "calls": [
+    5,
+    3,
+    3,
+    4
+   ],
+   "output": [
+    1418,
+    787,
+    752,
+    1318
+   ],
+   "solo_calls": {
+    "leap": [
+     5
+    ],
+    "ordinal": [
+     4
+    ],
+    "size": [
+     4
+    ]
+   }
+  },
+  "S3": {
+   "calls": [
+    5,
+    3,
+    3,
+    3
+   ],
+   "output": [
+    1395,
+    816,
+    734,
+    689
+   ],
+   "solo_calls": {
+    "ordinal": [
+     4
+    ],
+    "size": [
+     4
+    ],
+    "clamp": [
+     5
+    ]
+   }
+  }
+ },
+ "post_hoc": [
+  "v4's middle was above the truth in all 3 chats (by 2.6, 9.6 and 4.4 points); v3's was below it by 20.1, 11.7 and 17.3: the look-around fixes most of the gap and slightly overshoots here",
+  "3 chats cannot show 85% coverage; they show that R78's failure did not come back"
+ ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "contracts",
+  "instructions": "From each agreement, extract the supplier's name, the effective date and the termination notice period in days.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "supplier",
+      "effective_date",
+      "notice_days"
+    ],
+    "properties": {
+      "supplier": {
+        "type": "string"
+      },
+      "effective_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "notice_days": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "grounded",
+      "fields": [
+        "supplier",
+        "effective_date",
+        "notice_days"
+      ]
+    }
+  ],
+  "provenance": {
+    "generator": "bench/suite/generate.py contracts",
+    "seed": 303,
+    "records": 48,
+    "synthetic": true,
+    "kind": "long-context extraction",
+    "mock": {
+      "large": {
+        "overhead": 300,
+        "error_rate": 0.02,
+        "crowding": 0.002,
+        "ctx_error_per_k": 0.004,
+        "undetectable": 0.3
+      },
+      "small": {
+        "overhead": 300,
+        "error_rate": 0.08,
+        "crowding": 0.004,
+        "ctx_error_per_k": 0.008,
+        "undetectable": 0.3
+      }
+    },
+    "records_sha256": "674f22b9b3d34a943d58e70c728b90ba79a8ef8883d3cc443ec61bf7b41791a8"
+  },
+  "records": "records.jsonl"
+}

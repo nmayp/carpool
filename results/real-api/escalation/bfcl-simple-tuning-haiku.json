@@ -1,0 +1,854 @@
+{
+ "cost_usd": 0.0049935000000000005,
+ "records": {
+  "simple_47": {
+   "data": {
+    "name": "get_boiling_melting_points",
+    "arguments": {
+     "substance": "water",
+     "sea_level": 5000
+    }
+   },
+   "ok": true,
+   "len": 575,
+   "gold": {
+    "name": "get_boiling_melting_points",
+    "arguments": {
+     "substance": "water",
+     "sea_level": 5000
+    }
+   }
+  },
+  "simple_262": {
+   "data": {
+    "name": "modify_painting",
+    "arguments": {
+     "size": "12x18",
+     "medium": "oil",
+     "dominant_color": "red"
+    }
+   },
+   "ok": true,
+   "len": 713,
+   "gold": {
+    "name": "modify_painting",
+    "arguments": {
+     "size": "12x18",
+     "medium": "oil",
+     "dominant_color": "red"
+    }
+   }
+  },
+  "simple_184": {
+   "data": {
+    "name": "lawsuit.check_case",
+    "arguments": {
+     "case_id": 1234,
+     "closed_status": true
+    }
+   },
+   "ok": true,
+   "len": 605,
+   "gold": {
+    "name": "lawsuit.check_case",
+    "arguments": {
+     "case_id": 1234,
+     "closed_status": true
+    }
+   }
+  },
+  "simple_300": {
+   "data": {
+    "name": "music.calculate_note_duration",
+    "arguments": {
+     "first_note_frequency": 440,
+     "second_note_frequency": 880
+    }
+   },
+   "ok": true,
+   "len": 802,
+   "gold": {
+    "name": "music.calculate_note_duration",
+    "arguments": {
+     "first_note_frequency": 440,
+     "second_note_frequency": 880
+    }
+   }
+  },
+  "simple_372": {
+   "data": {
+    "name": "whole_foods.find_top_brands",
+    "arguments": {
+     "product": "bananas",
+     "number": 5,
+     "organic": true
+    }
+   },
+   "ok": true,
+   "len": 694,
+   "gold": {
+    "name": "whole_foods.find_top_brands",
+    "arguments": {
+     "product": "bananas",
+     "organic": true
+    }
+   }
+  },
+  "simple_21": {
+   "data": {
+    "name": "number_theory.gcd",
+    "arguments": {
+     "number1": 36,
+     "number2": 48
+    }
+   },
+   "ok": true,
+   "len": 498,
+   "gold": {
+    "name": "number_theory.gcd",
+    "arguments": {
+     "number1": 36,
+     "number2": 48
+    }
+   }
+  },
+  "simple_131": {
+   "data": {
+    "name": "calculate_compound_interest",
+    "arguments": {
+     "principal": 10000,
+     "rate": 0.05,
+     "time": 10,
+     "n": 4
+    }
+   },
+   "ok": true,
+   "len": 992,
+   "gold": {
+    "name": "calculate_compound_interest",
+    "arguments": {
+     "principal": 10000,
+     "rate": 0.05,
+     "time": 10,
+     "n": 4
+    }
+   }
+  },
+  "simple_43": {
+   "data": {
+    "name": "calculate_magnetic_field_strength",
+    "arguments": {
+     "current": 20,
+     "distance": 10
+    }
+   },
+   "ok": true,
+   "len": 855,
+   "gold": {
+    "name": "calculate_magnetic_field_strength",
+    "arguments": {
+     "current": 20,
+     "distance": 10
+    }
+   }
+  },
+  "simple_8": {
+   "data": {
+    "name": "geometry.area_circle",
+    "arguments": {
+     "radius": 10
+    }
+   },
+   "ok": true,
+   "len": 504,
+   "gold": {
+    "name": "geometry.area_circle",
+    "arguments": {
+     "radius": 10
+    }
+   }
+  },
+  "simple_97": {
+   "data": {
+    "name": "math.factorial",
+    "arguments": {
+     "number": 5
+    }
+   },
+   "ok": true,
+   "len": 361,
+   "gold": {
+    "name": "math.factorial",
+    "arguments": {
+     "number": 5
+    }
+   }
+  },
+  "simple_259": {
+   "data": {
+    "name": "calculate_paint_needed",
+    "arguments": {
+     "coverage_rate": 400,
+     "length": 30,
+     "height": 12
+    }
+   },
+   "ok": true,
+   "len": 828,
+   "gold": {
+    "name": "calculate_paint_needed",
+    "arguments": {
+     "coverage_rate": 400,
+     "length": 30,
+     "height": 12
+    }
+   }
+  },
+  "simple_58": {
+   "data": {
+    "name": "cell_biology.function_lookup",
+    "arguments": {
+     "molecule": "ATP synthase",
+     "organelle": "mitochondria",
+     "specific_function": false
+    }
+   },
+   "ok": true,
+   "len": 738,
+   "gold": {
+    "name": "cell_biology.function_lookup",
+    "arguments": {
+     "molecule": "ATP synthase",
+     "organelle": "mitochondria",
+     "specific_function": true
+    }
+   }
+  },
+  "simple_388": {
+   "data": {
+    "name": "currency_exchange.convert",
+    "arguments": {
+     "base_currency": "USD",
+     "target_currency": "CAD",
+     "amount": 500
+    }
+   },
+   "ok": true,
+   "len": 691,
+   "gold": {
+    "name": "currency_exchange.convert",
+    "arguments": {
+     "base_currency": "USD",
+     "target_currency": "CAD",
+     "amount": 500
+    }
+   }
+  },
+  "simple_68": {
+   "data": {
+    "name": "forest_growth_forecast",
+    "arguments": {
+     "location": "Yellowstone National Park",
+     "years": 5,
+     "include_human_impact": true
+    }
+   },
+   "ok": true,
+   "len": 790,
+   "gold": {
+    "name": "forest_growth_forecast",
+    "arguments": {
+     "location": "Yellowstone National Park",
+     "years": 5,
+     "include_human_impact": true
+    }
+   }
+  },
+  "simple_303": {
+   "data": {
+    "name": "soccer_stat.get_player_stats",
+    "arguments": {
+     "player_name": "Cristiano Ronaldo",
+     "season": "2019-2020"
+    }
+   },
+   "ok": true,
+   "len": 668,
+   "gold": {
+    "name": "soccer_stat.get_player_stats",
+    "arguments": {
+     "player_name": "Cristiano Ronaldo",
+     "season": "2019-2020"
+    }
+   }
+  },
+  "simple_1": {
+   "data": {
+    "name": "math.factorial",
+    "arguments": {
+     "number": 5
+    }
+   },
+   "ok": true,
+   "len": 394,
+   "gold": {
+    "name": "math.factorial",
+    "arguments": {
+     "number": 5
+    }
+   }
+  },
+  "simple_93": {
+   "data": {
+    "name": "get_theater_movie_releases",
+    "arguments": {
+     "location": "LA",
+     "timeframe": 7,
+     "format": "IMAX"
+    }
+   },
+   "ok": true,
+   "len": 789,
+   "gold": {
+    "name": "get_theater_movie_releases",
+    "arguments": {
+     "location": "LA",
+     "timeframe": 7,
+     "format": "IMAX"
+    }
+   }
+  },
+  "simple_32": {
+   "data": {
+    "name": "calculate_final_speed",
+    "arguments": {
+     "initial_velocity": 0,
+     "height": 100
+    }
+   },
+   "ok": true,
+   "len": 724,
+   "gold": {
+    "name": "calculate_final_speed",
+    "arguments": {
+     "initial_velocity": 0,
+     "height": 100
+    }
+   }
+  },
+  "simple_279": {
+   "data": {
+    "name": "instrument_price.get",
+    "arguments": {
+     "brand": "Fender",
+     "model": "American Professional II Stratocaster",
+     "finish": "Rosewood"
+    }
+   },
+   "ok": true,
+   "len": 676,
+   "gold": {
+    "name": "instrument_price.get",
+    "arguments": {
+     "brand": "Fender",
+     "model": "American Professional II Stratocaster",
+     "finish": "Rosewood"
+    }
+   }
+  },
+  "simple_295": {
+   "data": {
+    "name": "get_song_lyrics",
+    "arguments": {
+     "song_title": "Bohemian Rhapsody",
+     "artist_name": "Queen"
+    }
+   },
+   "ok": true,
+   "len": 749,
+   "gold": {
+    "name": "get_song_lyrics",
+    "arguments": {
+     "song_title": "Bohemian Rhapsody",
+     "artist_name": "Queen"
+    }
+   }
+  },
+  "simple_114": {
+   "data": {
+    "name": "prob_dist.binomial",
+    "arguments": {
+     "trials": 10,
+     "successes": 5,
+     "p": 0.5
+    }
+   },
+   "ok": true,
+   "len": 675,
+   "gold": {
+    "name": "prob_dist.binomial",
+    "arguments": {
+     "trials": 10,
+     "successes": 5
+    }
+   }
+  },
+  "simple_132": {
+   "data": {
+    "name": "calculate_return_on_equity",
+    "arguments": {
+     "net_income": 2000000,
+     "shareholder_equity": 10000000,
+     "dividends_paid": 200000
+    }
+   },
+   "ok": true,
+   "len": 839,
+   "gold": {
+    "name": "calculate_return_on_equity",
+    "arguments": {
+     "net_income": 2000000,
+     "shareholder_equity": 10000000,
+     "dividends_paid": 200000
+    }
+   }
+  },
+  "simple_367": {
+   "data": {
+    "name": "find_recipe",
+    "arguments": {
+     "dietary_restrictions": "vegan",
+     "recipe_type": "brownies",
+     "time": 30
+    }
+   },
+   "ok": true,
+   "len": 755,
+   "gold": {
+    "name": "find_recipe",
+    "arguments": {
+     "dietary_restrictions": "vegan",
+     "recipe_type": "dessert",
+     "time": 30
+    }
+   }
+  },
+  "simple_317": {
+   "data": {
+    "name": "get_team_rank",
+    "arguments": {
+     "team_name": "LA Lakers",
+     "league": "NBA",
+     "season": "2021",
+     "type": "regular"
+    }
+   },
+   "ok": true,
+   "len": 827,
+   "gold": {
+    "name": "get_team_rank",
+    "arguments": {
+     "team_name": "LA Lakers",
+     "league": "NBA",
+     "season": "2021",
+     "type": "regular"
+    }
+   }
+  },
+  "simple_26": {
+   "data": {
+    "name": "calculate_velocity",
+    "arguments": {
+     "distance": 50,
+     "duration": 2
+    }
+   },
+   "ok": true,
+   "len": 787,
+   "gold": {
+    "name": "calculate_velocity",
+    "arguments": {
+     "distance": 50,
+     "duration": 2
+    }
+   }
+  },
+  "simple_17": {
+   "data": {
+    "name": "get_prime_factors",
+    "arguments": {
+     "number": 450,
+     "formatted": true
+    }
+   },
+   "ok": true,
+   "len": 529,
+   "gold": {
+    "name": "get_prime_factors",
+    "arguments": {
+     "number": 450
+    }
+   }
+  },
+  "simple_100": {
+   "data": {
+    "name": "light_travel_time",
+    "arguments": {
+     "distance_in_light_years": 4
+    }
+   },
+   "ok": true,
+   "len": 654,
+   "gold": {
+    "name": "light_travel_time",
+    "arguments": {
+     "distance_in_light_years": 4
+    }
+   }
+  },
+  "simple_105": {
+   "data": {
+    "name": "math.power",
+    "arguments": {
+     "base": 3,
+     "exponent": 4
+    }
+   },
+   "ok": true,
+   "len": 592,
+   "gold": {
+    "name": "math.power",
+    "arguments": {
+     "base": 3,
+     "exponent": 4
+    }
+   }
+  },
+  "simple_67": {
+   "data": {
+    "name": "identify_bird",
+    "arguments": {
+     "color": "green",
+     "habitat": "forest"
+    }
+   },
+   "ok": true,
+   "len": 619,
+   "gold": {
+    "name": "identify_bird",
+    "arguments": {
+     "color": "green",
+     "habitat": "forest",
+     "size": "small"
+    }
+   }
+  },
+  "simple_29": {
+   "data": {
+    "name": "calculate_final_speed",
+    "arguments": {
+     "initial_speed": 0,
+     "time": 5
+    }
+   },
+   "ok": true,
+   "len": 850,
+   "gold": {
+    "name": "calculate_final_speed",
+    "arguments": {
+     "time": 5
+    }
+   }
+  },
+  "simple_57": {
+   "data": {
+    "name": "calculate_cell_density",
+    "arguments": {
+     "optical_density": 0.6,
+     "dilution": 5
+    }
+   },
+   "ok": true,
+   "len": 887,
+   "gold": {
+    "name": "calculate_cell_density",
+    "arguments": {
+     "optical_density": 0.6,
+     "dilution": 5
+    }
+   }
+  },
+  "simple_75": {
+   "data": {
+    "name": "elephant_population_estimate",
+    "arguments": {
+     "current_population": 35000,
+     "growth_rate": 0.015,
+     "years": 5
+    }
+   },
+   "ok": true,
+   "len": 766,
+   "gold": {
+    "name": "elephant_population_estimate",
+    "arguments": {
+     "current_population": 35000,
+     "growth_rate": 0.015,
+     "years": 5
+    }
+   }
+  },
+  "simple_137": {
+   "data": {
+    "name": "calculate_stock_return",
+    "arguments": {
+     "investment_amount": 5000,
+     "annual_growth_rate": 0.06,
+     "holding_period": 5
+    }
+   },
+   "ok": true,
+   "len": 1049,
+   "gold": {
+    "name": "calculate_stock_return",
+    "arguments": {
+     "investment_amount": 5000,
+     "annual_growth_rate": 0.06,
+     "holding_period": 5
+    }
+   }
+  },
+  "simple_212": {
+   "data": {
+    "name": "get_stock_info",
+    "arguments": {
+     "company_name": "Apple Inc.",
+     "detail_level": "detailed"
+    }
+   },
+   "ok": true,
+   "len": 679,
+   "gold": {
+    "name": "get_stock_info",
+    "arguments": {
+     "company_name": "Apple Inc.",
+     "detail_level": "detailed"
+    }
+   }
+  },
+  "simple_5": {
+   "data": {
+    "name": "solve_quadratic",
+    "arguments": {
+     "a": 3,
+     "b": -11,
+     "c": -4,
+     "root_type": "all"
+    }
+   },
+   "ok": true,
+   "len": 1004,
+   "gold": {
+    "name": "solve_quadratic",
+    "arguments": {
+     "a": 3,
+     "b": -11,
+     "c": -4,
+     "root_type": "all"
+    }
+   }
+  },
+  "simple_49": {
+   "data": {
+    "name": "calc_absolute_pressure",
+    "arguments": {
+     "atm_pressure": 1,
+     "gauge_pressure": 2
+    }
+   },
+   "ok": true,
+   "len": 661,
+   "gold": {
+    "name": "calc_absolute_pressure",
+    "arguments": {
+     "atm_pressure": 1,
+     "gauge_pressure": 2
+    }
+   }
+  },
+  "simple_181": {
+   "data": {
+    "name": "get_lawsuit_details",
+    "arguments": {
+     "case_number": "123456-ABC",
+     "court_location": "Los Angeles",
+     "with_verdict": true
+    }
+   },
+   "ok": true,
+   "len": 739,
+   "gold": {
+    "name": "get_lawsuit_details",
+    "arguments": {
+     "case_number": "123456-ABC",
+     "court_location": "Los Angeles",
+     "with_verdict": true
+    }
+   }
+  },
+  "simple_228": {
+   "data": {
+    "name": "get_personality_traits",
+    "arguments": {
+     "hobby": "jogging",
+     "trait_count": 3
+    }
+   },
+   "ok": true,
+   "len": 549,
+   "gold": {
+    "name": "get_personality_traits",
+    "arguments": {
+     "hobby": "jogging",
+     "trait_count": 3
+    }
+   }
+  },
+  "simple_20": {
+   "data": {
+    "name": "math.hcf",
+    "arguments": {
+     "number1": 36,
+     "number2": 24
+    }
+   },
+   "ok": true,
+   "len": 447,
+   "gold": {
+    "name": "math.hcf",
+    "arguments": {
+     "number1": 36,
+     "number2": 24
+    }
+   }
+  },
+  "simple_40": {
+   "data": {
+    "name": "calculate_magnetic_field",
+    "arguments": {
+     "current": 5,
+     "radius": 4
+    }
+   },
+   "ok": true,
+   "len": 782,
+   "gold": {
+    "name": "calculate_magnetic_field",
+    "arguments": {
+     "current": 5,
+     "radius": 4
+    }
+   }
+  },
+  "simple_220": {
+   "data": {
+    "name": "calculate_neuronal_activity",
+    "arguments": {
+     "input_synaptic_rate": 200,
+     "weight": 0.5,
+     "decay_rate": 0.1
+    }
+   },
+   "ok": true,
+   "len": 977,
+   "gold": {
+    "name": "calculate_neuronal_activity",
+    "arguments": {
+     "input_synaptic_rate": 200,
+     "weight": 0.5,
+     "decay_rate": 0.1
+    }
+   }
+  },
+  "simple_140": {
+   "data": {
+    "name": "calculate_cagr",
+    "arguments": {
+     "initial_value": 2000,
+     "final_value": 3000,
+     "period_in_years": 4
+    }
+   },
+   "ok": true,
+   "len": 805,
+   "gold": {
+    "name": "calculate_cagr",
+    "arguments": {
+     "initial_value": 2000,
+     "final_value": 3000,
+     "period_in_years": 4
+    }
+   }
+  },
+  "simple_61": {
+   "data": {
+    "name": "diabetes_prediction",
+    "arguments": {
+     "weight": 150,
+     "height": 70,
+     "activity_level": "lightly active"
+    }
+   },
+   "ok": true,
+   "len": 842,
+   "gold": {
+    "name": "diabetes_prediction",
+    "arguments": {
+     "weight": 150,
+     "height": 70,
+     "activity_level": "lightly active"
+    }
+   }
+  },
+  "simple_135": {
+   "data": {
+    "name": "calculate_return_on_investment",
+    "arguments": {
+     "purchase_price": 20,
+     "sale_price": 25,
+     "dividend": 2
+    }
+   },
+   "ok": true,
+   "len": 775,
+   "gold": {
+    "name": "calculate_return_on_investment",
+    "arguments": {
+     "purchase_price": 20,
+     "sale_price": 25,
+     "dividend": 2
+    }
+   }
+  },
+  "simple_134": {
+   "data": {
+    "name": "investment.predictProfit",
+    "arguments": {
+     "investment_amount": 5000,
+     "annual_return": 0.07,
+     "years": 5
+    }
+   },
+   "ok": true,
+   "len": 766,
+   "gold": {
+    "name": "investment.predictProfit",
+    "arguments": {
+     "investment_amount": 5000,
+     "annual_return": 0.07,
+     "years": 5
+    }
+   }
+  }
+ }
+}

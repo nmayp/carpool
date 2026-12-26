@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""compile + carpool on a mixed workload, paired against one lean call per task.
+"""compile + junyir on a mixed workload, paired against one lean call per task.
 
-    python bench/compile_combo.py log       # carpool answers 120 routine tasks: these are the "logged calls"
+    python bench/compile_combo.py log       # junyir answers 120 routine tasks: these are the "logged calls"
     python bench/compile_combo.py heldout   # and 48 more, kept apart: the calls the gate judges on
     python bench/compile_combo.py compile   # a model writes a function from the first 120; the gate decides
     python bench/compile_combo.py measure   # 24 routine + 48 open-ended tasks, three ways
@@ -15,9 +15,9 @@ The workload for `measure` never appears in the logs: 24 routine ops tasks from 
 Arms (same tasks, same scorer):
   one call per task     lean Claude call per task. The SQuAD half is the saved run in
                         results/squad48-holdout-claude-lean.json, not repeated.
-  carpool               grouped, verified, individual fallback
-  carpool + compiled    the compiled function answers first; carpool gets the rest
-`carpool + compiled` runs first, so any prompt caching from it helps `carpool`, not the other way round.
+  junyir               grouped, verified, individual fallback
+  junyir + compiled    the compiled function answers first; junyir gets the rest
+`junyir + compiled` runs first, so any prompt caching from it helps `junyir`, not the other way round.
 """
 from __future__ import annotations
 
@@ -31,17 +31,17 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "bench"))
 
-from carpool.backends import make_backend  # noqa: E402
-from carpool.cli import load_tasks  # noqa: E402
-from carpool.compile import TASK_CONTEXT, CompiledTasks, compile_log, render, task_input  # noqa: E402
-from carpool.ledger import Ledger  # noqa: E402
-from carpool.router import run_carpool, run_individual, Result  # noqa: E402
-from carpool.types import Answer, Completion  # noqa: E402
+from junyir.backends import make_backend  # noqa: E402
+from junyir.cli import load_tasks  # noqa: E402
+from junyir.compile import TASK_CONTEXT, CompiledTasks, compile_log, render, task_input  # noqa: E402
+from junyir.ledger import Ledger  # noqa: E402
+from junyir.router import run_junyir, run_individual, Result  # noqa: E402
+from junyir.types import Answer, Completion  # noqa: E402
 from real import lenient, summarize  # noqa: E402
 
 OUT = REPO / "results" / "compile-combo"
 CAP = float(os.environ.get("CAP_USD", "3"))
-LOG_SETS = ["carpool/data/ops24.jsonl", "bench/data/ops24-fresh.jsonl", "bench/data/ops24-fresh3.jsonl",
+LOG_SETS = ["junyir/data/ops24.jsonl", "bench/data/ops24-fresh.jsonl", "bench/data/ops24-fresh3.jsonl",
             "bench/data/ops24-fresh4.jsonl", "bench/data/ops24-fresh5.jsonl"]
 HELD_SETS = ["bench/data/ops24-fresh6.jsonl", "bench/data/ops24-fresh7.jsonl"]
 TASK = "answer a question about a site's equipment from short evidence passages"
@@ -65,13 +65,13 @@ def log_tasks():
 def stage_log(sets=None, name="logged-answers", label="the log run"):
     OUT.mkdir(parents=True, exist_ok=True)
     tasks = [t for f in sets for t in load_tasks(str(REPO / f))] if sets else log_tasks()
-    res = run_carpool(tasks, make_backend("claude-lean"), max_batch=24)
+    res = run_junyir(tasks, make_backend("claude-lean"), max_batch=24)
     with open(OUT / f"{name}.jsonl", "w") as f:
         for t in tasks:
             a = res.answers[t.id]
             f.write(json.dumps({"id": t.id, "answer": a.answer, "source": a.source_id, "route": a.route,
                                 "fallback": a.fallback_reason}) + "\n")
-    row = summarize(f"carpool ({label})", tasks, res)
+    row = summarize(f"junyir ({label})", tasks, res)
     (OUT / f"{name.replace('logged-answers', 'log-run')}.json").write_text(json.dumps(row, indent=1))
     print(f"{len(tasks)} tasks, accepted {row['accepted']}, calls {row['calls']}, ${row['usd']}")
     print("total spend $", spend_add(label.split()[0] if label != "the log run" else "log", res.ledger.cost_usd))
@@ -123,11 +123,11 @@ def stage_measure():
     backend = make_backend("claude-lean")
     arms = {}
     t0 = time.perf_counter()
-    arms["carpool + compiled"] = (run_carpool(tasks, backend, max_batch=24, compiled=code), time.perf_counter() - t0)
-    spend_add("measure", arms["carpool + compiled"][0].ledger.cost_usd)
+    arms["junyir + compiled"] = (run_junyir(tasks, backend, max_batch=24, compiled=code), time.perf_counter() - t0)
+    spend_add("measure", arms["junyir + compiled"][0].ledger.cost_usd)
     t0 = time.perf_counter()
-    arms["carpool"] = (run_carpool(tasks, backend, max_batch=24), time.perf_counter() - t0)
-    spend_add("measure", arms["carpool"][0].ledger.cost_usd)
+    arms["junyir"] = (run_junyir(tasks, backend, max_batch=24), time.perf_counter() - t0)
+    spend_add("measure", arms["junyir"][0].ledger.cost_usd)
     t0 = time.perf_counter()
     ops_base = run_individual(ops, backend, workers=4)
     spend_add("measure", ops_base.ledger.cost_usd)
@@ -137,10 +137,10 @@ def stage_measure():
     arms["one call per task"] = (base, time.perf_counter() - t0)
 
     rows = {}
-    for name in ("one call per task", "carpool", "carpool + compiled"):
+    for name in ("one call per task", "junyir", "junyir + compiled"):
         res, wall = arms[name]
         rows[name] = summarize(name, tasks, res, None if name == "one call per task" else base, wall)
-    cr = arms["carpool + compiled"][0]
+    cr = arms["junyir + compiled"][0]
     compiled_ids = [i for i, a in cr.answers.items() if a.route == "compiled"]
     by_id = {t.id: t for t in tasks}
     info = {
@@ -161,8 +161,8 @@ def stage_routine():
     code = CompiledTasks.from_file(str(OUT / "solve.py"))
     backend = make_backend("claude-lean")
     runs = []
-    for arm in ("carpool + compiled", "carpool", "carpool", "carpool + compiled"):
-        res = run_carpool(ops, backend, max_batch=24, compiled=code if "compiled" in arm else None)
+    for arm in ("junyir + compiled", "junyir", "junyir", "junyir + compiled"):
+        res = run_junyir(ops, backend, max_batch=24, compiled=code if "compiled" in arm else None)
         spend_add("routine", res.ledger.cost_usd)
         row = summarize(arm, ops, res)
         runs.append({"arm": arm, "calls": row["calls"], "strict": row["accepted"], "lenient": row["lenient"],

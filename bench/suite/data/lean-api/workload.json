@@ -1,0 +1,52 @@
+{
+  "name": "lean-api",
+  "instructions": "Extract the person's name and total years of experience.",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "years"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "years": {
+        "type": "integer"
+      }
+    }
+  },
+  "checks": [
+    {
+      "type": "grounded",
+      "fields": [
+        "name",
+        "years"
+      ]
+    }
+  ],
+  "provenance": {
+    "generator": "bench/suite/generate.py lean_api",
+    "seed": 505,
+    "records": 100,
+    "synthetic": true,
+    "kind": "control: little to share",
+    "mock": {
+      "large": {
+        "overhead": 40,
+        "error_rate": 0.02,
+        "crowding": 0.01,
+        "undetectable": 0.3
+      },
+      "small": {
+        "overhead": 40,
+        "error_rate": 0.06,
+        "crowding": 0.015,
+        "undetectable": 0.3
+      }
+    },
+    "records_sha256": "9b9074eb5da724adf747de5b82b5ca340946a7130f5fb62ca2c2c0e742685ee0"
+  },
+  "records": "records.jsonl"
+}

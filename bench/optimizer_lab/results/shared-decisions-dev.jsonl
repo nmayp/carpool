@@ -1,0 +1,25 @@
+{"row": 1, "status": "evaluated", "menu": 2, "oracle": true, "normal": ["last", "longest", "latest"], "reverse": ["first", "longest", "latest"]}
+{"row": 2, "status": "evaluated", "menu": 4, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 3, "status": "evaluated", "menu": 3, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 4, "status": "evaluated", "menu": 4, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "longest", "earliest", "latest"]}
+{"row": 5, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 6, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 7, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 8, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 9, "status": "evaluated", "menu": 2, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 10, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 11, "status": "evaluated", "menu": 3, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 12, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 13, "status": "evaluated", "menu": 2, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 14, "status": "evaluated", "menu": 4, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 15, "status": "evaluated", "menu": 3, "oracle": true, "normal": ["first", "last", "shortest", "longest", "earliest", "latest"], "reverse": ["first", "last", "shortest", "longest", "earliest", "latest"]}
+{"row": 16, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 17, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 18, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 19, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 20, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 21, "status": "invalid-fixture"}
+{"row": 22, "status": "evaluated", "menu": 0, "oracle": false, "normal": [], "reverse": []}
+{"row": 23, "status": "evaluated", "menu": 5, "oracle": true, "normal": ["first", "shortest", "longest", "earliest"], "reverse": ["last", "shortest", "earliest"]}
+{"row": 24, "status": "invalid-fixture"}
+{"normal": {"discovery_choice": "last", "fresh_rows": 12, "fresh_passes": 3, "fresh_first": 4, "fresh_patch_oracle": 4, "fresh_regressions_vs_first": [23], "individual": {"first": 9, "last": 9, "shortest": 9, "longest": 10, "earliest": 9, "latest": 9}, "any_selector": 10, "oracle_cover": ["longest"], "guaranteed_common_selectors": 1, "null_probability_common_selector": 1, "null_fraction_matching_best": 1.0}, "reverse": {"discovery_choice": "first", "fresh_rows": 12, "fresh_passes": 3, "fresh_first": 3, "fresh_patch_oracle": 4, "fresh_regressions_vs_first": [], "individual": {"first": 9, "last": 9, "shortest": 8, "longest": 9, "earliest": 9, "latest": 9}, "any_selector": 10, "oracle_cover": ["first", "last"], "guaranteed_common_selectors": 0, "null_probability_common_selector": 0.875, "null_fraction_matching_best": 1.0}}

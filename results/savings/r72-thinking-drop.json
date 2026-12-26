@@ -1,0 +1,61 @@
+{
+ "about": "Leaving old thinking out after a long break (carpool code with no tasks, and carpool keepalive). Claude Code asks the API to keep every turn's thinking (clear_thinking_20251015, keep all). After a break long enough that the chat's cache has expired, the whole chat is written again anyway; at that request the relay asks to keep thinking only from that turn on, and keeps the same starting turn afterwards so the cache prefix stays the same. Two live checks on Claude Code 2.1.348, Claude Opus 5.5, effort medium, each planned and hashed before it ran and scored once. Usage numbers only; no prompts, replies or paths.",
+ "r72_quality_and_mechanics": {
+  "design": "8 SWE-bench Verified issues x 2 arms, two-turn chats (find the cause, then fix it); the on arm dropped turn-1 thinking at turn 2 with the cache still warm",
+  "verdict_by_rule": "fail",
+  "why_fail": "thinking-size check: the stored thinking was about 3 times smaller than the estimate used to plan it (ratio 2.954, allowed 0.75 to 1.33)",
+  "mechanics_hold_all_pairs": true,
+  "pairs_with_turn1_thinking": 4,
+  "tokens_cleared_at_turn2": [
+   7,
+   76,
+   794,
+   25
+  ],
+  "resolved_of_8": {
+   "on": 8,
+   "off": 8
+  },
+  "lost_tasks": 0,
+  "exact_effect_pooled_warm_cache": -0.0974,
+  "note": "Dropping with a warm cache costs more (the cache is cut, -9.7%); the shipped relay drops only when the cache has expired, which R73 checks.",
+  "usd_list_total": 4.1737
+ },
+ "r73_product_relay": {
+  "design": "one three-turn chat (find the cause, a 420 s break so the 5-minute cache expires, fix it, then run the tests) through carpool.keepalive.Relay with the drop on",
+  "verdict_by_rule": "pass",
+  "checks": {
+   "c1_all_200": true,
+   "c2_turn1_thinking": true,
+   "c3_turn2_drop": true,
+   "c4_turn3_start_kept": true,
+   "c5_summary": true
+  },
+  "turn1_thinking_blocks": 5,
+  "tokens_cleared": 919,
+  "turn1_last_context": 26247,
+  "turn2": {
+   "requests": 12,
+   "keep_value": [
+    1
+   ],
+   "first_written": 25245,
+   "min_read_share_of_previous": 0.9999
+  },
+  "turn3": {
+   "requests": 2,
+   "keep_value": [
+    2
+   ],
+   "first_read_share_of_turn2_last": 0.9999
+  },
+  "usd_list_total": 0.5716,
+  "post_hoc": "919 tokens is 3.5% of turn 1's last context: about USD 0.005 not written on the restart and USD 0.003 less read over the 14 later requests, under 1.5% of this chat's bill."
+ },
+ "what_ships": "On by default in carpool code with no tasks and in carpool keepalive; --keep-thinking turns it off. It never acts while the resends keep the cache warm, on a chat's first request, or on requests without Claude Code's thinking edit.",
+ "limits": [
+  "Small: thinking that Claude Code stores is short at effort medium, so the saving is about 1 to 2% of a long chat that has a cold restart, and nothing in chats without one (estimate, not measured on long chats).",
+  "Quality: 8 of 8 resolved with and without the drop (R72), too few to see a small drop.",
+  "Python bug fixes, Claude Opus 5.5, effort medium only."
+ ]
+}

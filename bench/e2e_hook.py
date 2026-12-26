@@ -5,8 +5,8 @@ planted bug, and a prompt that allows subagents. Three arms, identical except fo
 what is installed:
 
   plain    plain `claude -p`
-  skill    the carpool plugin WITHOUT its hook (skill + /carpool command only)
-  hook/v2  the full carpool plugin (skill + command + prompt-time and launch-time hooks)
+  skill    the junyir plugin WITHOUT its hook (skill + /junyir command only)
+  hook/v2  the full junyir plugin (skill + command + prompt-time and launch-time hooks)
   v1       the plugin with only the launch-time hook (before the prompt-time hook existed)
   noop     the plugin with a hook on the subagent tool that does nothing (tests whether registration alone matters)
 
@@ -127,14 +127,14 @@ def score(d: Path, key: dict) -> int:
 
 
 def plugin_without_hook(tmp: Path) -> Path:
-    dst = tmp / "carpool-nohook"
+    dst = tmp / "junyir-nohook"
     shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "results", "bench", "docs", "tests", "hooks", "*.pdf"))
     return dst
 
 
 def plugin_v1(tmp: Path) -> Path:
     """The plugin with only the launch-time (PreToolUse) hook, as it was before the prompt-time hook."""
-    dst = tmp / "carpool-v1"
+    dst = tmp / "junyir-v1"
     shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "results", "bench", "docs", "tests", "*.pdf"))
     cfg = json.loads((dst / "hooks" / "hooks.json").read_text())
     cfg["hooks"].pop("UserPromptSubmit", None)
@@ -145,7 +145,7 @@ def plugin_v1(tmp: Path) -> Path:
 
 def plugin_noop(tmp: Path) -> Path:
     """The plugin with a hook registered on the subagent tool that does nothing at all."""
-    dst = tmp / "carpool-noop"
+    dst = tmp / "junyir-noop"
     shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "results", "bench", "docs", "tests", "*.pdf"))
     for f in (dst / "hooks").glob("*.py"):
         f.unlink()
@@ -158,7 +158,7 @@ def plugin_noop(tmp: Path) -> Path:
 
 def run_arm(arm: str, seed: int, nohook_dir: Path, model: str | None, scenario: str = "small", v1_dir: Path | None = None,
             noop_dir: Path | None = None):
-    with tempfile.TemporaryDirectory(prefix=f"carpool-hook-{arm}-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"junyir-hook-{arm}-") as tmp:
         d = Path(tmp)
         key = make_workspace(d, seed, "small" if scenario == "small" else "large")
         prompt = TASK_EXPLICIT if scenario == "explicit" else TASK
@@ -205,7 +205,7 @@ def main():
     a.out = a.out or f"results/e2e-hook-{a.scenario}-claude-code.json"
     arms = a.arms.split(",")
     out = {"scenario": a.scenario, "task": TASK_EXPLICIT if a.scenario == "explicit" else TASK, "arms": arms, "runs": []}
-    with tempfile.TemporaryDirectory(prefix="carpool-nohook-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="junyir-nohook-") as tmp:
         nohook = plugin_without_hook(Path(tmp))
         v1 = plugin_v1(Path(tmp))
         noop = plugin_noop(Path(tmp))

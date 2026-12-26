@@ -1,0 +1,104 @@
+{
+ "about": "R57: first run of `carpool code` with real Claude Code (2.1.347, claude-opus-5-5). A plumbing trial, not a test of the range: one grouped run of 3 tasks on a 3-file toy Python package with one planted bug per file, and each task alone once with plain `claude -p` in a fresh copy. Plan and predictions were hashed before any session. No prompts, replies or IDs are stored.",
+ "setup": {
+  "model": "claude-opus-5-5",
+  "tools": "Bash,Read,Edit,Write,Glob,Grep",
+  "max_budget_usd_per_call": 0.5,
+  "permission_mode": "acceptEdits",
+  "config_dir": "fresh per run"
+ },
+ "grouped": {
+  "conversations": 1,
+  "transcripts": 1,
+  "tasks_found_by_junyir_savings": 3,
+  "fixed": [
+   true,
+   true,
+   true
+  ],
+  "usd_per_task_savings_units": [
+   0.0692,
+   0.0364,
+   0.0312
+  ],
+  "cli_cost_so_far_after_each_task_usd": [
+   0.093,
+   0.134,
+   0.168
+  ]
+ },
+ "solo": [
+  {
+   "fixed": true,
+   "usd_savings_units": 0.0772,
+   "cli_usd": 0.1021
+  },
+  {
+   "fixed": true,
+   "usd_savings_units": 0.0769,
+   "cli_usd": 0.1006
+  },
+  {
+   "fixed": true,
+   "usd_savings_units": 0.0757,
+   "cli_usd": 0.1009
+  }
+ ],
+ "tasks_2_3": {
+  "savings_units": {
+   "grouped_usd": 0.0676,
+   "solo_usd": 0.1525,
+   "actual_saving": 0.557
+  },
+  "cli_reported": {
+   "grouped_usd": 0.075,
+   "solo_usd": 0.2015,
+   "actual_saving": 0.6278
+  }
+ },
+ "printed": {
+  "dollars": "saved 59.0% ± 5.3",
+  "plan": "saved 61.1% ± 7.5",
+  "range_dollars": [
+   0.5378,
+   0.6415
+  ],
+  "notes": [
+   "3 tasks: tested on 6 to 12, so the range may be off",
+   "models claude-opus-5-5: tested on claude-sonnet-5-5 only"
+  ]
+ },
+ "total_cost_usd": {
+  "cli_reported": 0.4716,
+  "savings_units": 0.3665
+ },
+ "predictions": [
+  {
+   "said": "the grouped run leaves one transcript and carpool savings finds 3 tasks in it",
+   "held": true
+  },
+  {
+   "said": "all 3 grouped and all 3 solo tasks are fixed",
+   "held": true
+  },
+  {
+   "said": "the trial costs at most USD 1 at list price",
+   "held": true
+  },
+  {
+   "said": "tasks 2-3 cost less grouped than solo",
+   "held": true
+  },
+  {
+   "said": "carpool savings prints a range with two notes (task count, model)",
+   "held": true
+  }
+ ],
+ "failures": [
+  "The per-task cost line printed the conversation's cost so far (USD 0.093, 0.134, 0.168): Claude Code reports a resumed conversation's running total. Fixed after the trial: the line now prints the difference; tests/test_code.py checks it."
+ ],
+ "limits": [
+  "One run of 3 toy tasks: it shows the command works end to end, not that the range holds on Opus main conversations.",
+  "`carpool savings` prices cache writes at 1.25x input; Claude Code's own cost counts its 1-hour writes at 2x, so the two dollar figures differ."
+ ]
+}

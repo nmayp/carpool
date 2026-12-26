@@ -1,0 +1,12 @@
+{"block": "repair-probe-1", "bug": "missing logic", "status": "enumerated", "variants": 20, "survivors": 2, "hidden_passes": 1, "seconds": 13.998671732999355}
+{"block": "repair-probe-2", "bug": "operator misuse", "status": "enumerated", "variants": 28, "survivors": 4, "hidden_passes": 4, "seconds": 17.690089012998214}
+{"block": "repair-probe-3", "bug": "excess logic", "status": "enumerated", "variants": 10, "survivors": 3, "hidden_passes": 3, "seconds": 5.813578510998923}
+{"block": "repair-probe-4", "bug": "operator misuse", "status": "enumerated", "variants": 12, "survivors": 4, "hidden_passes": 3, "seconds": 8.565010263999284}
+{"block": "repair-probe-5", "bug": "missing logic", "status": "enumerated", "variants": 4, "survivors": 0, "hidden_passes": 0, "seconds": 4.213805105002393}
+{"block": "repair-probe-6", "bug": "variable misuse", "status": "enumerated", "variants": 16, "survivors": 0, "hidden_passes": 0, "seconds": 8.74109042100099}
+{"block": "repair-probe-7", "bug": "variable misuse", "status": "enumerated", "variants": 0, "survivors": 0, "hidden_passes": 0, "seconds": 1.5986770399977104}
+{"block": "repair-probe-8", "bug": "variable misuse", "status": "enumerated", "variants": 1, "survivors": 0, "hidden_passes": 0, "seconds": 2.4808006519997434}
+{"block": "repair-probe-9", "bug": "operator misuse", "status": "enumerated", "variants": 7, "survivors": 2, "hidden_passes": 2, "seconds": 5.37419074400168}
+{"block": "repair-probe-10", "bug": "variable misuse", "status": "enumerated", "variants": 5, "survivors": 0, "hidden_passes": 0, "seconds": 2.4259939809999196}
+{"block": "repair-probe-11", "bug": "excess logic", "status": "enumerated", "variants": 16, "survivors": 3, "hidden_passes": 3, "seconds": 9.867008835000888}
+{"block": "repair-probe-12", "bug": "missing logic", "status": "enumerated", "variants": 0, "survivors": 0, "hidden_passes": 0, "seconds": 1.419326199000352}

@@ -1,0 +1,21 @@
+{
+ "label": "round 32 confirmation (pkgs32): invalid, not scored",
+ "next": "round 33, the corrected re-run (diary)",
+ "reason": "harness error: the workspace was prepared with a relative root, so every prompt named a folder that does not exist from the agent's working directory; all rows are contaminated",
+ "scored": false,
+ "spend_usd": {
+  "loop_total_after": 15.6564,
+  "round_total": 6.1396
+ },
+ "unaccepted": {
+  "grouped": 6,
+  "grouped_of": 48,
+  "solo": 19,
+  "solo_of": 96
+ },
+ "verdict": {
+  "calls": "NO GO",
+  "usd": "NO GO",
+  "valid": false
+ }
+}

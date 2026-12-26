@@ -1,0 +1,5 @@
+{"arm": "pooled", "correct": 44, "observed": 6, "expected": 8.13507625272331, "tail": 0.9766011551753879}
+{"arm": "late", "correct": 45, "observed": 3, "expected": 8.052287581699346, "tail": 0.999961171568513}
+{"arm": "slice", "correct": 36, "observed": 6, "expected": 6.14161220043573, "tail": 0.6816797470440407}
+{"arm": "slice_late", "correct": 32, "observed": 8, "expected": 6.357298474945534, "tail": 0.14907287062868427}
+{"arm": "rotated", "correct": 25, "observed": 7, "expected": 4.396514161220043, "tail": 0.07689885396749233}

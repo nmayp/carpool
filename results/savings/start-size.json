@@ -1,0 +1,47 @@
+{
+ "about": "What a new Claude Code chat carries before you ask anything, one-word chats ('Say ok.') with nothing else installed, and what the smaller start saved. 23 December 2026, Claude Code 2.1.357. Counts only.",
+ "script": "python -m bench.start_size --models sonnet,opus",
+ "start_tokens": {
+  "claude-sonnet-5-6": {
+   "nothing": 20967,
+   "plugin_before": 21045,
+   "plugin_now": 14698
+  },
+  "claude-opus-5-6": {
+   "nothing": 20618,
+   "plugin_before": 20694,
+   "plugin_now": 14347
+  }
+ },
+ "one_word_chat_usd": {
+  "claude-sonnet-5-6": {
+   "nothing": 0.0212,
+   "plugin_now": 0.0166
+  },
+  "claude-opus-5-6": {
+   "nothing": 0.0423,
+   "plugin_now": 0.0332
+  },
+  "chats_each": 1
+ },
+ "plugin_before": "the plugin on the main branch, installed and nothing else done",
+ "tokens_of_each_tool_haiku": {
+  "Workflow": 2071,
+  "ScheduleWakeup": 1604,
+  "ReportFindings": 940,
+  "ListAgents": 645
+ },
+ "counted_on_past_chats": {
+  "method": "for each request, 5,070 tokens of tool definitions at the price that request paid for that part (read from the cache, or written) and 1,310 of skill descriptions written once and then read; against the units billed",
+  "short_chats": {
+   "chats": 281,
+   "requests": 2039,
+   "saving": 0.104
+  },
+  "one_very_long_chat": {
+   "requests": 934,
+   "saving": 0.01
+  },
+  "note": "our own chats, most of them test conversations; the corrected replay of carpool plan gives 0.102 and 0.011"
+ }
+}

@@ -10,8 +10,8 @@ import random
 import re
 import time
 
-from carpool.extract import same_value
-from carpool.schema import validate
+from junyir.extract import same_value
+from junyir.schema import validate
 
 from .shared_context import LocalModel
 from .tool_schema import render, records, schema_for

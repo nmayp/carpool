@@ -68,7 +68,7 @@ def load_files(results=RESULTS, files=FILES):
 
 
 def group_sizes(route: str, n: int):
-    m = re.match(r"carpool k=(\d+)$", route)
+    m = re.match(r"junyir k=(\d+)$", route)
     k = int(m.group(1)) if m else n
     sizes = [k] * (n // k) + ([n % k] if n % k else [])
     return sizes
@@ -414,7 +414,7 @@ def claim_h6(cases):
     nulls = []
     for c in cases:
         m = (c["est"].get("s1") or {}).get("total")
-        if m and (c["route"] == "carpool k=1" or m["s_true"] <= NULL_SAVING):
+        if m and (c["route"] == "junyir k=1" or m["s_true"] <= NULL_SAVING):
             nulls.append({"file": c["file"], "route": c["route"], "s_true": m["s_true"], "s_hat": m["s_hat"], "d": m["d"]})
     return {"cases": nulls, "holds": bool(nulls) and all(abs(x["d"]) <= H6_D for x in nulls)}
 

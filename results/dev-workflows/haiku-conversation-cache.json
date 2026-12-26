@@ -73,7 +73,7 @@
       }
     },
     {
-      "task": "carpool-holdout-boundary",
+      "task": "junyir-holdout-boundary",
       "category": "repair",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "task": "carpool-cache-write-rate",
+      "task": "junyir-cache-write-rate",
       "category": "repair",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -223,7 +223,7 @@
       }
     },
     {
-      "task": "carpool-empty-wilson",
+      "task": "junyir-empty-wilson",
       "category": "repair",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -313,7 +313,7 @@
       }
     },
     {
-      "task": "carpool-read-split",
+      "task": "junyir-read-split",
       "category": "inspection",
       "repository": "nmayp/carpool",
       "client_cache": true,
@@ -403,7 +403,7 @@
       }
     },
     {
-      "task": "carpool-syntax-quick",
+      "task": "junyir-syntax-quick",
       "category": "quick-help",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -523,7 +523,7 @@
       }
     },
     {
-      "task": "carpool-plan-default-size",
+      "task": "junyir-plan-default-size",
       "category": "repair",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -763,7 +763,7 @@
       }
     },
     {
-      "task": "carpool-inspect-cache-reads",
+      "task": "junyir-inspect-cache-reads",
       "category": "inspection",
       "repository": "nmayp/carpool",
       "client_cache": false,
@@ -943,7 +943,7 @@
       }
     },
     {
-      "task": "carpool-split-order",
+      "task": "junyir-split-order",
       "category": "verification",
       "repository": "nmayp/carpool",
       "client_cache": false,

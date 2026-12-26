@@ -1,4 +1,4 @@
-"""The plugin's first run writes the first plan by itself (carpool.plan.first), keeps what the person uses, and tells
+"""The plugin's first run writes the first plan by itself (junyir.plan.first), keeps what the person uses, and tells
 them once."""
 import json
 import os
@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from carpool import holdout_arm, plan
+from junyir import holdout_arm, plan
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
 def env(tmp_path):
-    return {"HOME": str(tmp_path), "CARPOOL_HOME": str(tmp_path / "carpool"), "PATH": os.environ["PATH"]}
+    return {"HOME": str(tmp_path), "JUNYIR_HOME": str(tmp_path / "junyir"), "PATH": os.environ["PATH"]}
 
 
 def chat(env, *tools):
@@ -27,8 +27,8 @@ def chat(env, *tools):
 
 def status(env):
     """What hooks/register.tsx reads at session start, in the plan's policy arm (the arm is a coin per session)."""
-    p = subprocess.run([sys.executable, "-I", str(ROOT / "carpool" / "holdout_arm.py"), "s1", "/work"],
-                       env={**env, "CARPOOL_ARM": "policy"}, capture_output=True, text=True, timeout=30, check=True)
+    p = subprocess.run([sys.executable, "-I", str(ROOT / "junyir" / "holdout_arm.py"), "s1", "/work"],
+                       env={**env, "JUNYIR_ARM": "policy"}, capture_output=True, text=True, timeout=30, check=True)
     return json.loads(p.stdout)
 
 
@@ -72,8 +72,8 @@ def test_the_person_is_told_once_and_not_in_a_script(env):
 
 
 def test_a_plan_or_a_switch_of_the_person_is_left_alone(env):
-    assert plan.first({**env, "CARPOOL_KILL_SWITCH": "1"}) == "kept"
-    assert plan.first({**env, "CARPOOL_ARM": "control"}) == "kept"  # a launcher or benchmark chose the arm
+    assert plan.first({**env, "JUNYIR_KILL_SWITCH": "1"}) == "kept"
+    assert plan.first({**env, "JUNYIR_ARM": "control"}) == "kept"  # a launcher or benchmark chose the arm
     assert not holdout_arm.store_path(env).exists()
     assert first(env) == "started"
     before = holdout_arm.store_path(env).read_bytes()

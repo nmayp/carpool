@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import random
 
-from carpool.compact import normalize
+from junyir.compact import normalize
 
 from .shared_context import LocalModel, _answer_schema, _object_answer, rank_passages
 

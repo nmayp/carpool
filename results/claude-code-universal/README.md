@@ -17,7 +17,7 @@ setup full of unused connectors.
   - v5: long is `control` against `all` (every lever, 1-hour cache writes, as in the full run). Both lean families are
     `lean` against `all`.
   - v6: both lean families are `lean` against `all5m`. `all5m` is every lever plus `FORCE_PROMPT_CACHING_5M=1`, which is
-    what `carpool code` and `carpool install` turn on by default.
+    what `junyir code` and `junyir install` turn on by default.
   - v6 reuses v5's lean rows unchanged: the same exercises, pairs, modes and arm order.
 - **Modes:** 4 of every family's 10 pairs ran in interactive mode, with step 2 sent at least 65 minutes after step 1
   ended, so both cache lifetimes had run out. The other 6 ran in queued mode, with step 2 at once.
@@ -31,7 +31,7 @@ setup full of unused connectors.
 
 ## Results
 
-| family | test | base → Carpool, list price | saving | one-sided 95% lower bound | exercises passed |
+| family | test | base → Junyir, list price | saving | one-sided 95% lower bound | exercises passed |
 |---|---|---|---|---|---|
 | long | v5, control → all | $6.15 → $3.96 | **35.6%** | 31.4% | 50 / 50 both |
 | lean-long | v5, lean → all (1-hour writes) | $4.02 → $3.97 | 1.4% | −5.5% | 50 / 50 both |
@@ -58,8 +58,8 @@ By family and mode:
   [v8](../claude-code-concept/README.md) later brought it under the 2% goal.
 - **Why the lean setups needed the 5-minute cache:** a lean setup has little unused text to cut, and about half its
   bill is cache writes. Writing them for 5 minutes ($2.50 a million) instead of 1 hour ($4.00) is most of v6's
-  saving. Five-minute writes lose only when a chat pauses 5 to 60 minutes and must write its context again. `carpool
-  code` and `carpool install` learn that from your past chats and then switch it off.
+  saving. Five-minute writes lose only when a chat pauses 5 to 60 minutes and must write its context again. `junyir
+  code` and `junyir install` learn that from your past chats and then switch it off.
 - **List price, charges and quota:** every chat ran on a Claude subscription, so no money was charged per token.
   Measured steps came to $22.93 at list price in v5 and $11.38 in v6. Grading turns (about $0.10 to $0.19 each) and a
   $0.18 smoke check are not in those sums. Plan quota was not read from the account.
@@ -79,15 +79,15 @@ By family and mode:
 
 ## Limits
 
-- **Pauses of 5 to 60 minutes are the gap.** There, 5-minute writes cost more. Locally, Carpool switches them off
+- **Pauses of 5 to 60 minutes are the gap.** There, 5-minute writes cost more. Locally, Junyir switches them off
   once your history shows such pauses, and a lean setup then saves what v5 measured (1 to 4%). Keeping the 5-minute
   cache alive through the pause was tested and lost: 17.5% dearer over a 30-minute pause in 10 lean pairs
   ([keep-warm](../keep-warm/README.md)). At list price, holding the 5-minute cache would be cheaper for a person who
   comes back within about 70 minutes, but its refreshes are paid for nothing in a chat nobody comes back to, so the
-  idle refreshes were taken out and no setting Carpool ships closes this gap.
+  idle refreshes were taken out and no setting Junyir ships closes this gap.
 - **Cloud sessions:** `scripts/cloud-setup.sh` installs with `--minimal`, which leaves the cache setting alone, so a
   plain cloud session keeps 1-hour writes. v6 turned 5-minute writes on with the repository's `.claude/settings.json`
-  (`env.FORCE_PROMPT_CACHING_5M`), which a person can commit, or by running `carpool install` without `--minimal`.
+  (`env.FORCE_PROMPT_CACHING_5M`), which a person can commit, or by running `junyir install` without `--minimal`.
 - **Long is from v5,** without 5-minute writes. Only the lean families were measured with them.
 - **Lean is an emulation:** each cut connector still leaves one line.
 - **Long means five exercises in one chat** (about 100k tokens of context), not a session lasting hours.
@@ -107,7 +107,7 @@ By family and mode:
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/claude-code-universal/analyze.py
 ```
 
@@ -131,10 +131,10 @@ spends. The published runs came to $22.93 and $11.38 at list price (Sonnet 5.6).
 chats of v5, and the 16 of v6, each wait 65 minutes between their steps.
 
 ```bash
-carpool code-bench --plan results/claude-code-universal/frozen/v6/runplan-v6.jsonl --published-code --model claude-sonnet-5-6 --out v6.jsonl
-carpool code-bench --plan results/claude-code-universal/frozen/v5/runplan-univ.jsonl --published-code --model claude-sonnet-5-6 --out v5.jsonl
-carpool code-bench --report --out v6.jsonl
-carpool code-bench --report --out v5.jsonl
+junyir code-bench --plan results/claude-code-universal/frozen/v6/runplan-v6.jsonl --published-code --model claude-sonnet-5-6 --out v6.jsonl
+junyir code-bench --plan results/claude-code-universal/frozen/v5/runplan-univ.jsonl --published-code --model claude-sonnet-5-6 --out v5.jsonl
+junyir code-bench --report --out v6.jsonl
+junyir code-bench --report --out v5.jsonl
 ```
 
 - `--published-code` runs each chat on the commit its frozen plan names, with that arm's file (`f7bd608` lean,

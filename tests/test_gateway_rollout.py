@@ -3,17 +3,17 @@ import os
 
 import pytest
 
-from carpool.agents import OpenAICompatBackend
-from carpool.audit import load_calls
-from carpool.cli import main
-from carpool.extract import as_records, extract, grounded
-from carpool.gateway import LiteLLMBackend, completion_from_litellm, usage_line
-from carpool.mock_gateway import MockGateway, gateway_for_workload
-from carpool.mockllm import MockLLM
-from carpool.replay import mock_backends
-from carpool.rollout import KILL_SWITCH, Policy, PolicyStore, bucket, record_feedback, report, run_workflow
-from carpool.types import CachedPrompt
-from carpool.workload import Workload
+from junyir.agents import OpenAICompatBackend
+from junyir.audit import load_calls
+from junyir.cli import main
+from junyir.extract import as_records, extract, grounded
+from junyir.gateway import LiteLLMBackend, completion_from_litellm, usage_line
+from junyir.mock_gateway import MockGateway, gateway_for_workload
+from junyir.mockllm import MockLLM
+from junyir.replay import mock_backends
+from junyir.rollout import KILL_SWITCH, Policy, PolicyStore, bucket, record_feedback, report, run_workflow
+from junyir.types import CachedPrompt
+from junyir.workload import Workload
 
 SCHEMA = {"type": "object", "properties": {"vendor": {"type": "string"}, "total": {"type": "number"}},
           "required": ["vendor", "total"], "additionalProperties": False}
@@ -44,12 +44,12 @@ def test_litellm_backend_shapes_requests_and_reads_usage():
     c = b(CachedPrompt("PREFIX", "SUFFIX"))
     assert seen["messages"][0] == {"role": "system", "content": [{"type": "text", "text": "PREFIX",
                                                                   "cache_control": {"type": "ephemeral"}}]}
-    assert seen["metadata"] == {"carpool_workflow": "wf", "tags": ["wf"]}
+    assert seen["metadata"] == {"junyir_workflow": "wf", "tags": ["wf"]}
     assert (c.input_tokens, c.cached_input_tokens, c.cost_usd, c.model) == (100, 60, 0.0012, "anthropic/x")
     LiteLLMBackend("x", completion=fake)(CachedPrompt("P", "S"))
     assert seen["messages"][0] == {"role": "system", "content": "P"}
     LiteLLMBackend("litellm_proxy/m", workflow="wf", completion=fake)("plain")
-    assert seen["extra_body"]["metadata"]["carpool_workflow"] == "wf" and "metadata" not in seen
+    assert seen["extra_body"]["metadata"]["junyir_workflow"] == "wf" and "metadata" not in seen
     assert seen["messages"] == [{"role": "user", "content": "plain"}]
     assert completion_from_litellm({"choices": [], "usage": {}}).cost_usd == 0.0
 
@@ -63,17 +63,17 @@ def test_usage_line_keeps_hashes_not_text():
     line = usage_line(payload)
     assert line["workflow"] == "billing" and line["latency_ms"] == 500 and line["prefix_hash"]
     assert "SECRET" not in json.dumps(line)
-    assert usage_line(payload, call_meta={"carpool_workflow": "wf"})["workflow"] == "wf"
+    assert usage_line(payload, call_meta={"junyir_workflow": "wf"})["workflow"] == "wf"
     assert "SECRET INSTRUCTIONS" in usage_line(payload, keep_text=True)["prompt"]
 
 
 def test_litellm_sdk_against_mock_gateway(tmp_path):
     litellm = pytest.importorskip("litellm")
-    from carpool.gateway import CarpoolUsageLogger
+    from junyir.gateway import JunyirUsageLogger
 
     w = workload(20)
     log = tmp_path / "u.jsonl"
-    litellm.callbacks = [CarpoolUsageLogger(str(log))]
+    litellm.callbacks = [JunyirUsageLogger(str(log))]
     try:
         with gateway_for_workload(w) as gw:
             b = LiteLLMBackend("openai/mock-large", workflow="inv", api_base=gw.url, api_key="k", cache_control=True)
@@ -209,7 +209,7 @@ def test_claude_code_litellm_provider_maps_usage_and_cost(monkeypatch):
     import sys
     from pathlib import Path
 
-    from carpool.types import Completion
+    from junyir.types import Completion
 
     path = Path(__file__).resolve().parents[1] / "integrations" / "litellm" / "claude_code_provider.py"
     spec = importlib.util.spec_from_file_location("claude_code_provider", path)
@@ -238,9 +238,9 @@ def test_claude_code_litellm_provider_maps_usage_and_cost(monkeypatch):
 
 def test_rollout_costs_calls_with_a_price_table(tmp_path):
     """A backend that reports no price (a raw API) is costed from the table, and the arm is marked complete."""
-    from carpool.pricing import Price, PriceTable
-    from carpool.rollout import _arm_cost
-    from carpool.types import Completion
+    from junyir.pricing import Price, PriceTable
+    from junyir.rollout import _arm_cost
+    from junyir.types import Completion
 
     class Led:
         calls = [Completion(text="x", input_tokens=1_000_000, output_tokens=1_000_000, model="m")]

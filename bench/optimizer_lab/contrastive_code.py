@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 import re
 
-from carpool.compact import bm25_scores
+from junyir.compact import bm25_scores
 from .shared_context import LocalModel
 
 

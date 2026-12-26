@@ -14,7 +14,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "nothing",
@@ -27,7 +27,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "plugin",
@@ -40,7 +40,7 @@
    "hint": "permission",
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": true
+   "junyir_loaded": true
   },
   {
    "arm": "line",
@@ -53,7 +53,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "nothing",
@@ -66,7 +66,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "plugin",
@@ -79,7 +79,7 @@
    "hint": "permission",
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": true
+   "junyir_loaded": true
   },
   {
    "arm": "line",
@@ -92,7 +92,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "nothing",
@@ -105,7 +105,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "plugin",
@@ -118,7 +118,7 @@
    "hint": "permission",
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": true
+   "junyir_loaded": true
   },
   {
    "arm": "line",
@@ -131,7 +131,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "nothing",
@@ -144,7 +144,7 @@
    "hint": null,
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": false
+   "junyir_loaded": false
   },
   {
    "arm": "plugin",
@@ -157,7 +157,7 @@
    "hint": "permission",
    "bugs_found": 10,
    "ok": true,
-   "carpool_loaded": true
+   "junyir_loaded": true
   }
  ]
 }

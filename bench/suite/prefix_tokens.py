@@ -3,8 +3,8 @@
 import sys, json, anthropic
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from carpool.workload import load_workload
-from carpool.extract import build_prefix, Schema, build_prompt
+from junyir.workload import load_workload
+from junyir.extract import build_prefix, Schema, build_prompt
 c = anthropic.Anthropic()
 out = {}
 for wn in ["invoices","tickets","contracts","agent-fanout","lean-api"]:

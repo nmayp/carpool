@@ -2,7 +2,7 @@
 
     python3 bench/claude_mock.py --port PORT --out DIR
 
-Every task gets the same two steps: one search through Bash, whose numbered matches Carpool's hook can group, then
+Every task gets the same two steps: one search through Bash, whose numbered matches Junyir's hook can group, then
 a short final answer. Nothing is forwarded and no project code is run by the script. Results exercise the plumbing
 (both arms, logs, checks, aggregation, scoring); they say nothing about savings or quality.
 """

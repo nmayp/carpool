@@ -1,4 +1,4 @@
-"""carpool startup: attribution of the start-up block, history, the switch-off rules and an exact restore."""
+"""junyir startup: attribution of the start-up block, history, the switch-off rules and an exact restore."""
 from __future__ import annotations
 
 import json
@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import startup_audit as A
-from carpool.cli import main
+from junyir import startup_audit as A
+from junyir.cli import main
 
 LISTS = """# Environment
  - Platform: linux
@@ -28,7 +28,7 @@ Available agent types for the Agent tool:
 
 The following skills are available for use with the Skill tool:
 
-- carpool: Cut agent token spend.
+- junyir: Cut agent token spend.
 - dataviz: Charts and plots, a long description of when to use it.
 - acme:deploy: Deploy the app.
 - beta:draw: Draw diagrams with a fairly long description.
@@ -39,13 +39,13 @@ The following skills are available for use with the Skill tool:
 ## notes
 Use notes for everything you write down. """ + "x" * 400 + """
 
-## carpool
+## junyir
 Group tasks.
 """
 
 BODY = {"system": [{"type": "text", "text": "You are Claude Code." * 50}],
         "tools": [{"name": n, "description": "d" * 300, "input_schema": {}} for n in
-                  ("Bash", "Read", "Workflow", "ReportFindings", "mcp__carpool__carpool_prompt")],
+                  ("Bash", "Read", "Workflow", "ReportFindings", "mcp__junyir__junyir_prompt")],
         "messages": [{"role": "user", "content": [
             {"type": "text", "text": "Contents of /p/CLAUDE.md (project instructions):\n\nUse tabs.\n"},
             {"type": "text", "text": "hi"}]},
@@ -60,7 +60,7 @@ def test_attribution_names_every_part():
     u = units()
     assert u[("tool", "Bash")].removable is False and u[("tool", "Workflow")].removable
     assert u[("mcp", "notes")].bytes > 450  # two deferred names and its instructions
-    assert ("mcp", "carpool") in u and ("tool", "CronCreate") in u and ("tool", "WebFetch") in u
+    assert ("mcp", "junyir") in u and ("tool", "CronCreate") in u and ("tool", "WebFetch") in u
     assert not u[("tool", "WebFetch")].removable
     assert {("agent", "reviewer"), ("agent", "acme:helper"), ("skill", "acme:deploy"),
             ("skill", "session-start-hook"), ("skill", "dataviz")} <= set(u)
@@ -96,7 +96,7 @@ def test_history_and_switch_off_rules(tmp_path):
     plugins = {"acme": "acme@market", "beta": "beta@market"}
     off = {u.key() for u in A.candidates(us, hist["sessions"], plugins)}
     assert {("tool", "Workflow"), ("tool", "ReportFindings"), ("plugin", "beta@market")} <= off
-    kept = {("mcp", "notes"), ("agent", "reviewer"), ("skill", "dataviz"), ("mcp", "carpool"), ("skill", "carpool"),
+    kept = {("mcp", "notes"), ("agent", "reviewer"), ("skill", "dataviz"), ("mcp", "junyir"), ("skill", "junyir"),
             ("tool", "Bash"), ("agent", "general-purpose"), ("plugin", "acme@market"),  # acme:deploy was used
             ("tool", "CronCreate"), ("skill", "beta:draw")}  # a few tokens; plugin skills go only with the plugin
     assert not off & kept
@@ -145,7 +145,7 @@ def test_capture_and_cli_stay_local(tmp_path, monkeypatch, capsys):
     assert body["tools"][0]["name"] == "Bash" and mode == "own"
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
-    monkeypatch.delenv("CARPOOL_HOME", raising=False)
+    monkeypatch.delenv("JUNYIR_HOME", raising=False)
     assert main(["startup", "--json", "--claude", f"{sys.executable} {script}"]) == 0
     rep = json.loads(capsys.readouterr().out)
     assert rep["conversations"] == 0 and rep["off"] == [] and rep["block_tokens"] > 500

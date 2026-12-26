@@ -1,19 +1,19 @@
-# carpool docs
+# junyir docs
 
-Run `carpool savings --latest` in an existing Claude Code project or `carpool code "explain how retries work"` for a live task that uses your account. Try `carpool savings --demo` offline first. The estimate compares later tasks with fresh chats. If you already use one chat, see the [local trial](guides/session-measurement.md#local-experiment) to compare settings on that same workflow.
+Run `junyir savings --latest` in an existing Claude Code project or `junyir code "explain how retries work"` for a live task that uses your account. Try `junyir savings --demo` offline first. The estimate compares later tasks with fresh chats. If you already use one chat, see the [local trial](guides/session-measurement.md#local-experiment) to compare settings on that same workflow.
 
 [Session measurement](guides/session-measurement.md) · [The band and the plan](guides/claude-code-band.md) · [Reference](reference/)
 
 ## start here
 
-- [Carpool in detail](guides/overview.md): what the plugin changes in a chat, the savings report and the band.
+- [Junyir in detail](guides/overview.md): what the plugin changes in a chat, the savings report and the band.
 - [Try the offline demo](guides/get-started.md).
 - [Use a plugin or connect a coding agent, app, or model](guides/connections.md).
 - [See your Claude Code token usage by startup, subagents and long chats](guides/claude-code-token-usage-startup-subagents-long-chats.md).
 - [Find unused MCP servers and tools in Claude Code, with their token cost](guides/claude-code-unused-mcp-servers-and-tools.md), and what switching them off saves.
-- [Share Carpool with everyone on a project](guides/share.md), with nothing for them to install.
+- [Share Junyir with everyone on a project](guides/share.md), with nothing for them to install.
 - [Batch similar calls](guides/EXTRACT.md), such as pulling the same fields from lots of documents.
-- [Put carpool in front of an existing LLM app](guides/SERVE.md) and try a policy on one workflow.
+- [Put junyir in front of an existing LLM app](guides/SERVE.md) and try a policy on one workflow.
 
 ## go deeper
 
@@ -53,7 +53,7 @@ Savings depend on the workload. Read the quality checks and the comparison basel
 
 | folder | what's there |
 | --- | --- |
-| [`carpool/`](../carpool/) | Python package, command line, and proxy |
+| [`junyir/`](../junyir/) | Python package, command line, and proxy |
 | [`examples/`](../examples/) | Runnable examples, including offline extraction and rollout |
 | [`integrations/`](../integrations/) | Editor and gateway setup |
 | [`bench/`](../bench/README.md) | Benchmark runners and task sets |

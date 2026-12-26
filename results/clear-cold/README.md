@@ -1,11 +1,11 @@
 # clear-cold: paired check of answer quality (2026-12-22)
 
 Design frozen before the run, sha256 prefix `a5b2dacdd0b26c5e` (v2; v1 stopped before any question was asked, because
-the plugin had not loaded in its sessions). Code at `840fe013`. Claude Code 2.1.354 cloud sessions with the Carpool
+the plugin had not loaded in its sessions). Code at `840fe013`. Claude Code 2.1.354 cloud sessions with the Junyir
 plugin, model Sonnet 5.6, 3 pairs. The chats and their transcripts are not kept here, so this table cannot be checked
 from the repository.
 
-Each chat read six repository files as six tool calls. The cleared arm then ran `/compact carpool:clear-cold`, which the
+Each chat read six repository files as six tool calls. The cleared arm then ran `/compact junyir:clear-cold`, which the
 plugin answered itself with no model call: the four oldest results (10,730 characters) became a stub; the latest three
 stayed whole. The kept arm wrote the same switch file with `keep`, so nothing was cleared. Then the same nine questions
 with exact answers known in advance: seven about the cleared files, two about the files left whole.

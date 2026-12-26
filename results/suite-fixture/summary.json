@@ -1,7 +1,7 @@
 {
   "meta": {
     "run_at": "2026-11-28T14:11:36Z",
-    "carpool": "0.3.0",
+    "junyir": "0.3.0",
     "mode": "fixture",
     "backends": "simulated (carpool.mockllm)",
     "thresholds": "quality >= direct, unresolved <= 5%, elapsed <= 3x direct, >= 30 records, >= 5% saving",

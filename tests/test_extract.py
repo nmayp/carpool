@@ -3,12 +3,12 @@ import re
 
 import pytest
 
-from carpool.cli import main
-from carpool.extract import (Record, as_records, build_prefix, build_prompt, extract, grounded, in_range,
+from junyir.cli import main
+from junyir.extract import (Record, as_records, build_prefix, build_prompt, extract, grounded, in_range,
                              matches, one_of, parse_plain, parse_reply, required, score)
-from carpool.mockllm import MockBatchLLM, MockLLM
-from carpool.schema import Schema, validate
-from carpool.types import CachedPrompt, Completion
+from junyir.mockllm import MockBatchLLM, MockLLM
+from junyir.schema import Schema, validate
+from junyir.types import CachedPrompt, Completion
 
 SCHEMA = {
     "type": "object",

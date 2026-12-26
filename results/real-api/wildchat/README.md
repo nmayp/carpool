@@ -1,4 +1,4 @@
-# WildChat: a replay of public chat traffic through carpool's production tools
+# WildChat: a replay of public chat traffic through junyir's production tools
 
 **This is a replay of public traffic, not production.** The conversations are WildChat-1M (allenai, ODC-BY 1.0,
 Zhao et al. 2024): real ChatGPT conversations collected with consent and published with personal data masked.
@@ -11,8 +11,8 @@ were read, 2,821 conversations kept. Every file in this directory was checked to
 
 ## 1. Audit (`audit.json`, offline, $0)
 
-`carpool audit` on a usage log built from all 2,821 kept conversations (4,103 assistant turns; tokens are
-chars/4 estimates; cost unknown because carpool ships no prices for those models, so no USD figure exists):
+`junyir audit` on a usage log built from all 2,821 kept conversations (4,103 assistant turns; tokens are
+chars/4 estimates; cost unknown because junyir ships no prices for those models, so no USD figure exists):
 
 | workflow | calls | input tok | output tok | exact duplicate calls | shared prefix |
 |---|---|---|---|---|---|
@@ -90,18 +90,18 @@ replay), all 220 prompts, control arm `direct`.
 | policy (routed) | 109 | 109 | 0 | 100% | 11 | 0 | 21,615 / 21,108 |
 
 The report's cost per resolved record is `$0.000000 (some costs unreported)`: the raw API backend reports no cost
-and `carpool rollout` takes no price table, so realized cost is **not** available from carpool. From the tokens
+and `junyir rollout` takes no price table, so realized cost is **not** available from junyir. From the tokens
 and the price table, the control arm cost $0.227; the policy arm is at most $0.254 (all tokens at Sonnet prices)
 and about $0.013 if all were Haiku, so the rollout cost roughly $0.24–0.48 in all.
 
-`carpool drift check` returned **OK** (exit 0): policy 0% unresolved against control 0.9%, with no earlier
+`junyir drift check` returned **OK** (exit 0): policy 0% unresolved against control 0.9%, with no earlier
 window. That result is weak: the whole log is one run on one day, so the 28-day baseline is empty and the check
 only compared the two arms, and quality is a check pass rate. It shows the commands run on realistic inputs; it
 does not show drift detection working.
 
 ## Other observations
 
-- carpool's JSONL readers use `str.splitlines()`, which also splits on U+2028/U+2029, characters that WildChat
-  text contains. A log written with raw such characters lost 2 of 4,105 lines in `carpool audit` (and the same
+- junyir's JSONL readers use `str.splitlines()`, which also splits on U+2028/U+2029, characters that WildChat
+  text contains. A log written with raw such characters lost 2 of 4,105 lines in `junyir audit` (and the same
   pattern is in the workload, conversation and drift readers). The WildChat files are written with ASCII-escaped
   JSON to avoid it; we did not change the readers.

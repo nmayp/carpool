@@ -1,4 +1,4 @@
-"""Compiled by carpool 0.3.0 from 150 logged calls.
+"""Compiled by junyir 0.3.0 from 150 logged calls.
 Task: extract the vendor, invoice number, amount due and currency from an invoice
 Held-out check (internal split of the log, exact match): answered 51 of 51; 51 matched the logged output (precision 100.0%, 95% lower bound 93.0%).
 Returns None when unsure: send those inputs to the model.

@@ -14,7 +14,7 @@ import claude_pilot  # noqa: E402
 import claude_record  # noqa: E402
 import sandbox  # noqa: E402
 
-from carpool import automatic, code  # noqa: E402
+from junyir import automatic, code  # noqa: E402
 
 SRC = '''def clip(value, low, high):
     """Old."""
@@ -99,7 +99,7 @@ def test_estimate_counts_both_arms_and_modes():
 
 
 def test_short_ids_pass_the_scorer_label_rule():
-    from carpool.session import label
+    from junyir.session import label
 
     for text in ("2.1.352 (Claude Code)", "claude-opus-5-5+claude-haiku-5-5", "a b; c"):
         label(claude_dev.short_id(text))
@@ -124,7 +124,7 @@ def test_record_passes_output_and_exit_through(tmp_path):
 
 
 def test_benchmark_reuses_the_interactive_launch_settings(tmp_path, monkeypatch):
-    monkeypatch.setenv("CARPOOL_HOME", str(tmp_path))
+    monkeypatch.setenv("JUNYIR_HOME", str(tmp_path))
     meter = tmp_path / "counts"
     args, env, sid = automatic.launch(["--permission-mode", "acceptEdits"], meter, env={"PATH": "/bin"})
     assert args[:2] == ["--session-id", sid] and env[code.CACHE_5M] == "1" and env["PATH"] == "/bin"
@@ -134,11 +134,11 @@ def test_benchmark_reuses_the_interactive_launch_settings(tmp_path, monkeypatch)
     assert env[code.CACHE_5M] == "0"  # an explicit setting of the user's wins
 
 
-def test_carpool_is_an_accepted_candidate_arm():
+def test_junyir_is_an_accepted_candidate_arm():
     data = claude_pilot.fixture()
-    data.update(synthetic=False, candidate="carpool", versions={"shared": "a", "carpool": "b"})
+    data.update(synthetic=False, candidate="junyir", versions={"shared": "a", "junyir": "b"})
     for block in data["blocks"]:
-        block["carpool"] = block.pop("repeat")
+        block["junyir"] = block.pop("repeat")
     report = claude_pilot.score(data, claude_pilot._design(data))
     assert not any("requires shared" in r for r in report["criteria"]["reasons"])
 

@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from carpool.convo import (Conversation, ConvoBackends, ConvoThresholds, ConvoWorkload, MockChat, MockJudge,
+from junyir.convo import (Conversation, ConvoBackends, ConvoThresholds, ConvoWorkload, MockChat, MockJudge,
                            apply_levers, convo_replay, render, render_report)
-from carpool.judge import Judge, calibrate, noninferior
-from carpool.types import CachedPrompt, Completion
+from junyir.judge import Judge, calibrate, noninferior
+from junyir.types import CachedPrompt, Completion
 
 SYSTEM = "You are the support assistant for Acme.\n" + "\n".join(f"Policy {i}: be precise and polite." for i in range(60))
 
@@ -116,7 +116,7 @@ def test_grade_parses_scores():
 
 
 def test_a_noisy_noise_floor_makes_the_run_inconclusive():
-    from carpool.convo import ConvoRow, recommend_convo
+    from junyir.convo import ConvoRow, recommend_convo
 
     def row(plan, ni, saving=0.5):
         ci = None if ni is None else [ni - 0.1, ni + 0.1]

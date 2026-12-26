@@ -8,7 +8,7 @@ Scoring: exact match, case and spacing ignored. 102 held out, 48 for tuning.
 
 The raw excerpts are generated locally. See [dataset provenance and reproduction instructions](../../../docs/reference/DATASETS.md).
 
-Files: `cuad.json` (the `carpool replay` report, run 2026-11-28T16:32Z), `diagnostic-direct-sonnet.json`
+Files: `cuad.json` (the `junyir replay` report, run 2026-11-28T16:32Z), `diagnostic-direct-sonnet.json`
 (a second direct run, per record, from `bench/suite/diagnose.py`).
 
 ## Replay (`cuad.json`), cost $1.77

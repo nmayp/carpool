@@ -1,10 +1,10 @@
 # Benchmark suite: fixture results
 
-**Simulated.** These come from `carpool/mockllm.py` under the assumptions in each workload's
+**Simulated.** These come from `junyir/mockllm.py` under the assumptions in each workload's
 `provenance.mock`. They show that the harness measures and decides as designed. They are not
 evidence that any plan saves money on a real model.
 
-Run 2026-11-28T14:11:36Z · carpool 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: simulated (carpool.mockllm)
+Run 2026-11-28T14:11:36Z · junyir 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: simulated (junyir.mockllm)
 
 | workload | kind | held out | recommendation | cost per correct vs direct | quality (direct → rec.) | unresolved | retries | elapsed s (direct → rec.) |
 |---|---|---|---|---|---|---|---|---|

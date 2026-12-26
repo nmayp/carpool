@@ -22,10 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from carpool.compress import extractive  # noqa: E402
-from carpool.pricing import PriceTable  # noqa: E402
-from carpool.replay import Backends, Thresholds, estimate, load_compiled_fn, mock_backends, parse_plan, replay  # noqa: E402
-from carpool.workload import load_workload  # noqa: E402
+from junyir.compress import extractive  # noqa: E402
+from junyir.pricing import PriceTable  # noqa: E402
+from junyir.replay import Backends, Thresholds, estimate, load_compiled_fn, mock_backends, parse_plan, replay  # noqa: E402
+from junyir.workload import load_workload  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 WORKLOADS = ["invoices", "tickets", "contracts", "agent-fanout", "lean-api"]
@@ -41,13 +41,13 @@ def plans_for(name: str, base: list[str]) -> list[str]:
 
 
 def live_backends(a, w) -> Backends:
-    from carpool.workload import make_extract_backend
+    from junyir.workload import make_extract_backend
 
     return Backends(primary=lambda: make_extract_backend(a.backend, w),
                     cheap=(lambda: make_extract_backend(a.cheap_backend, w)) if a.cheap_backend else None,
                     batch=(lambda: make_extract_backend(a.batch_backend, w)) if a.batch_backend else None,
                     describe={"kind": "live", "primary": a.backend, "cheap": a.cheap_backend, "batch": a.batch_backend,
-                              "settings": "carpool backend defaults (max_tokens 16000; provider-default effort)"})
+                              "settings": "junyir backend defaults (max_tokens 16000; provider-default effort)"})
 
 
 def summarise(name: str, rep: dict) -> dict:
@@ -76,10 +76,10 @@ def summarise(name: str, rep: dict) -> dict:
 def markdown(summaries: list[dict], mode: str, meta: dict) -> str:
     L = [f"# Benchmark suite: {mode} results", ""]
     if mode == "fixture":
-        L += ["**Simulated.** These come from `carpool/mockllm.py` under the assumptions in each workload's",
+        L += ["**Simulated.** These come from `junyir/mockllm.py` under the assumptions in each workload's",
               "`provenance.mock`. They show that the harness measures and decides as designed. They are not",
               "evidence that any plan saves money on a real model.", ""]
-    L += [f"Run {meta['run_at']} · carpool {meta['carpool']} · thresholds: quality ≥ direct, unresolved ≤ 5%, "
+    L += [f"Run {meta['run_at']} · junyir {meta['junyir']} · thresholds: quality ≥ direct, unresolved ≤ 5%, "
           f"elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: {meta['backends']}", "",
           "| workload | kind | held out | recommendation | cost per correct vs direct | quality (direct → rec.) | unresolved | retries | elapsed s (direct → rec.) |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -176,10 +176,10 @@ def main(argv=None) -> int:
         s = summarise(n, rep)
         summaries.append(s)
         print(f"{n:14s} -> {s['recommendation']}{' (fallback)' if s['fallback'] else ''}: {s['reason']}")
-    from carpool import __version__
+    from junyir import __version__
 
-    meta = {"run_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "carpool": __version__, "mode": a.mode,
-            "backends": "simulated (carpool.mockllm)" if a.mode == "fixture" else a.backend,
+    meta = {"run_at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "junyir": __version__, "mode": a.mode,
+            "backends": "simulated (junyir.mockllm)" if a.mode == "fixture" else a.backend,
             "thresholds": "quality >= direct, unresolved <= 5%, elapsed <= 3x direct, >= 30 records, >= 5% saving",
             "holdout": a.holdout, "seed": a.seed}
     (out / "summary.json").write_text(json.dumps({"meta": meta, "workloads": summaries}, indent=2) + "\n")

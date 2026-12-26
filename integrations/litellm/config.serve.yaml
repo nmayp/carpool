@@ -1,12 +1,12 @@
-# LiteLLM proxy whose model sends traffic through `carpool serve`, so per-item calls are grouped without any
+# LiteLLM proxy whose model sends traffic through `junyir serve`, so per-item calls are grouped without any
 # change to the code that calls the proxy.
-#   carpool serve --upstream <provider or mock base URL> --port 4020 --max-batch 16 &
+#   junyir serve --upstream <provider or mock base URL> --port 4020 --max-batch 16 &
 #   LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.serve.yaml --port 4000
 model_list:
   - model_name: extract-model
     litellm_params:
-      model: openai/mock-large           # the upstream model name carpool serve forwards
+      model: openai/mock-large           # the upstream model name junyir serve forwards
       api_base: http://127.0.0.1:4020/v1
-      api_key: upstream-key-or-anything  # forwarded upstream by carpool serve
+      api_key: upstream-key-or-anything  # forwarded upstream by junyir serve
 litellm_settings:
-  callbacks: carpool_callback.usage_logger
+  callbacks: junyir_callback.usage_logger

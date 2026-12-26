@@ -1,7 +1,7 @@
 # Claude Code plugin: paired pilot (2026-12-22)
 
 Design frozen before the run, sha256 prefix `ad7cd5fd8d5d99ca` (v3; v1 and v2 stopped after one project each, which found a
-lever import bug and a replay error, both fixed before v3). Claude Code cloud sessions with the Carpool plugin, model
+lever import bug and a replay error, both fixed before v3). Claude Code cloud sessions with the Junyir plugin, model
 Sonnet 5.6, 21 triples of fresh chats. Each triple ran one task in one mode three times, the arms in an order that
 rotates over every permutation:
 
@@ -64,9 +64,9 @@ Bounds come from a paired bootstrap over triples (10,000 draws). The bound on lo
   tools, so the request fell to 51k, and it read 36k from the cache because the all-arm chats share that cut start.
 - **all depends on that sharing.** In v2, the first all-arm chat with a new cut read 0 from the cache and saved 3%.
   A person whose other sessions do not run the same cut pays that write each time the cache is cold. The replay
-  (`carpool plan`) now prices this and turns `trim` off on histories whose chats start warm.
+  (`junyir plan`) now prices this and turns `trim` off on histories whose chats start warm.
 - **This environment is heavy.** These cloud sessions carry many connectors and skills. A lean local install has less
-  start-up text to cut, so it saves less; it was not measured here. `carpool code-bench` measures it on your machine.
+  start-up text to cut, so it saves less; it was not measured here. `junyir code-bench` measures it on your machine.
 - **Charges.** List price is what the API would bill. On a subscription the marginal charge is 0, and use counts
   against plan limits. The plan-quota line weighs tokens by assumed limit weights; it is an estimate, not a reading.
 - **Gaps.** 7 queued chats (rows 1-5) were archived before they were graded. Those triples count for cost only and
@@ -92,7 +92,7 @@ model.
 
 On your own machine, with Claude Code signed in (it spends plan quota or money; it asks first):
 
-    carpool code-bench --model sonnet
+    junyir code-bench --model sonnet
 
 It runs every task in each arm and mode in a throwaway copy of this repository that holds the arm's file and no
 checks. It then grades the results here and prints the same comparison. `--modes queued` skips the 65-minute pauses,

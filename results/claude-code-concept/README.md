@@ -96,7 +96,7 @@ choice **1.96%** (the pilot's two codebases picked the arm). Both are under the 
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/claude-code-concept/analyze.py
 ```
 
@@ -115,8 +115,8 @@ this page that comes from the chats, and the pooled bound from the full run's `c
 With Claude Code installed and signed in, and this checkout installed with Python 3.10 or later (`pip install -e .`):
 
 ```bash
-carpool code-bench --plan results/claude-code-concept/frozen/runplan-v8.jsonl --published-code --model claude-sonnet-5-6 --out v8.jsonl
-carpool code-bench --report --out v8.jsonl
+junyir code-bench --plan results/claude-code-concept/frozen/runplan-v8.jsonl --published-code --model claude-sonnet-5-6 --out v8.jsonl
+junyir code-bench --report --out v8.jsonl
 ```
 
 - It replays the 12 chats as planned, each on its arm's commit, with the same prompts. It estimates

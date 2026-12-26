@@ -4,7 +4,7 @@ A debugging loop reruns a failing check after edits that do not fix it. Each rer
 failure again. Failing output is far larger than passing output (see failure_digest.py), so this is
 where check reuse could matter for tokens. This replay measures, offline:
 
-    M0  a mutant of Carpool that makes some visible checks fail  (the "buggy state")
+    M0  a mutant of Junyir that makes some visible checks fail  (the "buggy state")
     E   a later single-function edit from the same dev corpus, composed on top of M0
 
 For every (M0, E) pair and every check failing under M0, the ground truth is whether rerunning

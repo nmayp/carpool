@@ -1,7 +1,7 @@
 from bench.optimizer_lab.packing import optimum
 from bench.optimizer_lab.score import summarize
 from bench.optimizer_lab.shared_context import render
-from carpool.types import Source, Task
+from junyir.types import Source, Task
 
 
 def test_packing_oracle_can_skip_adjacent_tasks_to_share_context():
@@ -461,7 +461,7 @@ def test_check_reuse_splits_are_deterministic_and_probe_agreement_uses_prefix():
     from bench.optimizer_lab.check_reuse import agree, is_dev, is_visible
 
     assert is_visible("tests/a.py::t") == is_visible("tests/a.py::t")
-    assert {is_dev("carpool/replay.py"), is_dev("carpool/audit.py")} <= {True, False}
+    assert {is_dev("junyir/replay.py"), is_dev("junyir/audit.py")} <= {True, False}
     old = {"p0|orig": "a", "p1|orig": "b", "p2|orig": "c"}
     assert agree(old, {"p0|orig": "a", "p1|orig": "b", "p2|orig": "x"}, 2)
     assert not agree(old, {"p0|orig": "a", "p1|orig": "b", "p2|orig": "x"}, 3)
@@ -504,24 +504,24 @@ def test_failure_digest_groups_same_root_cause_and_reports_how_the_edit_is_local
     assert "2 more test(s) fail the same way: test_b, test_c" in views["cluster"]
     assert views["line"].count("\n") == 3 and len(views["head"].encode()) <= 200
     # a wrong return value has no frame inside the function; only its name is visible
-    assert localizes(views["cluster"], "carpool/m.py", 1, 2, "half") == "name"
-    assert localizes(views["cluster"], "carpool/m.py", 1, 2, "other") == ""
-    traced = "carpool/m.py:2: in half\n    return x\nE   TypeError: bad"
-    assert localizes(traced, "carpool/m.py", 1, 2) == "frame"
+    assert localizes(views["cluster"], "junyir/m.py", 1, 2, "half") == "name"
+    assert localizes(views["cluster"], "junyir/m.py", 1, 2, "other") == ""
+    traced = "junyir/m.py:2: in half\n    return x\nE   TypeError: bad"
+    assert localizes(traced, "junyir/m.py", 1, 2) == "frame"
 
 
 def test_repeat_failure_identity_ignores_echoed_source_and_line_numbers_but_not_messages():
     from bench.optimizer_lab import repeat_failure as rf
 
     def block(echo, line, message):
-        return {"lines": [f"carpool/batch.py:{line}: in parse_single", f"    {echo}", "    ^^^^^^^^", f"E   {message}"]}
+        return {"lines": [f"junyir/batch.py:{line}: in parse_single", f"    {echo}", "    ^^^^^^^^", f"E   {message}"]}
 
     base = block("x = f(a, \"b\")", 111, "ValueError: bad 0.0012s")
     # Reformatted echo, shifted line number, different timing: same failure.
     assert rf.frames_view(base) == rf.frames_view(block("x = (f(a, 'b'))", 118, "ValueError: bad 0.0345s"))
     # A different error message or a different function in the frame is a different failure.
     assert rf.frames_view(base) != rf.frames_view(block("x = f(a, \"b\")", 111, "KeyError: bad"))
-    other = {"lines": ["carpool/batch.py:111: in other_function"] + base["lines"][1:]}
+    other = {"lines": ["junyir/batch.py:111: in other_function"] + base["lines"][1:]}
     assert rf.frames_view(base) != rf.frames_view(other)
 
 

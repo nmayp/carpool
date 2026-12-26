@@ -1,7 +1,7 @@
-# Contributing to Carpool
+# Contributing to Junyir
 
 - Install with `python -m pip install -e ".[dev]"`. Run `python -m pytest -q`,
-  `carpool bench` and `carpool board --check` before submitting a change.
+  `junyir bench` and `junyir board --check` before submitting a change.
 - Use fixtures for development. Live benchmarks consume API credit or subscription
   quota and require explicit permission from the person paying for the run.
 - Follow the [research protocol](bench/optimizer_lab/PROTOCOL.md). Record the baseline,

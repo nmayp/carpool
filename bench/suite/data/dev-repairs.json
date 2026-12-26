@@ -1,6 +1,6 @@
 {
   "repositories": {
-    "carpool": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
+    "junyir": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
     "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
     "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
   },
@@ -22,12 +22,12 @@
       "repair": "requests-client-status"
     },
     {
-      "id": "carpool-holdout-boundary",
-      "repo": "carpool",
+      "id": "junyir-holdout-boundary",
+      "repo": "junyir",
       "category": "repair",
       "prompt": "The evaluation split suddenly puts everything in holdout for fractional settings. Restore the boundary so a full holdout still keeps all records and fractional values use hash assignment.",
       "files": ["carpool/replay.py"],
-      "repair": "carpool-holdout-boundary"
+      "repair": "junyir-holdout-boundary"
     },
     {
       "id": "click-runner-default",
@@ -46,12 +46,12 @@
       "repair": "requests-ca-bundle"
     },
     {
-      "id": "carpool-cache-write-rate",
-      "repo": "carpool",
+      "id": "junyir-cache-write-rate",
+      "repo": "junyir",
       "category": "repair",
       "prompt": "The cache write costs are being priced like regular input when the caller provides no write rate. Restore the default 25 percent write premium and keep explicit rates working.",
       "files": ["carpool/pricing.py"],
-      "repair": "carpool-cache-write-rate"
+      "repair": "junyir-cache-write-rate"
     },
     {
       "id": "requests-session-stream",
@@ -63,12 +63,12 @@
       "client_cache": true
     },
     {
-      "id": "carpool-empty-wilson",
-      "repo": "carpool",
+      "id": "junyir-empty-wilson",
+      "repo": "junyir",
       "category": "repair",
       "prompt": "The reported Wilson interval asserts a nonzero lower bound even when there are no observations. Restore the full probability interval for an empty sample and preserve intervals for measured samples.",
       "files": ["carpool/replay.py"],
-      "repair": "carpool-empty-wilson"
+      "repair": "junyir-empty-wilson"
     },
     {
       "id": "click-read-runner",
@@ -87,8 +87,8 @@
       "expect": {"iterator": ["iter_content"], "variable": ["pending"]}
     },
     {
-      "id": "carpool-read-split",
-      "repo": "carpool",
+      "id": "junyir-read-split",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "In deterministic holdout assignment in replay, name the hash algorithm and say whether changing record order alone changes which records are held out.",
       "files": ["carpool/replay.py"],
@@ -111,8 +111,8 @@
       "expect": {"method": ["rebuild_method"], "verb": ["GET"]}
     },
     {
-      "id": "carpool-syntax-quick",
-      "repo": "carpool",
+      "id": "junyir-syntax-quick",
+      "repo": "junyir",
       "category": "quick-help",
       "prompt": "Which Python standard-library module can I invoke with python -m to check that a file compiles without running its top-level code? Give the module name.",
       "expect": {"module": ["py_compile"]}

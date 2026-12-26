@@ -5,12 +5,12 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 
 ## The test
 
-- **What the band predicts.** From a chat's own requests, the share of plan units Carpool's levers took out. Its range
+- **What the band predicts.** From a chat's own requests, the share of plan units Junyir's levers took out. Its range
   spans the 9 plan-meter weight pairs, the size of the cut text within 10%, and 2 points more on each side for Claude
   doing slightly different work from one run to the next. The 2 points were declared in the design, from the residuals of
   an earlier test (Test 2) whose runs are not published, so they cannot be checked here.
 - **Tasks:** the first 10, sorted by name, of `bench/optimizer_lab/fixtures/bugfix_large2` and `bugfix_large3`. None
-  was used to fit the rule. Each ran once with Carpool's levers (`policy`) and once without (`control`): `claude -p`,
+  was used to fit the rule. Each ran once with Junyir's levers (`policy`) and once without (`control`): `claude -p`,
   Sonnet, the same prompt and tools, the arm order alternating, hidden tests after each run. One warm-up pair, not
   scored, ran first so both arms started with the start-up text cached.
 - **Real saving:** 1 − the policy run's plan units / the control run's, at the point weights (cache read 0.03, output
@@ -36,7 +36,7 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 | second | 9.5% | 8.1% to 10.9% | 11.5% | yes, with the 2 points | 3 / 3 |
 
 - 6 of 10 fell inside the range without the 2 points, 9 of 10 with them.
-- The miss, flatten, is a task where the run without Carpool took one more request.
+- The miss, flatten, is a task where the run without Junyir took one more request.
 - Every run passed its hidden tests (10 / 10 in each arm). The 22 runs cost $1.65 at list price.
 
 ## Limits
@@ -52,7 +52,7 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 Free, in under a second (Python 3.9 or later, nothing to install):
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/band-range/analyze.py
 ```
 

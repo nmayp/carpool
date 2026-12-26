@@ -79,7 +79,7 @@ Cost is never the problem (90-94% cheaper); quality is. What the data says:
 
 `x2-shots/` (run 1) and `x2-shots/repeat1/` (repeat): reports `<set>.json`, per-record answers `<set>-answers.json`, scored
 `summary.json`. Plan `direct+shots:k` on Haiku 5.5 (default effort), one record per request, k nearest labelled records of the
-**tuning split** (TF-IDF cosine, `carpool/shots.py`; tuning split 62 / 45 / 48 / 54 records, held-out records never used as
+**tuning split** (TF-IDF cosine, `junyir/shots.py`; tuning split 62 / 45 / 48 / 54 records, held-out records never used as
 examples; no held-out record has an exact-text twin in the tuning split). Each plan's `direct` row (Haiku, no shots) is a second
 measurement of Haiku-medium and is in the table too. Correct records, run 1 / repeat; saving is against saved Sonnet direct's cost:
 

@@ -33,7 +33,7 @@ STAND_IN = textwrap.dedent('''\
                            "cache_read_input_tokens": r, "output_tokens": o}}})
 
     main = [call("m1", 10, 100, 0, 5, w1h=100), call("m1", 10, 100, 0, 20, [{"type": "tool_use", "name": "Agent" if on
-            else "Bash", "input": {}}], w1h=100), json.dumps({"type": "user", "message": {"content": "carpool: a note" if on else
+            else "Bash", "input": {}}], w1h=100), json.dumps({"type": "user", "message": {"content": "junyir: a note" if on else
             "plain"}}), call("m2", 1, 0, 1000, 2)]
     (proj / f"{sid}.jsonl").write_text("\\n".join(main) + "\\n")
     if on:
@@ -41,7 +41,7 @@ STAND_IN = textwrap.dedent('''\
         # A forked helper's transcript can repeat messages of the parent (m2): counted once.
         (proj / sid / "subagents" / "helper-1.jsonl").write_text(call("m2", 1, 0, 1000, 2) + "\\n"
                                                                 + call("h1", 3, 50, 400, 7) + "\\n")
-    print(json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "carpool"}] if on else []}))
+    print(json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "junyir"}] if on else []}))
     print(json.dumps({"type": "result", "subtype": "success", "session_id": sid, "total_cost_usd": 0.01,
                       "permission_denials": []}))
 ''')
@@ -81,7 +81,7 @@ def test_prompt_is_neutral_and_still_triggers_the_prompt_hook():
     text = ss.prompt_text("sympy/sympy", rows)
     low = text.lower()
     assert "issue1" in text and "## issue3\n\nThird." in text
-    assert not any(w in low for w in ("subagent", "helper", "effort", "carpool", "parallel"))
+    assert not any(w in low for w in ("subagent", "helper", "effort", "junyir", "parallel"))
     # The plugin arm's prompt hook does see several independent items here, so it adds its note.
     assert prompt_hint.decide(text)[0] == "independent"
     # The permissive prompt adds one sentence and nothing else; the hook reads it as permission and still adds its note.
@@ -96,7 +96,7 @@ def test_helper_design_differs_only_by_how_the_issues_are_handed_out():
     assert ss.arm_prompt("plugin", "off", "django/django", rows) == ss.arm_prompt("plugin", "on", "django/django", rows)
     fan, helper = (ss.arm_prompt("helper", arm, "django/django", rows) for arm in ("off", "on"))
     assert fan.replace(ss.FAN_OUT + " ", "", 1) == neutral and ss.FAN_OUT in fan
-    assert helper == f"/carpool:helper {neutral}"
+    assert helper == f"/junyir:helper {neutral}"
     # Without the plugin the fan-out arm has no hook; with one, the hook would read the request and stay silent.
     assert prompt_hint.decide(fan)[0] == "request"
     with pytest.raises(ValueError):
@@ -107,7 +107,7 @@ def test_own_arm_is_claude_code_doing_the_issues_itself(tmp_path):
     rows = [{"problem_statement": "First issue."}, {"problem_statement": "Second issue."}]
     own = ss.arm_prompt("helper", "own", "django/django", rows)
     assert own == ss.prompt_text("django/django", rows) == ss.arm_prompt("plugin", "off", "django/django", rows)
-    assert not any(w in own.lower() for w in ("subagent", "helper", "carpool", "effort"))
+    assert not any(w in own.lower() for w in ("subagent", "helper", "junyir", "effort"))
     # No plugin, so the command is the off arm's; only the prompt differs from it.
     assert ss.command(["claude"], "own", tmp_path, 8) == ss.command(["claude"], "off", tmp_path, 8)
     assert "--plugin-dir" not in ss.command(["claude"], "own", tmp_path, 8)
@@ -144,7 +144,7 @@ def test_arms_differ_only_by_the_plugin_dir_and_the_child_gets_no_session_variab
 
 def test_plugin_copy_holds_the_plugin_and_nothing_of_the_experiment(tmp_path):
     dest = ss.plugin_copy(tmp_path / "plugin")
-    for part in (".claude-plugin/plugin.json", "skills/carpool/SKILL.md", "hooks/hooks.json", "commands/helper.md"):
+    for part in (".claude-plugin/plugin.json", "skills/junyir/SKILL.md", "hooks/hooks.json", "commands/helper.md"):
         assert (dest / part).is_file()
     assert {p.name for p in dest.iterdir()} == set(ss.PLUGIN_PARTS)
     assert not list(dest.rglob("*swebench*")) and not list(dest.rglob("__pycache__"))
@@ -214,12 +214,12 @@ def test_end_to_end_with_a_stand_in_claude(tmp_path):
     assert off["cost"] == 11 + 2.0 * 100 + 0.05 * 1000 + 5 * 22 and off["cost_5m"] == 11 + 1.25 * 100 + 50 + 110
     assert on["cost"] == 14 + 2.0 * 100 + 1.25 * 50 + 0.05 * 1400 + 5 * 29
     assert off["resolved"] == {"toy-1": True, "toy-2": False} and on["resolved"] == {"toy-1": True, "toy-2": True}
-    assert (off["helpers"], on["helpers"], off["carpool_notes"], on["carpool_notes"]) == (0, 1, 0, 1)
+    assert (off["helpers"], on["helpers"], off["junyir_notes"], on["junyir_notes"]) == (0, 1, 0, 1)
     # The split puts the helper's own call (h1) on the helpers' side and its copy of m2 on the main side only.
     assert off["split"] == {"main": off["cost"], "helpers": 0}
     assert on["split"] == {"main": off["cost"], "helpers": 3 + 1.25 * 50 + 0.05 * 400 + 5 * 7}
     assert on["split"]["main"] + on["split"]["helpers"] == on["cost"]
-    assert on["plugins"] == ["carpool"] and off["plugins"] == [] and on["transcripts"] == 2
+    assert on["plugins"] == ["junyir"] and off["plugins"] == [] and on["transcripts"] == 2
     c = out["compare"]
     assert c["resolved"] == {"off": 1, "on": 2}
     assert c["saving"] == round(1 - (on["cost"] / 2) / (off["cost"] / 1), 4) == c["saving_lower_90"] == c["saving_upper_90"]
@@ -293,8 +293,8 @@ def test_the_committed_public_result_recomputes_from_its_own_sessions():
     # Each session's bill matches the CLI's own cost figure, and no session in either arm launched a helper.
     assert all(abs(r["cost_usd"] - r["cli_cost_usd"]) < 1e-4 for r in sessions)
     assert sum(r["helpers"] for r in sessions) == 0
-    assert all(r["carpool_notes"] > 0 for r in sessions if r["arm"] == "on")
-    assert all(r["carpool_notes"] == 0 and "carpool" not in r["plugins"] for r in sessions if r["arm"] == "off")
+    assert all(r["junyir_notes"] > 0 for r in sessions if r["arm"] == "on")
+    assert all(r["junyir_notes"] == 0 and "junyir" not in r["plugins"] for r in sessions if r["arm"] == "off")
     assert {v for r in sessions for v in r["usage"]["versions"]} == {"2.1.341"}
     assert {m for r in sessions for m in r["usage"]["models"]} == {"claude-opus-5-5"}
     # Control: the same sessions with the plugin arm's bills cut by a third would have passed the saving condition.

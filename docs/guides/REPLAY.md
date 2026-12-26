@@ -1,22 +1,22 @@
-# Replay and optimization planning (`carpool replay`)
+# Replay and optimization planning (`junyir replay`)
 
-`carpool replay` runs one workload under several execution plans, on the same held-out records, and
+`junyir replay` runs one workload under several execution plans, on the same held-out records, and
 recommends the cheapest plan per correct record that meets your quality and latency thresholds. When no
 plan qualifies, or the evidence is too thin, it recommends direct calls.
 
 ```bash
 # offline, simulated model: tests the harness, not the savings
-carpool replay bench/suite/data/invoices/workload.json --backend mock \
+junyir replay bench/suite/data/invoices/workload.json --backend mock \
     --plans direct,direct-unchecked,plain,grouped,grouped+cache,grouped+routed,grouped+batch \
     --max-elapsed-ratio 3 --json replay.json
 
 # real calls: prints the estimated cost and stops until you add --yes
-carpool replay workload.json --backend anthropic:claude-sonnet-5-5 --cheap-backend anthropic:claude-haiku-5-5 \
+junyir replay workload.json --backend anthropic:claude-sonnet-5-5 --cheap-backend anthropic:claude-haiku-5-5 \
     --plans direct,grouped,grouped+cache,routed --prices prices.json
 ```
 
 A workload is a JSON file with instructions, a schema, checks and records (format in
-`carpool/workload.py`; `carpool audit --export-workload` writes one from your logs).
+`junyir/workload.py`; `junyir audit --export-workload` writes one from your logs).
 
 ## Plans
 
@@ -41,23 +41,23 @@ The direct plan is always run, as the fallback and the reference for regressions
 
 ## Levers are plugins
 
-Every modifier above is a lever registered in `carpool/levers.py`, and teams can add their own:
+Every modifier above is a lever registered in `junyir/levers.py`, and teams can add their own:
 
 ```python
-from carpool.levers import lever
+from junyir.levers import lever
 
 @lever("finetuned", help="answer with our fine-tuned model")
-def finetuned(ctx, arg):            # ctx.backend, ctx.kwargs (for carpool.extract), ctx.backends.extra, ...
+def finetuned(ctx, arg):            # ctx.backend, ctx.kwargs (for junyir.extract), ctx.backends.extra, ...
     ctx.backend = ctx.backends.extra["finetuned"]()
 ```
 
 ```bash
-carpool replay w.json --plans direct,grouped,grouped+finetuned --levers mypkg.levers \
+junyir replay w.json --plans direct,grouped,grouped+finetuned --levers mypkg.levers \
     --extra-backend finetuned=openai:ft:my-model
-carpool levers --levers mypkg.levers           # what is available
+junyir levers --levers mypkg.levers           # what is available
 ```
 
-Plugins load from `--levers`, from `CARPOOL_LEVERS`, or from the `carpool.levers` entry-point group of
+Plugins load from `--levers`, from `JUNYIR_LEVERS`, or from the `junyir.levers` entry-point group of
 an installed package. The built-in `backend:<name>` lever runs a plan on any `--extra-backend`, for
 example a different provider, with no code at all. An Anthropic backend spec can name its reasoning effort:
 `anthropic:claude-haiku-5-5,effort=low` (sent as `output_config.effort`). Examples: `examples/levers/my_levers.py`.
@@ -110,11 +110,11 @@ the reason, and every rejected plan with its reasons.
 Use `--noninferiority-margin 0.02` to replace the minimum sample-size and observed-quality-drop rules with a paired test of a 2-percentage-point accuracy margin. Set the margin before the replay. Every held-out record needs an expected answer. The planner requires both Newcombe's and Tango's one-sided bounds to clear the margin and divides `--noninferiority-alpha` (default 0.05) across the candidate plans it can recommend. The other thresholds still apply. The existing recommendation rules apply when the flag is omitted.
 
 ```bash
-carpool replay workload.json --backend mock --plans direct,grouped --noninferiority-margin 0.02 --json replay.json
-carpool certify replay.json --margins 0.02,0.03,0.05
+junyir replay workload.json --backend mock --plans direct,grouped --noninferiority-margin 0.02 --json replay.json
+junyir certify replay.json --margins 0.02,0.03,0.05
 ```
 
-`carpool certify` reads a saved report and compares each plan with the uncached direct run. It requires a report with complete label coverage (`labeled_n`) and explicit regression and improvement IDs that reconcile with both correctness totals. Earlier reports without label coverage need a fresh replay. Cost-related estimates are omitted when the available costs cannot support them.
+`junyir certify` reads a saved report and compares each plan with the uncached direct run. It requires a report with complete label coverage (`labeled_n`) and explicit regression and improvement IDs that reconcile with both correctness totals. Earlier reports without label coverage need a fresh replay. Cost-related estimates are omitted when the available costs cannot support them.
 
 The saved-report command gives per-plan bounds. Choose a margin in advance and use an independent holdout before deploying a plan picked from multiple exploratory runs. A certificate describes accuracy on a labeled population within the chosen margin. Repeated replays help measure variability between model runs. [Saved study summaries](../../results/theory-checks/README.md).
 
@@ -134,7 +134,7 @@ regression rate's upper bound must stay below it.
 
 ## Cost before you spend
 
-With a real backend, `carpool replay` first prints an estimate (it builds every first-attempt prompt
+With a real backend, `junyir replay` first prints an estimate (it builds every first-attempt prompt
 without sending it, assumes 5% retries, prices it with `--prices`) and stops unless `--yes` is given.
 `--estimate` prints the estimate and exits. It is an estimate: tokens are chars/4.
 
@@ -143,18 +143,18 @@ without sending it, assumes 5% retries, prices it with `--prices`) and stops unl
 | technique | here | reference |
 |---|---|---|
 | routing | cascade (cheap first, escalate what fails validation) and a length threshold learned on the tuning split | [RouteLLM](https://github.com/lm-sys/RouteLLM) learns routers from preference data; any `strong_first(record)` function plugs in |
-| compression | `carpool.compress.extractive` (no model) and LLMLingua-2 via `--compressor llmlingua` (optional install; measured live once, see [benchmark results](../reference/BENCHMARKS.md)) | [LLMLingua](https://github.com/microsoft/LLMLingua) |
-| caching | exact deduplication of identical records, and provider prompt caching of the shared prefix | [GPTCache](https://github.com/zilliztech/GPTCache) also does semantic caching; carpool does not, because a near-match from a different record is a wrong answer for an extraction job |
+| compression | `junyir.compress.extractive` (no model) and LLMLingua-2 via `--compressor llmlingua` (optional install; measured live once, see [benchmark results](../reference/BENCHMARKS.md)) | [LLMLingua](https://github.com/microsoft/LLMLingua) |
+| caching | exact deduplication of identical records, and provider prompt caching of the shared prefix | [GPTCache](https://github.com/zilliztech/GPTCache) also does semantic caching; junyir does not, because a near-match from a different record is a wrong answer for an extraction job |
 | async batching | `+batch` through `anthropic-batch:<model>` or any backend with a `map` method | provider batch APIs (about 50% off, results within hours) |
-| compiled code | `carpool compile` output, run in its subprocess runner | [RESULTS.md §12–13](../RESULTS.md#12-compiling-logged-calls-into-code-carpool-compile) |
+| compiled code | `junyir compile` output, run in its subprocess runner | [RESULTS.md §12–13](../RESULTS.md#12-compiling-logged-calls-into-code-junyir-compile) |
 
 To compile code for a workload: write `{"input": text, "output": {...}}` lines from your logged records
-(the expected answers, or production outputs) and run `carpool compile calls.jsonl --task "..." --out
+(the expected answers, or production outputs) and run `junyir compile calls.jsonl --task "..." --out
 solve.py`. The function is called with the record text and returns a dict (or JSON) or None.
 
 ## Limits
 
-- The simulated backends (`--backend mock`, `carpool/mockllm.py`) exist to test the harness. Their error
+- The simulated backends (`--backend mock`, `junyir/mockllm.py`) exist to test the harness. Their error
   rates, latencies and prices are assumptions, written into every report's provenance. They are not evidence.
 - Elapsed time for real backends is wall clock on your machine and network; batch APIs can take hours.
 - Quality without expected answers is the check pass rate, which cannot see wrong-but-plausible values.

@@ -1,4 +1,4 @@
-"""Build realistic-traffic inputs for carpool's production tools from WildChat (allenai/WildChat-1M, ODC-BY).
+"""Build realistic-traffic inputs for junyir's production tools from WildChat (allenai/WildChat-1M, ODC-BY).
 
     python bench/suite/real_wildchat.py            # writes bench/suite/data/wildchat/ (git-ignored) + manifest.json
 
@@ -13,12 +13,12 @@ Selection, all from the public train split through the datasets server: 60 pages
 offsets; keep English conversations with no turn flagged toxic or redacted, at most 8,000 characters in total
 and ending in an assistant turn. Country, state, IP hash and headers are never copied. Outputs:
 
-- usage.jsonl:   a carpool usage log for `carpool audit`, one line per assistant turn (tokens are chars/4
-                 estimates, cost unknown: the original calls went to gpt-3.5/gpt-4 models whose prices carpool
+- usage.jsonl:   a junyir usage log for `junyir audit`, one line per assistant turn (tokens are chars/4
+                 estimates, cost unknown: the original calls went to gpt-3.5/gpt-4 models whose prices junyir
                  does not ship), prompt = the conversation so far, workflow = single-turn or multi-turn;
-- convos.jsonl + convos.json: 40 multi-turn conversations cut at a user turn, for `carpool convo-replay`;
+- convos.jsonl + convos.json: 40 multi-turn conversations cut at a user turn, for `junyir convo-replay`;
 - triage.jsonl + triage.json: 220 first user prompts as an extraction workload (request category and a
-                 verbatim quote), for `carpool replay` and `carpool rollout`. No gold labels exist, so quality
+                 verbatim quote), for `junyir replay` and `junyir rollout`. No gold labels exist, so quality
                  there is the check pass rate and says so.
 """
 from __future__ import annotations
@@ -104,7 +104,7 @@ def sample(pages: int = 60, seed: int = 11) -> tuple[list[dict], int]:
 
 
 def write(path: Path, lines: list[dict]) -> str:
-    # ASCII-escaped on purpose: carpool's JSONL readers use str.splitlines(), which also splits on U+2028/U+2029,
+    # ASCII-escaped on purpose: junyir's JSONL readers use str.splitlines(), which also splits on U+2028/U+2029,
     # characters that real chat text contains. Escaped, every record stays on one physical line.
     body = "\n".join(json.dumps(x) for x in lines) + "\n"
     path.write_text(body)

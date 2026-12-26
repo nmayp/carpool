@@ -96,7 +96,7 @@ does not establish priority or comparative performance against all published too
 
 *Side Information Design in Zero-Error Coding for Computing* studies deterministic
 function recovery with decoder information. Algorithms 1 and 2 in the full text
-coarsen or refine a partition using the slope of a rate-versus-entropy trade-off. Carpool's local patch menu supplies decoder
+coarsen or refine a partition using the slope of a rate-versus-entropy trade-off. Junyir's local patch menu supplies decoder
 information. Its unknown acceptance predicate breaks the assumptions needed to
 claim zero error. Our set-intersection criterion follows directly from defining a
 selector and can be evaluated without assuming the encoder knows the predicate

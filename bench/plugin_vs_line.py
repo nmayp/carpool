@@ -48,7 +48,7 @@ def published_plugin(target: Path) -> Path:
 
 def clean_env(data_dir: Path) -> dict:
     """Without the variables that would bring in plugins or settings of the session that runs this script."""
-    env = {k: v for k, v in os.environ.items() if "PLUGIN" not in k and "CARPOOL" not in k and k != "CCR_SETTINGS_JSON_OVERLAY"}
+    env = {k: v for k, v in os.environ.items() if "PLUGIN" not in k and "JUNYIR" not in k and k != "CCR_SETTINGS_JSON_OVERLAY"}
     return {**env, "TMPDIR": str(data_dir)}
 
 
@@ -107,7 +107,7 @@ def session(arm: str, seed: int, plugin: Path, model: str) -> dict:
         hint = hint_given(seen["id"], Path(data))
         result = seen["result"] or {}
         return dict(arm=arm, seed=seed, subagents=len(seen["helpers"]), fan_out=len(seen["helpers"]) >= FAN_OUT, stopped=seen["stopped"],
-                    seconds=round(time.monotonic() - start), usd=result.get("total_cost_usd"), carpool_loaded="carpool" in seen["plugins"], hint=hint,
+                    seconds=round(time.monotonic() - start), usd=result.get("total_cost_usd"), junyir_loaded="junyir" in seen["plugins"], hint=hint,
                     bugs_found=score(d, key) if not seen["stopped"] else None, ok=(bool(seen["helpers"]) if seen["stopped"] else result.get("subtype") == "success") and (hint == "permission") == (arm == "plugin"))
 
 

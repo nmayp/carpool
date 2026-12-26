@@ -1,4 +1,4 @@
-"""Compare context layouts on the existing pinned Carpool literal-repair fixtures."""
+"""Compare context layouts on the existing pinned Junyir literal-repair fixtures."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ import tempfile
 import time
 
 from bench.suite.dev_edits import REPAIRS, EditSession
-from carpool.types import Source, Task
+from junyir.types import Source, Task
 
 from .shared_context import LocalModel, _answer_schema, _object_answer, render
 
@@ -34,8 +34,8 @@ SCALAR_TYPES = {bool: "boolean", int: "integer", float: "number", str: "string"}
 
 def prepare(manifest, root, work):
     data = json.loads(manifest.read_text())
-    commit = data["repositories"]["carpool"]["commit"]
-    specs = [spec for spec in data["tasks"] if spec["repo"] == "carpool" and spec.get("repair") in REPAIRS]
+    commit = data["repositories"]["junyir"]["commit"]
+    specs = [spec for spec in data["tasks"] if spec["repo"] == "junyir" and spec.get("repair") in REPAIRS]
     items, sessions = [], {}
     for i, spec in enumerate(specs, 1):
         key = str(i)

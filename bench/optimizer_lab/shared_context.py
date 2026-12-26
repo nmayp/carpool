@@ -11,9 +11,9 @@ import re
 import time
 from urllib.request import build_opener, ProxyHandler, Request
 
-from carpool.batch import BATCH_INSTRUCTIONS, build_batch_prompt, build_single_prompt, parse_batch, parse_single
-from carpool.compact import normalize, verify
-from carpool.types import Source, Task
+from junyir.batch import BATCH_INSTRUCTIONS, build_batch_prompt, build_single_prompt, parse_batch, parse_single
+from junyir.compact import normalize, verify
+from junyir.types import Source, Task
 
 
 DEFAULT_ARMS = ("individual", "grouped", "dedup", "passages", "lexical")
@@ -282,7 +282,7 @@ def main():
     if "llmlingua" in args.arms:
         if not args.llmlingua_model or not args.llmlingua_model.is_dir():
             parser.error("the llmlingua arm requires a local --llmlingua-model directory")
-        from carpool.compress import llmlingua
+        from junyir.compress import llmlingua
 
         compressor = llmlingua(0.5, model_name=str(args.llmlingua_model.resolve()),
                                device_map="cpu", use_llmlingua2=True)

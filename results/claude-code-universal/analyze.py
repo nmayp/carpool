@@ -54,16 +54,16 @@ def passes(r):
 def paired(rs):
     pairs = defaultdict(dict)
     for r in rs:
-        pairs[(r["family"], r["pair"])]["base" if r["arm"] == r["base"] else "carpool"] = r
+        pairs[(r["family"], r["pair"])]["base" if r["arm"] == r["base"] else "junyir"] = r
     return {k: v for k, v in pairs.items() if len(v) == 2}
 
 
 def stats(pairs, keys, draws=10_000, seed=7):
     def agg(ks):
         cb = sum(cost(pairs[k]["base"]) for k in ks)
-        ca = sum(cost(pairs[k]["carpool"]) for k in ks)
+        ca = sum(cost(pairs[k]["junyir"]) for k in ks)
         pb = sum(sum(passes(pairs[k]["base"]).values()) for k in ks)
-        pa = sum(sum(passes(pairs[k]["carpool"]).values()) for k in ks)
+        pa = sum(sum(passes(pairs[k]["junyir"]).values()) for k in ks)
         return 1 - ca / cb, (1 - (ca / pa) / (cb / pb)) if pa and pb else float("nan"), cb, ca, pb, pa
     s, cpp, cb, ca, pb, pa = agg(keys)
     rng = random.Random(seed)
@@ -71,8 +71,8 @@ def stats(pairs, keys, draws=10_000, seed=7):
     low = sorted(b[0] for b in boot)[int(0.05 * draws)]
     cpp_low = sorted(b[1] for b in boot)[int(0.05 * draws)]
     lost = [(k[1], t) for k in keys for t, ok in passes(pairs[k]["base"]).items()
-            if ok and not passes(pairs[k]["carpool"])[t]]
-    return {"pairs": len(keys), "saving": s, "low": low, "cpp": cpp, "cpp_low": cpp_low, "base": cb, "carpool": ca,
+            if ok and not passes(pairs[k]["junyir"])[t]]
+    return {"pairs": len(keys), "saving": s, "low": low, "cpp": cpp, "cpp_low": cpp_low, "base": cb, "junyir": ca,
             "passed": (pb, pa), "lost": lost}
 
 
@@ -99,7 +99,7 @@ def main():
                 found[(test, f"{fam} {m}")] = stats(pairs, km)
         n = sum(len(pairs[k]["base"]["tasks"]) for k in pairs)
         found[(test, "exercise pairs")] = n
-    # as Carpool ships: long from v5 (1-hour writes), both lean families from v6 (5-minute writes)
+    # as Junyir ships: long from v5 (1-hour writes), both lean families from v6 (5-minute writes)
     shipped = {**{k: v for k, v in paired(rows("v5")).items() if k[0] == "long"},
                **{k: v for k, v in paired(rows("v6")).items() if k[0] != "long"}}
     ks = sorted(shipped)
@@ -107,14 +107,14 @@ def main():
     for m in ("queued", "interactive"):
         found[("shipped", m)] = stats(shipped, [k for k in ks if shipped[k]["base"]["mode"] == m])
 
-    print("\n| test | family | pairs | base -> Carpool (list price) | saving | lower bound | cost per pass, lower bound | passed base / Carpool | lost |")
+    print("\n| test | family | pairs | base -> Junyir (list price) | saving | lower bound | cost per pass, lower bound | passed base / Junyir | lost |")
     print("|---|---|---|---|---|---|---|---|---|")
     for key, (pub_s, pub_low) in PUBLISHED.items():
         f = found[key]
         s, low = round(100 * f["saving"], 1), round(100 * f["low"], 1)
         ok = (s, low) == (pub_s, pub_low)
         bad += [] if ok else [f"{key}: {s}/{low}, published {pub_s}/{pub_low}"]
-        print(f"| {key[0]} | {key[1]} | {f['pairs']} | ${f['base']:.2f} -> ${f['carpool']:.2f} | {s}% | {low}% | "
+        print(f"| {key[0]} | {key[1]} | {f['pairs']} | ${f['base']:.2f} -> ${f['junyir']:.2f} | {s}% | {low}% | "
               f"{100 * f['cpp_low']:.1f}% | {f['passed'][0]} / {f['passed'][1]} | {len(f['lost'])} |"
               + ("" if ok else f" MISMATCH, published {pub_s}% / {pub_low}%"))
     n5, n6 = found[("v5", "exercise pairs")], found[("v6", "exercise pairs")]
@@ -123,11 +123,11 @@ def main():
     bound = {label: round(100 * (1 - 0.05 ** (1 / n)), 2) for label, n in
              (("v5 alone", n5), ("v6 alone", n6), ("pooled with the full run's 155", n5 + n6 + 155))}
     # every other figure on the page that comes from the chats: (what, computed, as published)
-    money = {f"{t} {fam} list price, base -> Carpool": (round(found[(t, fam)]["base"], 2), round(found[(t, fam)]["carpool"], 2))
+    money = {f"{t} {fam} list price, base -> Junyir": (round(found[(t, fam)]["base"], 2), round(found[(t, fam)]["junyir"], 2))
              for t, fam in fams + [("shipped", "all")]}
     checks = [(k, v, pub) for (k, v), pub in zip(money.items(), [(6.15, 3.96), (4.02, 3.97), (2.47, 2.36), (4.05, 3.11),
                                                                   (2.41, 1.80), (12.62, 8.88)])]
-    checks += [(f"{t} {fam} exercises passed, base / Carpool", found[(t, fam)]["passed"], pub)
+    checks += [(f"{t} {fam} exercises passed, base / Junyir", found[(t, fam)]["passed"], pub)
                for (t, fam), pub in zip(fams, [(50, 50), (50, 50), (10, 10), (49, 49), (10, 10)])]
     checks += [("pairs, queued / interactive, as shipped", (found[("shipped", "queued")]["pairs"],
                                                             found[("shipped", "interactive")]["pairs"]), (18, 12)),
@@ -162,9 +162,9 @@ def main():
     for k, (fam, test, bold) in labels.items():
         f, b = F(*k), "**" if labels[k][2] else ""
         both = f"{f['passed'][0]} / {tasks[k]} both" if f["passed"][0] == f["passed"][1] else f"{f['passed'][0]} / {f['passed'][1]} of {tasks[k]}"
-        page.want(f"| {fam} | {test} | ${f['base']:.2f} → ${f['carpool']:.2f} | {b}{pct(f['saving'])}{b} | {pct(f['low'])} | {both} |")
+        page.want(f"| {fam} | {test} | ${f['base']:.2f} → ${f['junyir']:.2f} | {b}{pct(f['saving'])}{b} | {pct(f['low'])} | {both} |")
     sh = F("shipped", "all")
-    page.want(f"| three families as shipped (long v5, lean v6; mixed after both tests) | | ${sh['base']:.2f} → ${sh['carpool']:.2f} | "
+    page.want(f"| three families as shipped (long v5, lean v6; mixed after both tests) | | ${sh['base']:.2f} → ${sh['junyir']:.2f} | "
               f"**{pct(sh['saving'])}** | {pct(sh['low'])} | |")
     for m in ("queued", "interactive"):
         f = F("shipped", m)
@@ -242,7 +242,7 @@ def main():
                f"{pct(ll['saving'])} ({pct(ll['low'])}) long, {pct(ls['saving'])} ({pct(ls['low'])}) short | "
                f"{len(ll['lost']) + len(ls['lost'])} of {ll['passed'][0] + ls['passed'][0]} |")
     gl, gs = F("v6", "lean-long"), F("v6", "lean-short")
-    front.want(f"| Lean setup, every lever, 5-minute cache writes as `carpool code` sets them (v6) | "
+    front.want(f"| Lean setup, every lever, 5-minute cache writes as `junyir code` sets them (v6) | "
                f"{chats['v6']['lean-long'] + chats['v6']['lean-short']} | **{pct(gl['saving'])}** ({pct(gl['low'])}) long, "
                f"**{pct(gs['saving'])}** ({pct(gs['low'])}) short | {len(gl['lost']) + len(gs['lost'])} of {gl['passed'][0] + gs['passed'][0]} |")
     front.want(f"then a lean setup saves {pct(ll['saving'])} to {pct(ls['saving'])} (v5, above)")

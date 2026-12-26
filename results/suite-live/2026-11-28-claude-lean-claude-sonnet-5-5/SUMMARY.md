@@ -2,7 +2,7 @@
 
 **Measured live** through Claude Code (`claude -p`, lean harness: no tools, one-line system prompt), Claude Sonnet 5.5, with Claude Haiku 5.5 as the cheap model for routing. USD is the list price Claude Code reported, not an invoice. Each plan's prompts carry their own run tag, so no plan was served from another plan's cache (`provenance.cache_isolation`). Spend for this run: $10.10.
 
-Run 2026-11-28T13:11:10Z · carpool 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: claude-lean:claude-sonnet-5-5 (cheap: claude-lean:claude-haiku-5-5)
+Run 2026-11-28T13:11:10Z · junyir 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: claude-lean:claude-sonnet-5-5 (cheap: claude-lean:claude-haiku-5-5)
 
 | workload | kind | held out | recommendation | cost per correct vs direct | quality (direct → rec.) | unresolved | retries | elapsed s (direct → rec.) |
 |---|---|---|---|---|---|---|---|---|

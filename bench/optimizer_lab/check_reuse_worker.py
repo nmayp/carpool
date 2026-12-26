@@ -3,7 +3,7 @@
 Plugin mode is loaded with ``-p check_reuse_worker`` and configured by the
 environment (CR_ROOT, CR_OUT, optional CR_SELECT, CR_COVER, CR_RECORD).
 Probe mode is ``python check_reuse_worker.py probe CONFIG.json`` and prints one
-JSON object. Both run inside a throw-away copy of a Carpool tree and never read
+JSON object. Both run inside a throw-away copy of a Junyir tree and never read
 the independent check outcomes.
 """
 from __future__ import annotations
@@ -99,7 +99,7 @@ def _on_line(code, line):
 def _on_start(code, offset):
     cur = _state["cur"]
     name = code.co_filename
-    if not name.startswith(_root + os.sep + "carpool" + os.sep):
+    if not name.startswith(_root + os.sep + "junyir" + os.sep):
         return sys.monitoring.DISABLE
     if cur is None:
         return None

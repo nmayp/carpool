@@ -31,7 +31,7 @@ extrac…" and the second run picked it.
 
 - On these 20 tasks a cut description chose as well as the full one, with the names hidden.
 - 20 tasks and one model: it can catch a gross loss, not certify the lever. startup-text stays a trial lever,
-  certified on the randomized half of your sessions (`carpool plan status`).
+  certified on the randomized half of your sessions (`junyir plan status`).
 - It tests choosing a skill, not using it: a chosen skill loads its full instructions either way.
 - Cost: four Sonnet subagents, about 235k tokens in all, on the subscription.
 - The listing, the tasks and the answers are not kept here: the listing names one machine's installed skills. So

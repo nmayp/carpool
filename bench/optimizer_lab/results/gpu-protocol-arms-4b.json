@@ -122,8 +122,8 @@
    ]
   }
  },
- "carpool_compare_C_null_vs_A": {
-  "format": "carpool-session-comparison/1",
+ "junyir_compare_C_null_vs_A": {
+  "format": "junyir-session-comparison/1",
   "paired_tasks": 120,
   "pairs_with_different_models": 0,
   "pairs_with_unknown_models": 0,
@@ -247,8 +247,8 @@
    ]
   }
  },
- "carpool_compare_E_vs_A": {
-  "format": "carpool-session-comparison/1",
+ "junyir_compare_E_vs_A": {
+  "format": "junyir-session-comparison/1",
   "paired_tasks": 120,
   "pairs_with_different_models": 0,
   "pairs_with_unknown_models": 0,
@@ -375,8 +375,8 @@
    ]
   }
  },
- "carpool_compare_S_vs_A": {
-  "format": "carpool-session-comparison/1",
+ "junyir_compare_S_vs_A": {
+  "format": "junyir-session-comparison/1",
   "paired_tasks": 120,
   "pairs_with_different_models": 0,
   "pairs_with_unknown_models": 0,

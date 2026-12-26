@@ -10,7 +10,7 @@ from pathlib import Path
 CLIENT = r'''
 import json, os, sys
 from pathlib import Path
-from carpool import code
+from junyir import code
 args = sys.argv[1:]
 if "-p" not in args:
     assert os.environ["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:")
@@ -35,7 +35,7 @@ print(json.dumps({"type":"result","total_cost_usd":0.1 if first else 0.2}))
 def smoke():
     with tempfile.TemporaryDirectory() as work:
         path = Path(work)
-        env = dict(os.environ, HOME=work, CARPOOL_HOME=str(path / "state"), CLAUDE_CONFIG_DIR=str(path / "config"),
+        env = dict(os.environ, HOME=work, JUNYIR_HOME=str(path / "state"), CLAUDE_CONFIG_DIR=str(path / "config"),
                    ANTHROPIC_BASE_URL="http://127.0.0.1:1", FORCE_PROMPT_CACHING_5M="1")
         env.pop("PYTHONPATH", None)
         fake = path / "fake.py"
@@ -43,11 +43,11 @@ def smoke():
         command = shlex.join([sys.executable, str(fake)])
 
         def invoke(*args):
-            return subprocess.check_output([sys.executable, "-I", "-m", "carpool.cli", *args],
+            return subprocess.check_output([sys.executable, "-I", "-m", "junyir.cli", *args],
                                            cwd=path, text=True, env=env, timeout=30)
 
         assert json.loads(invoke("savings", "--demo", "--json"))["demo"]
-        assert "Carpool" in invoke("doctor")
+        assert "Junyir" in invoke("doctor")
         assert "active" in invoke("experiment", "start")
         assert "inconclusive" in invoke("experiment", "results")
         assert "2 tasks in one conversation" in invoke("code", "--claude", command, "first", "second")

@@ -3,8 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 
-from carpool.replay import split
-from carpool.workload import load_workload
+from junyir.replay import split
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,7 +66,7 @@ def test_committed_fewshot_workload_is_valid_and_its_examples_are_tuning_records
 
 
 def test_plan_grammar_allows_cache_and_batch_together():
-    from carpool.replay import parse_plan
+    from junyir.replay import parse_plan
     p = parse_plan("grouped+cache+batch")
     assert p.cache and p.batch and p.base == "grouped"
     assert parse_plan("direct+cache").cache

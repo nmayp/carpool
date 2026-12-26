@@ -7,8 +7,8 @@ from pathlib import Path
 import random
 from types import SimpleNamespace
 
-from carpool.shots import ShotIndex
-from carpool.compact import bm25_scores
+from junyir.shots import ShotIndex
+from junyir.compact import bm25_scores
 from .shared_context import LocalModel
 
 

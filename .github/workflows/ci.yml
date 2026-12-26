@@ -16,8 +16,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: pytest -q -o pythonpath=.
-      - run: carpool bench
+      - run: junyir bench
       - run: python -m bench.claude_pilot --fixture
       - run: python bench/suite/run.py --mode fixture --out "$RUNNER_TEMP/suite"
       - run: python examples/bulk_extraction.py
-      - run: carpool board --check
+      - run: junyir board --check

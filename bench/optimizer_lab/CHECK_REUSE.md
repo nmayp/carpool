@@ -10,7 +10,7 @@ Aggregate evidence: `results/check-reuse-*.jsonl`. Operating history: [DIARY.md]
 
 ## Fixture
 
-The Carpool tree at pinned commit `62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1` (in this
+The Junyir tree at pinned commit `62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1` (in this
 repository's history) and its own 257 tests (255 pass, 2 skip at that commit). A check is
 a test. Checks are split by `sha256(node id)` parity into **visible** checks (the ones an
 agent would run, whose old results are candidates for reuse) and **independent** checks

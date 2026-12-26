@@ -6,9 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from carpool.proxy_policy import CHAT, MESSAGES, RESPONSES, ProxyPolicies, ProxyPolicy, transform_conversation
-from carpool.serve import AnthropicUpstream, BackendUpstream, CarpoolServer, HTTPUpstream
-from carpool.types import Completion
+from junyir.proxy_policy import CHAT, MESSAGES, RESPONSES, ProxyPolicies, ProxyPolicy, transform_conversation
+from junyir.serve import AnthropicUpstream, BackendUpstream, JunyirServer, HTTPUpstream
+from junyir.types import Completion
 from test_serve import http_upstream, wait_for_calls
 
 
@@ -45,7 +45,7 @@ def test_native_conversation_cache_preserves_signed_tool_transcript_and_client_c
     followup = {**first, "messages": [user, signed, result]}
     marked = {**followup, "cache_control": {"type": "ephemeral", "ttl": "1h"}}
     final = {**followup, "tool_choice": {"type": "none"}}
-    with http_upstream(respond, AnthropicUpstream) as upstream, CarpoolServer(upstream, policies=policies) as proxy:
+    with http_upstream(respond, AnthropicUpstream) as upstream, JunyirServer(upstream, policies=policies) as proxy:
         for body in (first, followup, marked, final):
             with post(proxy, MESSAGES, body) as response:
                 assert response.read() == b"{}"
@@ -89,14 +89,14 @@ def test_native_policy_keeps_stream_and_tool_payload(tmp_path, monkeypatch, path
         original.update(input=messages, reasoning={"effort": "high", "summary": "auto"})
     else:
         original.update(messages=messages, reasoning_effort="high", stream_options={"include_usage": True})
-    monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
-    with http_upstream(respond, upstream_type(path)) as upstream, CarpoolServer(upstream, policies=policies) as proxy:
+    monkeypatch.delenv("JUNYIR_KILL_SWITCH", raising=False)
+    with http_upstream(respond, upstream_type(path)) as upstream, JunyirServer(upstream, policies=policies) as proxy:
         suffix = "?beta=true" if path == MESSAGES else ""
         with post(proxy, path + suffix, original) as response:
             assert response.headers.get_content_type() == "text/event-stream" and response.read() == payload
-        stats = wait_for_calls(proxy.carpooler)
+        stats = wait_for_calls(proxy.junyirer)
         assert stats["policy_requests"] == 1 and stats["upstream_input_tokens"] == 9
-        monkeypatch.setenv("CARPOOL_KILL_SWITCH", "1")
+        monkeypatch.setenv("JUNYIR_KILL_SWITCH", "1")
         with post(proxy, path + suffix, original) as response:
             assert response.read() == payload
     assert calls[0][0] == "/v1" + path + suffix and calls[1][1] == original
@@ -146,14 +146,14 @@ def test_policy_applies_to_prompt_only_backend_adapter(tmp_path, monkeypatch):
         calls.append((spec, effort))
         return lambda prompt: Completion(text="chosen", input_tokens=2, output_tokens=1)
 
-    monkeypatch.setattr("carpool.convo.backend_with_effort", selected)
-    monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
+    monkeypatch.setattr("junyir.convo.backend_with_effort", selected)
+    monkeypatch.delenv("JUNYIR_KILL_SWITCH", raising=False)
     p = configured(tmp_path, plan="model:cheap+effort:low", models={"cheap": "mock:small"})
     base = BackendUpstream(lambda prompt: Completion(text="original"), spec="mock:large")
-    with CarpoolServer(base, policies=p) as proxy:
+    with JunyirServer(base, policies=p) as proxy:
         with post(proxy, CHAT, {"model": "large", "messages": [{"role": "user", "content": "Inspect README."}]}) as response:
             assert json.load(response)["choices"][0]["message"]["content"] == "chosen"
-        assert proxy.carpooler.snapshot()["policy_requests"] == 1
+        assert proxy.junyirer.snapshot()["policy_requests"] == 1
     assert calls == [("mock:small", "low")]
 
 
@@ -213,7 +213,7 @@ def test_record_toolkit_runs_through_native_api(tmp_path, monkeypatch, path):
 
     def call(proxy, value):
         with post(proxy, path, body(value)) as response:
-            d, route = json.load(response), response.headers.get("x-carpool-route")
+            d, route = json.load(response), response.headers.get("x-junyir-route")
         if path == RESPONSES:
             text = d["output"][0]["content"][0]["text"]
         elif path == MESSAGES:
@@ -222,8 +222,8 @@ def test_record_toolkit_runs_through_native_api(tmp_path, monkeypatch, path):
             text = d["choices"][0]["message"]["content"]
         return json.loads(text)["answer"], route
 
-    monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
-    with http_upstream(respond, upstream_type(path)) as upstream, CarpoolServer(
+    monkeypatch.delenv("JUNYIR_KILL_SWITCH", raising=False)
+    with http_upstream(respond, upstream_type(path)) as upstream, JunyirServer(
         upstream, policies=policies, max_wait_ms=500,
     ) as proxy:
         values = ["local", "repeat", "repeat", "other"]
@@ -234,4 +234,4 @@ def test_record_toolkit_runs_through_native_api(tmp_path, monkeypatch, path):
         assert len(calls) == 1 and calls[0]["model"] == "small"
         assert call(proxy, "fallback") == ("fallback", None)
         assert calls[-1] == body("fallback")
-        assert proxy.carpooler.snapshot()["fallbacks"] == 1
+        assert proxy.junyirer.snapshot()["fallbacks"] == 1

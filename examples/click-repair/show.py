@@ -1,4 +1,4 @@
-"""Show either arm of Carpool's recorded Click parser repair."""
+"""Show either arm of Junyir's recorded Click parser repair."""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    labels = {"baseline": "without carpool", "candidate": "with carpool"}
+    labels = {"baseline": "without junyir", "candidate": "with junyir"}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("arm", choices=labels)
     arm = parser.parse_args().arm

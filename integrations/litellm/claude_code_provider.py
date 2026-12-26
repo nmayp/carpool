@@ -1,7 +1,7 @@
 """A LiteLLM custom provider that answers through the Claude Code CLI (`claude -p`, lean harness).
 
 It lets the LiteLLM proxy front a real Claude model when no provider API key is at hand but a Claude Code
-login is: carpool -> LiteLLM proxy -> this handler -> `claude -p`. Used by `proxy_live_claude_code.sh`.
+login is: junyir -> LiteLLM proxy -> this handler -> `claude -p`. Used by `proxy_live_claude_code.sh`.
 Usage and cost come from Claude Code's own JSON report (list price, not an invoice). Not for production:
 one subprocess per request.
 """
@@ -10,7 +10,7 @@ import asyncio
 import litellm
 from litellm import CustomLLM
 
-from carpool.agents import ClaudeCodeBackend
+from junyir.agents import ClaudeCodeBackend
 
 LEAN = '--tools "" --system-prompt "Answer the user\'s tasks exactly as instructed."'
 
@@ -36,7 +36,7 @@ class ClaudeCodeLLM(CustomLLM):
         usage.prompt_tokens_details = litellm.types.utils.PromptTokensDetailsWrapper(cached_tokens=c.cached_input_tokens)
         model_response.usage = usage
         model_response._hidden_params["response_cost"] = c.cost_usd
-        model_response._hidden_params["carpool_reported_cost"] = c.cost_usd
+        model_response._hidden_params["junyir_reported_cost"] = c.cost_usd
         return model_response
 
     async def acompletion(self, model, messages, *args, **kwargs):

@@ -108,7 +108,7 @@ def main():
     page.want(f"**Result: {wide} of {len(names)} real savings fell inside the range the band would show, and over all {len(names)} it predicted "
               f"{found['pooled predicted %']}% where the\nreal saving was {found['pooled realized %']}%.**")
     page.want(f"- {band} of {len(names)} fell inside the range without the 2 points, {wide} of {len(names)} with them.")
-    page.want(f"- The miss, {', '.join(m.removesuffix('_large') for m in misses)}, is a task where the run without Carpool took one more request.")
+    page.want(f"- The miss, {', '.join(m.removesuffix('_large') for m in misses)}, is a task where the run without Junyir took one more request.")
     page.want(f"(10 / 10 in each arm). The {len(rows)} runs cost ${usd:.2f} at list price.")
     bad += [] if found["passed"] == [len(names)] * 2 else ["passes"]
     import datetime

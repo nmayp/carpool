@@ -14,8 +14,8 @@ import argparse
 import json
 from pathlib import Path
 
-from carpool.extract import same_value
-from carpool.workload import load_workload
+from junyir.extract import same_value
+from junyir.workload import load_workload
 
 # set -> (workload dir, saved agree run prefix, anatomy set name)
 SETS = {"clinc150": ("clinc150", "clinc150", "CLINC150"), "bfcl-simple": ("bfcl-simple", "bfcl-simple", "BFCL"),

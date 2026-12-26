@@ -90,8 +90,8 @@ assert session.stream is False
 assert session.merge_environment_settings("https://example.test/", {}, None, None, None)["stream"] is False
 assert session.merge_environment_settings("https://example.test/", {}, True, None, None)["stream"] is True
 """),
-    "carpool-holdout-boundary": Repair("carpool", "carpool/replay.py", "if holdout >= 1:", "1", "0", """
-from carpool.replay import split
+    "junyir-holdout-boundary": Repair("junyir", "junyir/replay.py", "if holdout >= 1:", "1", "0", """
+from junyir.replay import split
 from types import SimpleNamespace
 records = [SimpleNamespace(id=str(i)) for i in range(10)]
 assert split(records, 0, 1) == (records, [])
@@ -99,16 +99,16 @@ assert split(records, 1, 1) == ([], records)
 tune, held = split(records, 0.5, 1)
 assert tune and held and len(tune) + len(held) == len(records)
 """),
-    "carpool-cache-write-rate": Repair("carpool", "carpool/pricing.py", "else 1.25 * self.input", "1.25", "1.0", """
+    "junyir-cache-write-rate": Repair("junyir", "junyir/pricing.py", "else 1.25 * self.input", "1.25", "1.0", """
 from math import isclose
-from carpool.pricing import Price
-from carpool.types import Completion
+from junyir.pricing import Price
+from junyir.types import Completion
 completion = Completion(text="", input_tokens=1000, cache_write_tokens=1000)
 assert isclose(Price(2, 10).cost(completion), 0.0025)
 assert isclose(Price(2, 10, cache_write=4).cost(completion), 0.004)
 """),
-    "carpool-empty-wilson": Repair("carpool", "carpool/replay.py", "return 0.0, 1.0", "0.0", "0.25", """
-from carpool.replay import wilson
+    "junyir-empty-wilson": Repair("junyir", "junyir/replay.py", "return 0.0, 1.0", "0.0", "0.25", """
+from junyir.replay import wilson
 assert wilson(0, 0) == (0.0, 1.0)
 lo, hi = wilson(5, 10)
 assert 0 < lo < 0.5 < hi < 1
@@ -136,8 +136,8 @@ from requests.models import DEFAULT_REDIRECT_LIMIT
 assert DEFAULT_REDIRECT_LIMIT == 30
 assert Session().max_redirects == 30
 """),
-    "carpool-plan-default-size": Repair("carpool", "carpool/replay.py", "default_k: int = 10", "10", "1", """
-from carpool.replay import parse_plan
+    "junyir-plan-default-size": Repair("junyir", "junyir/replay.py", "default_k: int = 10", "10", "1", """
+from junyir.replay import parse_plan
 assert parse_plan("grouped").k == 10
 assert parse_plan("grouped:k=3").k == 3
 assert parse_plan("grouped", default_k=7).k == 7
@@ -199,9 +199,9 @@ response = Response(200, json=input_value)
 assert response.json() == input_value
 assert response.headers["content-type"] == "application/json"
 """),
-    "carpool-split-order": Verification("carpool", "carpool/replay.py", """
+    "junyir-split-order": Verification("junyir", "junyir/replay.py", """
 from types import SimpleNamespace
-from carpool.replay import split
+from junyir.replay import split
 records = [SimpleNamespace(id=str(i)) for i in range(10)]
 before = split(records, 0.6, 12)[1]
 after = split(list(reversed(records)), 0.6, 12)[1]

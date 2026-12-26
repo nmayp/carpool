@@ -14,11 +14,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-from carpool.cache_minimums import min_cache_tokens
-from carpool.jsonl import read_lines
-from carpool.pricing import PriceTable
-from carpool.serve import AnthropicUpstream, CarpoolServer, _cache_system_prefix, _json_object
-from carpool.types import Completion
+from junyir.cache_minimums import min_cache_tokens
+from junyir.jsonl import read_lines
+from junyir.pricing import PriceTable
+from junyir.serve import AnthropicUpstream, JunyirServer, _cache_system_prefix, _json_object
+from junyir.types import Completion
 
 UPSTREAM = "https://api.anthropic.com/v1"
 REPLAY_HEADERS = ("anthropic-version", "anthropic-beta")
@@ -293,7 +293,7 @@ def paired_summary(direct, cached, slices, lengths):
         ds, cs = [direct[i] for i in indices], [cached[i] for i in indices]
         d, c = totals(ds), totals(cs)
         regressions = sum(a["quality"] is True and b["quality"] is False for a, b in zip(ds, cs))
-        return {"direct": d, "carpool": c,
+        return {"direct": d, "junyir": c,
                 "savings_fraction": (1 - c["cost_usd"] / d["cost_usd"]
                                      if d["cost_usd"] and c["cost_usd"] is not None else None),
                 "paired_quality_regressions": regressions if d["quality_checked"] else None}
@@ -315,8 +315,8 @@ def compare(rows, prices, args, cooldown):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise ValueError("set ANTHROPIC_API_KEY for the test workspace")
-    if args.yes and os.environ.get("CARPOOL_KILL_SWITCH", "") not in ("", "0"):
-        raise ValueError("clear CARPOOL_KILL_SWITCH before testing the optimization")
+    if args.yes and os.environ.get("JUNYIR_KILL_SWITCH", "") not in ("", "0"):
+        raise ValueError("clear JUNYIR_KILL_SWITCH before testing the optimization")
     validate_live(rows, prices)
     with Anthropic(api_key=key, base_url=UPSTREAM.removesuffix("/v1"), max_retries=0) as direct:
         try:
@@ -334,10 +334,10 @@ def compare(rows, prices, args, cooldown):
         try:
             cool_cache(cooldown, "direct")
             baseline = replay_arm(direct, rows, prices, args.workers, review, "direct")
-            cool_cache(cooldown, "Carpool")
-            with CarpoolServer(AnthropicUpstream(UPSTREAM, cache_system=True)) as proxy:
+            cool_cache(cooldown, "Junyir")
+            with JunyirServer(AnthropicUpstream(UPSTREAM, cache_system=True)) as proxy:
                 with Anthropic(api_key=key, base_url=proxy.url.removesuffix("/v1"), max_retries=0) as cached:
-                    optimized = replay_arm(cached, rows, prices, args.workers, review, "carpool")
+                    optimized = replay_arm(cached, rows, prices, args.workers, review, "junyir")
         finally:
             if review is not None:
                 review.close()
@@ -361,7 +361,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.mode == "capture":
-            with private_file(args.trace) as trace, CarpoolServer(CaptureUpstream(UPSTREAM, trace), port=args.port) as proxy:
+            with private_file(args.trace) as trace, JunyirServer(CaptureUpstream(UPSTREAM, trace), port=args.port) as proxy:
                 print(f"Capturing request bodies at {proxy.url.removesuffix('/v1')} to a private trace. Ctrl-C stops.", flush=True)
                 threading.Event().wait()
             return 0

@@ -181,7 +181,7 @@
     "method": "randomization",
     "saving_pct": 19.354838709677413,
     "sessions": {
-     "carpool": 6,
+     "junyir": 6,
      "solo": 6
     },
     "u_pct": 15.24463687135865,
@@ -195,7 +195,7 @@
     "method": "randomization",
     "saving_pct": -5.296519214601658,
     "sessions": {
-     "carpool": 6,
+     "junyir": 6,
      "solo": 6
     },
     "u_pct": 21.87553182572921,
@@ -209,7 +209,7 @@
     "method": "randomization",
     "saving_pct": 53.40208274644116,
     "sessions": {
-     "carpool": 6,
+     "junyir": 6,
      "solo": 6
     },
     "u_pct": 6.843350040746607,
@@ -254,7 +254,7 @@
     "solo_mean": 3.1635587
    }
   },
-  "without_carpool": {
+  "without_junyir": {
    "calls": {
     "estimate": 35.032,
     "high": 38.7918368549934,

@@ -17,7 +17,7 @@ Costs about $2.3 on Claude (set CAP_USD to change the $6 stop). Data: PolyAI/ban
 loghub, and this repo's SQuAD files. Results and the generated code are in results/compile-pilot/ and are
 described in docs/RESULTS.md section 12.
 
-This script ran BEFORE carpool.compile existed and has no promotion gate of its own: the gate rule in the library
+This script ran BEFORE junyir.compile existed and has no promotion gate of its own: the gate rule in the library
 (at least 95% agreement and a 95% lower bound of at least 85% on held-out calls) was fixed beforehand and applied by
 hand to the numbers it prints. The prompts here are the ones the library uses.
 """
@@ -40,10 +40,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from carpool.agents import make_agent_backend  # noqa: E402
+from junyir.agents import make_agent_backend  # noqa: E402
 
 W = str(REPO / "results" / "compile-pilot")  # report.json, single.json and the generated code land here
-CACHE = os.environ.get("COMPILE_PILOT_CACHE", os.path.expanduser("~/.cache/carpool-compile-pilot"))
+CACHE = os.environ.get("COMPILE_PILOT_CACHE", os.path.expanduser("~/.cache/junyir-compile-pilot"))
 os.makedirs(W, exist_ok=True)
 os.makedirs(CACHE, exist_ok=True)
 CAP = float(os.environ.get("CAP_USD", "6"))

@@ -8,7 +8,7 @@ parameter and optional parameters, which exact match cannot represent, so the co
 the instruction says to omit them) and samples 150. A call is correct when the name and the arguments equal
 the gold (strings ignore case and spacing). That is **stricter than the leaderboard** (no string
 normalisation, no alternative values) and identical for every plan. Check: `tool_call` (new in
-`carpool/extract.py`, tested in `tests/test_tool_call_check.py`): the function exists, required parameters are
+`junyir/extract.py`, tested in `tests/test_tool_call_check.py`): the function exists, required parameters are
 present, no unknown parameters, declared types. 105 held out, 45 tuning.
 
 Files: `bfcl-simple.json` (replay, run 2026-11-28), `diagnostic-direct-sonnet.json` and

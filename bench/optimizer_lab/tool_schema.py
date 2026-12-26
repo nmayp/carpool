@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 import random
 
-from carpool.extract import same_value
-from carpool.schema import validate
+from junyir.extract import same_value
+from junyir.schema import validate
 
 from .shared_context import LocalModel
 

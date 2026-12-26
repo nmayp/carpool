@@ -14,8 +14,8 @@ import argparse
 import json
 from pathlib import Path
 
-from carpool.extract import same_value
-from carpool.workload import load_workload
+from junyir.extract import same_value
+from junyir.workload import load_workload
 
 SETS = [("CLINC150", "clinc150", "clinc150-answers.json"), ("BFCL", "bfcl-simple", "bfcl-simple-answers.json"),
         ("BFCL repeat", "bfcl-simple", "bfcl-simple-repeat1-answers.json"), ("CUAD", "cuad", "cuad-answers.json"),

@@ -1,8 +1,8 @@
 # Benchmark datasets
 
-Carpool's MIT license covers its code. The source datasets and their adapted records retain their respective licenses.
+Junyir's MIT license covers its code. The source datasets and their adapted records retain their respective licenses.
 
-| Dataset | Attribution and license | Use in carpool |
+| Dataset | Attribution and license | Use in junyir |
 |---|---|---|
 | [CUAD v1](https://huggingface.co/datasets/theatticusproject/cuad) | Hendrycks, Burns, Chen, and Ball, *CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review* (2021). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). | A seeded sample of excerpts from SEC-filed contracts with selected annotated spans. Raw excerpts are generated locally. The workload and its hashes are included. |
 | [CLINC150](https://github.com/clinc/oos-eval) | Larson et al., *An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction* (2019). [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). | Sampled from the plus configuration and rewrapped as intent classification records. The few-shot workload adds 30 examples from the tuning split. |

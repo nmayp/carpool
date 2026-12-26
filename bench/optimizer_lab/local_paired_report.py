@@ -25,8 +25,8 @@ def load(work: Path):
     return runs
 
 
-def carpool_compare(baseline: list[Path], candidate: list[Path], relabel: dict | None = None):
-    """Run `carpool session compare`; relabel rewrites task IDs (for same-arm seed pairs) in temporary copies."""
+def junyir_compare(baseline: list[Path], candidate: list[Path], relabel: dict | None = None):
+    """Run `junyir session compare`; relabel rewrites task IDs (for same-arm seed pairs) in temporary copies."""
     with tempfile.TemporaryDirectory() as tmp:
         def prepared(paths, side):
             out = []
@@ -38,7 +38,7 @@ def carpool_compare(baseline: list[Path], candidate: list[Path], relabel: dict |
                 target.write_text(json.dumps(report))
                 out.append(target)
             return out
-        args = [sys.executable, "-m", "carpool.cli", "session", "compare"]
+        args = [sys.executable, "-m", "junyir.cli", "session", "compare"]
         for p in prepared(baseline, "b"):
             args += ["--baseline", str(p)]
         for p in prepared(candidate, "c"):
@@ -162,7 +162,7 @@ def report(work: Path, label="local-model measurement (Qwen3-1.7B ONNX q4, CPU),
         result[arm] = totals([runs[(t, s, arm)] for t, s in arm_pairs])
         result[f"paired_{tag}_vs_A"] = paired(runs, arm_pairs, arm) | {"pairs": len(arm_pairs)}
         result[f"{tag}_saving_vs_A"] = saving_interval(runs, arm_pairs, arm)
-        result[f"carpool_compare_{tag}_vs_A"] = carpool_compare([Path(runs[(t, s, "A")]["_dir"]) / "measure.json" for t, s in arm_pairs],
+        result[f"junyir_compare_{tag}_vs_A"] = junyir_compare([Path(runs[(t, s, "A")]["_dir"]) / "measure.json" for t, s in arm_pairs],
                                                                 [Path(runs[(t, s, arm)]["_dir"]) / "measure.json" for t, s in arm_pairs])
     # independent-sampling null: A at seed s against A at the next seed, same task (flips from sampling alone, from step 1)
     if len(seeds) >= 2:
@@ -181,7 +181,7 @@ def report(work: Path, label="local-model measurement (Qwen3-1.7B ONNX q4, CPU),
     floor = noise_floor(result["per_task_acceptance"], len(seeds))
     if floor:  # how informative a zero-regression gate is in this family (from A's and C's per-task rates)
         result["noise_floor"] = floor
-    for c in [k for k in result if k.startswith("carpool_compare_")]:
+    for c in [k for k in result if k.startswith("junyir_compare_")]:
         if c in result and "quality" in result[c]:
             q = result[c]["quality"]
             q["regressions"] = [x["task"] for x in q["regressions"]]

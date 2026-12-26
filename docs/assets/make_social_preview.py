@@ -20,7 +20,7 @@ W, H = 1280, 640
 def card():
     d = helper_data()
     x_off, x_v2 = f"{d['x_off']:.1f}×", f"{d['x_v2']:.1f}×"
-    b = [label(56, 62, "carpool", size=26, bold=True),
+    b = [label(56, 62, "junyir", size=26, bold=True),
          mono(1224, 62, "Measured · rerunnable", size=13, spacing=2.4, anchor="end"),
          mono(56, 186, "Public check · SWE-bench Verified", size=14, spacing=2.4),
          label(56, 262, "One subagent per fix", size=60, bold=True),
@@ -32,7 +32,7 @@ def card():
          label(56, 552, f"{d['resolved']} of {d['attempts']} resolved in every arm. Claude Code 2.1.341, Claude Opus 5.5.",
                size=16, fill=INK3),
          mono(56, 606, "Claude Code plugin · MCP server · Python library", size=13, spacing=2.4),
-         mono(1224, 606, "github.com/nmayp/carpool", size=13, spacing=2.4, anchor="end")]
+         mono(1224, 606, "github.com/nmayp/junyir", size=13, spacing=2.4, anchor="end")]
     # The four arms, to scale, from one baseline.
     base, tall, bw, gap, x0 = 520, 300.0, 100, 24, 740
     scale = tall / d["off"]
@@ -49,7 +49,7 @@ def card():
         b.append(label(x + bw / 2, base - h - 36, times, size=24, bold=True, anchor="middle"))
         b.append(label(x + bw / 2, base + 28, l1, size=16, anchor="middle"))
         b.append(label(x + bw / 2, base + 50, l2, size=16, anchor="middle"))
-    return svg(W, H, "\n".join(b) + "\n", f"Carpool: on 12 public SWE-bench Verified issues, one subagent per issue cost {x_off} as "
+    return svg(W, H, "\n".join(b) + "\n", f"Junyir: on 12 public SWE-bench Verified issues, one subagent per issue cost {x_off} as "
                                           f"much per resolved issue as Claude Code doing the issues itself; one helper given "
                                           f"every task cost {x_v2}")
 

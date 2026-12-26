@@ -238,7 +238,7 @@ if __name__ == "__main__":
     page.want(f"the range is\n  **{fix_lo:.2f} to {fix_hi:.2f}**")
     page.want(f"If the 5-minute chat's own writes may count anywhere from {Q[0]:g} to {Q[-1]:g} times the ruler's, it is\n"
               f"  **{free_lo:.2f} to {free_hi:.2f}**")
-    page.want(f"The range\nCarpool carries was {free_lo:.2f} to {free_hi:.2f}, from a steady rate")
+    page.want(f"The range\nJunyir carries was {free_lo:.2f} to {free_hi:.2f}, from a steady rate")
     # the same fit in the first version's steps of 0.05
     c_fixed = {h: v for h, v in fixed.items() if round(100 * h) % 5 == 0}
     c_free = [h for h in free if round(100 * h) % 5 == 0]
@@ -305,7 +305,7 @@ if __name__ == "__main__":
     by_mo = {mo: max(H, key=lambda h: (sum(1 for n in NUIS if n[2] == mo and b_range(h, *n)), -h)) for mo in mos}
     page.want("moves with the Opus weight: " + ", ".join(f"{by_mo[mo]:.2f} at {mo:g}" for mo in mos[:-1])
               + f" and {by_mo[mos[-1]]:.2f} at {mos[-1]:g}.")
-    page.want(f"Carpool uses {point:.2f} and carries the {oc_lo:.2f} to {oc_hi:.2f} range")
+    page.want(f"Junyir uses {point:.2f} and carries the {oc_lo:.2f} to {oc_hi:.2f} range")
     page.want(f"and {oc_lo:.2f} to {oc_hi:.2f} in one that only changed the range.")
     page.want(f"counts a 1-hour write at {point:.2f} plan units and gives every plan figure the range\n  over {oc_lo:.2f} to {oc_hi:.2f}")
     page.want(f"price 1-hour writes on the plan at {point:.2f} too")
@@ -346,7 +346,7 @@ if __name__ == "__main__":
     page.want(f"${usd(REQ):.2f}: the ruler ${ruler:.2f}, the three chats ${kids:.2f} and this chat ${usd(me):.2f}\n"
               f"({len(me)} requests on Opus 5.5).")
     page.want(f"about ${usd(REQ):.0f} of usage at list price")
-    cal = json.loads((HERE.parents[1] / "carpool" / "data" / "savings_calibration.json").read_text())["plan_write_1h"]
+    cal = json.loads((HERE.parents[1] / "junyir" / "data" / "savings_calibration.json").read_text())["plan_write_1h"]
     page.want(f"`plan_write_1h: {cal}`")
     tsx = (HERE.parents[1] / "hooks" / "register.tsx").read_text()
     band = [float(x) for x in re.search(r"export const W1H: \[number, number, number\] = \[([^\]]+)\]", tsx).group(1).split(",")]

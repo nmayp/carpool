@@ -1,7 +1,7 @@
 {
- "format": "carpool-claude-dev/1",
+ "format": "junyir-claude-dev/1",
  "client": "2.1.352 (Claude Code)",
- "carpool_revision": "tree-761a82b9cf885aac170d988fec96d72a8cd41f66",
+ "junyir_revision": "tree-761a82b9cf885aac170d988fec96d72a8cd41f66",
  "modes": [
   "queued",
   "interactive"
@@ -14,7 +14,7 @@
  ],
  "arms": [
   "shared",
-  "carpool"
+  "junyir"
  ],
  "pauses_s": [
   30,

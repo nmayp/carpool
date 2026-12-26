@@ -223,7 +223,7 @@ and all six had at least one patch that also passed the independent tests.
 That is 50% coverage on this sample before choice errors. The search did not
 recover any of the four variable-misuse repairs in these tasks. The patched
 variants are bounded by the enumerator, so results do not describe an arbitrary
-repair model. These cases are separate from the existing Carpool literal fixtures.
+repair model. These cases are separate from the existing Junyir literal fixtures.
 [Aggregate rows](results/repair-probe-coverage-dev.jsonl)
 
 The first probe attempts exposed two harness failures. The output callback failed

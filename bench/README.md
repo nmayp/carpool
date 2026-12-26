@@ -1,6 +1,6 @@
 # benchmarks
 
-Start with `carpool bench` for a quick offline demo. It uses a mock model and makes no API calls.
+Start with `junyir bench` for a quick offline demo. It uses a mock model and makes no API calls.
 
 - [See the benchmark suite](../docs/reference/BENCHMARKS.md) for extraction and workload tests, including the offline fixture run.
 - [Compare full developer tasks](../docs/guides/DEV-TRAFFIC.md) for repairs, read-only work, and existing client caches.
@@ -14,7 +14,7 @@ For Claude Code tests and exploratory work, see the [optimizer lab](optimizer_la
 ## Paired Claude Code benchmark
 
 One command prepares isolated project copies, runs plain Claude Code in one shared chat and the default
-`carpool code` workflow, grades both with hidden checks, saves aggregates and scores them:
+`junyir code` workflow, grades both with hidden checks, saves aggregates and scores them:
 
 ```
 python3 bench/claude_pilot.py run --dry-run          # free: fetch pinned projects, choose targets, freeze, estimate
@@ -30,4 +30,4 @@ namespaces). Each arm gets a fresh Claude Code config directory with the user's 
 skills hidden. The design (projects, targets, prompts, client, candidate tree, grader hash, decision rule) is
 written before any call; a run reports anything that changed since. Raw logs stay in `--work` and are deleted
 unless `--keep-raw`. Interactive use is measured as print-mode turns with fixed pauses, using the launcher's exact
-arguments (`carpool.automatic.launch`); the real TUI also sends a larger tool list, which this does not capture.
+arguments (`junyir.automatic.launch`); the real TUI also sends a larger tool list, which this does not capture.

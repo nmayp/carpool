@@ -11,9 +11,9 @@ Five workloads, every execution plan, one report per workload. Fixture runs (sim
 | status | what | where |
 |---|---|---|
 | passed offline | the suite runs, the harness measures and decides as designed under stated assumptions | [`results/suite-fixture/`](../../results/suite-fixture/) |
-| measured live | conversation replay on MT-Bench chat and SQuAD RAG with a judge calibrated on human labels; the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `carpool serve`; `suggest-checks`; LLMLingua compression; `carpool compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../../results/suite-live/), below |
+| measured live | conversation replay on MT-Bench chat and SQuAD RAG with a judge calibrated on human labels; the whole suite and real Banking77 data through Claude Code (Sonnet 5.5, Haiku 5.5 for routing); `junyir serve`; `suggest-checks`; LLMLingua compression; `junyir compile` by a real model; the LiteLLM proxy in front of a real model | [`results/suite-live/`](../../results/suite-live/), below |
 | measured live, raw Anthropic API | the suite with `cache_control` caching and the Batches API; the LiteLLM proxy in front of the API | [`results/suite-api/`](../../results/suite-api/), below |
-| measured live (earlier) | carpool's question-answering path on Claude Code and Ollama | [RESULTS.md](../RESULTS.md), `results/*.json` |
+| measured live (earlier) | junyir's question-answering path on Claude Code and Ollama | [RESULTS.md](../RESULTS.md), `results/*.json` |
 | not yet measured | the Batches API on three of the five workloads, other providers, more real (non-synthetic) workloads | [below](#still-to-run) |
 
 ## Workloads
@@ -42,7 +42,7 @@ grouped+batch, routed, grouped+routed:threshold, grouped+compress` (+ `grouped+c
 hand-written stand-in for compiled code). Held-out share 0.7, seed 0. Thresholds: quality at least direct's,
 unresolved ≤ 5%, elapsed ≤ 3× direct, ≥ 30 held-out records, ≥ 5% saving per correct record.
 
-Each report captures: carpool and Python versions, run time, workload file, records hash, instructions and
+Each report captures: junyir and Python versions, run time, workload file, records hash, instructions and
 schema hashes, checks, the dataset provenance, backend settings (every simulated-model parameter, or the
 live backend specs), the price source, thresholds, cache state per row (cold, warm, none) and calibration
 spend on the tuning split.
@@ -146,7 +146,7 @@ of accuracy for −85% cost. Whether that trade is worth it is a product decisio
 **First run discarded: cross-plan cache contamination.** In the first run
 ([archived files](../../results/archive/)) plans
 that sent the same prompts as an earlier plan were served from that plan's cache: `direct-unchecked`
-looked 73% cheaper than `direct`. `carpool replay` now tags each plan's prompts for live backends so that
+looked 73% cheaper than `direct`. `junyir replay` now tags each plan's prompts for live backends so that
 cannot happen (`provenance.cache_isolation`); the table above is the rerun.
 
 **Compression** ([`results/suite-live/compress-llmlingua-contracts.json`](../../results/suite-live/compress-llmlingua-contracts.json), $1.06):
@@ -156,15 +156,15 @@ alone, but 135 s elapsed against 27 s for direct (compression on 4 CPU cores). T
 pessimistic here: offline it lost values and needed 37 retries.
 
 **Compiled code by a real model** ([`results/suite-live/compile-invoices/`](../../results/suite-live/compile-invoices/), $0.09):
-`carpool compile` with Sonnet 5.5 through Claude Code, trained on 150 invoices from a different seed, wrote
+`junyir compile` with Sonnet 5.5 through Claude Code, trained on 150 invoices from a different seed, wrote
 a function in one call that passed the gate; on the suite's 84 held-out invoices it answered all 84,
 all correct. The invoice format is regular and synthetic, which is the easy case for compiled code.
 
 **LiteLLM proxy in front of a real model** ([`results/suite-live/litellm-proxy-claude-code/`](../../results/suite-live/litellm-proxy-claude-code/), $0.25):
-carpool → LiteLLM proxy 1.111.0 → `integrations/litellm/claude_code_provider.py` → Claude Sonnet 5.5. On 30
+junyir → LiteLLM proxy 1.111.0 → `integrations/litellm/claude_code_provider.py` → Claude Sonnet 5.5. On 30
 invoices: 30 requests, 30/30 correct, $0.188 one per record; 3 requests, 30/30 correct, $0.067 grouped
 (−65%). Costs came back through LiteLLM, and the proxy callback logged all 33 calls under the workflow name
-for `carpool audit`. The raw-provider deployment is [below](#live-measurements-on-the-anthropic-api-28-nov-2026).
+for `junyir audit`. The raw-provider deployment is [below](#live-measurements-on-the-anthropic-api-28-nov-2026).
 
 ## Live measurements on the Anthropic API (28 Nov 2026)
 
@@ -214,7 +214,7 @@ What differed:
   threshold a stricter test there.
 - **Explicit `cache_control` caching paid only on `invoices`**: 13,264 tokens written cold, 14,922 read warm,
   −70% → −79%. On the other four the API reported no cache writes. **Cause: the shared prefix is under the
-  model's minimum cacheable length, not a carpool bug** (diagnosis below). The CLI's warm row (−91% to −93%)
+  model's minimum cacheable length, not a junyir bug** (diagnosis below). The CLI's warm row (−91% to −93%)
   came from Claude Code's own caching, and its cold `+cache` row also equalled `grouped`.
 
 **Why the cache wrote nothing on four workloads.** Evidence, all from files in `results/`:
@@ -228,15 +228,15 @@ What differed:
 | lean-api | 229 | 512 | 0 |
 
 - Prefix lengths: [`results/suite-api/cache-prefix-tokens.json`](../../results/suite-api/cache-prefix-tokens.json), measured with
-  the API's free `count_tokens` on exactly the prefix carpool builds ([`bench/suite/prefix_tokens.py`](../../bench/suite/prefix_tokens.py)).
+  the API's free `count_tokens` on exactly the prefix junyir builds ([`bench/suite/prefix_tokens.py`](../../bench/suite/prefix_tokens.py)).
   Per-call usage: `cache_creation_input_tokens` / `cache_read_input_tokens` in the `grouped+cache` rows of
   `results/suite-api/<workload>.json` (`cache_write_tokens`, `cached_input_tokens`).
 - The documented minimum is 512 tokens for both Claude Sonnet 5.5 and Claude Haiku 5.5 (1,024 for Sonnet 5, 4,096
   for Haiku 4.5): "Shorter prompts cannot be cached, even if marked with `cache_control`... processed without
   caching, and no error is returned" ([prompt caching docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
   "Cache limitations", read 28 Nov 2026). Only `invoices` clears it.
-- **Breakpoint placement is as documented.** carpool puts the shared prefix alone in a `system` block with
-  `cache_control` (`anthropic_messages` in `carpool/backends.py`); the docs cache "`tools`, `system`, and
+- **Breakpoint placement is as documented.** junyir puts the shared prefix alone in a `system` block with
+  `cache_control` (`anthropic_messages` in `junyir/backends.py`); the docs cache "`tools`, `system`, and
   `messages` (in that order), up to and including the block designated with `cache_control`". A test now pins
   this (`tests/test_replay.py`).
 - **Live confirmation** ([`results/suite-api/cache-probe.json`](../../results/suite-api/cache-probe.json), `bench/suite/cache_probe.py`,
@@ -244,9 +244,9 @@ What differed:
   calls; the same request with the prefix padded to ~1,700 tokens wrote 1,699 tokens on the first call and read
   1,699 on the second.
 - Consequence: the −10% to −30% rows of `grouped+cache` on these four are plain grouping. Caching can only help
-  on them if the shared instructions plus schema grow past 512 tokens. `carpool replay` now says so: cache rows
+  on them if the shared instructions plus schema grow past 512 tokens. `junyir replay` now says so: cache rows
   get a note (and `render` prints it) when the estimated prefix (chars/4, which undercounts by up to ~40% here)
-  is under the model's minimum. The minimums live in one table, `carpool/cache_minimums.py`, with the source URL.
+  is under the model's minimum. The minimums live in one table, `junyir/cache_minimums.py`, with the source URL.
 
 **Batches API** ([`results/suite-api/batch/`](../../results/suite-api/batch/SUMMARY.md)): `grouped+batch`
 (`anthropic-batch:claude-sonnet-5-5`), now on all five workloads (the first pass covered `tickets` and `lean-api`;
@@ -269,12 +269,12 @@ there (−10% standard). Source: [`results/suite-api/batch/SUMMARY.md`](../../re
 finished within about two minutes here; the 24 h worst case was not observed.
 
 **LiteLLM proxy in front of the API** ([`results/suite-api/litellm-proxy-anthropic/`](../../results/suite-api/litellm-proxy-anthropic/), $0.16):
-carpool → LiteLLM proxy ([`config.anthropic.yaml`](../../integrations/litellm/config.anthropic.yaml),
+junyir → LiteLLM proxy ([`config.anthropic.yaml`](../../integrations/litellm/config.anthropic.yaml),
 [`proxy_live_anthropic.sh`](../../integrations/litellm/proxy_live_anthropic.sh)) → Anthropic API, Sonnet 5.5, 30
 invoices ([`extract.json`](../../results/suite-api/litellm-proxy-anthropic/extract.json)): 30 requests, 30/30
 correct, $0.1276 one per record; 3 requests, 30/30 correct, $0.0357 grouped (−72%; −65% through the CLI
 provider, $0.188 and $0.067 in `results/suite-live/litellm-proxy-claude-code/extract.json`). The callback logged
-all 33 calls, and `carpool audit` ([`audit.txt`](../../results/suite-api/litellm-proxy-anthropic/audit.txt))
+all 33 calls, and `junyir audit` ([`audit.txt`](../../results/suite-api/litellm-proxy-anthropic/audit.txt))
 reports $0.1633 known spend with every cost reported, matching the two costs above.
 
 Limits: one run per plan; synthetic workloads; list-price table, not an invoice; batch queue times of a couple of
@@ -317,7 +317,7 @@ Kept the baseline. Haiku was 9 points under the noise floor; compression lost 17
 
 Kept the baseline, and the run is marked **inconclusive**. The baseline matched its own rerun only 72% of
 the time, so on open-ended writing this judge cannot separate a few points of loss from noise at 57
-conversations. Decided on the gap to the noise floor alone (`carpool convo-decide … --min-noninferior 0`,
+conversations. Decided on the gap to the noise floor alone (`junyir convo-decide … --min-noninferior 0`,
 no new spend), the result does not change: effort:low and the trimmed system prompt are 7 points under the
 floor, Haiku is 18 under, and cold caching saves only 3%.
 
@@ -334,7 +334,7 @@ What these runs show:
 
 ## Real data on the Anthropic API (28 Nov 2026)
 
-Four public, labelled or realistic datasets, run through `carpool replay` (and, for WildChat, the audit,
+Four public, labelled or realistic datasets, run through `junyir replay` (and, for WildChat, the audit,
 conversation replay, rollout and drift tools) on the raw Anthropic API: Sonnet 5.5 as the main model, Haiku 5.5
 as the cheap one, `bench/suite/prices.anthropic.json`, one run each. Per-dataset write-ups, raw reports and the
 licence of each source are in [`results/real-api/`](../../results/real-api/README.md). Total spend about $18 including the noise repeats (the
@@ -384,7 +384,7 @@ What the real data showed, losses included:
   times (−38% to −40%, 1–3 records above direct) and routing lost 7–8 records every time.
 - **WildChat is a replay of public traffic, not production.** Audit, rollout and drift ran end to end on realistic
   prompts. The audit found duplicates (11% of single-turn calls) but no priced saving, because the log has no
-  cost; `drift check` said OK but had no history to compare against (one run, one day); and `carpool rollout`
+  cost; `drift check` said OK but had no history to compare against (one run, one day); and `junyir rollout`
   reported no cost in that run because the raw API backend reports none. It now takes `--prices` (not rerun
   live; covered by a unit test).
 

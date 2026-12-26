@@ -2,17 +2,17 @@
 
 import argparse
 
-from carpool.backends import MockBackend
-from carpool.cli import load_tasks
-from carpool.ledger import score
-from carpool.router import run_carpool, run_individual
+from junyir.backends import MockBackend
+from junyir.cli import load_tasks
+from junyir.ledger import score
+from junyir.router import run_junyir, run_individual
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     routes = {
-        "direct": ("without carpool", run_individual),
-        "grouped": ("with carpool", run_carpool),
+        "direct": ("without junyir", run_individual),
+        "grouped": ("with junyir", run_junyir),
     }
     parser.add_argument("route", choices=routes)
     args = parser.parse_args()

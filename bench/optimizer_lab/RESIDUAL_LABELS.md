@@ -14,7 +14,7 @@ Measure this quality ceiling before spending inference on compact encodings.
 Use Banking77 and CLINC150. Sort records by SHA-256 of their public IDs. Reserve
 the final half, use the first quarter as a reviewed example index, and the second
 quarter as development queries. Candidate labels come from the closest three
-distinct labeled examples using Carpool's existing TF-IDF index. Report the
+distinct labeled examples using Junyir's existing TF-IDF index. Report the
 fraction of development labels in the shortlist, top-one accuracy and label
 coverage in the entire reviewed bank. Cases whose correct answer is absent stay
 in the denominator. This is a local benchmark-specific split.

@@ -1,12 +1,12 @@
 name: Replay result (results board)
-description: Share what carpool replay found on your workload, including "keep direct calls".
+description: Share what junyir replay found on your workload, including "keep direct calls".
 title: "[result] <task>"
 labels: ["result"]
 body:
   - type: markdown
     attributes:
       value: |
-        Make the file with `carpool submit replay.json --task ... --kind ... --data ... --by ...`.
+        Make the file with `junyir submit replay.json --task ... --kind ... --data ... --by ...`.
         It holds no prompts or record IDs, but it does name your models, settings and task: read it first.
   - type: input
     id: task
@@ -22,7 +22,7 @@ body:
     id: submission
     attributes:
       label: Submission file
-      description: Paste the JSON that carpool submit wrote, or attach it.
+      description: Paste the JSON that junyir submit wrote, or attach it.
       render: json
     validations: {required: true}
   - type: textarea

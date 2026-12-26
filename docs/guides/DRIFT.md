@@ -1,19 +1,19 @@
-# Drift checks (`carpool drift`)
+# Drift checks (`junyir drift`)
 
-A change that passed its replay can stop holding up: inputs change, and providers update models. `carpool
+A change that passed its replay can stop holding up: inputs change, and providers update models. `junyir
 drift` checks rolled-out policies and exits with status 3 when it finds drift, so a scheduled job can alert,
 and optionally switch the policy off.
 
 ```bash
 # free: realized numbers from the rollout log
-carpool drift check --log realized.jsonl --store policies.json
+junyir drift check --log realized.jsonl --store policies.json
 
 # budgeted: re-measure the policy on this week's traffic against the replay that approved it
-carpool drift replay fresh-workload.json --workflow invoice-extract --store policies.json \
+junyir drift replay fresh-workload.json --workflow invoice-extract --store policies.json \
     --source replay-approved.json --backend anthropic:claude-sonnet-5-5 --sample 60 --yes --disable-on-drift
 
 # conversations
-carpool drift replay fresh-convos.json --convo --plan model:cheap --source convo-replay.json \
+junyir drift replay fresh-convos.json --convo --plan model:cheap --source convo-replay.json \
     --backend claude-lean:claude-sonnet-5-5 --cheap-backend claude-lean:claude-haiku-5-5 --sample 40 --yes
 ```
 

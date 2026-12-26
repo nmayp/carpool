@@ -1,4 +1,4 @@
-"""carpool/usage_split.py on made-up logs: the shares, what it counts once, and what it leaves out."""
+"""junyir/usage_split.py on made-up logs: the shares, what it counts once, and what it leaves out."""
 import json
 import re
 import subprocess
@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "carpool" / "usage_split.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "junyir" / "usage_split.py"
 
 
 def call(ident, read, written, out=0, days=1, model="claude-opus-5-5"):
@@ -55,7 +55,7 @@ def test_the_days_can_be_chosen(tmp_path):
 
 
 def test_the_command_runs_the_same_program(tmp_path, monkeypatch, capsys):
-    from carpool import cli
+    from junyir import cli
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -73,11 +73,11 @@ def test_the_usage_guide_names_every_line_of_the_output():
     assert len(rows) == 6
     for what, helps in rows:
         assert f"%  {what:42} {helps}" in text and f"| {what.split(':')[0]} |" in table
-    assert "carpool usage" in text and "--days 7" in text
+    assert "junyir usage" in text and "--days 7" in text
 
 
 def test_the_pages_print_the_whole_program():
     guides = SCRIPT.parents[1] / "docs" / "guides"
     for name in ("claude-code-usage-limit", "claude-code-subagent-cost", "claude-code-one-session-or-fresh-sessions"):
         text = (guides / f"{name}.md").read_text(encoding="utf-8")
-        assert "```python\n" + SCRIPT.read_text(encoding="utf-8").strip() + "\n```" in text, f"copy carpool/usage_split.py into {name}.md again"
+        assert "```python\n" + SCRIPT.read_text(encoding="utf-8").strip() + "\n```" in text, f"copy junyir/usage_split.py into {name}.md again"

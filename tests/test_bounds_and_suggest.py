@@ -1,9 +1,9 @@
 import json
 
-from carpool.replay import Row, Thresholds, add_intervals, recommend, wilson
-from carpool.suggest import apply, evaluate, suggest
-from carpool.types import Completion
-from carpool.workload import load_workload
+from junyir.replay import Row, Thresholds, add_intervals, recommend, wilson
+from junyir.suggest import apply, evaluate, suggest
+from junyir.types import Completion
+from junyir.workload import load_workload
 
 INV = "bench/suite/data/invoices/workload.json"
 

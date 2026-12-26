@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().with_name("cost-before-after.svg")
-PUBLISHED = (67.19, 35.69, 46.9)  # control, with Carpool, saving %: results/claude-code-full/README.md
+PUBLISHED = (67.19, 35.69, 46.9)  # control, with Junyir, saving %: results/claude-code-full/README.md
 
 
 def totals():
@@ -35,18 +35,18 @@ def svg():
     x0, full = 178, 400  # bars start here; the larger total is this wide
     w_with = round(full * withc / control)
     font = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
-    alt = (f"Cost of {n} coding projects at list price: ${control:.2f} without Carpool, ${withc:.2f} with it, "
+    alt = (f"Cost of {n} coding projects at list price: ${control:.2f} without Junyir, ${withc:.2f} with it, "
            f"{got[2]}% lower.")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258" role="img" aria-labelledby="t d" font-family="{font}">
-  <title id="t">Cost of {n} coding projects, without and with Carpool</title>
+  <title id="t">Cost of {n} coding projects, without and with Junyir</title>
   <desc id="d">{alt} 310 paired chats, Claude Sonnet 5.6, hidden tests; 0 of 154 passes lost.</desc>
   <rect x="0.5" y="0.5" width="719" height="257" rx="8" fill="#ffffff" stroke="#d0d7de"/>
-  <text x="24" y="36" font-size="17" font-weight="600" fill="#1f2328">Cost of {n} coding projects, without and with Carpool</text>
+  <text x="24" y="36" font-size="17" font-weight="600" fill="#1f2328">Cost of {n} coding projects, without and with Junyir</text>
   <text x="24" y="58" font-size="12.5" fill="#57606a">Claude Code, Sonnet 5.6, list price, 310 paired chats, graded by hidden tests: 0 of 154 passes lost</text>
-  <text x="24" y="106" font-size="14" fill="#1f2328">Without Carpool</text>
+  <text x="24" y="106" font-size="14" fill="#1f2328">Without Junyir</text>
   <rect x="{x0}" y="86" width="{full}" height="30" rx="4" fill="#8c959f"/>
   <text x="{x0 + full + 12}" y="107" font-size="15" font-weight="600" fill="#1f2328">${control:.2f}</text>
-  <text x="24" y="160" font-size="14" fill="#1f2328">With Carpool</text>
+  <text x="24" y="160" font-size="14" fill="#1f2328">With Junyir</text>
   <rect x="{x0}" y="140" width="{w_with}" height="30" rx="4" fill="#0969da"/>
   <text x="{x0 + w_with + 12}" y="161" font-size="15" font-weight="600" fill="#1f2328">${withc:.2f}</text>
   <text x="{x0 + w_with + 82}" y="161" font-size="15" font-weight="600" fill="#0550ae">{got[2]}% lower</text>

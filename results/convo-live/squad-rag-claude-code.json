@@ -9,7 +9,7 @@
     "seed": 0
   },
   "provenance": {
-    "carpool": "0.3.0",
+    "junyir": "0.3.0",
     "run_at": "2026-11-28T14:32:08Z",
     "workload_file": "bench/suite/data/squad-rag/workload.json",
     "dataset": {

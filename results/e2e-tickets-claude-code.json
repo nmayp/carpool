@@ -18,7 +18,7 @@
    "n": 20
   },
   {
-   "arm": "carpool",
+   "arm": "junyir",
    "seed": 100,
    "seconds": 15.6,
    "usd": 0.08320269999999999,
@@ -33,7 +33,7 @@
    "n": 20
   },
   {
-   "arm": "carpool",
+   "arm": "junyir",
    "seed": 101,
    "seconds": 10.3,
    "usd": 0.07154639999999998,
@@ -78,7 +78,7 @@
    "n": 20
   },
   {
-   "arm": "carpool",
+   "arm": "junyir",
    "seed": 102,
    "seconds": 10.0,
    "usd": 0.07433000000000001,

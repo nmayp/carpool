@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from carpool.audit import audit, export_workload, load_calls, parse_line, public, redact, render_text
-from carpool.cli import main
-from carpool.pricing import PriceTable
-from carpool.workload import load_workload
+from junyir.audit import audit, export_workload, load_calls, parse_line, public, redact, render_text
+from junyir.cli import main
+from junyir.pricing import PriceTable
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,7 +39,7 @@ def test_formats_are_normalised():
     assert (a.input_tokens, a.cached_input_tokens, a.cache_write_tokens, a.source) == (125, 100, 20, "anthropic")
     l = parse_line({"call_type": "completion", "model": "openai/m", "prompt_tokens": 7, "completion_tokens": 2,
                     "response_cost": 0.5, "startTime": 10.0, "endTime": 12.5, "status": "success",
-                    "metadata": {"requester_metadata": {"carpool_workflow": "gw"}}, "messages": "hello"})
+                    "metadata": {"requester_metadata": {"junyir_workflow": "gw"}}, "messages": "hello"})
     assert (l.workflow, l.latency_s, l.cost_usd, l.ok, l.source) == ("gw", 2.5, 0.5, True, "litellm")
 
 
@@ -113,7 +113,7 @@ def test_bad_lines_are_skipped_with_a_warning(tmp_path):
 
 
 def test_snippets_are_redacted_before_they_are_cut():
-    from carpool.audit import Call, audit, public
+    from junyir.audit import Call, audit, public
 
     key = "sk-proj-" + "A" * 40
     text = "Instructions " + "x" * 95 + " " + key + "\nmore rules\n" * 30
@@ -126,7 +126,7 @@ def test_jsonl_split_only_on_newline(tmp_path):
     """U+2028 and U+2029 are legal inside JSON strings; splitlines() would cut such a record in two."""
     import json
 
-    from carpool.jsonl import lines
+    from junyir.jsonl import lines
 
     rows = [{"id": "a", "text": "one two three\x85four"}, {"id": "b", "text": "plain"}]
     doc = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n\n"
@@ -134,7 +134,7 @@ def test_jsonl_split_only_on_newline(tmp_path):
     assert len(doc.splitlines()) > len(rows)  # the bug this guards against
     p = tmp_path / "x.jsonl"
     p.write_text(doc, encoding="utf-8")
-    from carpool.workload import read_jsonl
+    from junyir.workload import read_jsonl
 
     assert read_jsonl(str(p)) == rows
 

@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from carpool.proxy_policy import CHAT, MESSAGES, RESPONSES, ProxyPolicy, ProxyPolicies, transform_conversation
-from carpool.read_context import excerpt_python_read
+from junyir.proxy_policy import CHAT, MESSAGES, RESPONSES, ProxyPolicy, ProxyPolicies, transform_conversation
+from junyir.read_context import excerpt_python_read
 
 
 QUERY = "Explain streaming and SSE delivery."

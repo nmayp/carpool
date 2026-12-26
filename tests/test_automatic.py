@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import automatic, code, code_pilot, tool_output
-from carpool.cli import main
+from junyir import automatic, code, code_pilot, tool_output
+from junyir.cli import main
 from scripts.build_launcher import build
 from tests.test_code import box, calls
 
@@ -117,7 +117,7 @@ def test_packaged_single_command_isolated(tmp_path):
     build(app)
     with zipfile.ZipFile(app) as z:
         assert not any(n.endswith((".md", ".pyc")) for n in z.namelist())
-        assert "carpool/tool_output.py" in z.namelist()
+        assert "junyir/tool_output.py" in z.namelist()
     fake = tmp_path / "fake.py"
     fake.write_text('''import json, os, shlex, subprocess, sys
 assert "-p" not in sys.argv and "--session-id" in sys.argv
@@ -130,7 +130,7 @@ out = subprocess.check_output(shlex.split(hook),text=True,input=json.dumps(respo
 assert "80 PASSED" in out
 print("simulated session")
 ''')
-    env = dict(os.environ, HOME=str(tmp_path), CARPOOL_HOME=str(tmp_path / "state"))
+    env = dict(os.environ, HOME=str(tmp_path), JUNYIR_HOME=str(tmp_path / "state"))
     env.pop("PYTHONPATH", None)
     import shlex
     p = subprocess.run([sys.executable, "-I", "-S", app, "--claude", shlex.join([sys.executable, str(fake)])],
@@ -163,7 +163,7 @@ def test_pilot_spending_and_regression_guards(monkeypatch, capsys):
 
     monkeypatch.setattr(code_pilot, "attempt", attempt)
     assert main(["code", "--verify-usd", "8"]) == 1
-    assert order[:4] == ["plain", "carpool", "carpool", "plain"] and len(order) == 32
+    assert order[:4] == ["plain", "junyir", "junyir", "plain"] and len(order) == 32
     assert '"lost_passes": [\n' in capsys.readouterr().out
     with pytest.raises(SystemExit, match="on its own"):
         main(["code", "--verify-usd", "8", "a task"])

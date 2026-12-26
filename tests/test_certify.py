@@ -1,10 +1,10 @@
-"""carpool/certify.py: the paired non-inferiority test, sample size, and the anytime-valid confidence sequence."""
+"""junyir/certify.py: the paired non-inferiority test, sample size, and the anytime-valid confidence sequence."""
 import math
 import random
 
 import pytest
 
-from carpool import certify as ct
+from junyir import certify as ct
 
 Z = ct.z_one_sided(0.05)
 

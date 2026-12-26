@@ -1,10 +1,10 @@
 # Claude Code token usage by startup, subagents and long chats
 
-`carpool usage` reads the session logs Claude Code keeps on your computer (`~/.claude/projects/**/*.jsonl`) and splits their cost by cause: the start-up block, subagents,
+`junyir usage` reads the session logs Claude Code keeps on your computer (`~/.claude/projects/**/*.jsonl`) and splits their cost by cause: the start-up block, subagents,
 and the context growth of long chats. It also says what helps for each one.
 
 ```sh
-uvx --from git+https://github.com/nmayp/carpool.git carpool usage
+uvx --from git+https://github.com/nmayp/junyir.git junyir usage
 ```
 
 ```
@@ -17,8 +17,8 @@ uvx --from git+https://github.com/nmayp/carpool.git carpool usage
 ```
 
 That is one of our own computers over 30 days. `--days 7` looks at the last week. It only reads: no network, nothing written, and no text from your chats is
-printed. It needs [uv](https://docs.astral.sh/uv/), and it is [one short program you can read](https://github.com/nmayp/carpool/blob/main/carpool/usage_split.py).
-We make [Carpool](https://github.com/nmayp/carpool), which is free and open source.
+printed. It needs [uv](https://docs.astral.sh/uv/), and it is [one short program you can read](https://github.com/nmayp/junyir/blob/main/junyir/usage_split.py).
+We make [Junyir](https://github.com/nmayp/junyir), which is free and open source.
 
 ## What each line counts
 
@@ -37,7 +37,7 @@ block or old messages read again.
 ## What to do about the biggest line
 
 - **Subagents:** in our test on 12 bug fixes, one subagent per fix cost 3.3 times as much as no subagent, with as many fixes solved. [The numbers](claude-code-subagent-cost.md)
-- **Start-up block:** list the tools and MCP servers you load and never use, with their token cost, using `carpool startup`. [How it works, and what it saves](claude-code-unused-mcp-servers-and-tools.md)
+- **Start-up block:** list the tools and MCP servers you load and never use, with their token cost, using `junyir startup`. [How it works, and what it saves](claude-code-unused-mcp-servers-and-tools.md)
 - **Earlier conversation:** use `/clear` when the subject changes. For several small, related tasks, one chat still cost about half as much as a new chat for
   each. [The numbers](claude-code-one-session-or-fresh-sessions.md)
 

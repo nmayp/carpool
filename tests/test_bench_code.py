@@ -1,4 +1,4 @@
-"""carpool code-bench, offline: a fake claude stands in for the paid chats."""
+"""junyir code-bench, offline: a fake claude stands in for the paid chats."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from carpool import bench_code
+from junyir import bench_code
 
 FAKE = r'''#!/usr/bin/env python3
 import json, os, sys
@@ -86,7 +86,7 @@ def test_arm_order_rotates_over_tasks():
 
 
 def test_the_command_asks_before_spending(tmp_path, monkeypatch, capsys):
-    from carpool.cli import main
+    from junyir.cli import main
     monkeypatch.setattr("builtins.input", lambda _: "n")
     assert main(["code-bench", "--repo", str(repo(tmp_path)), "--out", str(tmp_path / "o.jsonl")]) == 1
     assert "6 chats, about $2" in capsys.readouterr().out
@@ -184,7 +184,7 @@ def test_a_frozen_plan_replays_its_own_chats_and_counts_exercises(tmp_path, monk
 
 
 def test_a_plan_with_an_unknown_arm_is_refused(tmp_path, capsys):
-    from carpool.cli import main
+    from junyir.cli import main
     plan = tmp_path / "p.jsonl"
     plan.write_text(json.dumps({"pair": "a", "family": "f", "mode": "queued", "arm": "fast", "tasks": ["t-repair"],
                                 "step1": "x", "step2": "y"}) + "\n")
@@ -198,7 +198,7 @@ from pathlib import Path
 a = sys.argv[1:]
 arm = Path("bench/claude-code/arm").read_text().split()
 with Path(os.environ["FAKE_LOG"]).open("a") as f:
-    f.write(json.dumps({"process": True, "args": a, "home": os.environ.get("CARPOOL_HOME")}) + "\n")
+    f.write(json.dumps({"process": True, "args": a, "home": os.environ.get("JUNYIR_HOME")}) + "\n")
 turns = 0
 for line in sys.stdin:
     msg = json.loads(line)
@@ -207,7 +207,7 @@ for line in sys.stdin:
     if turns == 1:
         Path("bench/claude-code/projects/t-repair/x.txt").write_text("fixed\n")
         if arm == ["policy"]:  # keep-warm refreshed once while the chat was idle
-            with (Path(os.environ["CARPOOL_HOME"]) / "keep-warm-log.jsonl").open("a") as f:
+            with (Path(os.environ["JUNYIR_HOME"]) / "keep-warm-log.jsonl").open("a") as f:
                 f.write(json.dumps({"at": "t", "n": 1, "read": 100000, "write": 0, "in": 50, "out": 10}) + "\n")
     print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}]}}))
     # one process: each result's model usage is the whole chat's so far
@@ -296,7 +296,7 @@ def test_published_code_needs_a_plan_that_names_commits(tmp_path, capsys):
     plan = tmp_path / "plan.jsonl"
     plan.write_text(json.dumps({"pair": "p", "family": "f", "mode": "queued", "arm": "lean", "tasks": ["t"],
                                 "step1": "a", "step2": "b"}) + "\n")
-    from carpool.cli import main
+    from junyir.cli import main
     assert main(["code-bench", "--plan", str(plan), "--published-code", "--out", str(tmp_path / "o.jsonl")]) == 2
     assert "names each chat's commit" in capsys.readouterr().err
 
@@ -327,6 +327,6 @@ def test_keep_warms_frozen_plan_replays_in_open_mode_with_the_5_minute_arm():
 
 
 def test_report_without_results_says_so(tmp_path, capsys):
-    from carpool.cli import main
+    from junyir.cli import main
     assert main(["code-bench", "--report", "--out", str(tmp_path / "none.jsonl")]) == 1
     assert "run the bench" in capsys.readouterr().err

@@ -496,7 +496,7 @@ def run(args):
         check = subprocess.run([sys.executable, str(e.runner), str(e.workdir)], capture_output=True, text=True, timeout=60)
         expected = {n: sum(r["written"] + r["out"] + p * max(0, r["read"] - sys_len) for r in rows) for n, p in MISS_RATES.items()}
         result = {"task": e.task, "seed": e.seed, "arm": e.arm, "model": args.label, "accepted": check.returncode == 0,
-                  "accepted_source": "run_tests.py on the GPU machine (finalize re-checks with carpool)",
+                  "accepted_source": "run_tests.py on the GPU machine (finalize re-checks with junyir)",
                   "incomplete": incomplete, "seconds": round(time.time() - started, 1),
                   "steps": len(e.calls), "stop_reason": e.stop_reason, "reached_step_3": len(e.calls) >= 3,
                   "u_p0": sum(r["written"] + r["out"] for r in rows), "expected_u": expected,

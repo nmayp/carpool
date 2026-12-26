@@ -17,7 +17,7 @@ answer depends on how that use ran:
   counting included (0.39 to 2.38 with the 5-minute chat's writes free from 0.5 to 2 as well).
 - **With no limit on how it ran,** the readings fit any weight: use that is not logged can fill any gap.
 
-Carpool uses 1.86 and carries the 0.57 to 2.29 range in every plan figure it shows.
+Junyir uses 1.86 and carries the 0.57 to 2.29 range in every plan figure it shows.
 
 **Corrected 2026-12-23.** The first version of this page gave 1.8, 1.75 to 1.95 and 1.4 to 1.95. Its fit tried
 the account's unlogged use only in steps of 5,000 units a minute, from 0 to 80,000, and with `q` free only from
@@ -33,7 +33,7 @@ setting that fits at five weights, 2 units a minute inside and outside each end 
 
 **Corrected a third time the same day,** after another review. The page said equal counting fits at no rate of the
 account's other use. That holds for a steady rate only: if the rate changes once, equal counting fits. The range
-Carpool carries was 1.35 to 2.28, from a steady rate; it is now 0.57 to 2.29, which a rate that changes once allows.
+Junyir carries was 1.35 to 2.28, from a steady rate; it is now 0.57 to 2.29, which a rate that changes once allows.
 
 ## Why it is hard, and what the test does about it
 
@@ -145,9 +145,9 @@ once lets more weights fit, and with no limit on how the use ran, every weight d
   and the 1-hour weight stays 1.72 to 2.05 over them. The single weight the most
   settings meet moves with the Opus weight: 1.94 at 1, 1.86 at 1.67 and 1.78 at 2.5.
 
-## What changed in Carpool
+## What changed in Junyir
 
-- `carpool/data/savings_calibration.json` has `plan_write_1h: [1.86, 0.57, 2.29]`, the point and its range.
+- `junyir/data/savings_calibration.json` has `plan_write_1h: [1.86, 0.57, 2.29]`, the point and its range.
 - The band (`hooks/register.tsx`) counts a 1-hour write at 1.86 plan units and gives every plan figure the range
   over 0.57 to 2.29.
   - The 5-minute cache lever's own saving is counted request by request. A pause between 5 minutes and an hour
@@ -156,12 +156,12 @@ once lets more weights fit, and with no limit on how the use ran, every weight d
     open chat without starting its count over. The build that first brought a measured weight, 1.85, also priced
     each model's cache reads at its own list price, which changes what the band counts, so it started each open
     chat's count over once. 1.86 came in a build that only changed the weight, and 0.57 to 2.29 in one that only changed the range.
-- `carpool savings` and the replay (`carpool/session_sim.py`) price 1-hour writes on the plan at 1.86 too.
+- `junyir savings` and the replay (`junyir/session_sim.py`) price 1-hour writes on the plan at 1.86 too.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/plan-meter/fit.py
 python3 results/plan-meter/one_change.py
 ```

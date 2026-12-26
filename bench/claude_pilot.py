@@ -9,10 +9,10 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from carpool.session import label
+from junyir.session import label
 
-FORMAT = "carpool-claude-pilot/1"
-ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk", "compact", "carpool")
+FORMAT = "junyir-claude-pilot/1"
+ARMS = ("fresh", "shared", "repeat", "balanced", "trim", "cache", "relay", "caveman", "rtk", "compact", "junyir")
 MATCH = ("revision", "model", "effort", "permissions", "client", "cache", "schedule", "rubric")
 COUNTS = ("calls", "retries", "resends", "input", "cache_read", "cache_write", "output")
 # Each block is a queue. Split the repair, refactor and test blocks from the documentation queue.
@@ -175,8 +175,8 @@ def _criteria(data, design, overall, families):
     problems = []
     if data["synthetic"]:
         problems.append("synthetic data")
-    if baseline != "shared" or candidate not in ("balanced", "compact", "carpool"):
-        problems.append("requires shared Claude Code vs balanced, compact or the default carpool workflow")
+    if baseline != "shared" or candidate not in ("balanced", "compact", "junyir"):
+        problems.append("requires shared Claude Code vs balanced, compact or the default junyir workflow")
     digest = None
     if design is not None:
         if design != _design(data):

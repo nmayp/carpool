@@ -11,7 +11,7 @@ counterpart, not measurements.
   tickets         classification with exact duplicates; wrong labels pass every check: tests dedup and the
                   gap between schema-valid and correct
   contracts       long-context extraction, one long document per record: grouping is unlikely to help
-  agent-fanout    many tiny sub-tasks behind a large fixed agent harness: the case carpool was built for
+  agent-fanout    many tiny sub-tasks behind a large fixed agent harness: the case junyir was built for
   lean-api        a raw API call with a short system prompt and medium records: little to share, so grouping
                   is unlikely to help (the interactive-agent finding in docs/RESULTS.md §8)
 """

@@ -1,18 +1,18 @@
-# how much one session saved: `carpool savings`
+# how much one session saved: `junyir savings`
 
-`carpool savings LOG` reads one Claude Code transcript and estimates how much grouping the tasks into that one
+`junyir savings LOG` reads one Claude Code transcript and estimates how much grouping the tasks into that one
 conversation saved, without running anything again. It reports two currencies: API dollars at list price, and plan
 (subscription) usage. Each saving is printed as S ± u, for example `62.6% ± 4.8`: S is the middle of the 90%
 range and u is half its width, rounded up.
 
 ```bash
-carpool savings ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl
-carpool savings agent-<id>.jsonl --json
-carpool savings            # the last `carpool code` run
-carpool savings --latest   # the newest conversation of this folder (what /carpool:savings shows)
+junyir savings ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl
+junyir savings agent-<id>.jsonl --json
+junyir savings            # the last `junyir code` run
+junyir savings --latest   # the newest conversation of this folder (what /junyir:savings shows)
 ```
 
-The MCP server has the same meter as the tool `carpool_savings` (no arguments: the last `carpool code` run; `log`: one
+The MCP server has the same meter as the tool `junyir_savings` (no arguments: the last `junyir code` run; `log`: one
 transcript; `folder`: its newest conversation), so any MCP client can show it.
 
 **The baseline is one fresh conversation per task**: the same tasks given to one helper each. It is not a saving
@@ -54,7 +54,7 @@ is the split-conformal quantile of |solo cost − computed cost| / own work over
 and the 36 small-start ones). R77 registered the method, predictions and code with hashes before scoring it once on
 30 sessions never used for it (rounds 22 to 24, Claude Sonnet 5.5 helpers, small bug fixes, truth meant to come from
 12 or 2 solo runs per task; see the correction below). It cost nothing: saved data only. Per-session calibration values (no text):
-[`carpool/data/savings_calibration_v3.json`](../../carpool/data/savings_calibration_v3.json).
+[`junyir/data/savings_calibration_v3.json`](../../junyir/data/savings_calibration_v3.json).
 [`tests/test_savings.py`](../../tests/test_savings.py) recomputes a range from that file by hand.
 
 **R77 was a scoring error.** Its truth for set C mixed one grouped-chat row into each task's solo runs (1 of 15
@@ -64,7 +64,7 @@ not passed. The fresh chats cost about 16% more than v3's replay (mean log ratio
 below. The registered numbers stay in [`r77-v3-held-out.json`](r77-v3-held-out.json), with the corrected ones under
 `correction`.
 
-**R78: the live check on main chats failed.** 4 Claude Opus 5.5 chats made by `carpool code` (2 with the 5-minute
+**R78: the live check on main chats failed.** 4 Claude Opus 5.5 chats made by `junyir code` (2 with the 5-minute
 cache, 2 with the 1-hour one), 6 toy bug fixes each, and every task also run alone once. All 36 fixes passed. The
 dollar range held in 1 of 4; in the other 3 the actual saving (47.7%, 47.1%, 56.3%) was 0.7 to 1.2 points above the
 top of the range. The plan range held in 4 of 4 but was ±23.9 points wide. Cost USD 1.99. After scoring: in all 20
@@ -75,7 +75,7 @@ warm chat's steps. So v3 under-counts the saving there.
 **R79: v4 adds the look-around, and passes on 16 sessions no meter had used.** A session's first task is itself a
 fresh start, so v4 takes that task's own work above the median of the later tasks' own work as what each fresh chat
 spends looking around, and adds it to every fresh chat. The range is calibrated again on 63 sessions: the 58 before
-plus the 5 main chats of R57 and R78 ([`savings_calibration_v4.json`](../../carpool/data/savings_calibration_v4.json)).
+plus the 5 main chats of R57 and R78 ([`savings_calibration_v4.json`](../../junyir/data/savings_calibration_v4.json)).
 The plan, predictions and code were hashed before it was scored once on set D: the 16 six-task helper sessions of
 rounds 13, 15, 16 and 20, with truth from the same rounds' one-task runs. Dollars 14 of 16 at ±6.2, plan 15 of 16 at
 ±9.6: PASS, and all 8 predictions held; v3 covered 8 of 16. Two misses. One was 0.4 points out. In the other the
@@ -83,7 +83,7 @@ first task was simply hard (18 calls, against 4 to 13 later), v4 counted all of 
 (31.8% to 71.9%) overstated a true 1.1% saving. After scoring: a look-around above 40% of the fresh-chat cost came
 up in 5 of 109 checked sessions, and 4 of those 5 missed, so the output adds a note then. Cost nothing.
 
-**R80: v4 on 3 new main chats, live.** These were 3 Claude Opus 5.5 chats made by `carpool code` on a toy package
+**R80: v4 on 3 new main chats, live.** These were 3 Claude Opus 5.5 chats made by `junyir code` on a toy package
 no meter had seen, 4 bug fixes each, each chat starting with a different task, and every task also run alone once.
 All 16 fixes passed. The v4 range held in 3 of 3, in dollars and in plan, but at ±17.9 and ±19.6 points, wider than
 the 15-point target: COVERS, WIDE. v3 held in 1 of 3, with the real saving above its middle every time, as in R78.
@@ -99,26 +99,26 @@ did not come back. Cost USD 0.83.
   writes, and a first task much bigger than the rest.
 - **A hard first task** makes v4 overstate the saving: it reads the extra work as looking around. The output says so
   when that part is above 40% of the fresh-chat cost (4 of 5 such sessions missed, picked after the fact).
-- **Main conversations** (`carpool code`, `/carpool:savings`, usually Claude Opus 5.5): v3 **failed** its live check
+- **Main conversations** (`junyir code`, `/junyir:savings`, usually Claude Opus 5.5): v3 **failed** its live check
   there (R78, 1 of 4 inside, the real saving a little higher than the range). v4 adds the look-around those chats
   showed. In a live held-out check on 3 new main chats it held in 3 of 3, but about ±18 points wide, and its middle
   was a few points high each time (R80, [`r80-opus-main-chats-v4.json`](r80-opus-main-chats-v4.json)). The output
   says so.
 - **Typed follow-ups.** In a chat you type into, each message counts as a new task, except replies under 4 words
   ("yes", "ok go"), which join the task before. If a task built on an earlier one ("now add tests"), a fresh chat
-  could not have done it alone and the saving shown is too high; the output says so. `carpool code` logs are exact.
+  could not have done it alone and the saving shown is too high; the output says so. `junyir code` logs are exact.
 - **1-hour cache writes** are priced at 2× input in dollars, as billed, and at 1.86× input on the plan, a weight measured
   once (0.57 to 2.29× fit if the use it did not log changed rate once, [`../plan-meter/README.md`](../plan-meter/README.md)). The calibration sessions wrote 5-minute
   ones; the output says so.
 - **A helper given every task in one launch prompt cannot be measured yet.** The transcript then has one prompt, so
-  there are no task boundaries; the command stops with an error. This is how `/carpool:helper` works now.
+  there are no task boundaries; the command stops with an error. This is how `/junyir:helper` works now.
 - **Plan weights were fit after the fact** from plan-meter readings on earlier rounds (read weight 0.02 to 0.04,
   output 3 to 5); the plan range is the union over that set. The live meter check during R54 could not confirm them:
   other sessions on the same account used the same 5-hour window, so none of its 35 readings was clean.
 - **Dollar percentages assume Anthropic's current price ratios** (cache write 1.25× input, or 2× for 1-hour writes,
   cache read 0.05×, output 5×, as for Claude Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6). At other ratios they are not
-  calibrated, and `carpool savings` says so for a session on another model.
-  - Until 2026-12-23 `carpool savings` priced an uncached input token at 1.25× input, like a cache write. The
+  calibrated, and `junyir savings` says so for a session on another model.
+  - Until 2026-12-23 `junyir savings` priced an uncached input token at 1.25× input, like a cache write. The
     calibration sessions' ratios were computed that way, and their raw rows are not kept here, so they cannot be
     refit. Uncached input is a small share of a Claude Code chat's cost: 0.13% at list price over the full run's 310
     chats, where the extra weight added 0.03%.
@@ -128,7 +128,7 @@ did not come back. Cost USD 0.83.
 - R54 cost about $48 at list price: $21.31 for the helper sessions and $26.82 for the session that handed out the tasks.
   R76, R77 and R79 cost nothing; R78 cost USD 1.99 and R80 USD 0.83.
 
-## the other savers in `carpool code`
+## the other savers in `junyir code`
 
 These change what one conversation costs, not the grouping saving above, and the printed saving does not include
 them. Each file holds usage numbers only.
@@ -137,5 +137,5 @@ them. Each file holds usage numbers only.
 | --- | --- | --- | --- |
 | Smaller start-up block (4 tools left out, skill descriptions cut to 150 characters) | with tasks; `--trim` in the chat | R62: 19.8% less per resolved issue (90% range 9.4% to 32.5%), 17 vs 16 of 24 resolved, none lost | [`r62-startup-trim.json`](r62-startup-trim.json) |
 | 5-minute cache | with tasks | R59: 21.0% to 26.2% less, repriced (not measured) one-task chats; R63 repriced four-task chats: 18.6% overall, 5–7% per task after the first | [`r59-cache-5m.json`](r59-cache-5m.json) |
-| No-output resend every 55 minutes of a break | opt-in: `carpool code --keepalive`, `carpool keepalive` | R68: registered check **failed** (part of the chat written again on the second message); the cache was still warm after 70 minutes, about $0.10 kept, estimated | [`r68-keepalive.json`](r68-keepalive.json) |
-| Old thinking left out after a break that outlasted the cache | opt-in: `carpool code --keepalive` or `--no-resends`, `carpool keepalive` | R73: passed, later turns read the whole cache, 919 tokens left out (under 1.5% of that chat). R72: 8 of 8 resolved either way; **failed** its size rule (thinking 3 times smaller than planned) | [`r72-thinking-drop.json`](r72-thinking-drop.json) |
+| No-output resend every 55 minutes of a break | opt-in: `junyir code --keepalive`, `junyir keepalive` | R68: registered check **failed** (part of the chat written again on the second message); the cache was still warm after 70 minutes, about $0.10 kept, estimated | [`r68-keepalive.json`](r68-keepalive.json) |
+| Old thinking left out after a break that outlasted the cache | opt-in: `junyir code --keepalive` or `--no-resends`, `junyir keepalive` | R73: passed, later turns read the whole cache, 919 tokens left out (under 1.5% of that chat). R72: 8 of 8 resolved either way; **failed** its size rule (thinking 3 times smaller than planned) | [`r72-thinking-drop.json`](r72-thinking-drop.json) |

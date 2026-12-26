@@ -209,7 +209,7 @@ GitHub can still serve the old commits by id until it cleans them up; the branch
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/claude-code-fresh/analyze.py
 ```
 
@@ -225,6 +225,6 @@ session ids removed) every figure on this page that comes from the chats, and th
 
 ### Run the chats again (paid)
 
-`carpool code-bench` cannot rerun this test yet: its chats use your own Carpool record, and this test is about a chat
+`junyir code-bench` cannot rerun this test yet: its chats use your own Junyir record, and this test is about a chat
 with none. The frozen plan holds every message, so the chats can be run by hand in fresh Claude Code cloud sessions
 on each test's two arm commits above, with the environment's setup script installing the checkout as this one did.

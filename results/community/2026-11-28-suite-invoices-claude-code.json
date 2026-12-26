@@ -1,7 +1,7 @@
 {
-  "format": "carpool-replay-submission/1",
+  "format": "junyir-replay-submission/1",
   "submitted_at": "2026-11-28T13:55:37Z",
-  "task": "carpool suite: invoices",
+  "task": "junyir suite: invoices",
   "kind": "extraction",
   "data": "synthetic (bench/suite)",
   "by": "carpool maintainers",
@@ -13,7 +13,7 @@
     "seed": 0
   },
   "setup": {
-    "carpool": "0.3.0",
+    "junyir": "0.3.0",
     "backends": {
       "kind": "live",
       "primary": "claude-lean:claude-sonnet-5-5",

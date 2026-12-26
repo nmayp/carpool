@@ -1,4 +1,4 @@
-"""Write synthetic usage logs for trying `carpool audit` (deterministic, no real traffic or data).
+"""Write synthetic usage logs for trying `junyir audit` (deterministic, no real traffic or data).
 
     python examples/logs/make_sample_logs.py            # writes usage-sample.jsonl and litellm-sample.jsonl here
 
@@ -92,7 +92,7 @@ def litellm_rows(seed: int = 4) -> list[dict]:
                     "messages": msgs, "prompt_tokens": inp, "completion_tokens": 30,
                     "response_cost": cost("model-large", inp, 30), "startTime": start,
                     "endTime": start + rng.uniform(0.8, 2.0), "status": "success", "cache_hit": False,
-                    "metadata": {"requester_metadata": {"carpool_workflow": "gateway-invoices"}}})
+                    "metadata": {"requester_metadata": {"junyir_workflow": "gateway-invoices"}}})
     return out
 
 

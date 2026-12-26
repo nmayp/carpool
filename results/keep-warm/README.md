@@ -109,7 +109,7 @@ One chat on commit `bce601e` (v6's every-lever tree plus keep-warm), first versi
 Check the published figures, free, in a few seconds (Python 3.9 or later, nothing to install):
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/keep-warm/analyze.py
 ```
 
@@ -125,8 +125,8 @@ To run the test again (paid), with Claude Code signed in and this checkout insta
 
 ```bash
 pip install -e .
-carpool code-bench --plan results/keep-warm/frozen/runplan-v7.jsonl --published-code --model claude-sonnet-5-6 --out keep-warm.jsonl
-carpool code-bench --report --out keep-warm.jsonl
+junyir code-bench --plan results/keep-warm/frozen/runplan-v7.jsonl --published-code --model claude-sonnet-5-6 --out keep-warm.jsonl
+junyir code-bench --report --out keep-warm.jsonl
 ```
 
 `--published-code` runs each chat on its arm's commit: `f7bd608` (lean) and `fbc4f2c` (warm, which still has the idle
@@ -136,7 +136,7 @@ spends; the published run came to $8.21 at list price, refreshes included. Leave
 this checkout, where keep-warm no longer refreshes an idle chat.
 
 `--modes open` (here set by the plan) sends both steps through one Claude Code process kept open through a
-30-minute pause (`--open-pause`), as a terminal would be. Each chat gets its own CARPOOL_HOME, and its keep-warm
+30-minute pause (`--open-pause`), as a terminal would be. Each chat gets its own JUNYIR_HOME, and its keep-warm
 refreshes are added to its cost.
 
 - This open mode has been tested offline only, with a fake Claude Code. The v7 numbers come from cloud sessions,

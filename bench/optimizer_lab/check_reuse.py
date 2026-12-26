@@ -1,6 +1,6 @@
 """Offline replay: when may an earlier check result be reused after a code edit?
 
-Fixture: the Carpool tree at a pinned commit and its own test suite. Checks are
+Fixture: the Junyir tree at a pinned commit and its own test suite. Checks are
 split into *visible* (an agent runs them; their old results are candidates for
 reuse) and *independent* (never used for any decision; they grade the edit).
 

@@ -11,4 +11,4 @@ model_list:
 litellm_settings:
   custom_provider_map:
     - {"provider": "claude-code", "custom_handler": claude_code_provider.handler}
-  callbacks: carpool_callback.usage_logger
+  callbacks: junyir_callback.usage_logger

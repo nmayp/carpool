@@ -73,7 +73,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 71010
    },
    {
@@ -133,7 +133,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 75585
    },
    {
@@ -193,7 +193,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 73309
    },
    {
@@ -253,7 +253,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 82745
    },
    {
@@ -299,7 +299,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -314,7 +314,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 12,
+    "junyir_notes": 12,
     "U_total": 47698
    },
    {
@@ -360,7 +360,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -375,7 +375,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 12,
+    "junyir_notes": 12,
     "U_total": 46037
    },
    {
@@ -421,7 +421,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -436,7 +436,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 21,
+    "junyir_notes": 21,
     "U_total": 55853
    },
    {
@@ -482,7 +482,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -497,7 +497,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 6,
+    "junyir_notes": 6,
     "U_total": 46623
    },
    {
@@ -557,7 +557,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 81950
    },
    {
@@ -617,7 +617,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 79728
    },
    {
@@ -677,7 +677,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 89654
    },
    {
@@ -737,7 +737,7 @@
     "helpers": 6,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 88057
    },
    {
@@ -783,7 +783,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -798,7 +798,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 6,
+    "junyir_notes": 6,
     "U_total": 51793
    },
    {
@@ -844,7 +844,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -859,7 +859,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 6,
+    "junyir_notes": 6,
     "U_total": 51495
    },
    {
@@ -905,7 +905,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -920,7 +920,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 15,
+    "junyir_notes": 15,
     "U_total": 54887
    },
    {
@@ -966,7 +966,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -981,7 +981,7 @@
     "helpers": 1,
     "messages": 6,
     "skills": [],
-    "carpool_notes": 6,
+    "junyir_notes": 6,
     "U_total": 52826
    }
   ],
@@ -1140,7 +1140,7 @@
     "helpers": 3,
     "messages": 0,
     "skills": [],
-    "carpool_notes": 0,
+    "junyir_notes": 0,
     "U_total": 52587
    },
    {
@@ -1180,7 +1180,7 @@
     "subtype": "success",
     "permission_denials": 0,
     "plugins": [
-     "carpool",
+     "junyir",
      "cc-plugin-agents-md",
      "cc-plugin-telemetry",
      "cc-plugin-privacy",
@@ -1195,7 +1195,7 @@
     "helpers": 1,
     "messages": 3,
     "skills": [],
-    "carpool_notes": 6,
+    "junyir_notes": 6,
     "U_total": 42046
    }
   ],

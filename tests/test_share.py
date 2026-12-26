@@ -1,4 +1,4 @@
-"""`carpool share` puts the trim in a project, says so once to each person, and takes back exactly what it added."""
+"""`junyir share` puts the trim in a project, says so once to each person, and takes back exactly what it added."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from carpool import cli, code, share
+from junyir import cli, code, share
 
 TEAM = {"permissions": {"deny": ["Read(./.env)", "Workflow"]}, "env": {"TEAM": "x"}}
 MEASURED = {"without": {"chars": 50_000, "tools": []}, "with": {"chars": 30_000, "tools": []}, "smaller": 0.4}

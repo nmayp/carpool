@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageSequence
 
-from carpool.cli import main
+from junyir.cli import main
 from docs.assets import make_figures, make_social_preview
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,8 +24,8 @@ NS = {"s": "http://www.w3.org/2000/svg"}
 # Axis geometry fixed by the generator: bars start at x=296 and $0.16 spans 394 px.
 X0, SPAN, VMAX = 296.0, 394.0, 0.16
 
-ROWS = ["Claude Code on its own, no helpers", "/carpool:helper, every task at launch",
-        "/carpool:helper, one task at a time", "One subagent per issue"]
+ROWS = ["Claude Code on its own, no helpers", "/junyir:helper, every task at launch",
+        "/junyir:helper, one task at a time", "One subagent per issue"]
 
 
 def pct(x):
@@ -160,7 +160,7 @@ def test_failure_control_arms_resolve_different_counts():
 README = ROOT / "README.md"
 OVERVIEW = ROOT / "docs/guides/overview.md"  # the README's long sections moved here
 PLUGIN_RESULTS = ROOT / "bench/optimizer_lab/results/public-plugin-test.json"
-INSTALL = ["claude plugin marketplace add nmayp/carpool", "claude plugin install carpool@carpool"]
+INSTALL = ["claude plugin marketplace add nmayp/junyir", "claude plugin install junyir@junyir"]
 
 
 def flat(text):
@@ -174,7 +174,7 @@ def readme_problems(readme, report, own_arm, plugin):
     for phrase in ("one fresh chat per task", "already get that reuse"):
         if phrase not in opening:
             problems.append(f"first screen missing {phrase!r}")
-    for phrase in ("carpool savings --latest", "synthetic", "local randomized experiment",
+    for phrase in ("junyir savings --latest", "synthetic", "local randomized experiment",
                    f"**{pct(exp['vs_off'])} less per resolved issue** than a separate helper",
                    f"**{pct(exp['more_than_own'])} more** than letting Claude Code handle the fixes directly",
                    "docs/CLAUDE-CODE-RESULTS.md#public-benchmark-checks", "public-own-arm.json",
@@ -202,10 +202,10 @@ def readme_problems(readme, report, own_arm, plugin):
     if pct(exp["vs_off"]) in results and "not delegating" not in results:
         problems.append("benchmark section quotes the saving against one subagent per issue without the reference arm")
     commands = [
-        "uv tool install git+https://github.com/nmayp/carpool.git",
-        "\ncarpool code\n",
-        "carpool savings --latest",
-        "carpool savings --demo",
+        "uv tool install git+https://github.com/nmayp/junyir.git",
+        "\njunyir code\n",
+        "junyir savings --latest",
+        "junyir savings --demo",
     ]
     positions = [readme.find(c) for c in commands]
     if -1 in positions or positions != sorted(positions):
@@ -214,7 +214,7 @@ def readme_problems(readme, report, own_arm, plugin):
             f"{exp['resolved']}/{exp['attempts']} |",
             f"| Cost per resolved issue, at list price | ${own[1]:.4f} | ${off[1]:.4f} | ${v2[1]:.4f} |",
             f"| Against on its own | 1.0× | {off[2]:.1f}× | {v2[2]:.1f}× |",
-            f"**{pct(exp['vs_off'])} lower** with `/carpool:helper` (10th–90th percentile: "
+            f"**{pct(exp['vs_off'])} lower** with `/junyir:helper` (10th–90th percentile: "
             f"{pct(exp['vs_off_lo'])} to {pct(exp['vs_off_hi'])})",
             f"**{pct(exp['more_than_own'])} higher** ({pct(exp['more_lo'])} to {pct(exp['more_hi'])})",
             f"Cost was {pct(plugin['full_run']['compare']['saving'])} lower with the plugin",
@@ -250,7 +250,7 @@ def test_readme_install_commands_match_the_connections_guide():
     guide = (ROOT / "docs/guides/connections.md").read_text(encoding="utf-8")
     readme = README.read_text(encoding="utf-8")
     assert "docs/guides/connections.md#claude-code-plugin" in readme
-    assert "uv tool install git+https://github.com/nmayp/carpool.git" in guide
+    assert "uv tool install git+https://github.com/nmayp/junyir.git" in guide
     assert "\n".join(INSTALL) in guide
 
 
@@ -317,7 +317,7 @@ def test_failure_control_report_plugin_alone_caveat_dropped():
 
 def test_failure_control_readme_install_order_changed():
     readme, report, own_arm, plugin = readme_inputs()
-    wrong = readme.replace("carpool savings --demo", "", 1)
+    wrong = readme.replace("junyir savings --demo", "", 1)
     assert wrong != readme
     assert any("install commands" in p for p in readme_problems(wrong, report, own_arm, plugin))
 

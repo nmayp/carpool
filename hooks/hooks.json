@@ -1,5 +1,5 @@
 {
-  "description": "carpool: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched; group repetitive test and search output and check the syntax of edited Python and JSON files, in the main session and its subagents; a band above the prompt with plan usage, session cost and the Carpool plan (Claude Code 2.1.287+)",
+  "description": "junyir: suggest one shared pass when a request covers many independent items (at prompt time) or when many small subagents are launched; group repetitive test and search output and check the syntax of edited Python and JSON files, in the main session and its subagents; a band above the prompt with plan usage, session cost and the Junyir plan (Claude Code 2.1.287+)",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}\"/carpool/tool_output.py --plugin",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}\"/junyir/tool_output.py --plugin",
             "timeout": 3
           }
         ]
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}\"/carpool/session_end.py --plugin",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}\"/junyir/session_end.py --plugin",
             "timeout": 10
           }
         ]

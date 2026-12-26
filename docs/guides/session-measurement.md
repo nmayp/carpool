@@ -1,6 +1,6 @@
 # measure a subscription coding session
 
-Use the token counts already recorded by Codex CLI or Claude Code. Carpool reads them locally and
+Use the token counts already recorded by Codex CLI or Claude Code. Junyir reads them locally and
 outputs aggregate counts. Run the same task twice to compare how much each session uses and whether
 the finished work passes the same checks.
 
@@ -9,7 +9,7 @@ the finished work passes the same checks.
 | client | for an ordinary interactive session | for a scripted session |
 | --- | --- | --- |
 | Codex CLI | A thread JSONL containing `token_count` events, usually under `~/.codex/sessions/` or the configured Codex home. | Redirect stdout from `codex exec --json` to one `.jsonl` per fresh session. |
-| Claude Code | The session `.jsonl` under `~/.claude/projects/`. Keep its sibling session directory in place so Carpool can include the `subagents/agent-*.jsonl` logs. | Redirect stdout from `claude -p --output-format json` to a `.json` file, or use `--output-format stream-json --verbose` and capture a `.jsonl` with the final `result` event. |
+| Claude Code | The session `.jsonl` under `~/.claude/projects/`. Keep its sibling session directory in place so Junyir can include the `subagents/agent-*.jsonl` logs. | Redirect stdout from `claude -p --output-format json` to a `.json` file, or use `--output-format stream-json --verbose` and capture a `.jsonl` with the final `result` event. |
 
 Keep raw logs private. They can contain prompts, replies, paths, and tool output. The exported
 measurement contains the client, model IDs when known, token counts, and the task and check IDs you
@@ -28,7 +28,7 @@ log and client. Add `--model` if the capture omits the model and you know which 
 
 To compare sessions, start two fresh sessions from the same repo revision and use the same task, client,
 model, effort, and starting cache conditions. Use your normal setup for the baseline. Enable the
-[Carpool plugin or MCP tools](connections.md#coding-agents) in the candidate and use the same finishing
+[Junyir plugin or MCP tools](connections.md#coding-agents) in the candidate and use the same finishing
 criteria in both. Choose the checks before starting. They can cover tests, lint, or a manual rubric
 for behavior that takes judgment.
 
@@ -39,8 +39,8 @@ you know they matched. This example uses Claude Code. For Codex, use `--client c
 
 ```bash
 report_dir=$(mktemp -d)
-carpool session check behavior -- python -m pytest -q > "$report_dir/baseline-check.json"
-carpool session measure "$BASELINE_LOG" --client claude-code --task fix-01 \
+junyir session check behavior -- python -m pytest -q > "$report_dir/baseline-check.json"
+junyir session measure "$BASELINE_LOG" --client claude-code --task fix-01 \
   --revision "$START_REVISION" --effort "$EFFORT" --cache "$CACHE" \
   --check-result "$report_dir/baseline-check.json" > "$report_dir/baseline.json"
 ```
@@ -51,67 +51,67 @@ command output goes to stderr. For a human review, add `--check review=pass` or 
 to each measurement after applying the same rubric.
 
 ```bash
-carpool session check behavior -- python -m pytest -q > "$report_dir/candidate-check.json"
-carpool session measure "$CANDIDATE_LOG" --client claude-code --task fix-01 \
+junyir session check behavior -- python -m pytest -q > "$report_dir/candidate-check.json"
+junyir session measure "$CANDIDATE_LOG" --client claude-code --task fix-01 \
   --revision "$START_REVISION" --effort "$EFFORT" --cache "$CACHE" \
   --check-result "$report_dir/candidate-check.json" > "$report_dir/candidate.json"
 
-carpool session compare --baseline "$report_dir/baseline.json" \
+junyir session compare --baseline "$report_dir/baseline.json" \
   --candidate "$report_dir/candidate.json"
 ```
 
 ## estimate one session's saving without a second run
 
-`carpool savings` reads the transcript of one conversation that ran several tasks, sent one message at a time, and
+`junyir savings` reads the transcript of one conversation that ran several tasks, sent one message at a time, and
 estimates what that saved against one fresh conversation per task, in API dollars and in plan usage, printed as
 S ± u (a 90% range), with no model call and no baseline run. For a Claude Code helper, pass its `subagents/agent-*.jsonl` log.
 
 ```bash
-carpool savings ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl
+junyir savings ~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl
 ```
 
 Calibration focused on Claude Sonnet 5.5 helpers doing small bug fixes. The meter cannot split a helper that got
 every task in its launch prompt. The output adds a note when a log is outside the tested setup.
 [What was tested](../../results/savings/README.md)
 
-`carpool code` runs coding tasks that way for you: each task is sent to one Claude Code conversation after the
+`junyir code` runs coding tasks that way for you: each task is sent to one Claude Code conversation after the
 previous one has finished (a new conversation every 12 tasks), and the saving is printed at the end. Options after
 `--` go to `claude` unchanged; without a permission option, and with no `permissions.defaultMode` in your Claude Code
 settings, it adds `--permission-mode acceptEdits`, so edits work but shell commands need your own option, for example
 `-- --allowedTools Bash`.
 
 ```bash
-carpool code --file tasks.txt -- --allowedTools Bash
+junyir code --file tasks.txt -- --allowedTools Bash
 ```
 
-`carpool savings` with no argument reads the last `carpool code` run; `carpool savings --latest` reads the newest
-conversation of the current folder, which is what `/carpool:savings` shows inside Claude Code. These are main
+`junyir savings` with no argument reads the last `junyir code` run; `junyir savings --latest` reads the newest
+conversation of the current folder, which is what `/junyir:savings` shows inside Claude Code. These are main
 conversations. In [R80](../../results/savings/r80-opus-main-chats-v4.json) the range covered three of three
 held-out Opus 5.5 main chats, with a median half-width of 17.9 percentage points for dollars.
 
-Use `carpool savings --demo` to inspect a synthetic example. Add `--html report.html` to save a local view.
+Use `junyir savings --demo` to inspect a synthetic example. Add `--html report.html` to save a local view.
 Single-task reports have no grouping estimate.
 
 ### local experiment
 
-`carpool experiment start --sessions 30` enables a randomized comparison in the current folder.
-Each eligible `carpool code` queue uses one shared chat. Half the time the client keeps its defaults,
-otherwise Carpool trims the startup context and requests five-minute cache writes. Only default
+`junyir experiment start --sessions 30` enables a randomized comparison in the current folder.
+Each eligible `junyir code` queue uses one shared chat. Half the time the client keeps its defaults,
+otherwise Junyir trims the startup context and requests five-minute cache writes. Only default
 queues of 1–12 tasks qualify. Explicit profiles and interactive sessions stay outside the trial.
 
-`carpool experiment results` reports costs and outcomes by group. The optional `experiment` extra
+`junyir experiment results` reports costs and outcomes by group. The optional `experiment` extra
 provides an exploratory range for complete trials with at least ten sessions per group.
 `--export counts.json` includes costs, timings and outcomes in session order. Review it before sharing.
-`carpool experiment stop` ends enrollment and keeps results. `carpool experiment delete --yes`
+`junyir experiment stop` ends enrollment and keeps results. `junyir experiment delete --yes`
 clears the local trial and leaves exported files and transcripts in place.
 
 ### the 5-minute cache
 
-`carpool code` requests `FORCE_PROMPT_CACHING_5M=1` unless overridden. Check the actual write lifetimes in the report. Five minutes (listed
+`junyir code` requests `FORCE_PROMPT_CACHING_5M=1` unless overridden. Check the actual write lifetimes in the report. Five minutes (listed
 at 1.25 times the input price) costs less per write than one hour (2 times). Tasks are sent one after another, so the cache is reused
 within seconds. Nothing Claude reads or writes changes. One real run confirmed the setting gives 5-minute writes only;
 repriced, the 7 saved one-task chats would have cost 21.0% to 26.2% less at list price, and the saved 3-task
-`carpool code` run 18.7% less ([`r59-cache-5m.json`](../../results/savings/r59-cache-5m.json)). The saving printed at
+`junyir code` run 18.7% less ([`r59-cache-5m.json`](../../results/savings/r59-cache-5m.json)). The saving printed at
 the end separates that hypothetical price difference from the grouping estimate.
 
 Limits: if more than 5 minutes pass between two calls, for example during a long test run, the cache is written
@@ -121,7 +121,7 @@ not documented, so a later version may drop it. `--long-cache` leaves the durati
 ### the smaller start-up block
 
 Every Claude Code request starts with the same block: the system prompt, the tool list and the skills list. With
-tasks, `carpool code` passes Claude Code a `--settings` value that leaves out four tools these runs do not use
+tasks, `junyir code` passes Claude Code a `--settings` value that leaves out four tools these runs do not use
 (Workflow, ScheduleWakeup, ReportFindings, ListAgents) and cuts each skill description to 150 characters. Nothing
 else changes: the same model, the same effort, the same prompts. On a local fake API (no model call), the first
 request of one chat went from 123,031 to 97,359 characters (20.9% smaller).
@@ -139,10 +139,10 @@ own `--settings` after `--`, the trim is left out and yours is used. `--no-trim`
 
 ### the interactive chat
 
-`carpool code` opens Claude Code directly with all interactive tools. It reports usage for the new chat on exit.
+`junyir code` opens Claude Code directly with all interactive tools. It reports usage for the new chat on exit.
 Without an explicit cache setting, it initially asks for five-minute writes. A local heuristic estimates the
 write benefit and possible reload cost of pauses between five minutes and an hour. It keeps six aggregate
-scores per project under the Carpool state folder. A negative total leaves the next duration to Claude Code.
+scores per project under the Junyir state folder. A negative total leaves the next duration to Claude Code.
 This is a routing heuristic. The report prices cache writes separately, holding cache hits fixed.
 
 The per-session hook groups repeated test labels and numbered search paths only when the text shrinks by
@@ -150,7 +150,7 @@ at least 20%. It preserves test names and matches. Use `--raw-output` for tasks 
 Python and JSON syntax checks cover files up to 1 MiB written through Edit and Write in the project.
 The client's hook input limit, disabled hooks or custom settings may prevent checks or grouping.
 
-`carpool code --keepalive` enables a relay on `127.0.0.1` (the same as `carpool keepalive`).
+`junyir code --keepalive` enables a relay on `127.0.0.1` (the same as `junyir keepalive`).
 The relay forwards every request unchanged except in the
 two cases below, writes nothing to disk, and prints what it did when the chat ends.
 
@@ -173,19 +173,19 @@ two cases below, writes nothing to disk, and prints what it did when the chat en
 use the four tools it leaves out: workflows, `/loop` timers, review findings and the session list.
 
 Limits: checked only with Claude Code 2.1.348 and Claude Opus 5.5, and not with a claude.ai subscription login,
-where Claude Code may reach the API differently. Idle resends can incur read and write costs. `carpool code --no-resends` disables them. The savings
+where Claude Code may reach the API differently. Idle resends can incur read and write costs. `junyir code --no-resends` disables them. The savings
 depend on how often you take long breaks; no long chat was run live.
 
 ### a check after every task
 
 `--check CMD` runs CMD in the project folder before the first task and after each task. If it fails before any task,
-Carpool sends no tasks. If a check fails after a task, Claude receives the command, exit code and the last
-40 lines of output (up to 4,000 characters) in the same conversation. Carpool asks Claude to fix the cause
+Junyir sends no tasks. If a check fails after a task, Claude receives the command, exit code and the last
+40 lines of output (up to 4,000 characters) in the same conversation. Junyir asks Claude to fix the cause
 without weakening or skipping the check. If the check still fails, the task counts as failed and the queue
-stops. Carpool keeps counts in the run record and includes the repair in the original task’s usage.
+stops. Junyir keeps counts in the run record and includes the repair in the original task’s usage.
 
 ```bash
-carpool code --check "pytest -q" --file tasks.txt -- --allowedTools Bash
+junyir code --check "pytest -q" --file tasks.txt -- --allowedTools Bash
 ```
 
 A check is not useful for tasks that are meant to leave tests failing until a later task, and it adds the time of
@@ -227,7 +227,7 @@ Use the two [measurements above](#measure-usage-and-quality) to write a Markdown
 into an issue or a post.
 
 ```bash
-carpool session compare --share --baseline "$report_dir/baseline.json" \
+junyir session compare --share --baseline "$report_dir/baseline.json" \
   --candidate "$report_dir/candidate.json" > "$report_dir/comparison.md"
 ```
 
@@ -255,38 +255,38 @@ Repeat on representative tasks with a different task ID for each pair. Pass `--b
 include checks for the behavior you want to preserve and keep differences in model or cache setup
 in mind when interpreting savings.
 
-## show Carpool in your terminal
+## show Junyir in your terminal
 
 ### Claude Code status line
 
 Opt in by adding this setting to your Claude Code user settings, or to local settings for a
-specific project. The installed `carpool` executable must be on Claude Code's PATH. If you already
-use a custom status line, call the Carpool command from your existing script and forward the
+specific project. The installed `junyir` executable must be on Claude Code's PATH. If you already
+use a custom status line, call the Junyir command from your existing script and forward the
 original JSON on stdin to it.
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "carpool session status --claude-statusline"
+    "command": "junyir session status --claude-statusline"
   }
 }
 ```
 
 Claude Code sends the current transcript path on stdin. The command reads the log locally and
-prints a line such as `carpool · 28,000 tokens used · checks pending`. The count covers usage
+prints a line such as `junyir · 28,000 tokens used · checks pending`. The count covers usage
 written to that transcript and its subagent logs at refresh time. Remove the setting to turn it off.
 See [Claude Code's status-line documentation](https://code.claude.com/docs/en/statusline).
 
 ### Codex CLI terminal summary
 
-Codex CLI's footer offers predefined items. Its hooks can surface output as warnings. Run Carpool
+Codex CLI's footer offers predefined items. Its hooks can surface output as warnings. Run Junyir
 on demand from a terminal to see usage so far, or use the completed comparison below.
 See [Codex configuration](https://developers.openai.com/codex/config-reference)
 and [Codex hooks](https://developers.openai.com/codex/hooks).
 
 ```bash
-carpool session status --log "$CANDIDATE_LOG"
+junyir session status --log "$CANDIDATE_LOG"
 ```
 
 ### Compare finished runs in either client
@@ -301,11 +301,11 @@ check results from each run and add `--model` if the log omits the model. For ex
 command for a Claude Code run could look like this:
 
 ```bash
-carpool session measure "$CANDIDATE_LOG" --client claude-code --task fix-01 \
+junyir session measure "$CANDIDATE_LOG" --client claude-code --task fix-01 \
   --revision "$CANDIDATE_START_REVISION" --effort default --cache fresh-session \
   --check-result "$report_dir/candidate-check.json" > "$report_dir/candidate.json"
 
-carpool session status --baseline "$report_dir/baseline.json" \
+junyir session status --baseline "$report_dir/baseline.json" \
   --candidate "$report_dir/candidate.json"
 ```
 
@@ -316,16 +316,16 @@ a detailed report with individual regressions and tokens per accepted task.
 
 ### Claude Code plugin and MCP clients
 
-Set `CARPOOL_SESSION_REPORT_DIR` to an absolute directory containing the finished
+Set `JUNYIR_SESSION_REPORT_DIR` to an absolute directory containing the finished
 `baseline.json` and `candidate.json` measurement reports.
 
-- In Claude Code with the Carpool plugin installed, set the variable in the environment
-  that launches Claude Code and run `/carpool:session-status`.
+- In Claude Code with the Junyir plugin installed, set the variable in the environment
+  that launches Claude Code and run `/junyir:session-status`.
 - For Codex, Claude Code, Cursor, Windsurf, Cline, Claude Desktop, or Gemini CLI, pass
-  the variable to the local MCP server. Ask the client to call `carpool_session_status`.
+  the variable to the local MCP server. Ask the client to call `junyir_session_status`.
   See [MCP configuration examples](../../integrations/MCP.md).
 - To open a snapshot in an editor or preview it as Markdown, run
-  `carpool session status --configured-reports > carpool-status.md` and open the file locally.
+  `junyir session status --configured-reports > junyir-status.md` and open the file locally.
 
 MCP clients receive the summary as tool output. A hosted client can include tool output in its
 model context. Use the terminal or editor display if the summary should stay out of that context.
@@ -344,7 +344,7 @@ with any existing hooks and choose a private output file for the session.
         "hooks": [
           {
             "type": "command",
-            "command": "carpool session status --codex-session-end > '/absolute/path/carpool-last-session.md'"
+            "command": "junyir session status --codex-session-end > '/absolute/path/junyir-last-session.md'"
           }
         ]
       }
@@ -362,20 +362,20 @@ summary. See [Codex hooks](https://learn.chatgpt.com/docs/hooks).
 A custom local client can save its `thread/tokenUsage/updated` JSON-RPC notifications, one per line
 in a private JSONL file for each fresh thread. Pass that file to `session status --log` for current
 usage or to `session measure --client codex --model MODEL` with the usual task and check arguments
-for a finished report. Carpool uses the most recent cumulative usage. Use App Server captures in
+for a finished report. Junyir uses the most recent cumulative usage. Use App Server captures in
 both arms of a comparison. See [Codex App Server](https://learn.chatgpt.com/docs/app-server).
 
-A local App Server client can also pipe a **single thread's** JSONL notifications to Carpool over
+A local App Server client can also pipe a **single thread's** JSONL notifications to Junyir over
 stdin and close the stream after the last update. For a comparison, provide the recorded
 starting conditions and check results when running the command.
 
 ```bash
-carpool session measure - --client codex --model "$MODEL" --task fix-01 \
+junyir session measure - --client codex --model "$MODEL" --task fix-01 \
   --revision "$START_REVISION" --effort default --cache fresh-session \
   --check-result "$report_dir/candidate-check.json" > "$report_dir/candidate.json"
 ```
 
-In this mode the client supplies the stream and Carpool writes only the aggregate report. The
+In this mode the client supplies the stream and Junyir writes only the aggregate report. The
 client can forward just usage notifications and avoid saving a raw transcript. The terminal,
 MCP tool, and editor extension can use the resulting report. This operates on sessions the
 local client can access through App Server. Hosted chats still need their own usage export.

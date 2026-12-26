@@ -1,4 +1,4 @@
-"""`carpool install` puts Carpool into plain Claude Code sessions and takes back exactly what it added."""
+"""`junyir install` puts Junyir into plain Claude Code sessions and takes back exactly what it added."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from carpool import automatic, claude_settings, code, session_end
+from junyir import automatic, claude_settings, code, session_end
 
 ENTRIES = {"PostToolUse": {"matcher": "Bash", "hooks": [{"type": "command", "command": "out", "timeout": 3}]},
            "UserPromptSubmit": {"hooks": [{"type": "command", "command": "hint", "timeout": 10}]},
@@ -35,12 +35,12 @@ def test_your_own_cache_choice_and_the_plugin_win():
     assert "FORCE_PROMPT_CACHING_5M" not in json.loads(after)["env"] and not record["cache_managed"]
     _, record = claude_settings.add(None, entries=ENTRIES, environ={"DISABLE_PROMPT_CACHING": "1"})
     assert not record["cache_managed"]
-    plugin = json.dumps({"enabledPlugins": {"carpool@carpool": True}}).encode()
+    plugin = json.dumps({"enabledPlugins": {"junyir@junyir": True}}).encode()
     after, record = claude_settings.add(plugin, entries=ENTRIES)
     assert list(json.loads(after)["hooks"]) == ["SessionEnd"] and list(record["hooks"]) == ["SessionEnd"]
 
 
-def test_cache_setting_follows_recent_sessions_and_only_carpools_entry():
+def test_cache_setting_follows_recent_sessions_and_only_the_junyir_entry():
     after, record = claude_settings.add(None, entries=ENTRIES)
     off, record_off = claude_settings.set_cache(after, record, short=False)
     assert "env" not in json.loads(off) and record_off["env"] is False
@@ -71,8 +71,8 @@ def test_session_end_turns_the_short_cache_off_after_long_pauses(tmp_path):
     rec.write_text(json.dumps({**record, "settings": str(settings)}))
     log = tmp_path / "s.jsonl"
     _transcript(log, 20)
-    session_end.run({"transcript_path": str(log)}, {**env, "CARPOOL_SESSION": "1"})
-    assert "env" in json.loads(settings.read_text())  # a carpool code session learns on its own
+    session_end.run({"transcript_path": str(log)}, {**env, "JUNYIR_SESSION": "1"})
+    assert "env" in json.loads(settings.read_text())  # a junyir code session learns on its own
     session_end.run({"transcript_path": str(log)}, env)
     assert "env" not in json.loads(settings.read_text())
     hist = automatic.history(env=env)
@@ -94,28 +94,28 @@ def test_installed_hook_scripts_exist():
 
 
 def test_cloud_sessions_are_told_what_keeps_the_settings(monkeypatch):
-    from carpool import setup
+    from junyir import setup
 
     assert setup.cloud_note({}) == ""
-    monkeypatch.setattr(setup, "install_source", lambda: "git+https://example.invalid/carpool.git@abc")
-    assert "pip install git+https://example.invalid/carpool.git@abc && carpool install" in setup.cloud_note(
+    monkeypatch.setattr(setup, "install_source", lambda: "git+https://example.invalid/junyir.git@abc")
+    assert "pip install git+https://example.invalid/junyir.git@abc && junyir install" in setup.cloud_note(
         {"CLAUDE_CODE_REMOTE": "true"})
     monkeypatch.setattr(setup, "install_source", lambda: None)
     assert "local checkout" in setup.cloud_note({"CLAUDE_CODE_REMOTE": "true"})
 
 
-def test_reinstall_replaces_only_a_carpool_skill(tmp_path):
-    from carpool import setup
+def test_reinstall_replaces_only_a_junyir_skill(tmp_path):
+    from junyir import setup
 
     agent = setup.Agent("claude", tmp_path / ".claude.json", tmp_path / "skills")
-    old, new = b"---\nname: carpool\nold\n", b"---\nname: carpool\nnew\n"
-    (tmp_path / "skills/carpool").mkdir(parents=True)
-    (tmp_path / "skills/carpool/SKILL.md").write_bytes(old)
-    setup.configure_agent("claude", agent, "carpool-mcp", new, False, False, upgrade=True)
-    assert (tmp_path / "skills/carpool/SKILL.md").read_bytes() == new
-    (tmp_path / "skills/carpool/SKILL.md").write_bytes(b"---\nname: mine\n")
+    old, new = b"---\nname: junyir\nold\n", b"---\nname: junyir\nnew\n"
+    (tmp_path / "skills/junyir").mkdir(parents=True)
+    (tmp_path / "skills/junyir/SKILL.md").write_bytes(old)
+    setup.configure_agent("claude", agent, "junyir-mcp", new, False, False, upgrade=True)
+    assert (tmp_path / "skills/junyir/SKILL.md").read_bytes() == new
+    (tmp_path / "skills/junyir/SKILL.md").write_bytes(b"---\nname: mine\n")
     try:
-        setup.configure_agent("claude", agent, "carpool-mcp", new, False, False, upgrade=True)
+        setup.configure_agent("claude", agent, "junyir-mcp", new, False, False, upgrade=True)
         raise AssertionError("someone else's skill was replaced")
     except ValueError:
         pass
@@ -148,7 +148,7 @@ def test_long_cache_and_your_cache_variable_are_pinned_above_user_settings(tmp_p
 def test_launcher_and_session_end_share_one_store(tmp_path, monkeypatch):
     env = {"HOME": str(tmp_path)}
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.delenv("CARPOOL_HOME", raising=False)  # this test resolves the store from HOME
+    monkeypatch.delenv("JUNYIR_HOME", raising=False)  # this test resolves the store from HOME
     old = automatic.store_path(env).parent
     old.mkdir(parents=True)
     (old / "claude-sessions.json").write_text("[-5, -7]")
@@ -168,13 +168,13 @@ def test_launcher_and_session_end_share_one_store(tmp_path, monkeypatch):
 
 
 def test_the_plugins_session_end_hook_leaves_it_to_the_installed_one(tmp_path, monkeypatch):
-    """The plugin brings the SessionEnd hook too; where `carpool install` added its own, the plugin's does nothing."""
-    env = {"CARPOOL_HOME": str(tmp_path / "carpool"), "HOME": str(tmp_path)}
+    """The plugin brings the SessionEnd hook too; where `junyir install` added its own, the plugin's does nothing."""
+    env = {"JUNYIR_HOME": str(tmp_path / "junyir"), "HOME": str(tmp_path)}
     log = tmp_path / "s.jsonl"
     log.write_text("{}\n")
     seen = []
-    monkeypatch.setattr("carpool.plan.record_session", lambda *a: seen.append(a))
-    monkeypatch.setattr("carpool.plan.auto", lambda *a, **k: [])
+    monkeypatch.setattr("junyir.plan.record_session", lambda *a: seen.append(a))
+    monkeypatch.setattr("junyir.plan.auto", lambda *a, **k: [])
     session_end.run({"transcript_path": str(log)}, env, plugin=True)
     assert len(seen) == 1  # the plugin alone: it records the session
     rec = claude_settings.record_path(env)

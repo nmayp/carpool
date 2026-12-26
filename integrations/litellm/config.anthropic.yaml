@@ -13,4 +13,4 @@ model_list:
       api_base: https://api.anthropic.com
 
 litellm_settings:
-  callbacks: carpool_callback.usage_logger
+  callbacks: junyir_callback.usage_logger

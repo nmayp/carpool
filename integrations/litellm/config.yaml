@@ -1,5 +1,5 @@
-# LiteLLM proxy in front of carpool's mock gateway (no provider credentials needed).
-#   carpool mock-gateway <workload.json> --port 4010 &     # e.g. bench/suite/data/invoices/workload.json
+# LiteLLM proxy in front of junyir's mock gateway (no provider credentials needed).
+#   junyir mock-gateway <workload.json> --port 4010 &     # e.g. bench/suite/data/invoices/workload.json
 #   LITELLM_MASTER_KEY=sk-... litellm --config integrations/litellm/config.yaml --port 4000
 # For a real provider, replace each litellm_params block, e.g.
 #   model: anthropic/claude-sonnet-5-6   api_key: os.environ/ANTHROPIC_API_KEY
@@ -16,5 +16,5 @@ model_list:
       api_key: mock-key
 
 litellm_settings:
-  # one carpool usage line per call, hashes only, for `carpool audit`
-  callbacks: carpool_callback.usage_logger   # carpool_callback.py, next to this file
+  # one junyir usage line per call, hashes only, for `junyir audit`
+  callbacks: junyir_callback.usage_logger   # junyir_callback.py, next to this file

@@ -3,7 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-from carpool.workload import load_workload
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("real_wildchat", ROOT / "bench/suite/real_wildchat.py")
@@ -45,7 +45,7 @@ def test_build_files_are_valid_workloads_and_usage_lines(tmp_path, monkeypatch):
     rw.main(pages=2, seed=1)
     m = json.loads((tmp_path / "manifest.json").read_text())
     assert m["provenance"]["license"] == "ODC-BY 1.0" and set(m["sha256"]) == {"usage.jsonl", "convos.jsonl", "triage.jsonl"}
-    # one physical line per record even with U+2028 in the text (carpool reads JSONL with splitlines())
+    # one physical line per record even with U+2028 in the text (junyir reads JSONL with splitlines())
     lines = (tmp_path / "usage.jsonl").read_text().splitlines()
     assert all(json.loads(l) for l in lines) and len(lines) == m["counts"]["usage"]
     w = load_workload(str(tmp_path / "triage.json"))

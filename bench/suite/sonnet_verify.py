@@ -14,12 +14,12 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from carpool.backends import estimate_tokens, make_backend
-from carpool.extract import Schema, build_prefix, build_prompt, same_value
-from carpool.pricing import PriceTable
-from carpool.replay import split
-from carpool.types import CachedPrompt
-from carpool.workload import load_workload
+from junyir.backends import estimate_tokens, make_backend
+from junyir.extract import Schema, build_prefix, build_prompt, same_value
+from junyir.pricing import PriceTable
+from junyir.replay import split
+from junyir.types import CachedPrompt
+from junyir.workload import load_workload
 
 SETS = ["clinc150", "bfcl-simple", "cuad", "banking77"]
 SAVED = Path("results/real-api/routing-modifier/x2-shots")

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from carpool.cli import main
-from carpool.levers import available, get, lever
-from carpool.replay import mock_backends, parse_plan, replay
-from carpool.workload import load_workload
+from junyir.cli import main
+from junyir.levers import available, get, lever
+from junyir.replay import mock_backends, parse_plan, replay
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 INV = str(ROOT / "bench/suite/data/invoices/workload.json")
@@ -55,12 +55,12 @@ def test_backend_lever_and_cli_plugins(tmp_path, capsys):
 
 
 def test_backend_spec_effort_option():
-    from carpool.backends import AnthropicBackend, make_backend
+    from junyir.backends import AnthropicBackend, make_backend
 
     class _C:  # no network: the client is never called
         pass
 
-    import carpool.backends as b
+    import junyir.backends as b
 
     orig = b.AnthropicBackend.__init__
     seen = {}

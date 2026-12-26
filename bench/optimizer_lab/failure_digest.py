@@ -73,7 +73,7 @@ def callee_names(block):
     return sorted({m.group(1).split(".")[-1] for line in block["errors"] for m in [WHERE.search(line)] if m})
 
 
-def cluster_key(block, project_prefixes=("carpool/",)):
+def cluster_key(block, project_prefixes=("junyir/",)):
     """Same normalized error, same innermost project frame (or, failing that, the same called names)."""
     error = NUMBERS.sub("N", ADDRESS.sub("0x?", block["errors"][0] if block["errors"] else ""))[:100]
     frame = _innermost_project_frame(block, project_prefixes)
@@ -97,7 +97,7 @@ def render_line(blocks):
     return "\n".join(out)
 
 
-def render_cluster(blocks, project_prefixes=("carpool/",), listed=8):
+def render_cluster(blocks, project_prefixes=("junyir/",), listed=8):
     groups = OrderedDict()
     for block in blocks:
         groups.setdefault(cluster_key(block, project_prefixes), []).append(block)

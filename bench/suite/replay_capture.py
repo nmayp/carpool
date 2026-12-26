@@ -1,12 +1,12 @@
-"""Run `carpool replay` and also save every record's answer, route and tier per plan.
+"""Run `junyir replay` and also save every record's answer, route and tier per plan.
 
 The replay report keeps only counts; to say which records a plan got wrong (and whether two cheap passes shared
-a wrong answer) the answers are needed. Usage: python bench/suite/replay_capture.py OUT.json -- <carpool replay args>
+a wrong answer) the answers are needed. Usage: python bench/suite/replay_capture.py OUT.json -- <junyir replay args>
 """
 import json
 import sys
 
-from carpool import cli, replay
+from junyir import cli, replay
 
 _orig = replay.run_plan
 _captured: dict = {}

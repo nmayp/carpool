@@ -1,11 +1,11 @@
-# Contributing to carpool
+# Contributing to junyir
 
 Thanks for helping. The most useful contributions right now are measurements, so most of this page is about
 those.
 
 ## Share a benchmark result
 
-carpool's claims are only as good as the runs behind them, and so far they cover Claude Code and one small local
+junyir's claims are only as good as the runs behind them, and so far they cover Claude Code and one small local
 model. Results from other clients and models are the most valuable thing you can send.
 
 1. Install from a clone: `pip install -e ".[dev]"`.
@@ -24,7 +24,7 @@ model. Results from other clients and models are the most valuable thing you can
 
 ## Report a bug or a wrong answer
 
-Use the issue forms. For a wrong answer that carpool accepted, share a public or synthetic example of the task and the
+Use the issue forms. For a wrong answer that junyir accepted, share a public or synthetic example of the task and the
 model's reply: those cases improve the checker.
 
 ## Change code

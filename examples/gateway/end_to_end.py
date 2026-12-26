@@ -4,11 +4,11 @@
     python examples/gateway/end_to_end.py [--workdir DIR]
 
 What happens:
- 1. A local mock gateway starts (OpenAI-compatible, simulated model: carpool/mock_gateway.py).
+ 1. A local mock gateway starts (OpenAI-compatible, simulated model: junyir/mock_gateway.py).
  2. "Production" runs the way many apps do: one request per invoice, through LiteLLM, logged by
-    carpool's LiteLLM callback (CarpoolUsageLogger) and by the gateway's own usage log.
- 3. `carpool audit` reads those logs and ranks what to fix.
- 4. `carpool replay` compares plans on held-out invoices, through the same gateway.
+    junyir's LiteLLM callback (JunyirUsageLogger) and by the gateway's own usage log.
+ 3. `junyir audit` reads those logs and ranks what to fix.
+ 4. `junyir replay` compares plans on held-out invoices, through the same gateway.
  5. The recommended plan becomes a policy for 25% of traffic; four more batches run under it.
  6. The realized report compares the policy arm with the direct-call control arm.
  7. The policy is disabled; the next batch goes entirely to direct calls.
@@ -29,11 +29,11 @@ sys.path.insert(0, str(ROOT / "examples"))
 
 from bulk_extraction import CHECKS, INSTRUCTIONS, SCHEMA, make_invoices  # noqa: E402
 
-from carpool.audit import audit, load_calls, render_text  # noqa: E402
-from carpool.mock_gateway import gateway_for_workload  # noqa: E402
-from carpool.replay import Backends, Thresholds, parse_plan, render, replay  # noqa: E402
-from carpool.rollout import Policy, PolicyStore, render_report, report, run_workflow  # noqa: E402
-from carpool.workload import load_workload  # noqa: E402
+from junyir.audit import audit, load_calls, render_text  # noqa: E402
+from junyir.mock_gateway import gateway_for_workload  # noqa: E402
+from junyir.replay import Backends, Thresholds, parse_plan, render, replay  # noqa: E402
+from junyir.rollout import Policy, PolicyStore, render_report, report, run_workflow  # noqa: E402
+from junyir.workload import load_workload  # noqa: E402
 
 WORKFLOW = "invoice-extract"
 MOCK_CREDENTIAL = "mock-key"  # the mock gateway accepts any value
@@ -42,8 +42,8 @@ INSTRUCTIONS_LONG = INSTRUCTIONS + "\n" + "\n".join(
 
 
 def todays_app(invoices, url: str, use_litellm: bool) -> None:
-    """The per-record loop carpool replaces: same system prompt every time, one invoice per request."""
-    from carpool.extract import Schema, as_records, build_prefix, build_prompt
+    """The per-record loop junyir replaces: same system prompt every time, one invoice per request."""
+    from junyir.extract import Schema, as_records, build_prefix, build_prompt
 
     system = build_prefix(INSTRUCTIONS_LONG, Schema(SCHEMA))
     for r in as_records(invoices):
@@ -53,22 +53,22 @@ def todays_app(invoices, url: str, use_litellm: bool) -> None:
             import litellm
 
             litellm.completion(model="openai/mock-large", messages=msgs, api_base=url, api_key=MOCK_CREDENTIAL,
-                               metadata={"carpool_workflow": WORKFLOW, "carpool_item": r.id},
-                               extra_headers={"x-carpool-workflow": WORKFLOW})
+                               metadata={"junyir_workflow": WORKFLOW, "junyir_item": r.id},
+                               extra_headers={"x-junyir-workflow": WORKFLOW})
         else:
-            from carpool.agents import _post
+            from junyir.agents import _post
 
-            _post(f"{url}/chat/completions", {"model": "mock-large", "messages": msgs}, {"x-carpool-workflow": WORKFLOW})
+            _post(f"{url}/chat/completions", {"model": "mock-large", "messages": msgs}, {"x-junyir-workflow": WORKFLOW})
 
 
 def backend_factory(url: str, model: str, use_litellm: bool):
     if use_litellm:
-        from carpool.gateway import LiteLLMBackend
+        from junyir.gateway import LiteLLMBackend
 
         # cache_control marks the shared prefix when a plan asks for caching (explicit caching, Anthropic-style)
         return lambda: LiteLLMBackend(f"openai/{model}", workflow=WORKFLOW, api_base=url, api_key=MOCK_CREDENTIAL,
-                                      cache_control=True, extra_headers={"x-carpool-workflow": WORKFLOW})
-    from carpool.agents import OpenAICompatBackend
+                                      cache_control=True, extra_headers={"x-junyir-workflow": WORKFLOW})
+    from junyir.agents import OpenAICompatBackend
 
     return lambda: OpenAICompatBackend(model, base_url=url)
 
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
     ap.add_argument("--workdir")
     ap.add_argument("--no-litellm", action="store_true", help="use plain HTTP even if litellm is installed")
     a = ap.parse_args(argv)
-    work = Path(a.workdir or tempfile.mkdtemp(prefix="carpool-e2e-"))
+    work = Path(a.workdir or tempfile.mkdtemp(prefix="junyir-e2e-"))
     work.mkdir(parents=True, exist_ok=True)
     try:
         import litellm
@@ -108,9 +108,9 @@ def main(argv=None) -> int:
         large = backend_factory(gw.url, "mock-large", use_litellm)
         small = backend_factory(gw.url, "mock-small", use_litellm)
         if use_litellm:
-            from carpool.gateway import CarpoolUsageLogger
+            from junyir.gateway import JunyirUsageLogger
 
-            litellm.callbacks = [CarpoolUsageLogger(str(sdk_log))]
+            litellm.callbacks = [JunyirUsageLogger(str(sdk_log))]
 
         # 2. production as it is today: a hand-written loop, one request per invoice, system prompt not cached
         prod = invoices[:200]

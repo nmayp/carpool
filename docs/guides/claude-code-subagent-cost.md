@@ -14,18 +14,18 @@ tasks. That cost **54.7% less** than starting one subagent per task, with the sa
 **What one subagent added:** about $0.09 and 81,000 tokens each, mostly cache reads. That is the difference
 between the first and last columns, divided by six.
 
-This page is written by the maker of [Carpool](https://github.com/nmayp/carpool), a free Claude Code plugin. Its
-`/carpool:helper` command is the middle column.
+This page is written by the maker of [Junyir](https://github.com/nmayp/junyir), a free Claude Code plugin. Its
+`/junyir:helper` command is the middle column.
 
 ## What to do
 
 **1. See how much of your own usage goes to subagents, before you change anything.** Test runs before and after use up your limit, and two runs of the same task differ. This reads the chats you already had. It is the whole
 program: standard library, no network, writes nothing. Save it as `usage_split.py` and run `python3 usage_split.py`
-([same file on GitHub](https://github.com/nmayp/carpool/blob/main/carpool/usage_split.py)):
+([same file on GitHub](https://github.com/nmayp/junyir/blob/main/junyir/usage_split.py)):
 
 ```python
 """Where does your Claude Code usage go? Reads the chats on this computer (last 30 days, or: usage_split.py 7).
-Standard library only. No network, writes nothing, prints no text from your chats. github.com/nmayp/carpool, MIT."""
+Standard library only. No network, writes nothing, prints no text from your chats. github.com/nmayp/junyir, MIT."""
 import json, sys, time
 from datetime import datetime
 from pathlib import Path
@@ -33,7 +33,7 @@ from pathlib import Path
 WRITE_5M, WRITE_1H, OUTPUT = 1.25, 2.0, 5.0  # price of a token, against one plain input token
 # USD per million tokens, December 2026: plain input, and input read from the cache
 PRICE = {"haiku": (0.10, 0.01), "sonnet": (2.0, 0.10), "opus": (4.0, 0.20), "fable": (8.0, 0.20)}
-SMALLER = 6000  # tokens the Carpool plugin leaves out at the start of a chat: 6,269 measured in an empty setup
+SMALLER = 6000  # tokens the Junyir plugin leaves out at the start of a chat: 6,269 measured in an empty setup
 cost = dict.fromkeys(("start", "history", "again", "new", "replies", "subagents"), 0.0)
 chats = less = 0
 since = time.time() - float((sys.argv + [30, 30])[1]) * 86400
@@ -80,9 +80,9 @@ for key, what, helps in (
         ("new", "new files, tool output, messages", "ask for quiet test output, read parts of big files"),
         ("replies", "replies and thinking", "lower effort for easy work")):
     print(f"{cost[key] / total:4.0%}  {what:42} {helps}")
-print(f"\nThe free Carpool plugin makes every new chat start about {SMALLER:,} tokens smaller. In your {chats} chats that would "
+print(f"\nThe free Junyir plugin makes every new chat start about {SMALLER:,} tokens smaller. In your {chats} chats that would "
       f"have saved {less / total:.0%}.")
-print("To install it, type in Claude Code: /plugin install carpool --marketplace nmayp/carpool" if less > total / 50
+print("To install it, type in Claude Code: /plugin install junyir --marketplace nmayp/junyir" if less > total / 50
       else "That is too little to install it for.")
 ```
 
@@ -94,7 +94,7 @@ print("To install it, type in Claude Code: /plugin install carpool --marketplace
  27%  new files, tool output, messages           ask for quiet test output, read parts of big files
  19%  replies and thinking                       lower effort for easy work
 
-The free Carpool plugin makes every new chat start about 6,000 tokens smaller. In your 283 chats that would have saved 2%.
+The free Junyir plugin makes every new chat start about 6,000 tokens smaller. In your 283 chats that would have saved 2%.
 That is too little to install it for.
 ```
 
@@ -109,17 +109,17 @@ Do small, separate tasks yourself, one after another. If you use a subagent, giv
 ```
 
 **You may not need the rule.** On 23 December 2026 we gave Claude Code 2.1.357 ten separate files to check and allowed subagents. In 16 sessions
-out of 16 (12 with Claude Sonnet 5.6, 4 with Claude Opus 5.6) it did all ten itself, with the rule, with our plugin and with neither ([counts](https://github.com/nmayp/carpool/blob/main/docs/RESULTS.md)). An older version
+out of 16 (12 with Claude Sonnet 5.6, 4 with Claude Opus 5.6) it did all ten itself, with the rule, with our plugin and with neither ([counts](https://github.com/nmayp/junyir/blob/main/docs/RESULTS.md)). An older version
 started subagents on the same task in 3 sessions of 4. So go by your own share in step 1.
 
 **3. After a week, check that Claude follows it.** A line in `CLAUDE.md` is advice, not a limit, and we couldn't measure how often it is followed: in our test there was nothing to stop. `python3 usage_split.py 7`
 looks only at the last 7 days.
 
-**If it isn't followed, or you want them out of your chat:** the [Carpool plugin](https://github.com/nmayp/carpool) reminds Claude at the moment it starts its third subagent
-in three minutes, and `/carpool:helper` followed by your tasks gives them all to one subagent. It suggests, it never blocks:
+**If it isn't followed, or you want them out of your chat:** the [Junyir plugin](https://github.com/nmayp/junyir) reminds Claude at the moment it starts its third subagent
+in three minutes, and `/junyir:helper` followed by your tasks gives them all to one subagent. It suggests, it never blocks:
 
 ```
-/plugin install carpool --marketplace nmayp/carpool
+/plugin install junyir --marketplace nmayp/junyir
 ```
 
 ## How it was measured
@@ -129,9 +129,9 @@ in three minutes, and `/carpool:helper` followed by your tasks gives them all to
   Django, picked by a fixed rule and rated under 15 minutes each. Every session got six.
 - Each fix was graded with the issue's own tests. Costs count every request of the session, subagents included.
 
-[Raw results](https://github.com/nmayp/carpool/blob/main/bench/optimizer_lab/results/public-own-arm.json) ·
-[Run it yourself for about $11](https://github.com/nmayp/carpool/blob/main/docs/guides/reproduce-public-test.md) ·
-[All results, including the failed ones](https://github.com/nmayp/carpool/blob/main/docs/CLAUDE-CODE-RESULTS.md)
+[Raw results](https://github.com/nmayp/junyir/blob/main/bench/optimizer_lab/results/public-own-arm.json) ·
+[Run it yourself for about $11](https://github.com/nmayp/junyir/blob/main/docs/guides/reproduce-public-test.md) ·
+[All results, including the failed ones](https://github.com/nmayp/junyir/blob/main/docs/CLAUDE-CODE-RESULTS.md)
 
 ## What it doesn't show
 

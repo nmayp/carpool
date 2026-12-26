@@ -7,7 +7,7 @@ X7 passes CLINC150, BFCL and Banking77 in both runs, and fails CUAD on cost (11%
 ## The rule (same for all four sets, fixed now)
 1. Haiku plain and Haiku with four examples: saved answers, no new Haiku calls (as in X7).
 2. Agree on every schema field: keep the Haiku shots answer. Disagree or unparseable: escalate.
-3. Escalated records go to Sonnet 5.5 with **one** example: the nearest tuning-split record (`carpool/shots.py`, k=1). Nothing else changes.
+3. Escalated records go to Sonnet 5.5 with **one** example: the nearest tuning-split record (`junyir/shots.py`, k=1). Nothing else changes.
 4. Same held-out records, criterion, and cost accounting as X7. Two runs of the Sonnet calls per set (the second run is the repeat).
 
 ## Criterion (unchanged)

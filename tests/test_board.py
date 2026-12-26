@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from carpool.board import board, make_submission, validate
-from carpool.cli import main
-from carpool.replay import mock_backends, parse_plan, replay
-from carpool.workload import load_workload
+from junyir.board import board, make_submission, validate
+from junyir.cli import main
+from junyir.replay import mock_backends, parse_plan, replay
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 

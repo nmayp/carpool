@@ -2,11 +2,11 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from carpool.cli import main
-from carpool.drift import check, compare_replays
-from carpool.replay import mock_backends, parse_plan, replay
-from carpool.rollout import Policy, PolicyStore
-from carpool.workload import load_workload
+from junyir.cli import main
+from junyir.drift import check, compare_replays
+from junyir.replay import mock_backends, parse_plan, replay
+from junyir.rollout import Policy, PolicyStore
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 1, tzinfo=timezone.utc)

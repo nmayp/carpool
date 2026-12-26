@@ -1,8 +1,8 @@
 import json
 
-from carpool.audit import audit, load_calls
-from carpool.cli import main
-from carpool.importers import convert, detect
+from junyir.audit import audit, load_calls
+from junyir.cli import main
+from junyir.importers import convert, detect
 
 SYSTEM = "You extract invoice fields. " + "Rule text. " * 300
 
@@ -37,7 +37,7 @@ LANGFUSE = {"data": [
      "model": "claude-sonnet-5-5", "level": "ERROR" if i == 2 else "DEFAULT",
      "usageDetails": {"input": 200, "cache_read_input_tokens": 1000, "output": 40, "total": 1240},
      "costDetails": {"input": 0.0004, "output": 0.0004, "total": 0.0008}, "totalCost": 0.0008,
-     "metadata": {"carpool_workflow": "invoice-extract"} if i else {},
+     "metadata": {"junyir_workflow": "invoice-extract"} if i else {},
      "input": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"Invoice {i}"}],
      "output": {"role": "assistant", "content": "{}"}} for i in range(4)
 ] + [{"id": "span", "type": "SPAN", "traceId": "t", "startTime": "2026-11-02T10:00:00Z"}], "meta": {}}
@@ -46,7 +46,7 @@ HELICONE = {"data": [
     {"request_id": f"r{i}", "request_created_at": "2026-11-02T10:00:00Z", "model": "gpt-x",
      "prompt_tokens": 900, "completion_tokens": 12, "prompt_cache_read_tokens": 0, "prompt_cache_write_tokens": 0,
      "cost": 0.002, "delay_ms": 640, "response_status": 500 if i == 1 else 200,
-     "properties": {"carpool-workflow": "tickets"},
+     "properties": {"junyir-workflow": "tickets"},
      "request_body": {"model": "gpt-x", "messages": [{"role": "system", "content": SYSTEM},
                                                       {"role": "user", "content": "ticket text"}]},
      "response_body": {"choices": [{"message": {"content": "billing"}}]}} for i in range(5)
@@ -65,7 +65,7 @@ LANGSMITH = [
 def test_detection():
     assert detect(otlp()) == "otlp" and detect(LANGFUSE) == "langfuse"
     assert detect(HELICONE) == "helicone" and detect(LANGSMITH) == "langsmith"
-    assert detect({"workflow": "w", "input_tokens": 1}) is None  # carpool's own lines are left alone
+    assert detect({"workflow": "w", "input_tokens": 1}) is None  # junyir's own lines are left alone
 
 
 def test_otlp_spans():

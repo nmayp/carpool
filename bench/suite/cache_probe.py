@@ -1,4 +1,4 @@
-"""Live check of the prompt-cache minimum: the same CachedPrompt sent twice as carpool builds it (shared
+"""Live check of the prompt-cache minimum: the same CachedPrompt sent twice as junyir builds it (shared
 prefix under the model's minimum: expect no cache write or read) and twice with the prefix padded past the
 minimum (expect a write, then a read). A handful of calls. Needs ANTHROPIC_API_KEY for the command.
 
@@ -9,10 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from carpool.backends import AnthropicBackend  # noqa: E402
-from carpool.cache_minimums import min_cache_tokens  # noqa: E402
-from carpool.extract import Schema, build_prefix, build_prompt  # noqa: E402
-from carpool.workload import load_workload  # noqa: E402
+from junyir.backends import AnthropicBackend  # noqa: E402
+from junyir.cache_minimums import min_cache_tokens  # noqa: E402
+from junyir.extract import Schema, build_prefix, build_prompt  # noqa: E402
+from junyir.workload import load_workload  # noqa: E402
 
 
 def main():

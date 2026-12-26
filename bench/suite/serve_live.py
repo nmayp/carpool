@@ -1,8 +1,8 @@
-"""Measure `carpool serve` on real traffic shape: N concurrent per-item requests, as an app sends them today.
+"""Measure `junyir serve` on real traffic shape: N concurrent per-item requests, as an app sends them today.
 
     python bench/suite/serve_live.py --backend claude-lean:claude-sonnet-5-5 --workload invoices --n 30 --yes
 
-Runs the same requests twice through an in-process `carpool serve`: once with max_batch=1 (every request
+Runs the same requests twice through an in-process `junyir serve`: once with max_batch=1 (every request
 passes straight through: the direct baseline) and once with grouping on. Each request carries the workload's
 instructions as its system prompt, one record as the user message, and the workload schema as a JSON-schema
 response_format, so answers can be checked against known answers. Each run gets its own tag in the system
@@ -22,14 +22,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from carpool.backends import make_backend  # noqa: E402
-from carpool.extract import same_value  # noqa: E402
-from carpool.serve import BackendUpstream, CarpoolServer  # noqa: E402
-from carpool.workload import load_workload  # noqa: E402
+from junyir.backends import make_backend  # noqa: E402
+from junyir.extract import same_value  # noqa: E402
+from junyir.serve import BackendUpstream, JunyirServer  # noqa: E402
+from junyir.workload import load_workload  # noqa: E402
 
 
 def run(w, recs, backend_spec, max_batch, max_wait_ms, tag):
-    with CarpoolServer(BackendUpstream(make_backend(backend_spec)), max_batch=max_batch, max_wait_ms=max_wait_ms) as s:
+    with JunyirServer(BackendUpstream(make_backend(backend_spec)), max_batch=max_batch, max_wait_ms=max_wait_ms) as s:
         out, t0 = {}, time.perf_counter()
 
         def ask(r):
@@ -45,7 +45,7 @@ def run(w, recs, backend_spec, max_batch, max_wait_ms, tag):
         [t.start() for t in ts]
         [t.join() for t in ts]
         wall = time.perf_counter() - t0
-        stats = dict(s.carpooler.stats)
+        stats = dict(s.junyirer.stats)
     correct = 0
     for r in recs:
         try:
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
     d, g = rows
     rep = {"workload": a.workload, "backend": a.backend, "records": len(recs), "runs": rows,
            "cost_change": round(g["upstream_cost_usd"] / d["upstream_cost_usd"] - 1, 4) if d["upstream_cost_usd"] else None,
-           "note": "client sends one plain chat request per record, concurrently; carpool serve groups them"}
+           "note": "client sends one plain chat request per record, concurrently; junyir serve groups them"}
     out = ROOT / "results" / "suite-live" / f"serve-{a.workload}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2) + "\n")

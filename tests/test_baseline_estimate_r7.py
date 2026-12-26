@@ -37,7 +37,7 @@ def run_row(route, calls, answers, n):
 
 
 def make_file(tmp, name, backend, n, F, fc, rs, os_, singles=(), group=None, interleaved=False):
-    """A file with a baseline, a batch-only run and a carpool run whose `singles` items were re-asked individually."""
+    """A file with a baseline, a batch-only run and a junyir run whose `singles` items were re-asked individually."""
     tid = ids(n)
     base_calls = [single_call(F, fc, rs[i], os_[i]) for i in range(n)]
     base = run_row("baseline", base_calls, {t: ["a", "s", "single-full"] for t in tid}, n)
@@ -53,7 +53,7 @@ def make_file(tmp, name, backend, n, F, fc, rs, os_, singles=(), group=None, int
             ans[t] = ["a", "s", "batch-full"]
         start += k
     runs.append(run_row("batch-only#1" if group is None else "ref-grouped", bcalls, ans, n))
-    # carpool run with singles
+    # junyir run with singles
     ans2 = {t: ["a", "s", "batch-compact"] for t in tid}
     calls2 = []
     start = 0
@@ -73,7 +73,7 @@ def make_file(tmp, name, backend, n, F, fc, rs, os_, singles=(), group=None, int
         calls2 = seq
     else:
         calls2 = calls2 + [c for s in per_group for c in s]
-    route = "carpool" if group is None else "carpool k=%d" % group
+    route = "junyir" if group is None else "junyir k=%d" % group
     runs.append(run_row(route, calls2, ans2, n))
     (Path(tmp) / name).write_text(json.dumps({"backend": backend, "tasks": "x", "n": n, "runs": runs}))
     return runs
@@ -93,9 +93,9 @@ def synth_files(tmp, F=26000, fc=15000, r_mean=500, cv=0.3, n=(24, 48), sing=(3,
 # ----- reconstruction ----------------------------------------------------------------------------------------------------
 
 def test_group_sizes():
-    assert r7.group_sizes("carpool k=4", 10) == [4, 4, 2]
+    assert r7.group_sizes("junyir k=4", 10) == [4, 4, 2]
     assert r7.group_sizes("batch-only#1", 7) == [7]
-    assert r7.group_sizes("carpool k=1", 3) == [1, 1, 1]
+    assert r7.group_sizes("junyir k=1", 3) == [1, 1, 1]
 
 
 def test_reconstruct_orders_batch_and_single_calls(tmp_path):
@@ -217,8 +217,8 @@ def test_behaviour_effect_is_outside_the_identity():
     """The treated session also skips a share of the items for a reason that is not grouping. The estimator, built from the run's own
     calls, returns the grouping-only baseline, so the gap to the measured baseline equals the behaviour effect."""
     F, n, r, o = 26000.0, 30, 600.0, 30.0
-    baseline_total = n * (F + r + o)                     # the agent without Carpool does all n items, one call each
-    done = 20                                            # with Carpool it handles 20 items in one call and drops 10 for other reasons
+    baseline_total = n * (F + r + o)                     # the agent without Junyir does all n items, one call each
+    done = 20                                            # with Junyir it handles 20 items in one call and drops 10 for other reasons
     treated_total = F + done * r + done * o
     calls = [{"kind": "batch", "k": done, "in": F + done * r, "cached": 0, "out": done * o, "usd": 0.0},
              {"kind": "single", "k": 1, "in": F + r, "cached": 0, "out": o, "usd": 0.0}]
@@ -309,7 +309,7 @@ def test_claim_h4_conformal_coverage_is_computed_from_the_other_family():
 
 
 def test_claim_h6_null_cases():
-    c = _case("a", "fam1", "bk", "carpool k=1", 0.0, actual_frac=1.2)
+    c = _case("a", "fam1", "bk", "junyir k=1", 0.0, actual_frac=1.2)
     assert r7.claim_h6([c])["holds"]
     c["est"]["s1"]["total"] = r7.case_metrics(1500.0, 1000.0, 1200.0)         # reports +20% saving where the truth is -20%
     assert not r7.claim_h6([c])["holds"]
@@ -341,7 +341,7 @@ def test_pipeline_on_synthetic_files_recovers_the_baseline(tmp_path):
     cases = res["cases"]
     assert not res["unusable"]
     s1 = [c for c in cases if "s1" in c["est"]]
-    assert len(s1) == 2                                      # one carpool run per file has individual calls
+    assert len(s1) == 2                                      # one junyir run per file has individual calls
     for c in s1:
         assert abs(c["est"]["s1"]["total"]["e"]) < 0.02      # heavy harness, alike items
     # runs without individual calls get the history estimators; F comes from the other family only

@@ -2,7 +2,7 @@ name: publish
 
 # Publishes to PyPI when a GitHub release is published, using PyPI trusted
 # publishing (OpenID Connect): no API token is stored anywhere.
-# One-time setup on PyPI: add a trusted publisher for project "carpool-agents"
+# One-time setup on PyPI: add a trusted publisher for project "junyir-agents"
 # with this repository, workflow "publish.yml" and environment "pypi".
 
 on:
@@ -28,7 +28,7 @@ jobs:
         run: |
           python -m venv /tmp/venv
           /tmp/venv/bin/pip install dist/*.whl
-          /tmp/venv/bin/carpool bench
+          /tmp/venv/bin/junyir bench
           /tmp/venv/bin/python -I tests/wheel_smoke.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/carpool-agents/
+      url: https://pypi.org/project/junyir-agents/
     permissions:
       id-token: write
     steps:

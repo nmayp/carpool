@@ -1,6 +1,6 @@
 # Benchmark everyday developer traffic
 
-This benchmark compares native Anthropic SDK calls made directly and through Carpool's `--cache-system` mode.
+This benchmark compares native Anthropic SDK calls made directly and through Junyir's `--cache-system` mode.
 It uses recorded requests from ordinary work, with their original model, settings, tools, messages, existing
 cache policy and request spacing. Pick a time window or workflow before examining its cache rates. Capture the
 whole window so quick questions, one-off prompts, tool calls and repeated prefixes all count toward total cost.
@@ -51,7 +51,7 @@ request above that minimum can still have a cacheable prefix that is too short.
 
 Use a test workspace without concurrent traffic on the same prefixes. After reviewing the estimate, authorize
 both arms with `--yes --max-usd` and the amount you approve. A trace of N requests schedules N direct and N
-Carpool calls. The benchmark checks its estimate against the approved amount before any generation. It waits
+Junyir calls. The benchmark checks its estimate against the approved amount before any generation. It waits
 for the cache TTL before each arm, then uses the captured interarrival times. The schedule can therefore take
 twice the capture's duration plus both cooldowns. Start-delay metrics show if worker availability changes the
 replayed timing.
@@ -79,17 +79,17 @@ to read files in either order, see the results and continue until it answers. Bo
 reads before accepting a final answer. The benchmark reads only the listed Python files at pinned Git commits
 and checks both answers against the same criteria. Both arms explicitly disable
 Anthropic thinking because signed thinking blocks depend on the exact conversation. The supplied tasks cover
-diagnosis, code inspection, change review and quick help across Carpool and Click. They exercise read-only
+diagnosis, code inspection, change review and quick help across Junyir and Click. They exercise read-only
 work. Applying code changes or running a developer's test suite requires a separate evaluation.
 `data/dev-workflows-holdout.json` exercises the same categories on Flask and Requests.
 
 Clone [Click](https://github.com/pallets/click) with the pinned commit in `data/dev-workflows.json` available
-locally. Run from the Carpool checkout. Without `--yes`, the script verifies the local files and shows what
+locally. Run from the Junyir checkout. Without `--yes`, the script verifies the local files and shows what
 it would run, with no key or network required.
 
 ```bash
 python -I bench/suite/dev_workflows.py bench/suite/data/dev-workflows.json \
-  --repo carpool=. --repo click=../click
+  --repo junyir=. --repo click=../click
 ```
 
 For a live comparison, use `ANTHROPIC_API_KEY` from the test workspace and current model rates. Add
@@ -107,7 +107,7 @@ bootstrap interval must show savings of at least 5%. The report also shows uncer
 regression rate. A qualifying report supports a rollout for the tested workflow and model. Measure different
 clients, task mixes and tool use separately.
 
-In the first 30-task comparison on Carpool, Click, Flask and Requests, Haiku 5.5 completed 29 tasks in each arm
+In the first 30-task comparison on Junyir, Click, Flask and Requests, Haiku 5.5 completed 29 tasks in each arm
 with no observed paired regressions. Cost per completed task was 14.3% lower at the supplied list prices.
 A Flask task incurred an extra model call and raised the uncertainty in aggregate savings. The lower bound
 was −15.1%, so the report leaves the policy inactive. The run interleaved the two manifests and omitted two
@@ -143,7 +143,7 @@ python -m pip install -e '.[dev,anthropic]' requests
 python -I bench/suite/dev_workflows.py \
   bench/suite/data/dev-repairs.json bench/suite/data/dev-repairs-holdout.json \
   bench/suite/data/dev-verification.json \
-  --repo carpool=. --repo click=../click --repo requests=../requests --repo httpx=../httpx \
+  --repo junyir=. --repo click=../click --repo requests=../requests --repo httpx=../httpx \
   --model claude-sonnet-5-5 --plan cache-conversation
 ```
 
@@ -152,7 +152,7 @@ parallel. The benchmark counts all model calls, failed checks and tool follow-up
 report also counts requests that replay signed thinking. These tasks measure targeted maintenance with
 local checks and a cold cache at the start of each session.
 
-| Model | Baseline completed | Carpool completed | Saving per completed task | 95% lower savings bound |
+| Model | Baseline completed | Junyir completed | Saving per completed task | 95% lower savings bound |
 | --- | ---: | ---: | ---: | ---: |
 | Sonnet 5.5 | 32/32 | 32/32 | 36.1% | 17.6% |
 | Haiku 5.5 | 31/32 | 31/32 | 23.3% | 9.2% |
@@ -172,13 +172,13 @@ tool round. The latter mirrors the moving breakpoint pattern observed in a Claud
 records actual proxy rewrites and forwarded calls, plus cache hits, writes, output tokens and completion.
 
 Across 78 paired SDK tasks, the proxy rewrote zero of the 220 forwarded requests. Haiku completed 30/32
-direct and 31/32 through Carpool with automatic caching. Both arms completed all 32 with explicit
+direct and 31/32 through Junyir with automatic caching. Both arms completed all 32 with explicit
 breakpoints. Sonnet completed all 14 in both breakpoint arms. Raw cost varied in both directions as
 independent model runs took different tool paths and produced different amounts of output. There was no
 request change to explain a saving.
 
 Two live Claude Code reviews on pinned public source also passed their answer checks. Each session read
-three files and issued four cache-marked requests. Carpool preserved all eight requests. Anthropic reported
+three files and issued four cache-marked requests. Junyir preserved all eight requests. Anthropic reported
 51,569 cache-read input tokens across the two sessions. A local replay of an earlier capture verified exact
 request bytes, beta headers and query strings for both proxy policies.
 

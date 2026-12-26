@@ -1,6 +1,6 @@
 {
   "repositories": {
-    "carpool": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
+    "junyir": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
     "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
     "httpx": {"name": "encode/httpx", "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"},
     "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
@@ -31,12 +31,12 @@
       "repair": "httpx-default-limit"
     },
     {
-      "id": "carpool-plan-default-size",
-      "repo": "carpool",
+      "id": "junyir-plan-default-size",
+      "repo": "junyir",
       "category": "repair",
       "prompt": "A plain grouped replay plan uses batches of one when no options are provided. Restore the normal default group size of ten and keep explicit group sizes and caller defaults working.",
       "files": ["carpool/replay.py"],
-      "repair": "carpool-plan-default-size"
+      "repair": "junyir-plan-default-size"
     },
     {
       "id": "httpx-default-timeout",
@@ -97,8 +97,8 @@
       "expect": {"returns_normally": [false], "exception": ["HTTPStatusError"]}
     },
     {
-      "id": "carpool-inspect-cache-reads",
-      "repo": "carpool",
+      "id": "junyir-inspect-cache-reads",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "What Price field overrides the default cache-read rate, and what fraction of the input rate is the default? Give the field name and a numeric fraction.",
       "files": ["carpool/pricing.py"],

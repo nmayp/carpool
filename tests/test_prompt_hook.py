@@ -44,7 +44,7 @@ def test_permission_only_gets_a_note(prompt):
 ])
 def test_independent_items_get_a_note(prompt):
     decision, note = decide(prompt)
-    assert decision == "independent" and note.startswith("carpool:")
+    assert decision == "independent" and note.startswith("junyir:")
 
 
 @pytest.mark.parametrize("prompt", [

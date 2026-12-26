@@ -4,8 +4,8 @@ import statistics
 
 import pytest
 
-from carpool import savings as sv
-from carpool.cli import main
+from junyir import savings as sv
+from junyir.cli import main
 
 
 def jsonl(path, *events):
@@ -149,7 +149,7 @@ def test_cli(tmp_path, capsys):
     assert "Tested on Claude Code helper chats (Sonnet 5.5)" in out.splitlines()
     assert main(["savings", str(log), "--json"]) == 0
     d = json.loads(capsys.readouterr().out)
-    assert d["format"] == "carpool-savings/1" and 0 < d["dollars"]["saving"] < 1
+    assert d["format"] == "junyir-savings/1" and 0 < d["dollars"]["saving"] < 1
     log = jsonl(tmp_path / "single.jsonl", prompt("only one task"), call("z", 1, 10, 0, 1))
     assert main(["savings", str(log), "--json"]) == 0
     d = json.loads(capsys.readouterr().out)
@@ -209,7 +209,7 @@ def test_helper_logs_get_no_follow_up_note(tmp_path):
     assert r["notes"] == [] and r["cache_writes_1h_share"] == 0
 
 
-def test_a_carpool_code_run_counts_every_sent_task(tmp_path):
+def test_a_junyir_code_run_counts_every_sent_task(tmp_path):
     log = chat_log(tmp_path / "c.jsonl", ["fix a", "fix b", "fix c"])
     r = sv.estimate_transcript(log, sent_tasks=3)
     assert r["tasks"] == 3 and not any("typed" in n or "short repl" in n for n in r["notes"])

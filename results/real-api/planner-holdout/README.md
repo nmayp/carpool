@@ -5,7 +5,7 @@ Pre-registration. Written and committed **before any live call** of this study. 
 ## Question
 
 The routing-modifier study (`../routing-modifier/README.md`) found that no single Haiku variant passes on all four sets, but every set
-is passed by some variant. Picking the variant per set after seeing those numbers is selection on the test records. carpool's planner
+is passed by some variant. Picking the variant per set after seeing those numbers is selection on the test records. junyir's planner
 does choose per workload, so the test is: **does a per-workload choice, fixed by a rule, hold on records that were never used to
 choose it and never used as examples?**
 
@@ -35,7 +35,7 @@ The saved numbers give exactly the expected choice. The rule is not tuned after 
 - **Example pool for `shots:k`:** the old held-out records with their gold answers (138 / 105 / 102 / 96), disjoint from the evaluation
   records by construction (the two halves of one split; asserted by `bench/suite/planner_holdout_score.py`). The old held-out records
   are the ones the plan was chosen on. **In production the examples would have to come from reviewed logs**, not from a benchmark's gold labels.
-- Mechanism: `bench/suite/planner_holdout_run.py` runs `carpool replay` with the two halves of the split swapped; nothing else changes
+- Mechanism: `bench/suite/planner_holdout_run.py` runs `junyir replay` with the two halves of the split swapped; nothing else changes
   (same prompts, checks, retries, one record per request).
 - **Not extended.** The converters (`bench/suite/real_*.py`) could in principle draw more records from the same public sources, but that
   needs downloads and a re-seeded selection that changes the record set, and Sonnet direct alone would cost about $0.7 more per

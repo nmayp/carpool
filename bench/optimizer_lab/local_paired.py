@@ -5,8 +5,8 @@ Both arms use the same per-(task, seed, step) random stream, so they are identic
 Generations are memoised on (prompt tokens, step seed), so B reuses A's shared steps. Usage per call comes from a
 prefix-cache simulation with entries at the end of every earlier request and at the start and end of its last assistant
 message; a call reads the longest entry that prefixes its prompt; everything else in the prompt is written. Each run
-writes a Claude-Code-style log, acceptance is checked with `carpool session check`, and every run is measured with
-`carpool session measure`; arms are compared with `carpool session compare`. Expected uncached tokens at a per-call miss
+writes a Claude-Code-style log, acceptance is checked with `junyir session check`, and every run is measured with
+`junyir session measure`; arms are compared with `junyir session compare`. Expected uncached tokens at a per-call miss
 rate p add p x (cache read beyond the system prompt) per call. Scratch outputs stay under --work; only aggregates go to --out.
 
     python -m bench.optimizer_lab.local_paired --model-dir DIR --tasks bench/optimizer_lab/fixtures/bugfix \
@@ -201,9 +201,9 @@ def episode(model, task, issue, seed, arm, fixture: Path, work: Path, memo):
         if not tool_calls:
             break
     rows = simulate(prompts, spans, outputs, sys_len)
-    # acceptance: the original tests, checked through carpool
+    # acceptance: the original tests, checked through junyir
     shutil.copy(fixture / task / "test_solution.py", workdir / "test_solution.py")
-    check = subprocess.run([sys.executable, "-m", "carpool.cli", "session", "check", "tests", "--", sys.executable,
+    check = subprocess.run([sys.executable, "-m", "junyir.cli", "session", "check", "tests", "--", sys.executable,
                             str(runner), str(workdir)], capture_output=True, text=True)
     check_path = run_dir / "check.json"
     check_path.write_text(check.stdout.strip() + "\n")
@@ -212,7 +212,7 @@ def episode(model, task, issue, seed, arm, fixture: Path, work: Path, memo):
     log.write_text("".join(json.dumps({"type": "assistant", "message": {"id": f"{task}-s{seed}-{arm}-{k}", "model": MODEL_LABEL,
                    "usage": {"input_tokens": 0, "cache_read_input_tokens": r["read"], "cache_creation_input_tokens": r["written"],
                              "output_tokens": r["out"]}}}) + "\n" for k, r in enumerate(rows)))
-    report = subprocess.run([sys.executable, "-m", "carpool.cli", "session", "measure", str(log), "--client", "claude-code",
+    report = subprocess.run([sys.executable, "-m", "junyir.cli", "session", "measure", str(log), "--client", "claude-code",
                              "--task", f"{task}-s{seed}", "--check-result", str(check_path), "--effort", "thinking",
                              "--cache", "simulated-prefix-cache"], capture_output=True, text=True)
     (run_dir / "measure.json").write_text(report.stdout)

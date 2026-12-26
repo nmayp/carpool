@@ -14,8 +14,8 @@ import json
 from pathlib import Path
 
 from bench.suite.modifier_score import SETS, correct_ids
-from carpool.replay import split
-from carpool.workload import load_workload
+from junyir.replay import split
+from junyir.workload import load_workload
 
 MAX_LOSS, MIN_SAVING = 2, 0.60
 

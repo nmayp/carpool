@@ -3,16 +3,16 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from carpool.agents import openai_messages
-from carpool.backends import AnthropicBackend, AnthropicBatchBackend
-from carpool.cli import main
-from carpool.compress import extractive
-from carpool.extract import as_records, grounded
-from carpool.pricing import Price, PriceTable
-from carpool.replay import (Backends, Thresholds, estimate, load_compiled_fn, mock_backends, parse_plan, recommend,
+from junyir.agents import openai_messages
+from junyir.backends import AnthropicBackend, AnthropicBatchBackend
+from junyir.cli import main
+from junyir.compress import extractive
+from junyir.extract import as_records, grounded
+from junyir.pricing import Price, PriceTable
+from junyir.replay import (Backends, Thresholds, estimate, load_compiled_fn, mock_backends, parse_plan, recommend,
                             render, replay, split)
-from carpool.types import CachedPrompt, Completion
-from carpool.workload import Workload
+from junyir.types import CachedPrompt, Completion
+from junyir.workload import Workload
 
 SCHEMA = {"type": "object", "properties": {"vendor": {"type": "string"}, "total": {"type": "number"}},
           "required": ["vendor", "total"], "additionalProperties": False}
@@ -150,7 +150,7 @@ def test_estimate_needs_prices_and_counts_cache_runs_twice():
 
 def test_recommend_requires_a_saving():
     def row(plan, cpc, q=1.0, state="none"):
-        from carpool.replay import Row
+        from junyir.replay import Row
 
         return Row(plan, state, 50, 50, q, "expected answers", 50, 0, 10, 0, 0, 0, 0, 0, cpc * 50, "reported", 0, 0,
                    cpc, 1.0, 1.0, False, {})
@@ -205,9 +205,9 @@ def test_cli_replay(tmp_path, capsys):
     assert "estimated cost of this replay" in capsys.readouterr().out
 
 
-def test_carpool_compile_output_plugs_into_replay(tmp_path):
+def test_junyir_compile_output_plugs_into_replay(tmp_path):
     """compile_log on (record text, expected dict) pairs -> a promoted file -> +compiled plan."""
-    from carpool.compile import compile_log, render
+    from junyir.compile import compile_log, render
 
     w = workload(120)
     code = ("```python\nimport re\ndef solve(text):\n"
@@ -261,7 +261,7 @@ def test_live_backends_get_a_cache_isolating_tag_per_plan():
 
 
 def test_report_paths_are_relative(tmp_path, monkeypatch):
-    from carpool.replay import display_path
+    from junyir.replay import display_path
 
     (tmp_path / "data").mkdir()
     monkeypatch.chdir(tmp_path)
@@ -271,7 +271,7 @@ def test_report_paths_are_relative(tmp_path, monkeypatch):
 
 
 def test_cache_minimums_table_and_note():
-    from carpool.cache_minimums import cache_note, min_cache_tokens
+    from junyir.cache_minimums import cache_note, min_cache_tokens
     assert min_cache_tokens("claude-sonnet-5-5") == 512
     assert min_cache_tokens("anthropic:claude-haiku-5-5") == 512
     assert min_cache_tokens("claude-sonnet-5") == 1024
@@ -283,8 +283,8 @@ def test_cache_minimums_table_and_note():
 
 def test_replay_notes_short_cache_prefix():
     import dataclasses
-    from carpool import replay as R
-    from carpool.workload import load_workload
+    from junyir import replay as R
+    from junyir.workload import load_workload
     w = load_workload("bench/suite/data/tickets/workload.json")
     b = R.mock_backends(w)
     b = dataclasses.replace(b, describe={**b.describe, "primary": "anthropic:claude-sonnet-5-5"})
@@ -295,8 +295,8 @@ def test_replay_notes_short_cache_prefix():
 
 
 def test_anthropic_cache_breakpoint_is_on_the_shared_prefix():
-    from carpool.backends import anthropic_messages
-    from carpool.types import CachedPrompt
+    from junyir.backends import anthropic_messages
+    from junyir.types import CachedPrompt
     m = anthropic_messages(CachedPrompt("PREFIX", "SUFFIX"), "1h")
     assert m["system"] == [{"type": "text", "text": "PREFIX", "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
     assert m["messages"] == [{"role": "user", "content": "SUFFIX"}]
@@ -304,8 +304,8 @@ def test_anthropic_cache_breakpoint_is_on_the_shared_prefix():
 
 
 def _tickets():
-    from carpool.replay import mock_backends
-    from carpool.workload import load_workload
+    from junyir.replay import mock_backends
+    from junyir.workload import load_workload
 
     w = load_workload("bench/suite/data/tickets/workload.json")
     return w, mock_backends(w)
@@ -314,7 +314,7 @@ def _tickets():
 def test_routed_agree_needs_a_grouped_base():
     import pytest
 
-    from carpool.replay import parse_plan
+    from junyir.replay import parse_plan
 
     assert parse_plan("grouped+routed:agree").routed == "agree"
     with pytest.raises(ValueError, match="grouped base"):
@@ -324,8 +324,8 @@ def test_routed_agree_needs_a_grouped_base():
 
 
 def test_routed_agree_escalates_disagreements_and_accounts_for_every_call():
-    from carpool.extract import score
-    from carpool.replay import parse_plan, run_plan
+    from junyir.extract import score
+    from junyir.replay import parse_plan, run_plan
 
     w, b = _tickets()
     recs = w.records[:60]

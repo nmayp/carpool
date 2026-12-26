@@ -7,8 +7,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from carpool import code, experiment, insights, savings
-from carpool.cli import main
+from junyir import code, experiment, insights, savings
+from junyir.cli import main
 from tests.test_code import FAKE, box, calls, check_command
 from tests.test_savings import call, jsonl, prompt
 
@@ -38,7 +38,7 @@ def test_run_trial_no_copies_no_text_and_stop(local, capsys, monkeypatch):
     assert settings[0] == settings[1] == {"env": {code.CACHE_5M: "0"}}  # control: client default, pinned
     assert all("permissions" in s for s in settings[2:])
     data = experiment.snapshot()
-    assert [r["arm"] for r in data["sessions"]] == ["control", "carpool"]
+    assert [r["arm"] for r in data["sessions"]] == ["control", "junyir"]
     assert "PRIVATE" not in json.dumps(data) and "salt" not in data
     for row in data["sessions"]:
         assert row["outcome"]["usd"] == pytest.approx(.07)
@@ -109,7 +109,7 @@ def test_concurrent_reservations_capped_and_stale_writes_ignored(box):
 
 def sample(ratio=1):
     return {"format": experiment.FORMAT, "target": 30, "stopped": False, "sessions": [
-        {"arm": "control" if i % 2 else "carpool", "tasks": 2, "outcome": {
+        {"arm": "control" if i % 2 else "junyir", "tasks": 2, "outcome": {
             "usd": (i // 2 + 20) / 100 * (1 if i % 2 else ratio), "seconds": 2, "complete": True,
             "completed": 2, "attempted": 2, "accepted": 2 if i % 2 else None, "retries": 0}} for i in range(30)]}
 
@@ -119,7 +119,7 @@ def test_controlled_outcomes(ratio, expected):
     report = experiment.results(sample(ratio))
     assert report["cost_result"] == expected
     assert report["estimate"]["saving_pct"] == pytest.approx((1 - ratio) * 100)
-    assert report["arms"]["carpool"]["usd_per_accepted"] is None
+    assert report["arms"]["junyir"]["usd_per_accepted"] is None
     assert report["arms"]["control"]["usd_per_accepted"] == pytest.approx(.135)
 
 
@@ -127,7 +127,7 @@ def test_controlled_outcomes(ratio, expected):
 def test_identical_costs_with_unequal_arm_sizes_are_inconclusive(controls):
     data = sample()
     for i, row in enumerate(data["sessions"]):
-        row["arm"] = "control" if i < controls else "carpool"
+        row["arm"] = "control" if i < controls else "junyir"
         row["outcome"]["usd"] = 0.07
     report = experiment.results(data)
     assert report["cost_result"] == "inconclusive"
@@ -143,7 +143,7 @@ def test_missing_costs_unavailable_stats_and_rejected_fields(monkeypatch):
     assert "extra" in experiment.results(data)["reason"]
     data["sessions"][0]["outcome"]["usd"] = None
     report = experiment.results(data)
-    assert "missing costs" in report["reason"] and report["arms"]["carpool"]["usd_per_task"] is None
+    assert "missing costs" in report["reason"] and report["arms"]["junyir"]["usd_per_task"] is None
     data["sessions"][0]["outcome"]["usd"] = float("nan")
     with pytest.raises(ValueError):
         experiment.results(data)
@@ -204,9 +204,9 @@ def test_unknown_ttl_changed_fields_and_missing_cost(tmp_path):
 def test_install_uninstall_and_doctor_are_local(local, capsys):
     assert main(["install"]) == 0
     assert insights.diagnostics()["User MCP"] == "configured"
-    from carpool import code as _code
-    status_md = _code.config_dir() / "commands" / "carpool" / "status.md"
-    assert "!`carpool plan --now $ARGUMENTS`" in status_md.read_text()  # /carpool:status without the plugin
+    from junyir import code as _code
+    status_md = _code.config_dir() / "commands" / "junyir" / "status.md"
+    assert "!`junyir plan --now $ARGUMENTS`" in status_md.read_text()  # /junyir:status without the plugin
     assert main(["status", "--json"]) == 0
     assert main(["doctor"]) == 0
     assert "on PATH" in capsys.readouterr().out
@@ -265,20 +265,20 @@ def test_no_advice_for_low_data_or_missing_checks():
     data.update(sessions=data["sessions"][:4], target=4)
     report = experiment.results(data)
     assert report["estimate"] is None and report["cost_result"] == "inconclusive"
-    assert report["arms"]["carpool"]["accepted"] is None
+    assert report["arms"]["junyir"]["accepted"] is None
 
 
 def test_plugin_dir_loads_the_plugin_from_a_watched_folder(tmp_path):
-    from carpool import setup
+    from junyir import setup
 
     claude = tmp_path / ".claude"
     claude.mkdir()
     (claude / "settings.json").write_text(json.dumps({"env": {"CLAUDE_CODE_PLUGIN_DIRS": "/other"}, "model": "opus"}))
-    setup.plugin_dir(claude, tmp_path / "carpool")
-    setup.plugin_dir(claude, tmp_path / "carpool")  # twice: named once
+    setup.plugin_dir(claude, tmp_path / "junyir")
+    setup.plugin_dir(claude, tmp_path / "junyir")  # twice: named once
     d = json.loads((claude / "settings.json").read_text())
-    assert d["env"] == {"CLAUDE_CODE_PLUGIN_DIRS": os.pathsep.join(["/other", str(tmp_path / "carpool")]),
+    assert d["env"] == {"CLAUDE_CODE_PLUGIN_DIRS": os.pathsep.join(["/other", str(tmp_path / "junyir")]),
                         "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"} and d["model"] == "opus"
-    setup.plugin_dir(claude, tmp_path / "carpool", remove=True)
+    setup.plugin_dir(claude, tmp_path / "junyir", remove=True)
     assert json.loads((claude / "settings.json").read_text())["env"] == {
         "CLAUDE_CODE_PLUGIN_DIRS": "/other", "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1"}

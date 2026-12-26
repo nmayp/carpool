@@ -5,7 +5,7 @@
 Berkeley Function-Calling Leaderboard, category `simple`: one function spec and one user request; the model
 returns the call as {name, arguments}. Gold is the leaderboard's `possible_answer` file. That file lists several
 acceptable values per parameter and lets optional parameters be left out (an empty string among the values);
-carpool scores by exact match against one answer, so the conversion keeps only records where the gold is
+junyir scores by exact match against one answer, so the conversion keeps only records where the gold is
 unambiguous and says so:
 
 - every parameter has exactly one acceptable non-empty value, and it is a scalar (nested objects are skipped:

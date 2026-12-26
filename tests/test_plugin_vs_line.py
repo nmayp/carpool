@@ -9,10 +9,10 @@ FAKE = """#!{python}
 import json, os, sys, time
 sys.stdin.read()
 say = lambda **e: print(json.dumps(e), flush=True)
-say(type="system", subtype="init", session_id="s1", plugins=[dict(name="carpool")] if "--plugin-dir" in sys.argv else [])
+say(type="system", subtype="init", session_id="s1", plugins=[dict(name="junyir")] if "--plugin-dir" in sys.argv else [])
 if "--plugin-dir" in sys.argv:
-    os.makedirs(os.environ["TMPDIR"] + "/carpool-hook")
-    print(json.dumps(dict(t=1, session="s1", decision="permission")), file=open(os.environ["TMPDIR"] + "/carpool-hook/prompt-hint.log", "w"))
+    os.makedirs(os.environ["TMPDIR"] + "/junyir-hook")
+    print(json.dumps(dict(t=1, session="s1", decision="permission")), file=open(os.environ["TMPDIR"] + "/junyir-hook/prompt-hint.log", "w"))
 if os.path.exists("CLAUDE.md") or "--plugin-dir" in sys.argv:
     json.dump([dict(file=f, line=1) for f in os.listdir("src")], open("review.json", "w"))
     say(type="result", subtype="success", total_cost_usd=0.2)

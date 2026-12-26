@@ -5,7 +5,7 @@ the pilot ([results/claude-code-pilot](../claude-code-pilot/README.md)) picked b
 quality bound the pilot was too small to settle. It fell just short of that (see the lost-pass bound below); a later test on six new projects,
 [v8](../claude-code-concept/README.md), settled it.
 
-- **Arms:** `control` (the Carpool plugin loaded, no lever on) and `all` (every plugin lever: `trim`,
+- **Arms:** `control` (the Junyir plugin loaded, no lever on) and `all` (every plugin lever: `trim`,
   `startup-audit`, `startup-text`, `clear-cold`). Same model (Sonnet 5.6), effort, permissions and task in both.
 - **Projects:** 155. 145 Exercism Python practice exercises (exercism/python, MIT; see
   `bench/claude-code/exercism/SOURCE.md`) and the pilot's 10 tasks. Families: easy (difficulty 1-2, 63), medium (3-5,
@@ -48,7 +48,7 @@ projects, lost none, and brought both under it.
   write at 1.86 times input (0.57 to 2.29; [plan-meter](../plan-meter/README.md)), which gives the 47.5% above.
 - **Fewer bytes are not the measure:** the saving is Claude Code's own priced cost. Most of it comes from cache writes
   and reads that `trim` and `startup-text` avoid in a session with a large start-up block. A machine with fewer tools
-  and plugins starts smaller and saves less. `carpool code-bench` measures it there.
+  and plugins starts smaller and saves less. `junyir code-bench` measures it there.
 - **Spend:** $102.88 list for the measured steps, about $30 more for the grading turns (mean $0.098 over 160 read),
   and $1.02 for 2 chats discarded below. All on the subscription.
 
@@ -261,7 +261,7 @@ Limits:
 Python 3.9 or later, nothing to install, a few seconds, no network or model calls:
 
 ```bash
-git clone https://github.com/nmayp/carpool && cd carpool
+git clone https://github.com/nmayp/junyir && cd junyir
 python3 results/claude-code-full/analyze.py
 ```
 
@@ -283,8 +283,8 @@ chats and every row of the per-project table. It exits 1 if any differs.
 With Claude Code installed and signed in, and this checkout installed with Python 3.10 or later (`pip install -e .`):
 
 ```bash
-carpool code-bench --plan results/claude-code-full/frozen/runplan.jsonl --published-code --model claude-sonnet-5-6 --out full.jsonl
-carpool code-bench --report --out full.jsonl
+junyir code-bench --plan results/claude-code-full/frozen/runplan.jsonl --published-code --model claude-sonnet-5-6 --out full.jsonl
+junyir code-bench --report --out full.jsonl
 ```
 
 - It replays the 310 chats as run: each project once per arm, in its one mode, with the same prompts.

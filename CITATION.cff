@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If you use carpool or its measurements, please cite it as below."
-title: "carpool: many agent tasks, one verified request"
+message: "If you use junyir or its measurements, please cite it as below."
+title: "junyir: many agent tasks, one verified request"
 authors:
-  - name: "carpool contributors"
+  - name: "junyir contributors"
 type: software
 license: MIT
-repository-code: "https://github.com/nmayp/carpool"
+repository-code: "https://github.com/nmayp/junyir"
 date-released: "2026-12-17"
 version: "0.4.0"
 keywords:
@@ -16,6 +16,6 @@ keywords:
   - claude code
   - mcp
 abstract: >-
-  carpool puts independent LLM tasks into one request with stable IDs, checks every answer against its
+  junyir puts independent LLM tasks into one request with stable IDs, checks every answer against its
   cited source, and redoes only the failures. On Claude it measured about 80% lower cost per accepted answer
   than one lean call per task (93-96% lower than one agent call per task), with zero regressions on two task sets.

@@ -15,11 +15,11 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from carpool.anthropic_cache import CACHE_CONVERSATION
-from carpool.pricing import PriceTable
-from carpool.proxy_policy import MESSAGES, ProxyPolicies, ProxyPolicy, transform_conversation
-from carpool.qualification import REPORT_KIND, assessment, fingerprint, summarize
-from carpool.serve import AnthropicUpstream, CarpoolServer, _json_object
+from junyir.anthropic_cache import CACHE_CONVERSATION
+from junyir.pricing import PriceTable
+from junyir.proxy_policy import MESSAGES, ProxyPolicies, ProxyPolicy, transform_conversation
+from junyir.qualification import REPORT_KIND, assessment, fingerprint, summarize
+from junyir.serve import AnthropicUpstream, JunyirServer, _json_object
 
 # Import the sibling script even when Python runs in isolated mode.
 traffic = runpy.run_path(str(Path(__file__).with_name("dev_traffic.py")))
@@ -337,8 +337,8 @@ def live(tasks, suite_hash, args):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise ValueError("set ANTHROPIC_API_KEY for the test workspace")
-    if os.environ.get("CARPOOL_KILL_SWITCH", "") not in ("", "0"):
-        raise ValueError("clear CARPOOL_KILL_SWITCH for the trial")
+    if os.environ.get("JUNYIR_KILL_SWITCH", "") not in ("", "0"):
+        raise ValueError("clear JUNYIR_KILL_SWITCH for the trial")
     prices = PriceTable.load(args.prices)
     price = prices.get(args.model)
     if price is None or any(v is not None and (not math.isfinite(v) or v < 0)
@@ -363,7 +363,7 @@ def live(tasks, suite_hash, args):
         config.write_text(json.dumps({"trial": True, "default_workflow": args.workflow,
                                       "policies": {args.workflow: {"model": args.model, "plan": args.plan}}}))
         upstream = CheckedUpstream(UPSTREAM, timeout=60)
-        with CarpoolServer(upstream, policies=ProxyPolicies(config)) as proxy:
+        with JunyirServer(upstream, policies=ProxyPolicies(config)) as proxy:
             with Anthropic(api_key=key, base_url=proxy.url.removesuffix("/v1"), max_retries=0, timeout=60) as optimized:
                 nonce = uuid.uuid4().hex[:8]
                 for i, task in enumerate(tasks):
@@ -393,7 +393,7 @@ def live(tasks, suite_hash, args):
     report["calls"] = budget.calls
     report["budget_used_usd"] = round(budget.used, 8)
     report["proxy_forwarded"] = upstream.forwarded
-    report["proxy_policy_requests"] = proxy.carpooler.snapshot()["policy_requests"]
+    report["proxy_policy_requests"] = proxy.junyirer.snapshot()["policy_requests"]
     report["complete"] = len(report["tasks"]) == len(tasks) and "stop_reason" not in report
     passed, reasons, summary = assessment(report)
     report.update(qualified=passed, reasons=reasons, summary=summary or summarize([row for row in report["tasks"]

@@ -1,15 +1,15 @@
-"""`carpool replay` with the two halves of the split swapped, saving every record's answer per plan.
+"""`junyir replay` with the two halves of the split swapped, saving every record's answer per plan.
 
 The earlier routing-modifier study scored plans on the held-out half (hash u < 0.7) and used the tuning half (u >= 0.7) as the
 example pool. The planner-holdout study scores on the tuning half (never scored before) and draws `shots:k` examples from the
 old held-out half (the records the plan was chosen on, labelled), so evaluation records and examples are disjoint.
 
-    python bench/suite/planner_holdout_run.py OUT-answers.json -- <carpool replay args, e.g. --holdout 0.7 --seed 0>
+    python bench/suite/planner_holdout_run.py OUT-answers.json -- <junyir replay args, e.g. --holdout 0.7 --seed 0>
 """
 import json
 import sys
 
-from carpool import cli, replay
+from junyir import cli, replay
 
 _orig_split = replay.split
 _orig_run = replay.run_plan

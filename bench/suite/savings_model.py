@@ -7,7 +7,7 @@ Model (all quantities a usage log gives you, plus the shared prefix):
     predicted saving:                      1 - grouped / direct
 
 F is the shared prefix (instructions + schema) in tokens, r the rest of one request, o the output tokens per
-record, k the records per request. F comes from the prompt as carpool builds it (chars / 4) times one calibration
+record, k the records per request. F comes from the prompt as junyir builds it (chars / 4) times one calibration
 constant, because chars / 4 undercounts real tokens.
 
 WildChat triage is left out: its workload is committed as script and hashes only, so its prefix cannot be rebuilt offline.
@@ -26,11 +26,11 @@ import json
 import statistics
 from pathlib import Path
 
-from carpool.backends import estimate_tokens
-from carpool.extract import build_prefix
-from carpool.pricing import PriceTable
-from carpool.schema import Schema
-from carpool.workload import load_workload
+from junyir.backends import estimate_tokens
+from junyir.extract import build_prefix
+from junyir.pricing import PriceTable
+from junyir.schema import Schema
+from junyir.workload import load_workload
 
 RUNS = [  # (label, kind, report)
     ("invoices", "synthetic", "results/suite-api/invoices.json"),

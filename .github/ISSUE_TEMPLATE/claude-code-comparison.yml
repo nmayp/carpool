@@ -11,7 +11,7 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Client, model, Carpool revision and any other tool versions
+      label: Client, model, Junyir revision and any other tool versions
     validations: {required: true}
   - type: textarea
     id: design

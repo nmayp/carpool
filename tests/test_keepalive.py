@@ -1,4 +1,4 @@
-"""carpool keepalive: resend timing, what is resent, the relay, and the Claude Code wrapper. No network, no model."""
+"""junyir keepalive: resend timing, what is resent, the relay, and the Claude Code wrapper. No network, no model."""
 import gzip
 import json
 import os
@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from carpool import cli, code, keepalive as ka
+from junyir import cli, code, keepalive as ka
 
 MIN = 60.0
 
@@ -525,7 +525,7 @@ with urllib.request.urlopen(req) as r:
 '''
 
 
-def test_carpool_code_explicit_keepalive_uses_the_relay(api, tmp_path, monkeypatch, capsys):
+def test_junyir_code_explicit_keepalive_uses_the_relay(api, tmp_path, monkeypatch, capsys):
     script, out = tmp_path / "fake_claude.py", tmp_path / "args.json"
     script.write_text(ARGS_CLAUDE)
     monkeypatch.setenv("ANTHROPIC_BASE_URL", api.url)

@@ -1,8 +1,8 @@
 import json
 
 from bench.suite import planner_holdout_score as ps
-from carpool.replay import split
-from carpool.workload import load_workload
+from junyir.replay import split
+from junyir.workload import load_workload
 
 
 def _fake(tmp_path, s, sonnet_wrong, haiku_wrong, son_cost=1.0, h_cost=0.1):

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import automatic, calllog, certify, code, holdout_arm, levers, plan, rollout
-from carpool.cli import main
+from junyir import automatic, calllog, certify, code, holdout_arm, levers, plan, rollout
+from junyir.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -128,7 +128,7 @@ def test_one_registry_for_every_kind_and_the_table_comes_from_it():
     assert kinds == {"records", "conversation", "session"}
     for lv in levers.available():
         assert lv.quality in levers.QUALITY and lv.shapes and set(lv.shapes) <= set(calllog.SHAPES)
-    from carpool import claude_levers
+    from junyir import claude_levers
 
     assert [r[0] for r in claude_levers.LEVERS] == [lv.title for lv in plan.session_levers()]
     with pytest.raises(ValueError):
@@ -175,10 +175,10 @@ def test_plan_keeps_what_the_replay_supports_and_falls_back_to_direct(tmp_path):
 # ------------------------------------------------------------------------------------------------ phase 3
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    env = {"CARPOOL_HOME": str(tmp_path / "carpool"), "HOME": str(tmp_path), "PATH": os.environ.get("PATH", "")}
+    env = {"JUNYIR_HOME": str(tmp_path / "junyir"), "HOME": str(tmp_path), "PATH": os.environ.get("PATH", "")}
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    for k in ("CARPOOL_ARM", "CARPOOL_KILL_SWITCH", code.CACHE_5M, "CARPOOL_SESSION", "CARPOOL_CODE"):
+    for k in ("JUNYIR_ARM", "JUNYIR_KILL_SWITCH", code.CACHE_5M, "JUNYIR_SESSION", "JUNYIR_CODE"):
         monkeypatch.delenv(k, raising=False)
     return env
 
@@ -197,14 +197,14 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     arms = [holdout_arm.arm(f"sid{i}", "/work/alpha", home) for i in range(200)]
     assert 175 < arms.count("policy") < 200 and set(arms) == {"policy", "control"}
     assert holdout_arm.arm("sid", "/work/other", home) == "none"
-    assert holdout_arm.arm("sid", "/work/alpha", {**home, "CARPOOL_KILL_SWITCH": "1"}) == "control"
+    assert holdout_arm.arm("sid", "/work/alpha", {**home, "JUNYIR_KILL_SWITCH": "1"}) == "control"
     # a paired benchmark names the arm; its policy arm gets every plugin lever, with the benchmark's usage profile
     used = tmp_path / "bench-used.json"
     used.write_text(json.dumps({"mcp_tools": ["mcp__s__a"], "mcp_servers": ["s"], "skills": []}))
-    bench = {**home, "CARPOOL_ARM": "policy", "CARPOOL_BENCH": "1", "CARPOOL_BENCH_USED": str(used)}
+    bench = {**home, "JUNYIR_ARM": "policy", "JUNYIR_BENCH": "1", "JUNYIR_BENCH_USED": str(used)}
     assert holdout_arm.levers("sid", "/work/alpha", bench) == ("policy", holdout_arm.MOD)
-    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_ARM": "control"}) == ("control", ())
-    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "CARPOOL_BENCH": "clear-cold+startup-text+nope"}) == \
+    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "JUNYIR_ARM": "control"}) == ("control", ())
+    assert holdout_arm.levers("sid", "/work/alpha", {**bench, "JUNYIR_BENCH": "clear-cold+startup-text+nope"}) == \
         ("policy", ("startup-text", "clear-cold"))
     assert holdout_arm.used_tools(bench) == ["mcp__s__a"] and holdout_arm.used_text(bench)["servers"] == ["s"]
     # the plugin runs the file as a script (python3 -I): every lever's delivery must work there, clear-cold included
@@ -220,7 +220,7 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     for i in range(400):  # the salt is random: launch until both arms are seen (40 missed control 1.5% of runs)
         monkeypatch.setattr(automatic.uuid, "uuid4", lambda i=i: f"00000000-0000-0000-0000-{i:012}")
         args, env, sid = automatic.launch([], None, compact=True, env=home)
-        seen.setdefault(env["CARPOOL_ARM"], (args, env))
+        seen.setdefault(env["JUNYIR_ARM"], (args, env))
         if len(seen) == 2:
             break
     args, env = seen["policy"]
@@ -242,8 +242,8 @@ def test_hooks_stay_silent_in_the_control_arm(home):
              "\n".join(f"- f{i}.py" for i in range(12)), "hook_event_name": "UserPromptSubmit"}
     run = lambda env: subprocess.run([sys.executable, str(ROOT / "hooks/prompt_hint.py")], input=json.dumps(event),
                                      capture_output=True, text=True, env={**home, **env}).stdout
-    assert "carpool" in run({})
-    assert run({"CARPOOL_ARM": "control"}) == ""
+    assert "junyir" in run({})
+    assert run({"JUNYIR_ARM": "control"}) == ""
     plan.apply(decided(["trim"], trial=["fanout"]), home, trial=True)  # a 50% trial: some sessions are control
     for sid in (f"x{i}" for i in range(20)):
         if holdout_arm.arm(sid, "/work/alpha", home) == "control":
@@ -252,7 +252,7 @@ def test_hooks_stay_silent_in_the_control_arm(home):
             break
     else:
         pytest.fail("no control session in 20")
-    from carpool import tool_output
+    from junyir import tool_output
 
     assert tool_output.plugin_meter({"session_id": event["session_id"], "cwd": "/work/alpha"}, home) is False
 
@@ -305,7 +305,7 @@ def test_cli_plan_apply_and_status(home, tmp_path, capsys):
     fanout_session(tmp_path / "cc")
     assert main(["plan", str(tmp_path / "cc"), "--json"]) == 0
     rep = json.loads(capsys.readouterr().out)
-    assert rep["format"] == "carpool-plan/1" and "alpha" in rep["projects"]
+    assert rep["format"] == "junyir-plan/1" and "alpha" in rep["projects"]
     assert main(["plan", str(tmp_path / "cc"), "--apply"]) == 0
     out = capsys.readouterr().out
     assert "applied claude-code:alpha" in out or "Nothing applied" in out
@@ -352,7 +352,7 @@ def test_replanning_keeps_evidence_and_uninstall_takes_the_plan_away(home, tmp_p
 
 
 def test_session_end_logs_the_outcome_under_a_plan(home, tmp_path):
-    from carpool import session_end
+    from junyir import session_end
 
     plan.apply(decided(["trim"]), home)
     sid = next(f"s{i}" for i in range(50) if holdout_arm.arm(f"s{i}", "/work/alpha", home) == "policy")
@@ -404,17 +404,17 @@ def test_a_plan_can_start_the_chat_through_the_relay(home, tmp_path, monkeypatch
     sid = next(f"00000000-0000-0000-0000-{i:012}" for i in range(50)
                if holdout_arm.arm(f"00000000-0000-0000-0000-{i:012}", tmp_path / "alpha", home) == "policy")
     monkeypatch.setattr(automatic.uuid, "uuid4", lambda: sid)
-    from carpool import keepalive
+    from junyir import keepalive
 
     called = {}
     monkeypatch.setattr(keepalive, "run", lambda claude, args, **kw: called.update(kw, args=args) or 0)
     assert automatic.interactive(["claude"], [], None, show=False) == 0
-    assert not called["keep_ttl"] and called["stop_after_s"] > 0 and called["env"]["CARPOOL_ARM"] == "policy"
+    assert not called["keep_ttl"] and called["stop_after_s"] > 0 and called["env"]["JUNYIR_ARM"] == "policy"
     assert '"FORCE_PROMPT_CACHING_5M":"0"' in json.dumps(called["args"]).replace('\\"', '"').replace(" ", "")
 
 
 def test_a_withdrawn_plan_restores_the_startup_audit(home, tmp_path, monkeypatch):
-    from carpool import startup_audit
+    from junyir import startup_audit
 
     settings = tmp_path / "settings.json"
     startup_audit.apply([startup_audit.Unit("tool", "WebFetch", bytes=4000, removable=True)], settings, home)
@@ -441,7 +441,7 @@ def test_the_band_reads_the_arm_the_plan_and_both_realized_arms(home):
     out = subprocess.run([sys.executable, "-I", str(Path(holdout_arm.__file__)), "sid", "/work/alpha"],
                          env=home, capture_output=True, text=True, check=True)
     st = json.loads(out.stdout)
-    assert st["format"] == "carpool-band/1" and st["arm"] in ("policy", "control")
+    assert st["format"] == "junyir-band/1" and st["arm"] in ("policy", "control")
     assert st["plan"] == ["cache-5m", "trim", "fanout"] and st["trial"] == ["fanout"] and st["share_pct"] == 50.0
     assert st["arms"]["policy"] == {"sessions": 2, "tasks": 4, "checked": 2, "passed": 2, "usd": 1.2}
     assert st["saving"] == 0.25
@@ -468,10 +468,10 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     rep["projects"]["alpha"]["rows"] += [{"lever": "queue", "title": "same-chat queue", "state": "no offline replay"}]
     rep["projects"]["alpha"]["app_startup"] = {"tokens": 40000, "saving": 0.18, "range": [0.15, 0.22]}
     plan.apply(rep, home)
-    cell = lambda arm: holdout_arm.status(sid, "/work/alpha", {**home, "CARPOOL_ARM": arm})  # noqa: E731
+    cell = lambda arm: holdout_arm.status(sid, "/work/alpha", {**home, "JUNYIR_ARM": arm})  # noqa: E731
     assert plan.status_text(10.0, cell("policy")).splitlines() == [
         plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
-        b("every lever and why: /carpool:status --levers")]
+        b("every lever and why: /junyir:status --levers")]
     assert plan.status_text(10.0, cell("policy"), levers=True).splitlines() == [
         plan.SIGN, b("without   $12.50"), b("with      $10.00   saves 20% (likely 10% to 30%)"), "",
         b("applied here:"), b("· startup trim: 20% (likely 10% to 30%), in the plan"), "",
@@ -482,7 +482,7 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
         b("off: here they cost more or save almost nothing:"),
         b("· 5-minute cache writes: -10% (range unknown), your pauses outlast 5 minutes, so the cache is written again"),
         "", b("not measured on your history:"),
-        b("· same-chat queue: not measured, only for queued tasks: carpool code TASKS")]
+        b("· same-chat queue: not measured, only for queued tasks: junyir code TASKS")]
     lines = plan.status_text(10.0, cell("control"), levers=True).splitlines()
     assert lines[1:3] == [b("without   $10.00"), b("with      $8.00   would save 20% (likely 10% to 30%)")]
     assert lines[5] == b("· startup trim: 20% (likely 10% to 30%), this session ran plain, as the comparison")
@@ -499,7 +499,7 @@ def test_status_command_prints_the_band_as_text(home, tmp_path, capsys):
     assert plan.store(home).get("claude-code:alpha").enabled
     assert plan.now("missing", "/work/none", home).splitlines()[1] == b("no cost reported for this session yet")
     md = (Path(__file__).parents[1] / "commands" / "status.md").read_text()
-    assert "!`carpool plan --now $ARGUMENTS`" in md and "Bash(carpool plan --now), Bash(carpool plan --now --levers)" in md
+    assert "!`junyir plan --now $ARGUMENTS`" in md and "Bash(junyir plan --now), Bash(junyir plan --now --levers)" in md
     assert main(["plan", "--now", "--levers"]) == 0
 
 
@@ -511,14 +511,14 @@ def test_app_startup_is_what_the_first_call_carries_beyond_the_measured_block(tm
         log.call(first)
         log.call(first + 2000, end=True)
         convs += calllog.load([log.write(tmp_path / f"a{i}.jsonl")]).conversations
-    assert plan.app_startup(convs, plan.PlanContext())["tokens"] is None  # not measured: carpool startup first
+    assert plan.app_startup(convs, plan.PlanContext())["tokens"] is None  # not measured: junyir startup first
     out = plan.app_startup(convs, plan.PlanContext(block_tokens=20000))
     assert out["tokens"] == 50000 and 0 < out["saving"] < 1 and out["range"][0] <= out["saving"] <= out["range"][1]
     assert plan.app_startup(convs, plan.PlanContext(block_tokens=78000)) is None  # under 5k: nothing worth a line
 
 
 def test_the_plugin_applies_trim_and_the_deferral_and_only_a_session_it_reached_from_the_start_counts(home, tmp_path):
-    from carpool import session_end
+    from junyir import session_end
 
     used = Log("h1")
     used.prompt()
@@ -594,7 +594,7 @@ def test_a_record_an_older_starting_plan_wrote_gets_the_start_up_text_cut(home):
 
 
 def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed(home, tmp_path):
-    from carpool import start_text
+    from junyir import start_text
 
     deferred = ["Bash", "mcp__used__a", "mcp__used__b"] + [f"mcp__big_srv__t{i}: tool {i}" for i in range(40)]
     assert start_text.cut_deferred("\n".join(deferred), {"used"}).split("\n") == [
@@ -602,8 +602,8 @@ def test_start_up_text_of_unused_connectors_and_skills_is_cut_and_replayed(home,
     notes = "# MCP Server Instructions\n\n## used\nkeep me\n\n## big srv\n" + "y" * 3000 + "\n\n## a-skill\nstays\n"
     cut = start_text.cut_instructions(notes, {"used"}, {"used", "big_srv"})
     assert "keep me" in cut and "stays" in cut and "y" * 50 not in cut and "never used: big srv." in cut
-    listing = "- carpool: " + "c" * 200 + "\n- tool-kit:pdf: " + "p" * 200
-    assert start_text.cut_skills(listing, {"carpool"}).split("\n") == ["- carpool: " + "c" * 200,
+    listing = "- junyir: " + "c" * 200 + "\n- tool-kit:pdf: " + "p" * 200
+    assert start_text.cut_skills(listing, {"junyir"}).split("\n") == ["- junyir: " + "c" * 200,
                                                                     "- tool-kit:pdf: " + "p" * 59 + "…"]
     pdf = "- pdf: Use this skill whenever the user wants to do anything with PDF files. This includes reading them."
     assert start_text.cut_skills(pdf, set()) == "- pdf: Do anything with PDF files. This includes reading them."
@@ -742,9 +742,9 @@ def test_the_first_line_says_how_much_went_to_subagents(tmp_path, capsys):
 
 
 def test_every_part_uses_the_same_price_for_a_cache_read():
-    """One table prices cache reads (carpool/claude_prices.py): the replay, `carpool savings`, the price file and the
+    """One table prices cache reads (junyir/claude_prices.py): the replay, `junyir savings`, the price file and the
     band agree on each model's price, and a call that names no model is priced the same everywhere."""
-    from carpool import claude_prices, savings, session_sim
+    from junyir import claude_prices, savings, session_sim
 
     model = json.loads((ROOT / "bench/suite/prices.anthropic.json").read_text(encoding="utf-8"))["models"]["claude-opus-5-5"]
     assert claude_prices.read_ratio("claude-opus-5-5") == savings.USD["cache_read"] == model["cache_read"] / model["input"]
@@ -761,7 +761,7 @@ def test_a_lever_without_a_paired_test_joins_the_plan_only_when_asked(home):
     st = holdout_arm.status("s", "/work/alpha", home)
     why = {i["title"]: i["why"] for g in holdout_arm.view({**st, "estimate": {"levers": [
         {"lever": "fanout", "title": "merge", "state": "trial"}]}}) for i in g["items"]}
-    assert "carpool plan --apply --trial" in why["merge"]
+    assert "junyir plan --apply --trial" in why["merge"]
     pol = plan.apply(decided(["trim"], trial=["fanout"]), home, trial=True)[0]
     assert pol.trial == "fanout" and pol.rollout_pct == plan.TRIAL_SHARE
     assert plan.apply(decided(["trim"], trial=["fanout"]), home) == []  # remembered: the same plan, left alone

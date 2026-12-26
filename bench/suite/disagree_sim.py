@@ -10,8 +10,8 @@ import argparse
 import json
 from pathlib import Path
 
-from carpool.extract import same_value
-from carpool.workload import load_workload
+from junyir.extract import same_value
+from junyir.workload import load_workload
 
 SETS = ["clinc150", "bfcl-simple", "cuad", "banking77"]
 PLAIN = Path("results/real-api/routing-modifier/x1-effort")   # Haiku medium, no examples: plan "direct"

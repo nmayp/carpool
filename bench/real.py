@@ -1,14 +1,14 @@
 """Real-model benchmark: ablation + batch-size sweep, paired against the baseline.
 
-    python bench/real.py --backend claude-code --tasks carpool/data/ops24.jsonl --out results/ops24-claude-code.json
+    python bench/real.py --backend claude-code --tasks junyir/data/ops24.jsonl --out results/ops24-claude-code.json
     python bench/real.py --backend claude-code --tasks bench/data/squad48.jsonl --sweep 4,12,24,48
 
 Arms (same tasks, same prompts, same scorer):
   baseline        one call per task, full evidence
   compact-only    one call per task, compact evidence when preflight passes, verify + fallback
   batch-only      one grouped call, full evidence for every task
-  carpool         one grouped call, compact when safe, verify + individual fallback
-Sweep: carpool with groups of size k.
+  junyir         one grouped call, compact when safe, verify + individual fallback
+Sweep: junyir with groups of size k.
 """
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from carpool.backends import make_backend  # noqa: E402
-from carpool.cli import load_tasks  # noqa: E402
-from carpool.compact import normalize  # noqa: E402
-from carpool.ledger import regressions, score  # noqa: E402
-from carpool.router import run_carpool, run_compact_individual, run_individual  # noqa: E402
+from junyir.backends import make_backend  # noqa: E402
+from junyir.cli import load_tasks  # noqa: E402
+from junyir.compact import normalize  # noqa: E402
+from junyir.ledger import regressions, score  # noqa: E402
+from junyir.router import run_junyir, run_compact_individual, run_individual  # noqa: E402
 
 
 def lenient(task, ans) -> bool:
@@ -68,8 +68,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="claude-code")
     ap.add_argument("--tasks", default=None)
-    ap.add_argument("--arms", default="baseline,compact-only,batch-only,carpool")
-    ap.add_argument("--sweep", default="", help="comma-separated group sizes for carpool")
+    ap.add_argument("--arms", default="baseline,compact-only,batch-only,junyir")
+    ap.add_argument("--sweep", default="", help="comma-separated group sizes for junyir")
     ap.add_argument("--repeats", type=int, default=1, help="repeat the grouped arms (cheap) to show variance")
     ap.add_argument("--workers", type=int, default=4, help="concurrency for one-call-per-task arms")
     ap.add_argument("--out", default=None)
@@ -100,16 +100,16 @@ def main():
     for rep in range(a.repeats):
         sfx = f"#{rep+1}" if a.repeats > 1 else ""
         if "batch-only" in arms:
-            r, w = timed(lambda: run_carpool(tasks, backend, compact=False, max_batch=len(tasks)))
+            r, w = timed(lambda: run_junyir(tasks, backend, compact=False, max_batch=len(tasks)))
             log(summarize("batch-only" + sfx, tasks, r, base, w))
-        if "carpool" in arms:
-            r, w = timed(lambda: run_carpool(tasks, backend, max_batch=len(tasks)))
-            log(summarize("carpool" + sfx, tasks, r, base, w))
+        if "junyir" in arms:
+            r, w = timed(lambda: run_junyir(tasks, backend, max_batch=len(tasks)))
+            log(summarize("junyir" + sfx, tasks, r, base, w))
     for k in [int(x) for x in a.sweep.split(",") if x]:
-        if k >= len(tasks) and "carpool" in arms:
+        if k >= len(tasks) and "junyir" in arms:
             continue  # already measured
-        r, w = timed(lambda: run_carpool(tasks, backend, max_batch=k))
-        log(summarize(f"carpool k={k}", tasks, r, base, w))
+        r, w = timed(lambda: run_junyir(tasks, backend, max_batch=k))
+        log(summarize(f"junyir k={k}", tasks, r, base, w))
     out["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     save()
     print(f"saved {path}")

@@ -12,8 +12,8 @@ import argparse
 import json
 from pathlib import Path
 
-from carpool.extract import same_value
-from carpool.workload import load_workload
+from junyir.extract import same_value
+from junyir.workload import load_workload
 
 AGREE = "grouped+routed:agree"
 DATASETS = ["clinc150", "bfcl-simple", "cuad", "banking77", "bfcl-simple-repeat1", "banking77-repeat1"]

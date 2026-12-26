@@ -1,4 +1,4 @@
-"""Replace a per-record extraction loop with carpool.extract.
+"""Replace a per-record extraction loop with junyir.extract.
 
     python examples/bulk_extraction.py                       # offline, simulated model (no key, no cost)
     python examples/bulk_extraction.py --backend anthropic   # real calls: costs money, asks first
@@ -16,8 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from carpool.extract import extract, grounded, matches, score  # noqa: E402
-from carpool.mockllm import MockLLM  # noqa: E402
+from junyir.extract import extract, grounded, matches, score  # noqa: E402
+from junyir.mockllm import MockLLM  # noqa: E402
 
 SCHEMA = {
     "type": "object",
@@ -69,11 +69,11 @@ def main(argv=None) -> int:
             print(f"--backend {a.backend} makes about {a.n} + {a.n // a.max_batch + 1} real requests. "
                   "Re-run with --yes to spend the money.")
             return 2
-        from carpool.backends import make_backend
+        from junyir.backends import make_backend
 
         backend = make_backend(a.backend)
 
-    # Before: carpool.extract with max_batch=1 is the per-record loop, plus validation and retries.
+    # Before: junyir.extract with max_batch=1 is the per-record loop, plus validation and retries.
     direct = extract(records, INSTRUCTIONS, SCHEMA, backend, checks=CHECKS, max_batch=1)
     # After: the same rules, many records per request.
     grouped = extract(records, INSTRUCTIONS, SCHEMA, backend, checks=CHECKS, max_batch=a.max_batch)

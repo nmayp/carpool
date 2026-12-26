@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from carpool.proxy_policy import CHAT, MESSAGES, ProxyPolicies
-from carpool.qualification import REPORT_KIND, assessment, fingerprint, summarize
+from junyir.proxy_policy import CHAT, MESSAGES, ProxyPolicies
+from junyir.qualification import REPORT_KIND, assessment, fingerprint, summarize
 
 
 ORIGIN = "https://api.anthropic.com/v1"

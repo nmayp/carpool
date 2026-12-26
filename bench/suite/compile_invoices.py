@@ -3,8 +3,8 @@
     python bench/suite/compile_invoices.py --backend claude-lean:claude-sonnet-5-5 --yes
 
 Training data: 150 fresh invoices from the same generator with a different seed (909), so nothing the model
-sees is in the suite. carpool compile's own gate judges on a held-out third of those. Then the promoted
-function runs on the suite's held-out invoices (the records `carpool replay` compares plans on) and is scored
+sees is in the suite. junyir compile's own gate judges on a held-out third of those. Then the promoted
+function runs on the suite's held-out invoices (the records `junyir replay` compares plans on) and is scored
 against their known answers. Cost: 1-3 model calls (the CLI reports it). Writes results/suite-live/compile-invoices/.
 """
 from __future__ import annotations
@@ -19,11 +19,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from carpool.backends import make_backend  # noqa: E402
-from carpool.compile import Gate, compile_log, render, run_code  # noqa: E402
-from carpool.extract import same_value  # noqa: E402
-from carpool.replay import split  # noqa: E402
-from carpool.workload import load_workload  # noqa: E402
+from junyir.backends import make_backend  # noqa: E402
+from junyir.compile import Gate, compile_log, render, run_code  # noqa: E402
+from junyir.extract import same_value  # noqa: E402
+from junyir.replay import split  # noqa: E402
+from junyir.workload import load_workload  # noqa: E402
 
 CONTEXT = ("The argument is the text of one invoice or credit note. Return a dict with keys vendor (str), invoice_no "
            "(str), total (float: the amount due including tax, negative for credit notes; never the subtotal or an "

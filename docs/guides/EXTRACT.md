@@ -1,6 +1,6 @@
 # Bulk structured extraction
 
-`carpool.extract` replaces a per-record extraction loop. You give it records with stable IDs, one set of
+`junyir.extract` replaces a per-record extraction loop. You give it records with stable IDs, one set of
 instructions, an output schema and optional per-record checks. It groups compatible records into shared
 requests, validates each result on its own, retries only the records that failed, and lists the ones still
 unresolved after the last retry. Everything is standard library; Pydantic models work as schemas if you
@@ -20,16 +20,16 @@ for r in records:
         results[r["id"]] = None          # lost, and nobody is told
 ```
 
-The same job with carpool:
+The same job with junyir:
 
 ```python
-from carpool.extract import extract, grounded, matches
+from junyir.extract import extract, grounded, matches
 
 res = extract(
     records,                                   # [{"id": ..., "text": ...}, ...] or Record objects
     "Extract the vendor, invoice number, amount due and currency.",
     schema,                                    # JSON Schema dict, or a Pydantic model class
-    backend,                                   # any carpool backend: AnthropicBackend(), make_backend("openai:..."), ...
+    backend,                                   # any junyir backend: AnthropicBackend(), make_backend("openai:..."), ...
     checks=[grounded("vendor", "invoice_no", "total"), matches("invoice_no", r"[A-Z]{2}-\d{4,6}")],
     max_batch=10,                              # records per request; 1 = one request per record
 )
@@ -42,28 +42,28 @@ print(res.summary())                           # requests, retries, tokens, cach
 ```
 
 Runnable version, offline: `python examples/bulk_extraction.py`. From the command line, with a workload
-file (format in `carpool/workload.py`): `carpool extract workload.json --backend mock --out results.jsonl`.
+file (format in `junyir/workload.py`): `junyir extract workload.json --backend mock --out results.jsonl`.
 Use `--plan` to run a measured replay plan, for example `--plan grouped:k=8+cache+dedup`. Supply the plan's
-compiled function, compressor, or additional backends using the corresponding `carpool extract --help`
+compiled function, compressor, or additional backends using the corresponding `junyir extract --help`
 options. When using `shots`, put the tuning examples in the workload file and pass the new records with
 `--records`. The same checked record plans can be deployed through the HTTP proxy. [Proxy policies](SERVE.md#deploy-an-optimization-policy)
 
-## One line: `carpool.map` and `@carpool.task`
+## One line: `junyir.map` and `@junyir.task`
 
 For code that already loops over items, there is no workload file to write:
 
 ```python
-import carpool
+import junyir
 
-labels = carpool.map(tickets, "Classify each ticket.", schema, backend, text=lambda t: t["body"])
-# one result per item, in order; None where an item stayed unresolved (strict=True raises carpool.Unresolved)
+labels = junyir.map(tickets, "Classify each ticket.", schema, backend, text=lambda t: t["body"])
+# one result per item, in order; None where an item stayed unresolved (strict=True raises junyir.Unresolved)
 
-@carpool.task("Extract the vendor and amount due.", schema=Invoice, backend=backend,
-              checks=[carpool.grounded("vendor", "total")], max_batch=10)
+@junyir.task("Extract the vendor and amount due.", schema=Invoice, backend=backend,
+              checks=[junyir.grounded("vendor", "total")], max_batch=10)
 def invoice(doc):          # turns one item into the text the model reads
     return doc.text
 
-invoice(doc)               # one item -> dict, or raises carpool.Unresolved
+invoice(doc)               # one item -> dict, or raises junyir.Unresolved
 invoice.map(docs)          # many items, grouped and validated
 invoice.result(docs)       # the full ExtractionResult
 await invoice.amap(docs)   # from async code
@@ -85,16 +85,16 @@ Both use `extract` underneath, with the same rules as below.
 | failures | a request that raises (timeout, HTTP error) fails its records, which are then retried like any other failure |
 
 `max_batch=1` is the per-record loop with the same validation and retries. Use it as the baseline when you
-compare (`carpool replay` does).
+compare (`junyir replay` does).
 
-## Checks a model suggests (`carpool suggest-checks`)
+## Checks a model suggests (`junyir suggest-checks`)
 
 ```bash
-carpool suggest-checks workload.json --backend claude-lean:claude-sonnet-5-5 --yes --write
+junyir suggest-checks workload.json --backend claude-lean:claude-sonnet-5-5 --yes --write
 ```
 
 A model reads the schema, the instructions and a sample of records with known answers, and proposes checks.
-carpool then tests each one offline on every record with a known answer:
+junyir then tests each one offline on every record with a known answer:
 
 - **False rejections:** a check that rejects even one correct answer is dropped.
 - **Catch rate:** the share of corrupted answers it rejects (a value not in the record, a value taken from
@@ -109,7 +109,7 @@ carpool then tests each one offline on every record with a known answer:
 A result can match the schema and still be wrong: the subtotal reported as the total, or the right kind of
 label but the wrong one. Checks catch some of this (`grounded` rejects values that do not appear in the
 record, which catches values copied from a neighbouring record); none catch a wrong value that also appears
-in the text. So results carry `schema_valid` and `checks_passed`, and `carpool.extract.score(res, expected)`
+in the text. So results carry `schema_valid` and `checks_passed`, and `junyir.extract.score(res, expected)`
 reports `schema_valid` and `correct` separately when you have known answers.
 
 ## Built-in checks
@@ -135,15 +135,15 @@ to the model on retry.
 ## Compared with Instructor and plain batch prompting
 
 [Instructor](https://github.com/567-labs/instructor) validates one structured response per call against a
-Pydantic model and re-asks with the validation error. carpool keeps that re-ask (the rejection reason goes
+Pydantic model and re-asks with the validation error. junyir keeps that re-ask (the rejection reason goes
 into the retry prompt) but validates per record inside a grouped response, so one bad record does not cost a
 whole group. [Batch prompting](https://github.com/hkunlp/batch-prompting) puts several inputs in one prompt
-and reads answers back by position; carpool binds answers to IDs instead, because a dropped answer in a
+and reads answers back by position; junyir binds answers to IDs instead, because a dropped answer in a
 positional batch shifts every later one. `plain=True` reproduces the positional baseline so the two can be
 measured on your data.
 
 ## What is measured so far
 
-Only on the simulated model (`carpool/mockllm.py`), whose error rates are assumptions; see
+Only on the simulated model (`junyir/mockllm.py`), whose error rates are assumptions; see
 [BENCHMARKS.md](../reference/BENCHMARKS.md) for fixture results and the paid comparisons still needed. The earlier
-measured savings in [RESULTS.md](../RESULTS.md) are for carpool's question-answering path, not this API.
+measured savings in [RESULTS.md](../RESULTS.md) are for junyir's question-answering path, not this API.

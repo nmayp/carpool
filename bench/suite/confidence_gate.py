@@ -13,11 +13,11 @@ import dataclasses
 import json
 from pathlib import Path
 
-from carpool.backends import make_backend
-from carpool.extract import extract, same_value
-from carpool.pricing import PriceTable
-from carpool.replay import split
-from carpool.workload import load_workload
+from junyir.backends import make_backend
+from junyir.extract import extract, same_value
+from junyir.pricing import PriceTable
+from junyir.replay import split
+from junyir.workload import load_workload
 
 SETS = ["clinc150", "bfcl-simple", "cuad", "banking77"]
 LEVEL = {"low": 0, "medium": 1, "high": 2}

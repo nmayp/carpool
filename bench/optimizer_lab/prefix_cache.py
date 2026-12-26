@@ -7,7 +7,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from carpool.compact import normalize
+from junyir.compact import normalize
 
 from .shared_context import LocalModel, _answer_schema, _object_answer, cases, rank_passages, single_question
 

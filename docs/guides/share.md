@@ -1,11 +1,11 @@
-# Share Carpool with everyone on a project
+# Share Junyir with everyone on a project
 
-`carpool share` puts Carpool's start-up trim in a project's own Claude Code settings. Everyone who starts
+`junyir share` puts Junyir's start-up trim in a project's own Claude Code settings. Everyone who starts
 Claude Code in the project's top folder then sends smaller requests. They install nothing.
 
 ```sh
-carpool share            # shows the change and measures it on your machine; writes nothing
-carpool share --apply    # writes .claude/settings.json and .claude/carpool/
+junyir share            # shows the change and measures it on your machine; writes nothing
+junyir share --apply    # writes .claude/settings.json and .claude/junyir/
 ```
 
 Tell your team, then commit both. They see the change in the diff like any other.
@@ -13,10 +13,10 @@ Tell your team, then commit both. They see the change in the diff like any other
 ## What it adds
 
 - Four rarely used Claude Code tools are left out: Workflow, ScheduleWakeup, ReportFindings and ListAgents. If your own
-  chats in this project used one in the last 30 days, it stays in. Carpool can't see your teammates' chats, so ask them.
+  chats in this project used one in the last 30 days, it stays in. Junyir can't see your teammates' chats, so ask them.
 - Each skill description is cut to 150 characters in the list Claude reads.
-- `.claude/carpool/README.md` says what changed, what was measured and how to turn it off.
-- `.claude/carpool/note.sh` shows each person one line, once per clone. It goes to the person and not to the model.
+- `.claude/junyir/README.md` says what changed, what was measured and how to turn it off.
+- `.claude/junyir/note.sh` shows each person one line, once per clone. It goes to the person and not to the model.
   Cloud sessions skip it. `--no-note` leaves it out.
 
 Nothing is sent anywhere, and settings your project already had stay as they were.
@@ -34,15 +34,15 @@ same trim cost 19.8% less per resolved issue on short tasks (90% range 9.4% to 3
 
 | Who | How |
 | --- | --- |
-| The team | `carpool share --undo`, then commit. It takes back only what it added |
+| The team | `junyir share --undo`, then commit. It takes back only what it added |
 | One person, one session | `claude --setting-sources user,local`, which skips all of the project's shared settings |
 
 A personal allow rule does not bring a left-out tool back, because deny rules always win in Claude Code. If someone on
 the team uses one of the four, share with `--keep-tools`. That only shortens skill descriptions and saves much less.
 
-## When Carpool mentions it
+## When Junyir mentions it
 
-`carpool savings --latest` says one line about `carpool share`, once per project, when at least two people committed in
+`junyir savings --latest` says one line about `junyir share`, once per project, when at least two people committed in
 the last 90 days. It counts authors in your local git history and stores only that it was said.
 
 ## Where it works

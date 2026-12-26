@@ -17,10 +17,10 @@ import random
 import sys
 from pathlib import Path
 
-from carpool.extract import extract, same_value
-from carpool.pricing import PriceTable
-from carpool.replay import _price, split
-from carpool.workload import load_workload
+from junyir.extract import extract, same_value
+from junyir.pricing import PriceTable
+from junyir.replay import _price, split
+from junyir.workload import load_workload
 
 RUNS = [("clinc150", "clinc150"), ("bfcl-simple", "bfcl-simple"), ("bfcl-simple-repeat1", "bfcl-simple"),
         ("cuad", "cuad"), ("banking77", "banking77"), ("banking77-repeat1", "banking77")]
@@ -32,7 +32,7 @@ def right(rec, gold):
 
 
 def collect(outdir):
-    from carpool.backends import make_backend
+    from junyir.backends import make_backend
     prices = PriceTable.load("bench/suite/prices.anthropic.json")
     Path(outdir).mkdir(parents=True, exist_ok=True)
     total = 0.0
@@ -59,7 +59,7 @@ def sig(data, fields):
     return "|".join("N" if data.get(f) is None else "V" for f in fields)
 
 
-def learn_len(rows, max_fail=0.3):  # same rule as carpool.replay.calibrate_threshold
+def learn_len(rows, max_fail=0.3):  # same rule as junyir.replay.calibrate_threshold
     rows = sorted(rows)
     for i in range(len(rows)):
         tail = rows[i:]

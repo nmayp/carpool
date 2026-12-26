@@ -20,7 +20,7 @@ Two consequences:
 - The model has nothing to say about quality. Grouping can lower accuracy independently of cost
   (see "What it does not cover").
 
-`carpool audit` uses this formula for its "per-item fan-out" estimate and shows it as a share of the
+`junyir audit` uses this formula for its "per-item fan-out" estimate and shows it as a share of the
 workflow's spend (`evidence.share_of_workflow_spend`), so a small prefix reads as a small saving.
 
 ## Tested against the live replays on record

@@ -1,12 +1,12 @@
 {
   "repositories": {
-    "carpool": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
+    "junyir": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
     "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"}
   },
   "tasks": [
     {
       "id": "audit-unpriced",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "diagnosis",
       "prompt": "Trace the audit's unknown-cost accounting. Which report field counts the calls with unknown cost? Give the name of the test that checks those costs stay unknown until a price table is supplied.",
       "files": ["carpool/audit.py", "tests/test_audit.py"],
@@ -22,14 +22,14 @@
     },
     {
       "id": "git-staged",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "quick-help",
       "prompt": "I want to inspect the diff that will go into my next Git commit. Give the Git command for viewing the staged diff, without extra flags.",
       "expect": {"command": ["git diff --cached", "git diff --staged"]}
     },
     {
       "id": "rollout-stale-guard",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "diagnosis",
       "prompt": "Trace the rollout quality guard. Which PolicyStore method turns off a failing policy? Identify the regression test about ignoring earlier policy versions.",
       "files": ["carpool/rollout.py", "tests/test_gateway_rollout.py"],
@@ -45,7 +45,7 @@
     },
     {
       "id": "jsonl-whole-file",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "change-review",
       "prompt": "Review the entire JSONL helper before a proposed change to splitlines(). What single character does the implementation split on, and does it preserve a Unicode line separator inside a JSON string? Use a boolean for preservation.",
       "files": ["carpool/jsonl.py"],
@@ -61,7 +61,7 @@
     },
     {
       "id": "compiled-acceptance",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "Review the holdout Gate used for compiled functions. What are the default minimum precision and minimum coverage? Give numeric fractions.",
       "files": ["carpool/compile.py"],
@@ -76,7 +76,7 @@
     },
     {
       "id": "dedup-identity",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "Trace exact deduplication in extraction. Besides a record's text, which grouping value is included in the deduplication key? Give the short name for that grouping value. Does this deduplication happen before compression? Give a boolean.",
       "files": ["carpool/extract.py"],
@@ -92,7 +92,7 @@
     },
     {
       "id": "replay-held-out",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "Trace deterministic holdout assignment in replay. What hash algorithm is used for the seed and record ID? Does changing the input order by itself change which IDs are held out? For the second answer use a boolean.",
       "files": ["carpool/replay.py"],
@@ -115,7 +115,7 @@
     },
     {
       "id": "pricing-cached",
-      "repo": "carpool",
+      "repo": "junyir",
       "category": "inspection",
       "prompt": "Trace the read and write price defaults for cached input. If explicit cache rates are omitted, give the default cache read and cache write multipliers of the input rate. Use numbers.",
       "files": ["carpool/pricing.py"],

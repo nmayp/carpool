@@ -1,21 +1,21 @@
-# Can Carpool tell one session's saving? A 33-round study
+# Can Junyir tell one session's saving? A 33-round study
 
-**Question.** From a single session, with no extra model call, can Carpool tell a developer how much that session saved
-compared with doing the same work without Carpool?
+**Question.** From a single session, with no extra model call, can Junyir tell a developer how much that session saved
+compared with doing the same work without Junyir?
 
 **Answer.** Not yet. Three things work, and none of them is a per-session saving:
 
-1. **A grouping receipt.** For the items Carpool groups into one call, the run's own record gives what one call per
+1. **A grouping receipt.** For the items Junyir groups into one call, the run's own record gives what one call per
    item would have cost, in total tokens, to within 0.4% on the Claude Code backend (round 7).
-2. **An average saving from a randomized holdout.** If a known random share of sessions runs without Carpool, the
+2. **An average saving from a randomized holdout.** If a known random share of sessions runs without Junyir, the
    ratio of the two arms gives the average saving with an honest 90% range. It says nothing about one session
-   (rounds 5, 6, 27 and 29, `carpool/saving_holdout.py`).
+   (rounds 5, 6, 27 and 29, `junyir/saving_holdout.py`).
 3. **Measured usage on its own lines:** output, cached input read, uncached input and dollars. These are measurements,
    not comparisons.
 
-A per-session "(S ± u)%" with a 90% range for dollars, total tokens and calls, printed before the no-Carpool runs
+A per-session "(S ± u)%" with a 90% range for dollars, total tokens and calls, printed before the no-Junyir runs
 exist, was tried for 33 rounds and did not pass its gates. This file has the result, every round, what failed and why,
-and what Carpool can show today. Every number points to a file in `bench/optimizer_lab/results/`.
+and what Junyir can show today. Every number points to a file in `bench/optimizer_lab/results/`.
 
 ## Contents
 
@@ -24,26 +24,26 @@ and what Carpool can show today. Every number points to a file in `bench/optimiz
 - [Every round](#every-round)
 - [What passed](#what-passed)
 - [What failed, and why](#what-failed-and-why)
-- [What Carpool can show today](#what-carpool-can-show-today)
+- [What Junyir can show today](#what-junyir-can-show-today)
 - [Limits](#limits)
 - [What is in this repository, and how to check it](#what-is-in-this-repository-and-how-to-check-it)
 - [Where help would move this](#where-help-would-move-this)
 
 ## How the study was judged
 
-**The saving.** For a session of several tasks, the saving is `1 - (cost with Carpool) / (cost of the same tasks run
-one per session without Carpool)`. The second term is the truth: "solo runs", measured, never estimated. A negative
-saving means Carpool cost more. It is stated in three currencies:
+**The saving.** For a session of several tasks, the saving is `1 - (cost with Junyir) / (cost of the same tasks run
+one per session without Junyir)`. The second term is the truth: "solo runs", measured, never estimated. A negative
+saving means Junyir cost more. It is stated in three currencies:
 
 | Currency | What it counts |
 |---|---|
 | Dollars | The usage record priced at list prices (a list-price equivalent, not a cash charge on subscription plans) |
-| Total tokens | Every input token, cache reads included, plus output (how `carpool session compare` counts) |
+| Total tokens | Every input token, cache reads included, plus output (how `junyir session compare` counts) |
 | Calls | Model calls made |
 
 **The method.** Each round was registered before it was scored: estimators, data, splits, interval and pass gates were
 written down first, the round was scored once, and failures were kept. Whole tasks or whole packages were held out of
-every training pool. "Do nothing" cases (Carpool never engaged, or a repeat of the same run) were scored on purpose,
+every training pool. "Do nothing" cases (Junyir never engaged, or a repeat of the same run) were scored on purpose,
 because a rule that prints a saving there is reporting noise. No gate was moved after a result.
 
 **The goal G** (rounds 30 to 33): a statement "(S ± u)%" with a 90% range for each of the three currencies, printed
@@ -131,7 +131,7 @@ tokens needs no model call. On 33 saved runs in ten call-level files, with each 
   0.1%. Registered verdict: SUPPORTED.
 - **No false savings.** On the in-run route, the two runs where grouping cost more kept their sign (key `H1c`).
 
-It is a number for the items Carpool groups, in total tokens. It is not the bill, not the cached and uncached split,
+It is a number for the items Junyir groups, in total tokens. It is not the bill, not the cached and uncached split,
 and not what an agent would have done otherwise. The code is in this repository and rebuilds the file byte for byte
 from results already stored here:
 
@@ -141,7 +141,7 @@ PYTHONPATH=. python -m bench.optimizer_lab.baseline_estimate_r7 --out bench/opti
 
 ### Rounds 5 and 6: the average saving from a randomized holdout
 
-If a known, random share of sessions runs without Carpool, the ratio of the two arms' mean costs gives the average
+If a known, random share of sessions runs without Junyir, the ratio of the two arms' mean costs gives the average
 saving with a range. The simulated holdouts were drawn from saved runs:
 
 - **Round 5** (`results/baseline-estimate-r5.json`). The 90% range covered the truth in 93.2% of experiments on the
@@ -151,7 +151,7 @@ saving with a range. The simulated holdouts were drawn from saved runs:
   with 3.4% to 3.6% false savings. It holds only if the number is read at announced points rather than after every
   session, and if sessions where the user overrides the coin are recorded and shown.
 
-### `carpool/saving_holdout.py`
+### `junyir/saving_holdout.py`
 
 This module puts the holdout into code. A deterministic coin assigns each session to an arm. The module then
 estimates the average saving per task, with a range from a randomization test (round 27: coverage 88.0% to 92.0%,
@@ -196,17 +196,17 @@ Noise alone does not make the goal impossible (`results/floor-r30.json`). What t
 number needs either a randomized control for the user's own work or an estimator whose package-level bias is known
 in advance, and neither was reached within the budget.
 
-## What Carpool can show today
+## What Junyir can show today
 
 | Situation | Show | Evidence |
 |---|---|---|
 | Any session | Measured usage: output, cached input read, uncached input and dollars, each on its own line. If a sum is shown, call it "total tokens (includes cache reads)" | rounds 11, 13, 33 |
-| Carpool grouped independent items in one call | "One call per item would have used about X total tokens (range a to b); this run used Z", for the grouped items only | round 7 |
+| Junyir grouped independent items in one call | "One call per item would have used about X total tokens (range a to b); this run used Z", for the grouped items only | round 7 |
 | The project keeps a randomized holdout | An aggregate: "over k sessions, the bill was X% lower (90% range a to b)", read at announced session counts, with the width and the override share shown | rounds 5, 6, 27, 29 |
 | One session, a "you saved N%" headline | **Do not.** The honest width is 45 points or more, and no estimator passed on new packages | rounds 1–4, 33 |
 | A baseline predicted from the prompt, or a saving from one A/B pair | **Do not** | rounds 9, 10, 18 |
 | Total tokens as the headline for grouping | **Do not**; show dollars and uncached input on their own lines | rounds 11, 13, 33 |
-| Carpool did not act, fewer than 3 comparable earlier sessions, or the work failed its checks | Measured usage only. No comparison | rounds 1–3 |
+| Junyir did not act, fewer than 3 comparable earlier sessions, or the work failed its checks | Measured usage only. No comparison | rounds 1–3 |
 
 ## Limits
 
@@ -228,7 +228,7 @@ in advance, and neither was reached within the budget.
 |---|---|
 | This summary and every round's result | this file and `bench/optimizer_lab/results/` (the files named in the table) |
 | The round-7 estimator and its tests | `bench/optimizer_lab/baseline_estimate_r7.py`, `tests/test_baseline_estimate_r7.py` |
-| The holdout module and its tests | `carpool/saving_holdout.py`, `tests/test_saving_holdout.py` |
+| The holdout module and its tests | `junyir/saving_holdout.py`, `tests/test_saving_holdout.py` |
 
 Check it:
 
@@ -248,8 +248,8 @@ content is unchanged): `baseline-estimate-r3.json`, `-r4.json`, `-r5.json`, `-r6
 
 ## Where help would move this
 
-- **A real randomized holdout.** Users who let a known share of their sessions run without Carpool would give the
-  first real with-and-without data. `carpool/saving_holdout.py` is ready for it.
+- **A real randomized holdout.** Users who let a known share of their sessions run without Junyir would give the
+  first real with-and-without data. `junyir/saving_holdout.py` is ready for it.
 - **A dollars estimator whose bias carries across packages.**
 - **A narrower calls range.** It missed the width limit by 1 point.
 - **Pointers to related work** on estimating what an agent session would have cost without the tool.

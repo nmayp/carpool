@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-import carpool
-from carpool.types import Completion
+import junyir
+from junyir.types import Completion
 
 SCHEMA = {"type": "object", "properties": {"label": {"type": "string", "enum": ["pos", "neg"]}},
           "required": ["label"], "additionalProperties": False}
@@ -30,32 +30,32 @@ ITEMS = [{"body": "good film"}, {"body": "bad film"}, {"body": "good food"}]
 
 def test_map_returns_results_in_order_with_one_grouped_request():
     m = Model()
-    out = carpool.map(ITEMS, "Classify.", SCHEMA, m, text=lambda t: t["body"])
+    out = junyir.map(ITEMS, "Classify.", SCHEMA, m, text=lambda t: t["body"])
     assert out == [{"label": "pos"}, {"label": "neg"}, {"label": "pos"}] and len(m.prompts) == 1
 
 
 def test_map_unresolved_is_none_or_raises():
     m = Model(drop=["bad"])
-    out = carpool.map(ITEMS, "Classify.", SCHEMA, m, text=lambda t: t["body"], retries=1)
+    out = junyir.map(ITEMS, "Classify.", SCHEMA, m, text=lambda t: t["body"], retries=1)
     assert out[1] is None and out[0] == {"label": "pos"}
-    with pytest.raises(carpool.Unresolved) as e:
-        carpool.map(ITEMS, "Classify.", SCHEMA, Model(drop=["bad"]), text=lambda t: t["body"], strict=True, retries=0)
+    with pytest.raises(junyir.Unresolved) as e:
+        junyir.map(ITEMS, "Classify.", SCHEMA, Model(drop=["bad"]), text=lambda t: t["body"], strict=True, retries=0)
     assert e.value.ids == ["item-1"]
-    res = carpool.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], result=True)
-    assert isinstance(res, carpool.ExtractionResult) and len(res.ok) == 3
+    res = junyir.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], result=True)
+    assert isinstance(res, junyir.ExtractionResult) and len(res.ok) == 3
 
 
 def test_custom_ids_and_duplicate_ids_rejected():
-    out = carpool.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], id=lambda t: t["body"])
+    out = junyir.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], id=lambda t: t["body"])
     assert len(out) == 3
     with pytest.raises(ValueError):
-        carpool.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], id=lambda t: "same")
+        junyir.map(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"], id=lambda t: "same")
 
 
 def test_task_decorator_single_and_many():
     m = Model()
 
-    @carpool.task("Classify.", SCHEMA, backend=m, max_batch=2)
+    @junyir.task("Classify.", SCHEMA, backend=m, max_batch=2)
     def sentiment(item):
         """Text the model reads."""
         return item["body"]
@@ -65,16 +65,16 @@ def test_task_decorator_single_and_many():
     m.prompts.clear()
     assert [x["label"] for x in sentiment.map(ITEMS)] == ["pos", "neg", "pos"] and len(m.prompts) == 2
     assert len(sentiment.result(ITEMS).ok) == 3
-    with pytest.raises(carpool.Unresolved):
+    with pytest.raises(junyir.Unresolved):
         sentiment({"body": "bad"}, backend=Model(drop=["bad"]), retries=0)
     out = asyncio.run(sentiment.amap(ITEMS))
     assert len(out) == 3
-    out2 = asyncio.run(carpool.amap(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"]))
+    out2 = asyncio.run(junyir.amap(ITEMS, "Classify.", SCHEMA, Model(), text=lambda t: t["body"]))
     assert out2[1] == {"label": "neg"}
 
 
 def test_task_without_backend_fails_clearly():
-    @carpool.task("Classify.", SCHEMA)
+    @junyir.task("Classify.", SCHEMA)
     def f(item):
         return item
 
@@ -83,6 +83,6 @@ def test_task_without_backend_fails_clearly():
 
 
 def test_existing_task_type_is_untouched():
-    from carpool.types import Task as QATask
+    from junyir.types import Task as QATask
 
-    assert carpool.Task is QATask and carpool.task is not carpool.Task
+    assert junyir.Task is QATask and junyir.task is not junyir.Task

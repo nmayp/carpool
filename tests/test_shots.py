@@ -1,10 +1,10 @@
 """The shots:k lever: nearest labelled tuning-split examples, never held-out records, no network."""
 import json
 
-from carpool.extract import Record
-from carpool.replay import Backends, parse_plan, run_plan
-from carpool.shots import ShotIndex, with_shots
-from carpool.workload import Workload
+from junyir.extract import Record
+from junyir.replay import Backends, parse_plan, run_plan
+from junyir.shots import ShotIndex, with_shots
+from junyir.workload import Workload
 
 
 def _recs():
@@ -37,7 +37,7 @@ def test_lever_uses_only_tuning_records_and_sends_examples():
     sent = []
 
     def backend(prompt):
-        from carpool.types import Completion
+        from junyir.types import Completion
         sent.append(str(prompt))
         return Completion(text=json.dumps({"id": "q1", "intent": "card_arrival"}), input_tokens=1, output_tokens=1)
 
@@ -56,7 +56,7 @@ def test_lever_uses_only_tuning_records_and_sends_examples():
 def test_cheap_single_with_shots_plan_runs_offline_through_replay():
     """`direct+routed+shots:4`: the cheap model answers one record per request with examples; failures escalate."""
     from tests.test_replay import workload
-    from carpool.replay import mock_backends, replay
+    from junyir.replay import mock_backends, replay
 
     w = workload(60)
     plan = parse_plan("direct+routed+shots:4")
@@ -69,7 +69,7 @@ def test_cheap_single_with_shots_plan_runs_offline_through_replay():
 
 def test_shots_without_tuning_records_is_an_error():
     from tests.test_replay import workload
-    from carpool.replay import mock_backends, replay
+    from junyir.replay import mock_backends, replay
 
     import pytest
 

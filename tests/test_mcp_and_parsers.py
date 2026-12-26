@@ -2,9 +2,9 @@ import json
 import subprocess
 import sys
 
-from carpool.agents import (parse_claude_code, parse_codex_events, parse_gemini_api,
+from junyir.agents import (parse_claude_code, parse_codex_events, parse_gemini_api,
                             parse_gemini_cli, parse_ollama, parse_openai)
-from carpool.mcp_server import handle
+from junyir.mcp_server import handle
 
 TASKS = [
     {"id": "T01", "question": "Which team maintains the pump?",
@@ -23,33 +23,33 @@ def call(name, args):
 
 def test_mcp_lists_tools():
     r = handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-    assert {t["name"] for t in r["result"]["tools"]} == {"carpool_prompt", "carpool_verify", "carpool_run", "carpool_lookup",
-                                                          "carpool_savings"}
+    assert {t["name"] for t in r["result"]["tools"]} == {"junyir_prompt", "junyir_verify", "junyir_run", "junyir_lookup",
+                                                          "junyir_savings"}
 
 
 def test_mcp_savings_reads_a_log_or_a_folder(tmp_path, monkeypatch):
     from tests.test_savings import subagent_log
     log = subagent_log(tmp_path / "agent-m.jsonl")
-    r = call("carpool_savings", {"log": str(log)})["structuredContent"]
+    r = call("junyir_savings", {"log": str(log)})["structuredContent"]
     assert r["estimate"]["method"] == "v4" and "Estimated grouping effect" in r["text"]
-    from carpool import code
+    from junyir import code
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
     (tmp_path / "repo").mkdir()
     proj = code.project_dir(tmp_path / "repo")
     proj.mkdir(parents=True)
     subagent_log(proj / "chat.jsonl")
-    f = call("carpool_savings", {"folder": str(tmp_path / "repo")})["structuredContent"]
+    f = call("junyir_savings", {"folder": str(tmp_path / "repo")})["structuredContent"]
     assert f["estimate"]["dollars"] == r["estimate"]["dollars"]
-    assert call("carpool_savings", {"log": str(log), "folder": str(tmp_path)})["isError"]
-    assert call("carpool_savings", {"log": str(tmp_path / "missing.jsonl")})["isError"]
+    assert call("junyir_savings", {"log": str(log), "folder": str(tmp_path)})["isError"]
+    assert call("junyir_savings", {"log": str(tmp_path / "missing.jsonl")})["isError"]
 
 
 def test_mcp_prompt_then_verify():
-    p = call("carpool_prompt", {"tasks": TASKS})["structuredContent"]
+    p = call("junyir_prompt", {"tasks": TASKS})["structuredContent"]
     assert "### TASK T02" in p["prompt"] and p["compact_tasks"] == ["T01", "T02"]
     reply = [{"id": "T01", "answer": "Design Assurance Team", "source": "T01-a"},
              {"id": "T02", "answer": "London", "source": "T02-a"}]
-    v = call("carpool_verify", {"tasks": TASKS, "reply": reply})["structuredContent"]
+    v = call("junyir_verify", {"tasks": TASKS, "reply": reply})["structuredContent"]
     assert [a["id"] for a in v["accepted"]] == ["T01"]
     assert v["redo_individually_with_full_evidence"][0]["id"] == "T02"
 
@@ -57,21 +57,21 @@ def test_mcp_prompt_then_verify():
 def test_mcp_lookup(tmp_path):
     f = tmp_path / "orders.csv"
     f.write_text("order_id,status\nW1,shipped\nW2,pending\nW3,pending\n")
-    r = call("carpool_lookup", {"path": str(f), "key": "order_id", "value": "W2", "field": "status",
+    r = call("junyir_lookup", {"path": str(f), "key": "order_id", "value": "W2", "field": "status",
                                 "count_where": {"status": "pending"}})["structuredContent"]
     assert r == {"records": 3, "model_calls": 0, "count": 2, "result": "pending"}
     f.write_text("order_id,status\nW1,a\nW1,b\n")
-    assert call("carpool_lookup", {"path": str(f), "key": "order_id"})["isError"]
+    assert call("junyir_lookup", {"path": str(f), "key": "order_id"})["isError"]
 
 
 def test_mcp_stdio_roundtrip():
     msgs = [{"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}]
-    p = subprocess.run([sys.executable, "-m", "carpool.mcp_server"], input="\n".join(map(json.dumps, msgs)) + "\n",
+    p = subprocess.run([sys.executable, "-m", "junyir.mcp_server"], input="\n".join(map(json.dumps, msgs)) + "\n",
                        capture_output=True, text=True, timeout=30)
     lines = [json.loads(l) for l in p.stdout.splitlines()]
-    assert len(lines) == 2 and lines[0]["result"]["serverInfo"]["name"] == "carpool"
+    assert len(lines) == 2 and lines[0]["result"]["serverInfo"]["name"] == "junyir"
 
 
 # --- usage parsers -----------------------------------------------------------

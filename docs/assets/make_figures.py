@@ -49,7 +49,7 @@ def bar(x, y, w, h, kind):
 
 def helper_data():
     """The four arms of the held-out public check, read from its results file (`bench/optimizer_lab/results/`):
-    Claude Code doing the issues itself ("own"), one subagent per issue ("off"), and /carpool:helper with the tasks sent
+    Claude Code doing the issues itself ("own"), one subagent per issue ("off"), and /junyir:helper with the tasks sent
     one at a time ("v1") and with every task at launch ("v2")."""
     full = json.loads((ROOT / "bench" / "optimizer_lab" / "results" / "public-own-arm.json").read_text())["full_run"]
     usd = full["usd_per_input_token"]
@@ -73,8 +73,8 @@ def fig_helper():
     b = header(4, "Public check", "Cost per resolved issue",
                "US dollars at list price, every call counted; lower is better.")
     rows = [("Claude Code on its own, no helpers", d["own"], "hatch", "1.0×"),
-            ("/carpool:helper, every task at launch", d["v2"], "blue", f"{d['x_v2']:.1f}×"),
-            ("/carpool:helper, one task at a time", d["v1"], "grey", f"{d['x_v1']:.1f}×"),
+            ("/junyir:helper, every task at launch", d["v2"], "blue", f"{d['x_v2']:.1f}×"),
+            ("/junyir:helper, one task at a time", d["v1"], "grey", f"{d['x_v1']:.1f}×"),
             ("One subagent per issue", d["off"], "black", f"{d['x_off']:.1f}×")]
     top, bottom = 112, 280
     for v in (0, 0.05, 0.10, 0.15):
@@ -100,7 +100,7 @@ def fig_helper():
     b.append(label(32, H - 14, "Claude Code 2.1.341, Claude Opus 5.5; graded in venvs, not the official Docker harness.",
                    size=12, fill=INK3))
     return svg(W, H, "\n".join(b) + "\n", "Cost per resolved issue on 12 SWE-bench Verified issues: Claude Code on its own, "
-                                          "carpool helper with every task at launch, carpool helper one task at a time, "
+                                          "junyir helper with every task at launch, junyir helper one task at a time, "
                                           "one subagent per issue")
 
 

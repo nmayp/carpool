@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This is for a rerun of [the public test](https://github.com/nmayp/carpool/blob/main/docs/guides/reproduce-public-test.md).
+        This is for a rerun of [the public test](https://github.com/nmayp/junyir/blob/main/docs/guides/reproduce-public-test.md).
         Counts and dollar figures are enough. Leave out transcripts, prompts, paths and tokens. A result that
         disagrees with ours is as useful as one that agrees.
   - type: input
@@ -15,7 +15,7 @@ body:
     validations: {required: true}
   - type: input
     id: commit
-    attributes: {label: Carpool commit tested, description: "git rev-parse --short HEAD in your checkout"}
+    attributes: {label: Junyir commit tested, description: "git rev-parse --short HEAD in your checkout"}
     validations: {required: true}
   - type: input
     id: resolved

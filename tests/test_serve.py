@@ -9,10 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from carpool.mock_gateway import MockGateway
-from carpool.mockllm import MockLLM
-from carpool.serve import AnthropicUpstream, BackendUpstream, Carpooler, CarpoolServer, HTTPUpstream, group_key
-from carpool.types import Completion
+from junyir.mock_gateway import MockGateway
+from junyir.mockllm import MockLLM
+from junyir.serve import AnthropicUpstream, BackendUpstream, Junyirer, JunyirServer, HTTPUpstream, group_key
+from junyir.types import Completion
 
 FIXTURE_CREDENTIAL = "fixture-key"  # a stand-in value for the local test servers, never a real credential
 
@@ -84,19 +84,19 @@ def test_group_key_rules():
 
 def test_concurrent_items_share_one_call_and_get_their_own_answers():
     up = Upstream()
-    cp = Carpooler(up, max_batch=8, max_wait_ms=300)
+    cp = Junyirer(up, max_batch=8, max_wait_ms=300)
     out = fire(cp, [req(f"item {i}") for i in range(8)])
     assert len(up.calls) == 1  # 8 items, one grouped call
     for i, (code, body, _) in enumerate(out):
         assert code == 200 and body["choices"][0]["message"]["content"] == f"echo:item {i}"
-        assert body["carpool"]["group_size"] == 8 and body["usage"]["prompt_tokens"] > 0
+        assert body["junyir"]["group_size"] == 8 and body["usage"]["prompt_tokens"] > 0
     assert cp.stats["grouped_items"] == 8 and cp.stats["upstream_calls"] == 1
     cp.close()
 
 
 def test_failed_items_fall_back_to_the_callers_own_request():
     up = Upstream(drop={"item 3"})
-    cp = Carpooler(up, max_batch=5, max_wait_ms=300)
+    cp = Junyirer(up, max_batch=5, max_wait_ms=300)
     bodies = [req(f"item {i}") for i in range(5)]
     out = fire(cp, bodies)
     assert out[3][1]["choices"][0]["message"]["content"] == "single:item 3"
@@ -109,7 +109,7 @@ def test_json_schema_answers_are_validated():
     schema = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
     rf = {"type": "json_schema", "json_schema": {"name": "x", "schema": schema}}
     up = Upstream(bad_json={"bb"})
-    cp = Carpooler(up, max_batch=3, max_wait_ms=300)
+    cp = Junyirer(up, max_batch=3, max_wait_ms=300)
     out = fire(cp, [req("a", response_format=rf), req("bb", response_format=rf), req("ccc", response_format=rf)])
     assert json.loads(out[0][1]["choices"][0]["message"]["content"]) == {"n": 1}
     assert out[1][1]["choices"][0]["message"]["content"] == "single:bb"  # schema failure -> fallback
@@ -118,13 +118,13 @@ def test_json_schema_answers_are_validated():
 
 def test_different_callers_are_never_grouped_and_kill_switch(monkeypatch):
     up = Upstream()
-    cp = Carpooler(up, max_batch=4, max_wait_ms=150)
+    cp = Junyirer(up, max_batch=4, max_wait_ms=150)
     out = []
     t1 = threading.Thread(target=lambda: out.extend(fire(cp, [req("a"), req("b")], {"authorization": "Bearer A"})))
     t2 = threading.Thread(target=lambda: out.extend(fire(cp, [req("c"), req("d")], {"authorization": "Bearer B"})))
     t1.start(); t2.start(); t1.join(); t2.join()
     assert len(up.calls) == 2  # one group per caller
-    monkeypatch.setenv("CARPOOL_KILL_SWITCH", "1")
+    monkeypatch.setenv("JUNYIR_KILL_SWITCH", "1")
     up.calls.clear()
     out = fire(cp, [req("x"), req("y")])
     assert len(up.calls) == 2 and out[0][1]["choices"][0]["message"]["content"].startswith("single:")
@@ -133,9 +133,9 @@ def test_different_callers_are_never_grouped_and_kill_switch(monkeypatch):
 
 def test_lone_request_is_passed_through_after_the_wait():
     up = Upstream()
-    cp = Carpooler(up, max_batch=8, max_wait_ms=50)
+    cp = Junyirer(up, max_batch=8, max_wait_ms=50)
     code, body, _ = cp.handle(req("only"), {"authorization": "Bearer z"})
-    assert body["choices"][0]["message"]["content"] == "single:only" and "carpool" not in body
+    assert body["choices"][0]["message"]["content"] == "single:only" and "junyir" not in body
     cp.close()
 
 
@@ -145,11 +145,11 @@ def test_http_grouping_end_to_end_against_mock_gateway(tmp_path):
     gw = MockGateway({"mock-large": MockLLM(exp, texts, error_rate=0.0, crowding=0.0)}).start()
     log = tmp_path / "u.jsonl"
     try:
-        with CarpoolServer(HTTPUpstream(gw.url), max_batch=6, max_wait_ms=400, log_path=str(log)) as srv:
+        with JunyirServer(HTTPUpstream(gw.url), max_batch=6, max_wait_ms=400, log_path=str(log)) as srv:
             def post(body, out, i):
                 r = urllib.request.Request(srv.url + "/chat/completions", data=json.dumps(body).encode(),
                                            headers={"content-type": "application/json",
-                                                    "authorization": "Bearer k", "x-carpool-workflow": "inv"})
+                                                    "authorization": "Bearer k", "x-junyir-workflow": "inv"})
                 with urllib.request.urlopen(r, timeout=30) as resp:
                     out[i] = (resp.headers.get("content-type"), resp.read().decode())
 
@@ -162,10 +162,10 @@ def test_http_grouping_end_to_end_against_mock_gateway(tmp_path):
             [t.join() for t in ts]
             answers = [json.loads(o[1])["choices"][0]["message"]["content"] for o in out]
             assert answers == [f"Vendor{i}" for i in range(6)]
-            stats = json.loads(urllib.request.urlopen(srv.url.replace("/v1", "") + "/carpool/stats").read())
+            stats = json.loads(urllib.request.urlopen(srv.url.replace("/v1", "") + "/junyir/stats").read())
             assert stats["groups"] == 1 and stats["upstream_calls"] == 1
         lines = [json.loads(l) for l in log.read_text().splitlines()]
-        assert lines[0]["carpool_kind"] == "grouped" and lines[0]["carpool_items"] == 6 and lines[0]["workflow"] == "inv"
+        assert lines[0]["junyir_kind"] == "grouped" and lines[0]["junyir_items"] == 6 and lines[0]["workflow"] == "inv"
     finally:
         gw.stop()
 
@@ -197,14 +197,14 @@ def send_chunk(handler, data):
     handler.wfile.flush()
 
 
-def wait_for_calls(carpooler, calls=1):
+def wait_for_calls(junyirer, calls=1):
     deadline = time.monotonic() + 3
     while time.monotonic() < deadline:
-        stats = carpooler.snapshot()
+        stats = junyirer.snapshot()
         if stats["upstream_calls"] == calls:
             return stats
         time.sleep(0.01)
-    pytest.fail(f"expected {calls} finished upstream calls, got {carpooler.snapshot()}")
+    pytest.fail(f"expected {calls} finished upstream calls, got {junyirer.snapshot()}")
 
 
 @pytest.mark.parametrize("grouping", [False, True])
@@ -237,11 +237,11 @@ def test_native_http_stream_delivers_tool_calls_before_upstream_finishes(tmp_pat
     raw = json.dumps(req("test prompt", model="test-model", tools=[{"type": "function"}], stream=True,
                          stream_options={"include_usage": True}), indent=2).encode()
     log = tmp_path / "usage.jsonl"
-    with http_upstream(respond) as upstream, CarpoolServer(
+    with http_upstream(respond) as upstream, JunyirServer(
         upstream, log_path=str(log), **({"max_batch": 6} if grouping else {}),
     ) as proxy:
         request = urllib.request.Request(proxy.url + "/chat/completions", data=raw, headers={
-            "Content-Type": "application/json", "Authorization": "Bearer test-credential", "X-Carpool-Workflow": "tool-run",
+            "Content-Type": "application/json", "Authorization": "Bearer test-credential", "X-Junyir-Workflow": "tool-run",
         })
         try:
             with urllib.request.urlopen(request, timeout=3) as response:
@@ -252,7 +252,7 @@ def test_native_http_stream_delivers_tool_calls_before_upstream_finishes(tmp_pat
                 assert response.read() == last
         finally:
             release.set()
-        stats = wait_for_calls(proxy.carpooler)
+        stats = wait_for_calls(proxy.junyirer)
         assert stats["requests"] == stats["passthrough"] == stats["upstream_usage_calls"] == 1
         assert stats["groups"] == 0
         assert stats["upstream_costed_calls"] == 1 and stats["upstream_cost_usd"] == 0
@@ -289,7 +289,7 @@ def test_default_http_passthrough_preserves_json_bytes_status_and_headers(tmp_pa
 
     raw = json.dumps(req("could be grouped"), indent=2).encode()
     log = tmp_path / "usage.jsonl"
-    with http_upstream(respond) as upstream, CarpoolServer(upstream, log_path=str(log)) as proxy:
+    with http_upstream(respond) as upstream, JunyirServer(upstream, log_path=str(log)) as proxy:
         headers = {"Content-Type": "application/json", "Connection": "X-Hop", "X-Hop": "connection-only",
                    "OpenAI-Project": "test-project"}
         with closing(http.client.HTTPConnection("127.0.0.1", proxy.server.server_port, timeout=3)) as client:
@@ -301,7 +301,7 @@ def test_default_http_passthrough_preserves_json_bytes_status_and_headers(tmp_pa
                 assert response.status == 429 and response.headers["retry-after"] == "7"
                 assert response.headers["x-request-id"] == "error-1" and response.headers["x-hop"] is None
                 assert response.headers.get_content_type() == "text/plain" and response.read() == error
-        stats = wait_for_calls(proxy.carpooler, 2)
+        stats = wait_for_calls(proxy.junyirer, 2)
         assert stats["requests"] == stats["passthrough"] == 2 and stats["groups"] == 0
         assert stats["upstream_usage_calls"] == 1 and stats["upstream_costed_calls"] == 0
         assert stats["upstream_input_tokens"] == 7 and stats["upstream_output_tokens"] == 3
@@ -329,7 +329,7 @@ def test_stream_errors_are_relayed_without_retries(tmp_path, interrupted):
         handler.close_connection = True
 
     log = tmp_path / "usage.jsonl"
-    with http_upstream(respond) as upstream, CarpoolServer(upstream, log_path=str(log)) as proxy:
+    with http_upstream(respond) as upstream, JunyirServer(upstream, log_path=str(log)) as proxy:
         request = urllib.request.Request(proxy.url + "/chat/completions", data=b'{"stream":true}')
         with urllib.request.urlopen(request, timeout=3) as response:
             if interrupted:
@@ -338,12 +338,12 @@ def test_stream_errors_are_relayed_without_retries(tmp_path, interrupted):
                 assert truncated.value.partial == event
             else:
                 assert response.read() == event
-        assert wait_for_calls(proxy.carpooler)["upstream_usage_calls"] == 0
+        assert wait_for_calls(proxy.junyirer)["upstream_usage_calls"] == 0
     assert len(calls) == 1
     assert json.loads(log.read_text())["status"] == ("interrupted" if interrupted else "error")
 
 
-def test_backend_upstream_wraps_any_carpool_backend():
+def test_backend_upstream_wraps_any_junyir_backend():
     def backend(prompt):
         return Completion(text="hello", input_tokens=10, output_tokens=2, cost_usd=0.001, model="x")
 
@@ -395,7 +395,7 @@ def test_native_anthropic_cache_preserves_requests_and_tracks_writes_and_hits():
         handler.end_headers()
         handler.wfile.write(payload)
 
-    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, CarpoolServer(upstream) as proxy:
+    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, JunyirServer(upstream) as proxy:
         headers = {"Content-Type": "application/json", "X-Api-Key": "test-credential",
                    "Anthropic-Version": "2023-06-01"}
         url = proxy.url + "/messages"
@@ -411,7 +411,7 @@ def test_native_anthropic_cache_preserves_requests_and_tracks_writes_and_hits():
             assert response.headers.get_content_type() == "text/event-stream"
         assert stream == stream_payloads[0]
         assert original["content"][0]["text"].encode() in stream
-        stats = wait_for_calls(proxy.carpooler, 2)
+        stats = wait_for_calls(proxy.junyirer, 2)
         assert stats["upstream_usage_calls"] == 2 and stats["upstream_output_tokens"] == 16
         assert stats["upstream_input_tokens"] == 3240
         assert stats["upstream_cache_write_tokens"] == stats["upstream_cached_input_tokens"] == 1600
@@ -429,7 +429,7 @@ def test_anthropic_cache_respects_existing_policy_and_only_changes_messages(mode
         body["messages"][0]["content"] = [{"type": "text", "text": "Hello",
                                            "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
     if mode == "kill-switch":
-        monkeypatch.setenv("CARPOOL_KILL_SWITCH", "1")
+        monkeypatch.setenv("JUNYIR_KILL_SWITCH", "1")
     path = "/messages/count_tokens" if mode == "count-tokens" else "/messages"
     raw = json.dumps(body, indent=2).encode()
     received = []
@@ -441,7 +441,7 @@ def test_anthropic_cache_respects_existing_policy_and_only_changes_messages(mode
         handler.end_headers()
 
     with http_upstream(respond, AnthropicUpstream, cache_system=mode != "disabled",
-                       api_key=FIXTURE_CREDENTIAL) as upstream, CarpoolServer(upstream) as proxy:
+                       api_key=FIXTURE_CREDENTIAL) as upstream, JunyirServer(upstream) as proxy:
         request = urllib.request.Request(proxy.url + path, data=raw, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=3) as response:
             assert response.status == 200
@@ -502,7 +502,7 @@ def test_anthropic_sdk_can_stream_a_tool_call_then_submit_the_result(monkeypatch
     system = f"Verify the order with the order tool before answering.\n\nOrder status guide\n{order_states}"
     request = {"model": model, "system": system, "tools": tools}
     messages = [{"role": "user", "content": "Where is order A123?"}]
-    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, CarpoolServer(upstream) as proxy:
+    with http_upstream(respond, AnthropicUpstream, cache_system=True) as upstream, JunyirServer(upstream) as proxy:
         base_url = proxy.url.removesuffix("/v1")
         with anthropic.Anthropic(base_url=base_url, api_key=FIXTURE_CREDENTIAL, max_retries=0, timeout=3) as client:
             counts = client.messages.count_tokens(**request, messages=messages)
@@ -518,7 +518,7 @@ def test_anthropic_sdk_can_stream_a_tool_call_then_submit_the_result(monkeypatch
             ]
             final = client.messages.create(**request, messages=messages, max_tokens=64)
             assert final.content[0].text == reply_text and final.usage.cache_read_input_tokens == 1500
-        stats = wait_for_calls(proxy.carpooler, 3)
+        stats = wait_for_calls(proxy.junyirer, 3)
         assert stats["upstream_usage_calls"] == 2 and stats["upstream_output_tokens"] == 21
         assert stats["upstream_cache_write_tokens"] == stats["upstream_cached_input_tokens"] == 1500
     assert calls[0][0] == "/v1/messages/count_tokens" and calls[0][1]["system"] == system
@@ -543,7 +543,7 @@ def test_dev_traffic_capture_keeps_body_and_timing_without_auth_headers(tmp_path
     body = {"model": "claude-sonnet-5-5", "messages": [{"role": "user", "content": "Explain a failing test."}],
             "max_tokens": 30, "system": "Follow the project's review checklist."}
     with http_upstream(respond) as upstream, bench.private_file(path) as trace:
-        with CarpoolServer(bench.CaptureUpstream(upstream.base, trace)) as proxy:
+        with JunyirServer(bench.CaptureUpstream(upstream.base, trace)) as proxy:
             for endpoint in ("/messages/count_tokens", "/messages?beta=true", "/messages"):
                 request = urllib.request.Request(proxy.url + endpoint, data=json.dumps(body).encode(), headers={
                     "content-type": "application/json", "x-api-key": FIXTURE_CREDENTIAL, "anthropic-version": "2023-06-01",
@@ -613,7 +613,7 @@ def test_dev_traffic_replay_includes_misses_and_surfaces_quality_regressions(tmp
     monkeypatch.setattr(bench, "cool_cache", reset_cache)
     monkeypatch.setenv("ANTHROPIC_API_KEY", FIXTURE_CREDENTIAL)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
-    monkeypatch.delenv("CARPOOL_KILL_SWITCH", raising=False)
+    monkeypatch.delenv("JUNYIR_KILL_SWITCH", raising=False)
     common = {"model": model, "messages": [{"role": "user", "content": "Check the patch."}], "max_tokens": 30}
     repeated = {**common, "system": "Repository conventions. " * 500}
     followup = {**repeated, "stream": True, "messages": repeated["messages"] + [
@@ -642,11 +642,11 @@ def test_dev_traffic_replay_includes_misses_and_surfaces_quality_regressions(tmp
         assert "estimated cost exceeds" in capsys.readouterr().err and not arrivals
         assert bench.main(cmd + ["--yes", "--max-usd", "0.1", "--review", str(review)]) == 0
         summary = json.loads(capsys.readouterr().out)["comparison"]
-    assert cooldowns == [(305, "direct"), (305, "Carpool")]
+    assert cooldowns == [(305, "direct"), (305, "Junyir")]
     assert len(arrivals) == 12 and len(review.read_text().splitlines()) == 12
     assert summary["regressed_rows"] == [4] and summary["overall"]["paired_quality_regressions"] == 1
-    assert summary["overall"]["carpool"]["cache_read_calls"] == 2
-    assert summary["overall"]["carpool"]["cache_miss_calls"] == 4
+    assert summary["overall"]["junyir"]["cache_read_calls"] == 2
+    assert summary["overall"]["junyir"]["cache_miss_calls"] == 4
     assert summary["overall"]["direct"]["cache_read_calls"] == 1
     assert summary["slices"]["cache/existing_cache_policy"]["savings_fraction"] == 0
     assert summary["slices"]["cache/one_off_prefix"]["savings_fraction"] < 0

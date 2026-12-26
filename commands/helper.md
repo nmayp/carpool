@@ -3,7 +3,7 @@ description: Give several related coding tasks to one low-effort helper in a sin
 argument-hint: "[the coding tasks, e.g. 'make the failing tests pass in parser.py, lexer.py and cli.py']"
 ---
 
-Apply section 6 of the carpool skill to: $ARGUMENTS
+Apply section 6 of the junyir skill to: $ARGUMENTS
 
 1. Split the request into coding tasks, each with where to work and how to test it. Do exact work (lookups,
    counts) with a tool instead.

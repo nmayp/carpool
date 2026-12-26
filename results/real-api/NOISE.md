@@ -82,7 +82,7 @@ Corrections to what this file and the earlier docs said: "sd of 1–2 records, r
 three runs; with ten draws the range is 9. Consequently the CUAD routing loss (−3, −2, −7 vs the same run's
 direct) is **not established** either: routed scored 59, 59, 56 against direct's 62, 61, 63, 56, 59 over five runs
 (means 58.0 and 60.2). BFCL's range is 0–2 records and its conclusions (grouping up 1–3, routing −7 to −8) are
-unaffected. No carpool code was changed: the scoring of unresolved and unparseable records is the same in both
+unaffected. No junyir code was changed: the scoring of unresolved and unparseable records is the same in both
 plans (an unresolved record is scored wrong in each), so no earlier result is affected by a bug.
 
 ## Conclusion

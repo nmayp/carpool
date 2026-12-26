@@ -1,9 +1,9 @@
-/** What the Carpool band keeps in `$.state` (hooks/register.tsx). */
+/** What the Junyir band keeps in `$.state` (hooks/register.tsx). */
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
 export type Arm = { sessions: number; tasks: number; checked: number; passed: number; usd: number }
 
-/** carpool/holdout_arm.py's `status()`: this session's arm and the plan, counts and dollars only. */
+/** junyir/holdout_arm.py's `status()`: this session's arm and the plan, counts and dollars only. */
 export type Plan = {
   project: string
   arm: 'policy' | 'control' | 'none'
@@ -18,7 +18,7 @@ export type Plan = {
   saving: number | null
   kill_switch: boolean
   /** The plan's saving with its 90% range: measured on both arms, or replayed on past chats until then. */
-  /** The plan's levers this session cannot get: it was not started by Carpool's launcher. */
+  /** The plan's levers this session cannot get: it was not started by Junyir's launcher. */
   missing?: string[]
   /** The levers wait for this chat's prompt cache to go cold: they reach it with the request after a pause. */
   waiting?: boolean
@@ -40,13 +40,13 @@ export type Plan = {
   trim_tool_tokens?: number
   /** Each left-out tool's part of trim_tool_tokens. */
   trim_tool_each?: Record<string, number>
-  /** Characters a token in the text Carpool takes out, measured on real requests. */
+  /** Characters a token in the text Junyir takes out, measured on real requests. */
   chars_per_token?: number
   /** What the plugin applies here (policy arm only): trim's tools and skill limit, and the MCP tools kept loaded. */
   deliver?: Deliver
-  /** The MCP tools your last 30 days called, when `carpool plan --apply` recorded them. */
+  /** The MCP tools your last 30 days called, when `junyir plan --apply` recorded them. */
   startup_used?: string[] | null
-  /** The MCP servers and skills your last 30 days used, when `carpool plan --apply` recorded them. */
+  /** The MCP servers and skills your last 30 days used, when `junyir plan --apply` recorded them. */
   text_used?: TextUsed | null
   /** Where the plugin records the levers it applied and what it measured of the app's start-up. */
   files?: { delivered: string; app: string }
@@ -63,13 +63,13 @@ export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?:
 export type Base = { p0: number; w0: number; resetsAt?: string }
 
 /** Counted on this session's own requests, kept apart by price so any plan-meter weights can price them: input and
- * 5-minute cache-write tokens `a`, 1-hour cache writes `a1`, cache reads `cr`, output `o`; the tokens Carpool took out
+ * 5-minute cache-write tokens `a`, 1-hour cache writes `a1`, cache reads `cr`, output `o`; the tokens Junyir took out
  * that would have been written `cw` (on a 5-minute cache) or `cw1` (on the 1-hour one) or read `cr2`; the same at list
  * price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first request read from the cache.
- * The 5-minute cache lever, request by request: with Carpool's lifetime, the main conversation's writes `wW5` and
+ * The 5-minute cache lever, request by request: with Junyir's lifetime, the main conversation's writes `wW5` and
  * reads `wR`; without it, on the hour-long cache, `oW1` and `oR`; keep-warm's refreshes `kw` (input, write, read,
  * output); `t5` and `c5`, when the last main request went and what it left cached; `l1`, whether the chat's own
- * lifetime without Carpool is an hour; `tl`, the main conversation's last cache lifetime the API named; `rr`, a cache
+ * lifetime without Junyir is an hour; `tl`, the main conversation's last cache lifetime the API named; `rr`, a cache
  * read's list price on the main conversation's model, as a share of its input price. */
 export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string
   a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number; kw?: [number, number, number, number]
@@ -83,15 +83,15 @@ export type Usage = {
   onPlan?: boolean
 }
 
-/** The sizes, in tokens, of the text Carpool took out of this chat (or would, in the control arm), and the MCP tools it
+/** The sizes, in tokens, of the text Junyir took out of this chat (or would, in the control arm), and the MCP tools it
  * could move and moved. */
 export type Cuts = { skill: number; text: { skills: number; deferred: number; instructions: number }; canDefer: string[]; deferredHere: string[];
   by?: { deferred: Record<string, number>; instructions: Record<string, number> } }
 
 declare module 'claude-code' {
   interface PluginState {
-    carpool: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean
-      /** what Carpool took out of this chat's text, kept across a reload of the plugin */
+    junyir: { usage: Usage | null; plan: Plan | null; isHidden: boolean; isApplied: boolean; isDemo: boolean
+      /** what Junyir took out of this chat's text, kept across a reload of the plugin */
       cuts: Cuts | null
       /** the newer build this chat last reloaded its plugins for, so it reloads once a build */
       reloadedFor: string | null }

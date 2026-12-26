@@ -1,7 +1,7 @@
-"""Hand-written stand-in for what `carpool compile` could produce for the invoices workload.
+"""Hand-written stand-in for what `junyir compile` could produce for the invoices workload.
 
 Written by hand, not compiled: it exists so the suite can exercise the compiled-code path (code answers first,
-its answers are validated, the model handles what it abstains on). Running `carpool compile` on this
+its answers are validated, the model handles what it abstains on). Running `junyir compile` on this
 workload has not been measured. It abstains on credit notes and reprints, the cases a regex gets wrong.
 """
 import re

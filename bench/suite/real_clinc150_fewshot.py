@@ -5,7 +5,7 @@
 The public datasets carry tiny prompts, so provider prompt caching and batching have little to act on. This
 variant keeps the same 200 utterances and gold labels as `clinc150` and puts `n` labelled examples into the
 instructions (the shared prefix, with the 151-label schema). The examples are taken only from the TUNING split
-(`sha256(seed:id)` >= holdout, the split `carpool replay` uses) and are removed from the records, so no example
+(`sha256(seed:id)` >= holdout, the split `junyir replay` uses) and are removed from the records, so no example
 can be a held-out record and the 138 held-out records are exactly those of `clinc150`. Attribution: Larson et al.
 2019, https://huggingface.co/datasets/clinc/clinc_oos, CC BY 3.0.
 """
@@ -16,8 +16,8 @@ import json
 import random
 from pathlib import Path
 
-from carpool.replay import split
-from carpool.workload import load_workload
+from junyir.replay import split
+from junyir.workload import load_workload
 
 DATA = Path(__file__).resolve().parent / "data"
 SRC, OUT = DATA / "clinc150", DATA / "clinc150-fewshot"

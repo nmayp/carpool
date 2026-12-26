@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import session_sim as S
-from carpool.cli import main
+from junyir import session_sim as S
+from junyir.cli import main
 
 PYTEST = "\n".join(f"tests/test_a.py::test_{i} PASSED [{i * 100 // 60:3}%]" for i in range(60)) + "\n60 passed"
 
@@ -123,7 +123,7 @@ def test_subagent_logs_and_cli(tmp_path, capsys):
     assert rep["conversations"] == 2 and rep["subagent_conversations"] == 1
     assert rep["client_default"] == {"1h": 1, "5m": 1}
     assert main(["session", "simulate", str(tmp_path), "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["format"] == "carpool-session-sim/1"
+    assert json.loads(capsys.readouterr().out)["format"] == "junyir-session-sim/1"
     with pytest.raises(SystemExit, match="no Claude Code conversation"):
         main(["session", "simulate", str(tmp_path / "none")])
 
@@ -156,7 +156,7 @@ def test_keep_warm_never_pays_more_for_refreshes_than_the_rewrite_they_save():
     import re
     from pathlib import Path
 
-    from carpool import holdout_arm
+    from junyir import holdout_arm
 
     # of input, a token: (a cache read, a 5-minute cache write) at Sonnet 5.6 list price and on the plan's meter
     for read, rewrite in ((0.10 / 2, 2.50 / 2), (0.03, 1.0)):

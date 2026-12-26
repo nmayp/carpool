@@ -1,4 +1,4 @@
-"""Run the public plugin test: Claude Code sessions with and without the Carpool plugin on
+"""Run the public plugin test: Claude Code sessions with and without the Junyir plugin on
 the SWE-bench Verified batches, then grade them and price them.
 
     python -m bench.optimizer_lab.swebench_sessions run --work WORK --batch sympy --index 1 [--tasks 3] [--budget 8]
@@ -53,12 +53,12 @@ KEEP_ENV_PREFIX = ("ANTHROPIC_", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_
 
 PERMISSION = "You may use subagents if that helps."
 FAN_OUT = "Give each issue to its own subagent, one subagent per issue, and check each result."
-HELPER_COMMAND = "/carpool:helper"
+HELPER_COMMAND = "/junyir:helper"
 NO_PLUGIN = ("off", "own")  # arms that run without the plugin
 
 
 def prompt_text(repo, rows, permissive=False):
-    """The one prompt both arms get. The neutral prompt names no subagents, no effort and no Carpool. The permissive one
+    """The one prompt both arms get. The neutral prompt names no subagents, no effort and no Junyir. The permissive one
     adds a single sentence that allows subagents without asking for them (the case the plugin's prompt hook treats as
     permission, and still adds its note to)."""
     folders = ", ".join(f"issue{k}" for k in range(1, len(rows) + 1))
@@ -74,7 +74,7 @@ def prompt_text(repo, rows, permissive=False):
 def arm_prompt(design, arm, repo, rows, permissive=False):
     """The prompt of one arm. Design "plugin" gives both arms the same prompt. Design "helper" compares the two ways a
     user can hand related coding tasks to helpers: without the plugin, asking for one subagent per issue (the off arm);
-    with it, passing the same issues to `/carpool:helper` (the on arm). The issue text is the same in both. The "own" arm
+    with it, passing the same issues to `/junyir:helper` (the on arm). The issue text is the same in both. The "own" arm
     is the fair reference for both: no plugin and no request for helpers, so Claude Code fixes the issues itself, in the
     main conversation (the plugin test's neutral prompt)."""
     text = prompt_text(repo, rows, permissive=permissive)
@@ -257,8 +257,8 @@ def split(main: Path | None, others, w=OPUS_5_5):
 
 
 def behaviour(main: Path | None):
-    """What the main session did: helpers launched, messages sent to helpers, skills used, Carpool notes it received."""
-    out = {"helpers": 0, "messages": 0, "skills": [], "carpool_notes": 0}
+    """What the main session did: helpers launched, messages sent to helpers, skills used, Junyir notes it received."""
+    out = {"helpers": 0, "messages": 0, "skills": [], "junyir_notes": 0}
     if main is None:
         return out
     for c in st.load(main, main_only=True):
@@ -271,7 +271,7 @@ def behaviour(main: Path | None):
                 out["messages"] += 1
             elif b.get("name") == "Skill":
                 out["skills"].append(str((b.get("input") or {}).get("skill")))
-    out["carpool_notes"] = main.read_text().count("carpool: ")
+    out["junyir_notes"] = main.read_text().count("junyir: ")
     return out
 
 
@@ -376,7 +376,7 @@ def report(work: Path, boot=4000, seed=0):
     rows = [session_row(run) for run in sorted((work / "runs").glob("*/*-*")) if (run / "events.jsonl").exists()]
     for r in rows:
         r["U_total"] = r["usage"]["U"]
-    out = {"label": "live measurement: Claude Code sessions with and without the Carpool plugin on SWE-bench Verified "
+    out = {"label": "live measurement: Claude Code sessions with and without the Junyir plugin on SWE-bench Verified "
                     "issues, graded in venvs (not the official Docker harness)",
            "weights": OPUS_5_5, "usd_per_input_token": USD_PER_INPUT_TOKEN, "sessions": rows}
     incomplete = [f"{r['batch']}/{r['arm']}-{r['index']}: {r['api_error']}" for r in rows if r.get("api_error")]
@@ -422,7 +422,7 @@ def main():
     p.add_argument("--prompt", choices=["neutral", "permissive"], default="neutral")
     p.add_argument("--design", choices=["plugin", "helper"], default="plugin",
                    help="plugin: same prompt, plugin off or on; helper: one subagent per issue (no plugin) against "
-                        "/carpool:helper (plugin)")
+                        "/junyir:helper (plugin)")
     p.add_argument("--out", type=Path)
     p.add_argument("--plugin-rev", nargs="*", default=[], metavar="ARM=REV",
                    help="give a plugin arm the plugin of a commit instead of the working tree (e.g. on2=helper-v2)")

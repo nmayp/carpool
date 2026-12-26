@@ -1,4 +1,4 @@
-"""`carpool code` and `carpool savings` without a path, offline: a fake `claude` writes logs the way Claude Code does."""
+"""`junyir code` and `junyir savings` without a path, offline: a fake `claude` writes logs the way Claude Code does."""
 from __future__ import annotations
 
 import json
@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import code
-from carpool.cli import main
+from junyir import code
+from junyir.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,8 +22,8 @@ prompt = sys.stdin.read()
 sid = args[args.index("--session-id") + 1] if "--session-id" in args else args[args.index("--resume") + 1]
 config = Path(os.environ["CLAUDE_CONFIG_DIR"])
 with open(config / "calls.jsonl", "a") as f:
-    f.write(json.dumps({"args": args, "carpool_code": os.environ.get("CARPOOL_CODE"),
-                        "cache_5m": os.environ.get("FORCE_PROMPT_CACHING_5M"), "redo": prompt.startswith("[carpool check]"),
+    f.write(json.dumps({"args": args, "junyir_code": os.environ.get("JUNYIR_CODE"),
+                        "cache_5m": os.environ.get("FORCE_PROMPT_CACHING_5M"), "redo": prompt.startswith("[junyir check]"),
                         "redo_ok": "Do not weaken, skip or delete the check" in prompt and "1 failed" in prompt}) + "\n")
 if "CRASH" in prompt:
     sys.exit(1)
@@ -32,7 +32,7 @@ if "BREAK" in prompt or "STUBBORN" in prompt:
     Path("broken").touch()
 if "STUBBORN" in prompt:
     Path("stubborn").touch()
-if prompt.startswith("[carpool check]") and not Path("stubborn").exists():
+if prompt.startswith("[junyir check]") and not Path("stubborn").exists():
     Path("broken").unlink(missing_ok=True)
 log = config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", os.getcwd()) / (sid + ".jsonl")
 if "--resume" in args and not log.exists():
@@ -62,14 +62,14 @@ sys.exit(1 if failed else 0)
 
 @pytest.fixture
 def box(tmp_path, monkeypatch):
-    """A project folder, a Claude config dir, a Carpool state dir and the fake claude."""
+    """A project folder, a Claude config dir, a Junyir state dir and the fake claude."""
     project, config, state = tmp_path / "my project_1", tmp_path / "config", tmp_path / "state"
     for p in (project, config):
         p.mkdir()
     fake = tmp_path / "fake_claude.py"
     fake.write_text(FAKE)
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(config))
-    monkeypatch.setenv("CARPOOL_HOME", str(state))
+    monkeypatch.setenv("JUNYIR_HOME", str(state))
     monkeypatch.chdir(project)
     return {"project": project, "config": config, "state": state,
             "claude": f"{sys.executable} {fake}"}
@@ -112,7 +112,7 @@ def test_tasks_run_one_after_another_in_one_conversation(box, capsys):
     assert len({session_of(x["args"]) for x in c}) == 1
     assert all(x["args"][x["args"].index("--permission-mode") + 1] == "acceptEdits" for x in c)
     assert all(x["args"][x["args"].index("--output-format") + 1] == "json" for x in c)
-    assert all(x["carpool_code"] == "1" for x in c)
+    assert all(x["junyir_code"] == "1" for x in c)
     assert "[1/3] fix a" in out and "Changed one line." in out
     assert [l.strip() for l in out.splitlines() if "at list price" in l] == [
         "done, $0.050 at list price", "done, $0.020 at list price", "done, $0.020 at list price"]
@@ -127,13 +127,13 @@ def test_the_saved_run_holds_no_task_text_and_savings_reads_it(box, capsys):
     state = (box["state"] / "last-code-run.json").read_text()
     assert "secret" not in state
     record = json.loads(state)
-    assert record["format"] == "carpool-code/1" and record["chats"][0]["tasks"] == 2
+    assert record["format"] == "junyir-code/1" and record["chats"][0]["tasks"] == 2
     assert main(["savings"]) == 0
     again = capsys.readouterr().out
     assert again.strip() and again.strip() in first
     assert main(["savings", "--json"]) == 0
     d = json.loads(capsys.readouterr().out)
-    assert d[0]["tasks"] == 2 and d[0]["result"]["format"] == "carpool-savings/1"
+    assert d[0]["tasks"] == 2 and d[0]["result"]["format"] == "junyir-savings/1"
 
 
 def test_latest_reads_the_newest_conversation_of_this_folder(box, capsys):
@@ -185,7 +185,7 @@ def test_options_after_double_dash_go_to_claude(box, capsys):
     args = calls(box)[0]["args"]
     assert args.count("--permission-mode") == 1 and args[args.index("--permission-mode") + 1] == "plan"
     assert args[args.index("--model") + 1] == "m" and args.index("--permission-mode") < args.index("--model")
-    with pytest.raises(SystemExit, match="--resume is set by carpool code"):
+    with pytest.raises(SystemExit, match="--resume is set by junyir code"):
         main(["code", "a", "--claude", box["claude"], "--", "--resume", "x"])
     with pytest.raises(SystemExit, match="--check only apply when tasks are given"):
         main(["code", "--claude", box["claude"], "--check", "true"])
@@ -194,7 +194,7 @@ def test_options_after_double_dash_go_to_claude(box, capsys):
 
 
 def test_savings_with_no_run_yet_says_what_to_do(box):
-    with pytest.raises(SystemExit, match="no `carpool code` run found"):
+    with pytest.raises(SystemExit, match="no `junyir code` run found"):
         main(["savings"])
 
 
@@ -210,7 +210,7 @@ def test_interrupt_keeps_what_ran(tmp_path):
             raise KeyboardInterrupt
         return Done()
 
-    env = {"CLAUDE_CONFIG_DIR": str(tmp_path / "config"), "CARPOOL_HOME": str(tmp_path / "state")}
+    env = {"CLAUDE_CONFIG_DIR": str(tmp_path / "config"), "JUNYIR_HOME": str(tmp_path / "state")}
     record = code.run(["a", "b", "c"], runner=runner, env=env, out=open(os.devnull, "w"))
     assert record["interrupted"] and len(seen) == 2 and code.state_path(env).is_file()
 
@@ -225,14 +225,14 @@ def test_project_folder_name_matches_claude_code(tmp_path):
     assert code.project_dir("/a/b_c.d e", env) == tmp_path / "projects" / "-a-b-c-d-e"
 
 
-def test_prompt_hook_is_quiet_for_carpool_code_tasks(tmp_path):
+def test_prompt_hook_is_quiet_for_junyir_code_tasks(tmp_path):
     hook = ROOT / "hooks" / "prompt_hint.py"
     event = json.dumps({"prompt": "Fix each of the 5 failing tests in tests/.", "hook_event_name": "UserPromptSubmit"})
     base = {"PATH": os.environ["PATH"], "CLAUDE_PLUGIN_DATA": str(tmp_path), "HOME": str(tmp_path)}
     loud = subprocess.run([sys.executable, str(hook)], input=event, capture_output=True, text=True, env=base)
     quiet = subprocess.run([sys.executable, str(hook)], input=event, capture_output=True, text=True,
-                           env={**base, "CARPOOL_CODE": "1"})
-    assert "carpool:" in loud.stdout and quiet.stdout.strip() == ""
+                           env={**base, "JUNYIR_CODE": "1"})
+    assert "junyir:" in loud.stdout and quiet.stdout.strip() == ""
 
 
 def test_the_prompt_cache_is_kept_for_five_minutes_unless_asked_for_the_hour(box, monkeypatch, capsys):
@@ -267,8 +267,8 @@ def test_a_failing_check_gets_one_redo_in_the_same_conversation_and_counts_under
     assert "secret" not in state and "SECRET" not in state and "check_script" not in state
     chat = json.loads(state)["chats"][0]
     assert (chat["tasks"], chat["done"], chat["redone"], chat["check_failed"], chat["checks_passed"]) == (2, 2, 1, 0, 1)
-    from carpool.savings import read_transcript
-    per_task = read_transcript(chat["transcript"], merge_followups=False)["tasks"]  # as carpool code reads its own run
+    from junyir.savings import read_transcript
+    per_task = read_transcript(chat["transcript"], merge_followups=False)["tasks"]  # as junyir code reads its own run
     assert [len(t) for t in per_task] == [6, 3]  # the redo's calls belong to task a
     assert "2 tasks in one conversation" in out
 
@@ -325,7 +325,7 @@ def test_cheaper_first_tries_need_a_check_and_first_model_needs_your_model(box):
 def test_redo_message_keeps_the_end_of_the_output_and_says_not_to_weaken_the_check():
     output = "\n".join(f"line {i} " + "x" * 200 for i in range(100))
     message = code.redo_message("pytest -q", 1, output)
-    assert message.startswith("[carpool check]") and "`pytest -q` failed (exit 1)" in message
+    assert message.startswith("[junyir check]") and "`pytest -q` failed (exit 1)" in message
     assert "line 99" in message and "line 59 " not in message and "line 99" in message
     assert len(message) < code.TAIL_CHARS + 400 and "Do not weaken, skip or delete the check" in message
     assert "no result within" in code.redo_message("slow", None, "")
@@ -368,7 +368,7 @@ def test_trim_args_keeps_your_own_settings():
 
 
 def test_compact_output_is_explicit_and_never_blends_into_trial(box):
-    from carpool import experiment
+    from junyir import experiment
     experiment.start(30)
     assert main(["code", "--compact-output", "--no-trim", "--claude", box["claude"], "task"]) == 0
     call = json.loads((box["config"] / "calls.jsonl").read_text())
@@ -386,7 +386,7 @@ def test_compact_output_is_explicit_and_never_blends_into_trial(box):
 
 
 def test_a_permission_mode_set_in_claude_codes_settings_stays_the_persons(tmp_path):
-    from carpool.code import claude_args
+    from junyir.code import claude_args
     home, cwd = tmp_path / "home", tmp_path / "proj"
     assert claude_args([], cwd, home)[:2] == ["--permission-mode", "acceptEdits"]  # none set: a headless run can edit
     assert claude_args(["--permission-mode", "plan"], cwd, home) == ["--permission-mode", "plan"]

@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from carpool.session import compare, measure
+from junyir.session import compare, measure
 
 
 def jsonl(path, *events):
@@ -119,7 +119,7 @@ def test_compare_pairs_by_task_and_reports_regressions_even_with_equal_pass_coun
 
 def test_session_cli_captures_failing_check_with_no_command_output_in_report(tmp_path):
     def cli(*args):
-        return subprocess.run([sys.executable, "-m", "carpool.cli", "session", *args],
+        return subprocess.run([sys.executable, "-m", "junyir.cli", "session", *args],
                               text=True, capture_output=True, timeout=30)
 
     check = cli("check", "behavior", "--", sys.executable, "-c", "print('private command output'); raise SystemExit(1)")
@@ -146,7 +146,7 @@ def test_share_comparison_requires_matching_conditions_and_exports_only_counts(t
     def share(report):
         candidate.write_text(json.dumps(report))
         return subprocess.run(
-            [sys.executable, "-m", "carpool.cli", "session", "compare", "--share",
+            [sys.executable, "-m", "junyir.cli", "session", "compare", "--share",
              "--baseline", str(baseline), "--candidate", str(candidate)],
             text=True, capture_output=True, timeout=30,
         )
@@ -172,7 +172,7 @@ def test_share_comparison_requires_matching_conditions_and_exports_only_counts(t
 @pytest.mark.parametrize("client", ["claude-code", "codex"])
 def test_status_cli_from_log_through_finished_comparison(tmp_path, client, monkeypatch):
     def cli(*args, stdin=None, expected=0):
-        result = subprocess.run([sys.executable, "-m", "carpool.cli", "session", *map(str, args)],
+        result = subprocess.run([sys.executable, "-m", "junyir.cli", "session", *map(str, args)],
                                 text=True, input=stdin, capture_output=True, timeout=30)
         assert result.returncode == expected, result.stderr
         assert "private" not in result.stdout
@@ -185,18 +185,18 @@ def test_status_cli_from_log_through_finished_comparison(tmp_path, client, monke
             stream.write('\n{"type":')
         assert cli("status", "--claude-statusline", stdin=json.dumps({
             "transcript_path": str(candidate), "session_id": "private-session",
-        })) == "carpool · 82 tokens used · checks pending"
+        })) == "junyir · 82 tokens used · checks pending"
         assert "no transcript" in cli("status", "--claude-statusline", stdin="{}")
         jsonl(candidate, claude_message("private-candidate-id", 62))
         model = "claude-test"
     else:
         baseline = codex_exec(tmp_path / "baseline.jsonl", 96)
         candidate = codex_exec(tmp_path / "private-candidate.jsonl", 78)
-        assert cli("status", "--log", candidate) == "carpool · 82 tokens used · checks pending"
+        assert cli("status", "--log", candidate) == "junyir · 82 tokens used · checks pending"
         assert cli("status", "--codex-session-end", stdin=json.dumps({
             "hook_event_name": "SessionEnd", "transcript_path": str(candidate),
             "session_id": "private-session",
-        })) == "carpool · 82 tokens used · checks pending"
+        })) == "junyir · 82 tokens used · checks pending"
         model = "gpt-test"
 
     def finish(log, arm, check_exit, cache="fresh-session"):
@@ -212,35 +212,35 @@ def test_status_cli_from_log_through_finished_comparison(tmp_path, client, monke
     before = finish(baseline, "baseline", 0)
     after = finish(candidate, "candidate", 0)
     assert cli("status", "--candidate", after, "--baseline", before) == (
-        "carpool · 18% fewer tokens · 1/1 checks passed · 0 regressions"
+        "junyir · 18% fewer tokens · 1/1 checks passed · 0 regressions"
     )
     after = finish(candidate, "candidate", 1)
     assert cli("status", "--candidate", after, "--baseline", before) == (
-        "carpool · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
+        "junyir · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
     )
-    monkeypatch.setenv("CARPOOL_SESSION_REPORT_DIR", str(tmp_path))
-    expected = "carpool · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
+    monkeypatch.setenv("JUNYIR_SESSION_REPORT_DIR", str(tmp_path))
+    expected = "junyir · 18% fewer tokens · 0/1 checks passed · failed: behavior · 1 regression"
     assert cli("status", "--configured-reports") == expected
     requests = [
         {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
-         "params": {"name": "carpool_session_status", "arguments": {}}},
+         "params": {"name": "junyir_session_status", "arguments": {}}},
         {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
-         "params": {"name": "carpool_session_status", "arguments": {"path": "private-path"}}},
+         "params": {"name": "junyir_session_status", "arguments": {"path": "private-path"}}},
     ]
     server = subprocess.run(
-        [sys.executable, "-m", "carpool.mcp_server"],
+        [sys.executable, "-m", "junyir.mcp_server"],
         input="".join(json.dumps(request) + "\n" for request in requests),
         capture_output=True, text=True, check=True, timeout=30,
     )
     listed, called, rejected = map(json.loads, server.stdout.splitlines())
-    assert any(tool["name"] == "carpool_session_status" for tool in listed["result"]["tools"])
+    assert any(tool["name"] == "junyir_session_status" for tool in listed["result"]["tools"])
     assert called["result"]["content"] == [{"type": "text", "text": expected}]
     assert rejected["error"]["code"] == -32602
     assert "private" not in server.stdout
     after = finish(candidate, "candidate", 1, cache="warm")
     assert cli("status", "--candidate", after, "--baseline", before) == (
-        "carpool · 82 tokens used · 0/1 checks passed · failed: behavior · "
+        "junyir · 82 tokens used · 0/1 checks passed · failed: behavior · "
         "comparison unavailable (cache condition label differs between runs)"
     )
 
@@ -262,7 +262,7 @@ def test_app_server_cumulative_usage_from_one_thread(tmp_path):
     assert report["usage"]["cache_write_tokens"] == 2
     assert "private" not in json.dumps(report)
     captured = subprocess.run(
-        [sys.executable, "-m", "carpool.cli", "session", "measure", "-",
+        [sys.executable, "-m", "junyir.cli", "session", "measure", "-",
          "--client", "codex", "--task", "fix-01", "--model", "gpt-test"],
         input=log.read_text(), text=True, capture_output=True, check=True, timeout=30,
     )

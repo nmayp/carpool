@@ -1,4 +1,4 @@
-"""End-to-end: does INSTALLING carpool change what a real agent spends?
+"""End-to-end: does INSTALLING junyir change what a real agent spends?
 
 A Claude Code agent gets a multi-item job in a fresh directory:
   triage N support tickets (product area + order ID) and count orders by status
@@ -6,7 +6,7 @@ A Claude Code agent gets a multi-item job in a fresh directory:
 
 Arms, each run in a fresh temp dir with identical files:
   control   plain `claude -p`
-  carpool   `claude -p --plugin-dir <this repo>`  (skill + /carpool command available)
+  junyir   `claude -p --plugin-dir <this repo>`  (skill + /junyir command available)
 
 Scored against a hidden key. Usage and cost come from Claude Code's own JSON.
 
@@ -117,7 +117,7 @@ def score(d: Path, key) -> dict:
 
 
 def run_arm(arm: str, n: int, seed: int, model: str | None, scenario: str = "tickets"):
-    with tempfile.TemporaryDirectory(prefix=f"carpool-e2e-{arm}-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"junyir-e2e-{arm}-") as tmp:
         d = Path(tmp)
         if scenario == "contracts":
             key, prompt, scorer = make_contracts(d, n, seed), CONTRACT_TASK, score_contracts
@@ -127,7 +127,7 @@ def run_arm(arm: str, n: int, seed: int, model: str | None, scenario: str = "tic
                 "--allowedTools", "Read", "Write", "Edit", "Bash", "Glob", "Grep", "Task", "Agent", "Skill"]
         if model:
             argv += ["--model", model]
-        if arm == "carpool":
+        if arm == "junyir":
             argv += ["--plugin-dir", str(REPO)]
         t0 = time.perf_counter()
         p = subprocess.run(argv, input=prompt, capture_output=True, text=True, cwd=d, timeout=1800)
@@ -154,7 +154,7 @@ def main():
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--model", default=None)
     ap.add_argument("--scenario", default="tickets", choices=["tickets", "contracts"])
-    ap.add_argument("--arms", default="control,carpool")
+    ap.add_argument("--arms", default="control,junyir")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     a.out = a.out or f"results/e2e-{a.scenario}-claude-code.json"

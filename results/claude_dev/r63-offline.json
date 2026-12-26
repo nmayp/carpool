@@ -1,7 +1,7 @@
 {
  "about": "R63: offline audit of what the default `carpool code` settings change in the real Claude Code client, and the free end-to-end validation of the paired benchmark. No model call was made. Live runs were blocked (see blocker). Sizes are request bytes captured from Claude Code 2.1.352 talking to a local scripted API; they are not tokens or dollars.",
  "client": "Claude Code 2.1.352",
- "carpool_tree": "see design-*.json carpool_revision (git tree of carpool/ at commit ba846a6)",
+ "junyir_tree": "see design-*.json carpool_revision (git tree of carpool/ at commit ba846a6)",
  "wiring": {
   "post_tool_use_hook": "reaches the client in print mode and in the interactive TUI, also with user settings disabled; a 60-test `python3 -m pytest -v` result went from 5,197 to 1,508 bytes (print mode) and 6,088 bytes smaller in the TUI",
   "grep_tool": "absent in this client: search goes through Bash (grep/rg), which the hook already handles; its Grep matcher is inert",

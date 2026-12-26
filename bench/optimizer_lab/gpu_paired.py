@@ -11,7 +11,7 @@ generated once and shared, so arms are token-identical until their prompts or se
     # on the GPU machine (written into the Kaggle kernel by `bundle`)
     python -m bench.optimizer_lab.gpu_paired run --model Qwen/Qwen3-8B --tp 2 --label qwen3-8b-vllm-fp16 \
         --tasks bench/optimizer_lab/fixtures/bugfix --seeds 0 1 2 3 4 --work OUT
-    # here: build the kernel script, then add carpool check and measure to the downloaded runs
+    # here: build the kernel script, then add junyir check and measure to the downloaded runs
     python -m bench.optimizer_lab.gpu_paired bundle --model ... --tp 2 --label ... --seeds 0 1 2 3 4 --out kernel.py
     python -m bench.optimizer_lab.gpu_paired finalize WORK --tasks bench/optimizer_lab/fixtures/bugfix
 """
@@ -165,7 +165,7 @@ def run(args):
         check = subprocess.run([sys.executable, str(e.runner), str(e.workdir)], capture_output=True, text=True, timeout=60)
         expected = {n: sum(r["written"] + r["out"] + p * max(0, r["read"] - sys_len) for r in rows) for n, p in MISS_RATES.items()}
         result = {"task": e.task, "seed": e.seed, "arm": e.arm, "model": args.label, "accepted": check.returncode == 0,
-                  "accepted_source": "run_tests.py on the GPU machine (finalize re-checks with carpool)",
+                  "accepted_source": "run_tests.py on the GPU machine (finalize re-checks with junyir)",
                   "steps": len(e.calls), "stop_reason": e.stop_reason, "reached_step_3": len(e.calls) >= 3,
                   "u_p0": sum(r["written"] + r["out"] for r in rows), "expected_u": expected,
                   "output_tokens": sum(e.outputs), "thinking_tokens": sum(c["thinking_tokens"] for c in e.calls),
@@ -181,24 +181,24 @@ def run(args):
 
 
 def finalize(args):
-    """Re-check acceptance with `carpool session check` and measure each run with `carpool session measure`."""
+    """Re-check acceptance with `junyir session check` and measure each run with `junyir session measure`."""
     for path in sorted(args.work.glob("*/result.json")):
         run_dir, r = path.parent, json.loads(path.read_text())
         workdir = run_dir / "project"
         shutil.copy(args.tasks / r["task"] / "test_solution.py", workdir / "test_solution.py")
-        check = subprocess.run([sys.executable, "-m", "carpool.cli", "session", "check", "tests", "--", sys.executable,
+        check = subprocess.run([sys.executable, "-m", "junyir.cli", "session", "check", "tests", "--", sys.executable,
                                 str(args.tasks / "run_tests.py"), str(workdir)], capture_output=True, text=True)
         (run_dir / "check.json").write_text(check.stdout.strip() + "\n")
         accepted = json.loads(check.stdout.strip())["tests"]
         if accepted != r["accepted"]:
             r["accepted_mismatch_gpu_machine"] = r["accepted"]
-        r["accepted"], r["accepted_source"] = accepted, "carpool session check"
+        r["accepted"], r["accepted_source"] = accepted, "junyir session check"
         log = run_dir / "session.jsonl"
         log.write_text("".join(json.dumps({"type": "assistant", "message": {
             "id": f"{r['task']}-s{r['seed']}-{r['arm']}-{k}", "model": r["model"],
             "usage": {"input_tokens": 0, "cache_read_input_tokens": row["read"], "cache_creation_input_tokens": row["written"],
                       "output_tokens": row["out"]}}}) + "\n" for k, row in enumerate(r["cache"])))
-        measure = subprocess.run([sys.executable, "-m", "carpool.cli", "session", "measure", str(log), "--client", "claude-code",
+        measure = subprocess.run([sys.executable, "-m", "junyir.cli", "session", "measure", str(log), "--client", "claude-code",
                                   "--task", f"{r['task']}-s{r['seed']}", "--check-result", str(run_dir / "check.json"),
                                   "--effort", "thinking", "--cache", "simulated-prefix-cache"], capture_output=True, text=True)
         (run_dir / "measure.json").write_text(measure.stdout)

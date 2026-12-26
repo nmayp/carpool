@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from carpool import code, tool_output
-from carpool.cli import main
+from junyir import code, tool_output
+from junyir.cli import main
 
 PATH = "src/long_module_name/tests/test_accounting.py"
 PASSES = [f"{PATH}::TestCosts::test_price[{i}] PASSED   [{i:3}%]" for i in range(50)]
@@ -31,9 +31,9 @@ def test_pytest_diagnostics_and_test_identity():
     assert r["stderr"] == "warning on stderr"
     expected = [f"TestCosts::test_price[{i}] {i}%" for i in range(50)]
     assert r["stdout"].split("\n") == [
-        f"[carpool 20 PASSED in {PATH}]", *expected[:20], *keep,
-        f"[carpool 30 PASSED in {PATH}]", *expected[20:], ""]
-    assert "carpool" not in e["tool_response"]["stdout"]
+        f"[junyir 20 PASSED in {PATH}]", *expected[:20], *keep,
+        f"[junyir 30 PASSED in {PATH}]", *expected[20:], ""]
+    assert "junyir" not in e["tool_response"]["stdout"]
     assert tool_output.replace({**e, "tool_response": r}) is None
 
 
@@ -41,7 +41,7 @@ def test_cargo_keeps_panics_and_ignored_tests():
     ok = [f"test crate::parser::very_long_module::case_{i} ... ok" for i in range(60)]
     rest = ["test example ... ignored", "test edge ... FAILED", "panic: empty value"]
     text = replaced(event("cargo test", ok + rest))["stdout"]
-    assert text.splitlines() == ["[carpool 60 ok in crate::parser::very_long_module::]",
+    assert text.splitlines() == ["[junyir 60 ok in crate::parser::very_long_module::]",
                                  *(f"case_{i}" for i in range(60)), *rest]
 
 
@@ -50,7 +50,7 @@ def test_numbered_matches_round_trip(cmd):
     e = event(cmd, MATCHES)
     result = replaced(e)["stdout"]
     header, *matches = result.splitlines()
-    assert header == f"[carpool 50 line:match in {PATH}]"
+    assert header == f"[junyir 50 line:match in {PATH}]"
     assert [PATH + ":" + row for row in matches] == MATCHES
     assert len(result.encode()) <= .8 * len(e["tool_response"]["stdout"].encode())
 
@@ -77,7 +77,7 @@ def test_cd_prefix_and_line_limits_are_understood(cmd):
     event("cd x && rm -rf y && pytest -v"), event("cd $HOME && pytest -v"), event("cd a && cd b && pytest -v"),
     event("pytest -v | tail -f"), event("pytest -v | grep PASSED"), event("cd x && pytest -v > out.txt"),
     event("pytest -v | tail -5; rm x"), event("pytest -v | tail -n +5"), event('cd "$(pwd)" && pytest -v'),
-    event("CARPOOL_RAW=1 pytest"), event(lines=PASSES[:3]), event(interrupted=True),
+    event("JUNYIR_RAW=1 pytest"), event(lines=PASSES[:3]), event(interrupted=True),
     event(isImage=True), event(persistedOutputPath="out"), event(stdout={}),
     event(stdout="\x1b[0m" + "\n".join(PASSES)), event(stdout="x" * (tool_output.MAX_EVENT + 1)),
     event(lines=PASSES + ["long payload" * 2500]), event(lines=["unknown task" * 20] * 50),
@@ -110,7 +110,7 @@ def test_flag_is_optional_and_explicit_settings_safe(monkeypatch):
     assert "permissions" in json.loads(code.trim_args([], compact=True)[1])
     with pytest.raises(ValueError, match="custom --settings"):
         code.trim_args(["--settings=mine.json"], compact=True)
-    from carpool import keepalive
+    from junyir import keepalive
     stub = []
     monkeypatch.setattr(keepalive, "run", lambda claude, extra, **kw: stub.append(extra) or 0)
     assert main(["code", "--compact-output", "--no-resends"]) == 0

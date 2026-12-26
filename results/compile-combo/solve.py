@@ -1,4 +1,4 @@
-"""Compiled by carpool 0.2.0 from 168 logged calls.
+"""Compiled by junyir 0.2.0 from 168 logged calls.
 Task: answer a question about a site's equipment from short evidence passages
 Held-out check (held-out calls supplied separately, loose match): answered 32 of 48; 32 matched the logged output (precision 100.0%, 95% lower bound 89.3%).
 Returns None when unsure: send those inputs to the model.

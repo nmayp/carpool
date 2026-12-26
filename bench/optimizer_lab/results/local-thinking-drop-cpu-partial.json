@@ -186,8 +186,8 @@
   "expected_u_set1_0.127": 27.61,
   "expected_u_set1_0.127_per_accepted": 35.65
  },
- "carpool_compare_B_vs_A": {
-  "format": "carpool-session-comparison/1",
+ "junyir_compare_B_vs_A": {
+  "format": "junyir-session-comparison/1",
   "paired_tasks": 15,
   "pairs_with_different_models": 0,
   "pairs_with_unknown_models": 0,

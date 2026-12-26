@@ -1,22 +1,22 @@
-// The Carpool band above the prompt: plan usage (5-hour and weekly windows), this session's context and cost, and
-// what Carpool's plan does here (its levers, this session's arm, and what the plan's sessions realized so far).
-// The plan figures come from carpool/holdout_arm.py, the same code the hooks use; nothing leaves the machine.
+// The Junyir band above the prompt: plan usage (5-hour and weekly windows), this session's context and cost, and
+// what Junyir's plan does here (its levers, this session's arm, and what the plan's sessions realized so far).
+// The plan figures come from junyir/holdout_arm.py, the same code the hooks use; nothing leaves the machine.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, SessionMessage } from 'claude-code'
 
 import type { Base, Deliver, Limit, Meas, Plan, TextUsed, Usage } from '../types'
 
-const usage = atom({ plugin: 'carpool', key: 'usage' } as const, null)
-const plan = atom({ plugin: 'carpool', key: 'plan' } as const, null)
-const isHidden = atom({ plugin: 'carpool', key: 'isHidden' } as const, false)
+const usage = atom({ plugin: 'junyir', key: 'usage' } as const, null)
+const plan = atom({ plugin: 'junyir', key: 'plan' } as const, null)
+const isHidden = atom({ plugin: 'junyir', key: 'isHidden' } as const, false)
 // the plan's levers are in this session's requests (policy arm, from its start or since its cache expired)
-const isApplied = atom({ plugin: 'carpool', key: 'isApplied' } as const, false)
-// `/carpool-band demo`: the band shows invented figures, to see how it looks
-const demo = atom({ plugin: 'carpool', key: 'isDemo' } as const, false)
-// what Carpool took out of this chat's text, kept across a reload of the plugin (its module's own variables start over,
+const isApplied = atom({ plugin: 'junyir', key: 'isApplied' } as const, false)
+// `/junyir-band demo`: the band shows invented figures, to see how it looks
+const demo = atom({ plugin: 'junyir', key: 'isDemo' } as const, false)
+// what Junyir took out of this chat's text, kept across a reload of the plugin (its module's own variables start over,
 // and a chat's skill listing, connector notes and tool list are sent once)
-const cuts = atom({ plugin: 'carpool', key: 'cuts' } as const, null)
-const reloadedFor = atom({ plugin: 'carpool', key: 'reloadedFor' } as const, null)
+const cuts = atom({ plugin: 'junyir', key: 'cuts' } as const, null)
+const reloadedFor = atom({ plugin: 'junyir', key: 'reloadedFor' } as const, null)
 
 const LABEL: Record<string, string> = { five_hour: '5-hour', seven_day: 'weekly', spend_limit: 'spend' }
 
@@ -37,12 +37,12 @@ function likely(r: [number, number] | null | undefined): string {
   return r ? `likely ${share(r[0])} to ${share(r[1])}` : 'range unknown'
 }
 
-/** `/carpool:status`, the same words as `carpool plan --now`: what this session cost with Carpool's plan and
+/** `/junyir:status`, the same words as `junyir plan --now`: what this session cost with Junyir's plan and
  * without it, the saving always with its 90% range, and what could not be applied here. */
-export const LEVERS_HINT = '/carpool:status --levers'
-const MARK = 'C: Carpool'
+export const LEVERS_HINT = '/junyir:status --levers'
+const MARK = 'C: Junyir'
 
-/** This session's cost without Carpool's plan and with it, in any unit (dollars, a share of a usage limit), and the
+/** This session's cost without Junyir's plan and with it, in any unit (dollars, a share of a usage limit), and the
  * note that says why: the policy arm paid `amount` with the plan, the control arm without it. */
 export function compare(amount: number, p: Plan | null, isPlanMeter = false): { without: number; withPlan: number; note: string; isSaving: boolean } {
   const e0 = p?.estimate ?? null
@@ -69,7 +69,7 @@ export function compare(amount: number, p: Plan | null, isPlanMeter = false): { 
   return { without: amount, withPlan: amount * (1 - e.saving), note: `would save ${share(e.saving)} (${likely(e.range)})`, isSaving: true }
 }
 
-/** 'S% ± u' to 0.1 point, as `carpool savings` prints it (carpool/savings.py plus_minus_text): u rounded up, so the
+/** 'S% ± u' to 0.1 point, as `junyir savings` prints it (junyir/savings.py plus_minus_text): u rounded up, so the
  * printed range never leaves out part of the 90% range. */
 export function plusMinus(saving: number, range: [number, number] | null | undefined): string {
   const s = Math.round(1000 * saving) / 10
@@ -83,7 +83,7 @@ export function sourceTitle(p: Plan | null): string {
   const e = p?.estimate
   const n = e?.n ? ` ${e.n}` : ''
   return e?.source === 'start' ? 'tested on other chats, as this machine has too few of its own yet'
-    : e?.source === 'measured' ? `measured on your last${n} chats with and without Carpool` : `tested on your last${n} chats`
+    : e?.source === 'measured' ? `measured on your last${n} chats with and without Junyir` : `tested on your last${n} chats`
 }
 
 /** Where the saving comes from: measured on both arms, or replayed on your past chats, and in which units. */
@@ -93,18 +93,18 @@ export function source(p: Plan | null, isPlanMeter: boolean): string {
   const n = e.n ? ` ${e.n}` : ''
   const units = isPlanMeter && e.plan_saving != null ? 'counted the way your plan counts' : 'at list price'
   if (e.source === 'start') return `tested on other chats, as this machine has too few of its own yet, ${units}`
-  return e.source === 'measured' ? `measured on your last${n} chats with and without Carpool, ${units}`
+  return e.source === 'measured' ? `measured on your last${n} chats with and without Junyir, ${units}`
     : `tested on your last${n} chats, ${units}`
 }
 
-/** `/carpool:status`: the band's own sentence and limits first where it has them (a browser draws no band, so this
- * is its view), then the saving at list price with its range, without and with Carpool, and on --levers every lever. */
+/** `/junyir:status`: the band's own sentence and limits first where it has them (a browser draws no band, so this
+ * is its view), then the saving at list price with its range, without and with Junyir, and on --levers every lever. */
 export function statusText(usd: number | null, p: Plan | null, levers = false,
   band: { head: string; range?: string; pair?: Pair | null } | null = null): string {
   const pad = ' '.repeat(MARK.length + 3)
   const v = band?.pair
   const top = band ? [`${MARK}   ${band.head}`, ...(band.range ? [`${pad}This chat's saving: ${band.range} (90% range)`] : []),
-    ...(v && v.key !== 'usd' ? [`${pad}${v.label}: without Carpool ${v.without.text}, with Carpool ${v.withPlan.text}`] : []),
+    ...(v && v.key !== 'usd' ? [`${pad}${v.label}: without Junyir ${v.without.text}, with Junyir ${v.withPlan.text}`] : []),
     ''] : []
   if (usd === null) return band ? top.slice(0, -1).join('\n') : `${MARK}\n\n${sentence('no cost reported for this session yet')}`
   const { without, withPlan, note } = compare(usd, p)
@@ -152,14 +152,14 @@ async function takeUp($: EngineInterface, late: boolean): Promise<void> {
 }
 
 /** clear-cold's mark on the compaction it starts, so its own hook answers that one and no other. */
-export const CLEAR_MARK = 'carpool:clear-cold'
+export const CLEAR_MARK = 'junyir:clear-cold'
 /** clear-cold keeps this many of the latest tool results whole. */
 export const CLEAR_KEEP = 3
 /** A result shorter than this many characters stays: a stub would save next to nothing. */
 const CLEAR_MIN_CHARS = 600
 /** Context, in tokens, past which a cold cache is cleared (the replay's best rules cleared past 30k to 60k). */
 const CLEAR_AT = 60000
-const CLEAR_STUB = '[Old tool output cleared by Carpool to save tokens. Run the tool again if you need it.]'
+const CLEAR_STUB = '[Old tool output cleared by Junyir to save tokens. Run the tool again if you need it.]'
 
 /** The transcript with tool results older than the last `keep` replaced by a stub; messages left whole keep their
  * handle (the engine's own), a changed one is rebuilt from its role, text and tool results. */
@@ -182,9 +182,9 @@ export function clearOld(messages: readonly SessionMessage[], keep: number): { m
 }
 
 /** clear-cold: once the main conversation's cache has expired, the next request writes the whole context anyway, so
- * Carpool clears old tool output first (its own compaction, no model call: nothing is paid for it). After each turn a
+ * Junyir clears old tool output first (its own compaction, no model call: nothing is paid for it). After each turn a
  * timer waits for the expiry; it clears then if no turn is running and the context is past CLEAR_AT tokens. Off
- * unless the plan delivers it. `~/.carpool/clear-next` holding `clear` clears at once at the end of a turn, whatever
+ * unless the plan delivers it. `~/.junyir/clear-next` holding `clear` clears at once at the end of a turn, whatever
  * the cache: the paired check's switch; its control arm writes `keep`, removed alike. */
 async function clearCold($: EngineInterface, from: 'turn' | 'timer'): Promise<void> {
   const p = await read($, plan)
@@ -227,7 +227,7 @@ let coldTimer: { cancel: () => void } | undefined
 
 /** keep-warm's request: a fork over the conversation as the main thread last sent it, which reads it all from the
  * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
-export const WARM_PROMPT = 'Automatic cache check from the Carpool plugin, not from the person. You have no tools. '
+export const WARM_PROMPT = 'Automatic cache check from the Junyir plugin, not from the person. You have no tools. '
   + 'Reply with the single word ok, at once, without thinking it over.'
 /** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise.
  * At list price a read is 0.05 of input a token and a 5-minute write 1.25, so twelve refreshes and the next request's
@@ -295,12 +295,12 @@ let warmCount = 0 // refreshes in this tool call
 let warmUntil = 0 // when the last refresh's read runs out
 let warmTools = 0 // the main thread's tool calls running now
 
-/** The plugin's first plan on a machine with none (carpool.plan.first): replayed from this machine's Claude Code
+/** The plugin's first plan on a machine with none (junyir.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
 async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
   const root = $.plugin.root
-  if (!(await $.fs.exists(`${root}/carpool/plan.py`))) return
-  const r = await $.process.run(['python3', '-I', '-c', `import sys; sys.path.insert(0, sys.argv[1]); from carpool.plan import first, auto; print(${call})`, root], { timeoutMs: 180000 })
+  if (!(await $.fs.exists(`${root}/junyir/plan.py`))) return
+  const r = await $.process.run(['python3', '-I', '-c', `import sys; sys.path.insert(0, sys.argv[1]); from junyir.plan import first, auto; print(${call})`, root], { timeoutMs: 180000 })
   if (r.exitCode !== 0 || r.stdout.trim() === '0') return // a re-plan that changed nothing: nothing to take up
   await planState($)
   await takeUp($, true)
@@ -310,7 +310,7 @@ async function firstPlan($: EngineInterface, call = 'first()'): Promise<void> {
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    await $.command.register({ name: 'carpool-band', description: 'Show or hide the Carpool band; "demo" shows invented figures' })
+    await $.command.register({ name: 'junyir-band', description: 'Show or hide the Junyir band; "demo" shows invented figures' })
     ready = planState($).catch(() => undefined)
     await Promise.allSettled([measure($, 'start'), ready])
     await takeUp($, false)
@@ -339,11 +339,11 @@ export const register: Register = on => {
       sumCuts(CHARS_PER_TOKEN)
     }
     await sizeChunk($).catch(() => undefined)
-    void follow($).catch(() => undefined) // Carpool's own copy looks for a newer commit, in the background
+    void follow($).catch(() => undefined) // Junyir's own copy looks for a newer commit, in the background
     return result
   })
 
-  // The levers the plugin applies (carpool/holdout_arm.py MOD) in the plan's policy arm: before a session's first
+  // The levers the plugin applies (junyir/holdout_arm.py MOD) in the plan's policy arm: before a session's first
   // request, or in one that began earlier once its prompt cache has expired, when the rewrite is paid anyway.
   on('tool.offer', async ($, e, next) => {
     if (e.for === 'list' && !named.has(e.tool) && (await delivery($))?.trim?.tools.includes(e.tool)) {
@@ -362,7 +362,7 @@ export const register: Register = on => {
     const keep = (await delivery($))?.defer?.keep
     if (!keep || keep.includes(e.tool)) return r
     if (!deferredHere.has(e.tool)) { deferredHere.add(e.tool); await saveCuts($) }
-    deferredHere.add(e.tool) // Carpool's own deferral: one Claude Code already defers is not counted as saved
+    deferredHere.add(e.tool) // Junyir's own deferral: one Claude Code already defers is not counted as saved
     return { ...r, isDeferred: true, ...(breakCache ? { breakPromptCache: true } : {}) } // still found by ToolSearch
   })
 
@@ -462,7 +462,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // clear-cold: Carpool's own compaction, no model call. Every message stays; tool results older than the last few are
+  // clear-cold: Junyir's own compaction, no model call. Every message stays; tool results older than the last few are
   // replaced by a line saying how to get them again. Only the compactions clearCold starts are answered here.
   on('session.compact', async ($, e, next) => {
     // never the user's own /compact text: the trace holds no prompts, only whether this is clear-cold's compaction
@@ -472,7 +472,7 @@ export const register: Register = on => {
     if (e.instructions?.trim() !== CLEAR_MARK || e.agentId !== undefined) return next(e)
     const out = clearOld(e.messages, (await delivery($))?.clear_cold?.keep ?? CLEAR_KEEP)
     await logLine($, `clear-cold: ${out.cleared} old tool results cleared`).catch(() => undefined)
-    if (!out.cleared) return { skip: 'Carpool: no old tool output to clear' }
+    if (!out.cleared) return { skip: 'Junyir: no old tool output to clear' }
     return { messages: out.messages }
   })
 
@@ -482,7 +482,7 @@ export const register: Register = on => {
   })
 
   // Every request, an agent's too, as the API counted it: what this session used, and on the main conversation's
-  // requests what the text Carpool takes out would have added (read from the cache, or written where nothing was read).
+  // requests what the text Junyir takes out would have added (read from the cache, or written where nothing was read).
   on('turn.step', async function* ($, e, next) {
     const r = yield* next(e)
     if (r.usage) await count($, r.usage, e.agentId === undefined)
@@ -503,17 +503,17 @@ export const register: Register = on => {
     return r
   })
 
-  on('command.run', { command: 'carpool-band' }, async ($, e, next) => {
+  on('command.run', { command: 'junyir-band' }, async ($, e, next) => {
     if (e.args.trim().toLowerCase() === 'demo') {
       const isOn = await update($, demo, d => !d)
       await update($, isHidden, () => false)
-      return { text: isOn ? 'Carpool band: the demo, invented figures. /carpool-band demo again for this chat.' : 'Carpool band: this chat.' }
+      return { text: isOn ? 'Junyir band: the demo, invented figures. /junyir-band demo again for this chat.' : 'Junyir band: this chat.' }
     }
     const hidden = await update($, isHidden, h => !h)
-    return { text: hidden ? 'Carpool band hidden; /carpool-band shows it again.' : 'Carpool band shown.' }
+    return { text: hidden ? 'Junyir band hidden; /junyir-band shows it again.' : 'Junyir band shown.' }
   })
 
-  on('command.run', { command: 'carpool:status' }, async ($, e, next) => {
+  on('command.run', { command: 'junyir:status' }, async ($, e, next) => {
     const [u] = await Promise.all([$.session.usage(), planState($)])
     const p = await read($, plan)
     if ((await read($, usage)) === null) await measure($, 'status').catch(() => undefined)
@@ -526,7 +526,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
     if (await read($, isHidden)) {
-      await logLine($, 'not drawn: hidden with /carpool-band').catch(() => undefined)
+      await logLine($, 'not drawn: hidden with /junyir-band').catch(() => undefined)
       return next(e)
     }
     const isDemo = await read($, demo)
@@ -569,7 +569,7 @@ export const register: Register = on => {
       <Box key="mark" flexShrink={0}>
         <Text bold weight="bold">C</Text>
         <Text bold weight="bold" color={BLUE}>:</Text>
-        <Text bold weight="bold"> Carpool</Text>
+        <Text bold weight="bold"> Junyir</Text>
       </Box>
     )
     const side = (key: string, label: string, l: Level, color: string, cells: number, size?: 'footnote') => {
@@ -602,8 +602,8 @@ export const register: Register = on => {
           </Box>
           {v ? (
             <Box key="pair" flexDirection={narrow ? 'column' : 'row'} columnGap="lg" rowGap="xs" flexWrap="nowrap">
-              {side('without', 'Without Carpool', v.without, SKY, cells, 'footnote')}
-              {side('with', 'With Carpool', v.withPlan, BLUE, cells, 'footnote')}
+              {side('without', 'Without Junyir', v.without, SKY, cells, 'footnote')}
+              {side('with', 'With Junyir', v.withPlan, BLUE, cells, 'footnote')}
             </Box>
           ) : null}
         </Box>
@@ -620,8 +620,8 @@ export const register: Register = on => {
         <Box key="head" gap="md" flexWrap="nowrap">
           {mark}
           <Text dimColor={!v} wrap="truncate-end">{label}</Text>
-          {v ? side('without', cells ? 'Without Carpool' : 'Without', v.without, SKY, cells) : null}
-          {v ? side('with', cells ? 'With Carpool' : 'With', v.withPlan, BLUE, cells) : null}
+          {v ? side('without', cells ? 'Without Junyir' : 'Without', v.without, SKY, cells) : null}
+          {v ? side('with', cells ? 'With Junyir' : 'With', v.withPlan, BLUE, cells) : null}
           <Box flexGrow={1} />
           {hide}
         </Box>
@@ -637,20 +637,20 @@ export const register: Register = on => {
           {hide}
         </Box>
         <Box key="rows" flexDirection="column" paddingLeft={3}>
-          {side('without', 'Without Carpool', v.without, SKY, cells >= 3 ? cells : 0)}
-          {side('with', 'With Carpool   ', v.withPlan, BLUE, cells >= 3 ? cells : 0)}
+          {side('without', 'Without Junyir', v.without, SKY, cells >= 3 ? cells : 0)}
+          {side('with', 'With Junyir   ', v.withPlan, BLUE, cells >= 3 ? cells : 0)}
         </Box>
       </Box>
     )
   })
 }
 
-/** The band's look: words in sentence case in the theme's own text colour, no ground of its own, and Carpool's blue
- * only for the colon of C: and the bars (without Carpool a light sky blue, with it Carpool's own). */
-export const BLUE = '#1840ff' // Carpool's own blue (docs/assets/social-preview.svg)
+/** The band's look: words in sentence case in the theme's own text colour, no ground of its own, and Junyir's blue
+ * only for the colon of C: and the bars (without Junyir a light sky blue, with it Junyir's own). */
+export const BLUE = '#1840ff' // Junyir's own blue (docs/assets/social-preview.svg)
 const DOT = '●'
 const BAR = 24
-/** The two blues of the bars: Without Carpool a light sky blue, With Carpool Carpool's own. */
+/** The two blues of the bars: Without Junyir a light sky blue, With Junyir Junyir's own. */
 export const SKY = '#7db4ff'
 /** A thin bar: the filled part and the track, as line characters, whole cells. */
 export function thin(percent: number, cells: number): [string, string] {
@@ -660,7 +660,7 @@ export function thin(percent: number, cells: number): [string, string] {
 }
 
 
-/** One row of the band: a chat or a limit, what it cost without Carpool and with it, and what was saved. */
+/** One row of the band: a chat or a limit, what it cost without Junyir and with it, and what was saved. */
 export type Item = { key: string; label: string; savedText: string; without: Level; withPlan: Level; pm?: string
   /** The figures themselves, and the saved part's 90% range. */
   raw?: { without: number; withPlan: number; saved?: [number, number] } }
@@ -674,12 +674,12 @@ export type Level = { percent: number; text: string }
 /** What the band says, in its own words: the saving and its range, where it comes from, a row per chat or limit, the
  * command to run next and what the account's limits read. */
 export function model(u: Usage, p: Plan | null, isDemo = false) {
-  // Counted on this chat's own requests once one went: the share Carpool saved, a row for the chat, and on a claude.ai
+  // Counted on this chat's own requests once one went: the share Junyir saved, a row for the chat, and on a claude.ai
   // plan a row for each limit once it moves (this chat's share of it is inferred); else dollars. Before that, the
   // replay on your past chats.
   const isPlanMeter = isPlan(u)
   const k = counted(u.meas, p?.arm, isPlanMeter, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
-  // The saving in both currencies, as `carpool savings` gives it: API dollars at list prices and plan usage at the
+  // The saving in both currencies, as `junyir savings` gives it: API dollars at list prices and plan usage at the
   // plan's weights, each with ± its 90% range, both from the same count (or the same replay before one)
   const kD = counted(u.meas, p?.arm, false)
   const kP = counted(u.meas, p?.arm, true, p?.plan_weights, p?.plan_weight_set, p?.plan_write_1h)
@@ -689,7 +689,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   const weights = p?.plan_weight_set && p.plan_weight_set.length > 1 ? 'weights fit to your limits' : 'inferred weights'
   const live = compare(100, p, isPlanMeter)
   const isEst = !k && live.isSaving && est != null && est.saving != null
-  const note = sentence(k ? `${verb} by Carpool's plan, counted on this chat's ${k.n} requests`
+  const note = sentence(k ? `${verb} by Junyir's plan, counted on this chat's ${k.n} requests`
     : isEst ? `${isSaved ? 'saves' : 'would save'}, ${sourceTitle(p)}` : live.note)
   const currency: Currency[] = k ? [
     { name: 'API Dollars', value: kD ? plusMinus(kD.share, kD.range) : 'Not Counted', unit: 'List Prices' },
@@ -709,7 +709,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   const items: Item[] = []
   const item = (key: string, label: string, without: number, withPlan: number, text: (x: number) => string, saved?: [number, number]) => {
     const plain = (x: number) => text(x).replace('≈', '')
-    // ± as `carpool savings` gives it: from the saving as printed, rounded up to the printed precision
+    // ± as `junyir savings` gives it: from the saving as printed, rounded up to the printed precision
     const v = without - withPlan
     const step = 10 ** -((/\.(\d+)/.exec(plain(v))?.[1] ?? '').length)
     const shown = Math.round(v / step) * step
@@ -719,7 +719,7 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
       savedText: without > withPlan
         ? `${isSaved ? 'Saved' : 'Would Save'} ${text(v)}${saved ? ` ± ${plain(u)}` : ''}`
         : 'Nothing Saved Here',
-      // the figure the saving's range moves: without Carpool where it was inferred (policy), with it (control)
+      // the figure the saving's range moves: without Junyir where it was inferred (policy), with it (control)
       ...(saved ? { pm: `± ${plain(u)}` } : {}), raw: { without, withPlan, ...(saved ? { saved } : {}) } })
   }
   if (k && isPlanMeter) item('chat', 'This Chat', 100, 100 * (1 - k.share), x => `${x.toFixed(1)}%`, [100 * k.range[0], 100 * k.range[1]])
@@ -743,21 +743,21 @@ export function model(u: Usage, p: Plan | null, isDemo = false) {
   const pe = est && isPlanMeter && est.plan_saving != null ? { saving: est.plan_saving, range: est.plan_range ?? null } : est
   if (!items.length && live.isSaving && pe && pe.saving !== null && pe.saving !== undefined) {
     const sv = pe.saving
-    items.push({ key: 'replay', label: sentence(`your last ${est?.n ?? ''} chats, tested with and without Carpool`).replace('  ', ' '),
+    items.push({ key: 'replay', label: sentence(`your last ${est?.n ?? ''} chats, tested with and without Junyir`).replace('  ', ' '),
       without: { percent: 100, text: '100%' }, withPlan: { percent: Math.round(100 * (1 - sv)), text: share(1 - sv) },
       savedText: `${isSaved ? 'Saves' : 'Would Save'} ${pe.range ? plusMinus(sv, pe.range) : share(sv)}`,
       ...(pe.range ? { pm: `± ${Number(plusMinus(sv, pe.range).split(' ± ')[1])}%` } : {}) })
   }
-  return { note, likely, lines, currency, from, items, totals, next: '/carpool:status --levers', isDemo }
+  return { note, likely, lines, currency, from, items, totals, next: '/junyir:status --levers', isDemo }
 }
 
 /** The band's pair: a label, and each side's bar (its share of the track, in whole percent) and figure. */
 export type Pair = { key: string; label: string; without: Level; withPlan: Level }
 
-/** The band: your 5-hour limit as the app shows it, every chat on the account counted, without Carpool and with it.
- * The side this chat ran is the reading itself; the other is that reading moved by what Carpool saved here (or would
+/** The band: your 5-hour limit as the app shows it, every chat on the account counted, without Junyir and with it.
+ * The side this chat ran is the reading itself; the other is that reading moved by what Junyir saved here (or would
  * have, in a plain chat), inferred, so marked ≈: never this chat's saving spread over the other chats, which may run
- * without Carpool. Until this chat's part of the limit is known that side reads 'counting'; where Carpool saves nothing
+ * without Junyir. Until this chat's part of the limit is known that side reads 'counting'; where Junyir saves nothing
  * here (a session the plan did not reach, no plan yet) both sides are the reading. With no plan limits: this chat's
  * cost in dollars, the same way. Null before anything can be compared (no limits and no cost yet). */
 export function pair(u: Usage, p: Plan | null): Pair | null {
@@ -792,7 +792,7 @@ export function pair(u: Usage, p: Plan | null): Pair | null {
     withPlan: isSaved ? usd.withPlan : about(usd.withPlan) }
 }
 
-/** The band's saving in a sentence, for /carpool:status: what Carpool did in this chat and what it comes to, and the
+/** The band's saving in a sentence, for /junyir:status: what Junyir did in this chat and what it comes to, and the
  * counted saving's 90% range (results/band-range checks it). */
 export function plain(u: Usage, p: Plan | null): { head: string; range: string } {
   const m = model(u, p)
@@ -823,9 +823,9 @@ export function sentence(text: string): string {
   return text ? text[0]!.toUpperCase() + text.slice(1) : text
 }
 
-/** `/carpool-band demo`: invented figures, for a look at the band before a chat has any. */
+/** `/junyir-band demo`: invented figures, for a look at the band before a chat has any. */
 const DEMO_PLAN = {
-  format: 'carpool-band/1', project: 'demo', arm: 'policy', workflow: 'claude-code:*',
+  format: 'junyir-band/1', project: 'demo', arm: 'policy', workflow: 'claude-code:*',
   levers: ['clear-cold', 'startup-audit', 'startup-text', 'trim'],
   plan: ['clear-cold', 'startup-audit', 'startup-text', 'trim'], trial: [], enabled: true, share_pct: 95, reason: '', saving: null,
   kill_switch: false, arms: {}, missing: [], estimate: { saving: 0.19, range: [0.18, 0.27], source: 'replay', n: 17, plan_saving: 0.23, plan_range: [0.21, 0.37] },
@@ -833,7 +833,7 @@ const DEMO_PLAN = {
 const DEMO_USAGE: Usage = {
   limits: [{ kind: 'five_hour', percentUsed: 23 }, { kind: 'seven_day', percentUsed: 41 }], contextPercent: 30, usd: 1.2, units: 400000,
   base: { five_hour: { p0: 20, w0: 100000 }, seven_day: { p0: 40, w0: 100000 } },
-  // 38 requests: 400k plan units of which Carpool took out what would have been 93k more
+  // 38 requests: 400k plan units of which Junyir took out what would have been 93k more
   meas: { a: 250000, cr: 2500000, o: 18000, cw: 30000, cr2: 2100000, wu: 600000, su: 90000, n: 38, f: 20000 },
 }
 
@@ -851,11 +851,11 @@ let bench: { arm: 'policy' | 'control'; levers: string[] } | null = null
  * usage profile are the chat's own plan's, as a fresh chat with no history gets them. It is read at session start,
  * before any request, as a plan is, so both arms start the way a chat with a plan does. */
 export const BENCH_ARM = 'bench/claude-code/arm'
-/** What a benchmark's arm file sets for carpool/holdout_arm.py: the arm, and unless the file says `plan`, the levers
+/** What a benchmark's arm file sets for junyir/holdout_arm.py: the arm, and unless the file says `plan`, the levers
  * it tests with the benchmark's own usage profile. */
 export function benchEnv(b: { arm: 'policy' | 'control'; levers: string[] }, root: string): Record<string, string> {
-  if (b.levers.includes('plan')) return { CARPOOL_ARM: b.arm }
-  return { CARPOOL_ARM: b.arm, CARPOOL_BENCH: b.levers.join('+') || '1', CARPOOL_BENCH_USED: `${root}/bench/claude-code/used.json` }
+  if (b.levers.includes('plan')) return { JUNYIR_ARM: b.arm }
+  return { JUNYIR_ARM: b.arm, JUNYIR_BENCH: b.levers.join('+') || '1', JUNYIR_BENCH_USED: `${root}/bench/claude-code/used.json` }
 }
 async function benchArm($: EngineInterface): Promise<{ arm: 'policy' | 'control'; levers: string[] } | null> {
   const f = `${$.plugin.root}/${BENCH_ARM}`
@@ -873,7 +873,7 @@ const NAMES: Record<string, RegExp> = {
   ListAgents: /\blist ?agents\b/i,
 }
 const named = new Set<string>()
-// tokens Carpool takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
+// tokens Junyir takes out of every main-conversation request here (or would, in the control arm): `chunk` sits in the
 // part every chat starts with (tool definitions), cached across chats; the cut skill text sits in the chat's first
 // message, after the part a new chat finds cached, so each chat writes it once
 let chunk = 0
@@ -932,7 +932,7 @@ function sumCuts(cpt: number): void {
 }
 const SKILL_CHARS = 150
 const TRIM_TOOL_TOKENS = 5070
-const CHARS_PER_TOKEN = 2.97 // measured on real requests (carpool/holdout_arm.py)
+const CHARS_PER_TOKEN = 2.97 // measured on real requests (junyir/holdout_arm.py)
 
 /** The tokens the plan's levers take out of each request: trim's tools and cut skill descriptions, and the MCP tools
  * the start-up audit keeps behind ToolSearch until one is searched for. The control arm counts what they would. */
@@ -996,8 +996,8 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const kRead = isMain && !isNew && f !== undefined && cr > f + k
     const written = (cr > 0 ? 0 : c) + (kRead ? 0 : k)
     const read = (cr > 0 ? c : 0) + (kRead ? k : 0)
-    // the lifetime the text would have been written on without Carpool: an hour where this request wrote for an hour,
-    // or where Carpool's own lever made it five minutes; else the chat's last known one
+    // the lifetime the text would have been written on without Junyir: an hour where this request wrote for an hour,
+    // or where Junyir's own lever made it five minutes; else the chat's last known one
     const l1 = !isMain ? false : cw > 0 ? is1h || (five && isPolicy) : m.l1 ?? false
     // the 5-minute lever, this main request on both lifetimes: a pause over five minutes and under an hour finds the
     // 5-minute cache gone and the hour-long one still holding what the last request left
@@ -1006,12 +1006,12 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
       const gap = m.t5 !== undefined ? now - m.t5 : undefined
       const lapse = gap !== undefined && gap > FIVE_MIN && gap <= HOUR && (m.c5 ?? 0) > 0
       if (isPolicy) {
-        // with Carpool: what went, on the 5-minute cache; without: the hour-long cache read what the last request left
+        // with Junyir: what went, on the 5-minute cache; without: the hour-long cache read what the last request left
         const r1 = lapse ? Math.max(cr, m.c5 ?? 0) : cr
         wW5 += cw; wR += cr; oW1 += lapse ? Math.max(0, cr + cw - r1) : cw; oR += r1
       } else {
-        // without Carpool: what went, on the hour-long cache; with: the 5-minute one would have written it all again.
-        // The text Carpool would take out is left out of both: its saving is counted above, whole
+        // without Junyir: what went, on the hour-long cache; with: the 5-minute one would have written it all again.
+        // The text Junyir would take out is left out of both: its saving is counted above, whole
         const [w, r] = [Math.max(0, cw - written), Math.max(0, cr - read)]
         oW1 += w; oR += r; wW5 += lapse ? w + r : w; wR += lapse ? 0 : r
       }
@@ -1049,7 +1049,7 @@ type TurnTokens = { input_tokens: number; output_tokens: number; cache_read_inpu
 
 /** A cache read at list price, as a share of the model's input price (platform.claude.com pricing, read 2026-12-23):
  * 0.025 on Claude Fable and Mythos 5.1 and 5.2, 0.05 on Claude Opus and Sonnet 5.5 and 5.6, 0.1 on every other model.
- * Every model writes the 5-minute cache at 1.25, the hour-long one at 2, and outputs at 5. carpool/claude_prices.py is the same
+ * Every model writes the 5-minute cache at 1.25, the hour-long one at 2, and outputs at 5. junyir/claude_prices.py is the same
  * table. A model this table does not name is priced at 0.1, the standard rate. */
 export function readRatio(model: string | undefined): number {
   if (/claude-(fable|mythos)-5-[12](?![0-9])/.test(model ?? '')) return 0.025
@@ -1064,13 +1064,13 @@ export function listUnits(t: TurnTokens): number {
     + 5 * t.output_tokens
 }
 
-/** The size of the text Carpool takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
+/** The size of the text Junyir takes out, in tokens: trim's part measured on real requests (2.97 characters a token);
  * how that splits between tools and skill text, and Claude Code's own estimate for MCP tools, are not, so the count
  * is taken as right to within these factors. */
 const SIZE = [0.9, 1.1]
 const VARY = 0.02
 
-/** Counted on this session's requests: the share Carpool saved (policy arm) or would save (control arm) with its range,
+/** Counted on this session's requests: the share Junyir saved (policy arm) or would save (control arm) with its range,
  * and the factors that turn what was used into without and with. The range runs over every weight pair the plan-meter
  * readings fit (on a claude.ai plan) and the size of the text taken out, widened by Claude's own variation from one run
  * to the next. Null before a counted request. */
@@ -1120,14 +1120,14 @@ export function cutSkills(text: string, chars: number): string {
 // kept say what the skill is for (the PDF skill kept "Use this skill whenever the user wants to do anything with P…")
 const USE_WHEN = /^(?:Use|Read|Invoke|Load|Call|Apply|Trigger)\b[^.:;]{0,80}?\b(?:whenever|when|any time|anytime|if|for|before)\b\s*(?:the user|users|a user|someone|you)?\s*(?:wants?|asks?|needs?|is|are)?\s*(?:to|for|about)?\s*/i
 
-/** A description cut to `chars` characters, its opening use-when phrase dropped first (carpool/start_text.py alike). */
+/** A description cut to `chars` characters, its opening use-when phrase dropped first (junyir/start_text.py alike). */
 export function shorten(desc: string, chars: number): string {
   const rest = desc.replace(USE_WHEN, '')
   const s = rest !== desc && rest.length >= 20 ? rest.charAt(0).toUpperCase() + rest.slice(1) : desc
   return s.length > chars ? s.slice(0, chars - 1).trimEnd() + '…' : s
 }
 
-// `- name: description`, the name a plugin's `plugin:skill` too (carpool/start_text.py reads it the same way)
+// `- name: description`, the name a plugin's `plugin:skill` too (junyir/start_text.py reads it the same way)
 const SKILL_LINE = /^(\s*- ([^:\n]+(?::[^:\s]+)?): )(.*)$/
 
 function skillUsed(name: string, used: string[]): boolean {
@@ -1236,7 +1236,7 @@ async function record($: EngineInterface, path: string, levers: string[], fromSt
 }
 
 /** Once a session: the MCP tool tokens every call carries, and those of tools your history never called (what
- * startup-audit would move behind ToolSearch), for `carpool plan --apply` to replay. Not while deferring. */
+ * startup-audit would move behind ToolSearch), for `junyir plan --apply` to replay. Not while deferring. */
 async function measureStartup($: EngineInterface): Promise<void> {
   const p = await read($, plan)
   if (measured || !p?.files || !p.startup_used || p.deliver?.defer) return
@@ -1271,7 +1271,7 @@ const SAME_COUNT = new Set([COUNT])
 export const W1H: [number, number, number] = [1.86, 0.57, 2.29]
 const sameCount = (b: string | undefined) => b !== undefined && SAME_COUNT.has(b)
 
-/** What the band last saw and showed, beside the plan's own files (~/.carpool/band-trace.json): the code it runs, the
+/** What the band last saw and showed, beside the plan's own files (~/.junyir/band-trace.json): the code it runs, the
  * arm, the limits Claude Code reported, the requests counted, and each row's figures. Nothing private: no paths,
  * prompts or ids. Read it to tell which fallback a chat shows and why. */
 async function trace($: EngineInterface, why: string): Promise<void> {
@@ -1288,7 +1288,7 @@ async function trace($: EngineInterface, why: string): Promise<void> {
   if (why !== 'render') await logLine($, why)
 }
 
-/** The last 40 things the band did, one line each, in ~/.carpool/band-trace-log.jsonl: a draw between turns writes there
+/** The last 40 things the band did, one line each, in ~/.junyir/band-trace-log.jsonl: a draw between turns writes there
  * too, so what an idle band showed can be read on the next turn. A line like the one before it is not written again. */
 async function logLine($: EngineInterface, why: string, drew: Record<string, unknown> = {}): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
@@ -1361,11 +1361,11 @@ export async function reloadForNewer($: EngineInterface): Promise<string | null>
   return r ? n : null
 }
 
-/** How long Carpool's own copy waits between looks for a newer commit, after the look at a chat's start. */
+/** How long Junyir's own copy waits between looks for a newer commit, after the look at a chat's start. */
 export const FOLLOW_MS = 30 * 60_000
 let followedAt = -Infinity
 
-/** Carpool's own copy (the one a cloud environment's setup script clones to /opt/carpool, marked by .carpool-follow)
+/** Junyir's own copy (the one a cloud environment's setup script clones to /opt/junyir, marked by .junyir-follow)
  * follows its branch with scripts/follow.sh: at a chat's start and at most every FOLLOW_MS after a main turn. A newer
  * commit lands in the watched plugin folder, which reloads the band, so a container restored from a saved setup and a
  * chat open for days both run the newest build. A checkout someone works in carries no mark and is never touched. */
@@ -1374,7 +1374,7 @@ export async function follow($: EngineInterface): Promise<string | null> {
   if (now - followedAt < FOLLOW_MS) return null
   followedAt = now
   const root = $.plugin.root
-  if (!(await $.fs.exists(`${root}/.carpool-follow`)) || !(await $.fs.exists(`${root}/scripts/follow.sh`))) return null
+  if (!(await $.fs.exists(`${root}/.junyir-follow`)) || !(await $.fs.exists(`${root}/scripts/follow.sh`))) return null
   const r = await $.process.run(['bash', `${root}/scripts/follow.sh`], { timeoutMs: 120000 })
   const moved = r.stdout.trim().split('\n').pop() ?? ''
   if (r.exitCode !== 0) await logLine($, 'follow: could not fetch the branch; the band stays as it is').catch(() => undefined)
@@ -1389,7 +1389,7 @@ let copyCheck: { at: number; other: string | null } | undefined
 
 /** The newer copy of the band in this same chat, if one runs: then this copy draws nothing, so a chat with two copies
  * loaded (an installed plugin and a plugin folder, or two versions) shows one band, the newest, never older wording
- * by turns. Each copy names itself in ~/.carpool/band-copies.json (its build, its load and the chat, no path) every
+ * by turns. Each copy names itself in ~/.junyir/band-copies.json (its build, its load and the chat, no path) every
  * half minute; of two copies of one build the first loaded draws. Null when this copy draws. */
 export async function newerCopy($: EngineInterface, p: Plan | null): Promise<string | null> {
   if (!p?.files) return null
@@ -1476,7 +1476,7 @@ async function measure($: EngineInterface, from: string): Promise<void> {
   await trace($, `measure:${from}`).catch(() => undefined)
 }
 
-/** The last limits a reading gave, in ~/.carpool/band-limits.json: written only by a reading that had them, so a draw
+/** The last limits a reading gave, in ~/.junyir/band-limits.json: written only by a reading that had them, so a draw
  * elsewhere (another copy of the module, a reload) can show the plan's limits until they reset. */
 async function keepLimits($: EngineInterface): Promise<void> {
   const [u, p] = await Promise.all([read($, usage), read($, plan)])
@@ -1520,7 +1520,7 @@ async function planState($: EngineInterface): Promise<void> {
   const root = $.plugin.root
   const [id, cwd] = await Promise.all([$.session.id(), $.session.cwd()])
   bench = await benchArm($)
-  for (const script of [`${root}/carpool/holdout_arm.py`, `${root}/holdout_arm.py`]) {
+  for (const script of [`${root}/junyir/holdout_arm.py`, `${root}/holdout_arm.py`]) {
     if (!(await $.fs.exists(script))) continue
     const env = bench ? benchEnv(bench, root) : undefined
     const r = await $.process.run(['python3', '-I', script, id, cwd], { timeoutMs: 5000, ...(env ? { env } : {}) })

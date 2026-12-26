@@ -36,7 +36,7 @@ def run(project: Path, command: str, timeout: float = 300, env: dict | None = No
     """Run `command` in a sandboxed copy of `project`. Returns (exit code or None on timeout, combined output)."""
     if not available():
         raise RuntimeError("no sandbox available (needs Linux namespaces); refusing to run project code")
-    base = Path(tempfile.mkdtemp(prefix="carpool-sandbox-", dir="/tmp"))
+    base = Path(tempfile.mkdtemp(prefix="junyir-sandbox-", dir="/tmp"))
     try:
         work = base / "p"
         shutil.copytree(project, work, symlinks=True)

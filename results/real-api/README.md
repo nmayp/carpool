@@ -16,4 +16,4 @@ $1.08 vs $1.77 actual, CLINC150 $0.90 vs $1.10, BFCL $0.57 vs $0.66, triage $0.4
 `rollout run` print no dollar estimate, so those two were estimated by hand.
 
 Reproduce a dataset: `python bench/suite/real_cuad.py` (or `real_clinc150.py`, `real_bfcl.py`,
-`real_wildchat.py`), then `carpool replay <workload> ... --yes`. Each README gives the exact plans.
+`real_wildchat.py`), then `junyir replay <workload> ... --yes`. Each README gives the exact plans.

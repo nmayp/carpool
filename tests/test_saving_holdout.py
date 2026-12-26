@@ -1,4 +1,4 @@
-"""The randomized holdout of carpool.saving_holdout: the coin, the log line, the saving and its range."""
+"""The randomized holdout of junyir.saving_holdout: the coin, the log line, the saving and its range."""
 from __future__ import annotations
 
 import functools
@@ -7,7 +7,7 @@ import inspect
 import numpy as np
 import pytest
 
-from carpool import saving_holdout as sh
+from junyir import saving_holdout as sh
 
 _boot = functools.partial(sh.estimate_saving, method="bootstrap")
 
@@ -33,7 +33,7 @@ def test_assign_rejects_bad_share(share):
 
 
 def test_record_validates_and_holds_counts_only():
-    r = sh.record("carpool", 3, calls=5, uncached=10, cache_read=20, output=30, usd=1.5, user="u")
+    r = sh.record("junyir", 3, calls=5, uncached=10, cache_read=20, output=30, usd=1.5, user="u")
     assert set(r) == {"arm", "tasks", "user", "calls", "uncached", "cache_read", "output", "usd"}
     for bad in ({"arm": "x", "tasks": 1}, {"arm": "solo", "tasks": 0}, {"arm": "solo", "tasks": 1, "output": -1}, {"arm": "solo", "tasks": 1, "usd": -0.1}):
         with pytest.raises(ValueError):
@@ -50,46 +50,46 @@ def test_session_cost_by_currency():
 
 
 def test_constant_costs_give_the_exact_saving_and_a_point_range():
-    res = sh.estimate_saving(_recs([("a", "solo", 2, 200)] * 3 + [("a", "carpool", 2, 100)] * 3))
+    res = sh.estimate_saving(_recs([("a", "solo", 2, 200)] * 3 + [("a", "junyir", 2, 100)] * 3))
     assert res["saving_pct"] == pytest.approx(50.0) and res["low_pct"] == pytest.approx(50.0) and res["high_pct"] == pytest.approx(50.0)
-    assert res["u_pct"] == pytest.approx(0.0) and res["sessions"] == {"carpool": 3, "solo": 3} and res["users"] == 1
+    assert res["u_pct"] == pytest.approx(0.0) and res["sessions"] == {"junyir": 3, "solo": 3} and res["users"] == 1
 
 
 def test_the_cost_is_divided_by_the_task_count():
-    res = sh.estimate_saving(_recs([("a", "solo", 2, 200), ("a", "solo", 2, 200), ("a", "carpool", 4, 400), ("a", "carpool", 4, 400)]))
+    res = sh.estimate_saving(_recs([("a", "solo", 2, 200), ("a", "solo", 2, 200), ("a", "junyir", 4, 400), ("a", "junyir", 4, 400)]))
     assert res["saving_pct"] == pytest.approx(0.0)
 
 
 def test_users_weigh_the_same_whatever_their_session_count():
-    rows = [("a", "solo", 1, 100)] * 3 + [("a", "carpool", 1, 50)] * 3 + [("b", "solo", 1, 1000), ("b", "carpool", 1, 1000)]
+    rows = [("a", "solo", 1, 100)] * 3 + [("a", "junyir", 1, 50)] * 3 + [("b", "solo", 1, 1000), ("b", "junyir", 1, 1000)]
     res = sh.estimate_saving(_recs(rows))
     assert res["saving_pct"] == pytest.approx(100 * (1 - 525 / 550))        # user-averaged; the pooled ratio would be 100 * (1 - 287.5 / 325)
 
 
 def test_a_user_with_one_arm_only_is_left_out():
-    rows = [("a", "solo", 1, 100)] * 2 + [("a", "carpool", 1, 50)] * 2 + [("c", "carpool", 1, 999999)] * 5
+    rows = [("a", "solo", 1, 100)] * 2 + [("a", "junyir", 1, 50)] * 2 + [("c", "junyir", 1, 999999)] * 5
     res = sh.estimate_saving(_recs(rows))
-    assert res["saving_pct"] == pytest.approx(50.0) and res["users"] == 1 and res["sessions"] == {"carpool": 2, "solo": 2}
+    assert res["saving_pct"] == pytest.approx(50.0) and res["users"] == 1 and res["sessions"] == {"junyir": 2, "solo": 2}
 
 
 def test_refuses_without_enough_data():
     with pytest.raises(ValueError, match="each arm"):
-        sh.estimate_saving(_recs([("a", "solo", 1, 100), ("b", "carpool", 1, 50)]))
+        sh.estimate_saving(_recs([("a", "solo", 1, 100), ("b", "junyir", 1, 50)]))
     with pytest.raises(ValueError, match="at least 2"):
-        sh.estimate_saving(_recs([("a", "solo", 1, 100), ("a", "carpool", 1, 50)]))
+        sh.estimate_saving(_recs([("a", "solo", 1, 100), ("a", "junyir", 1, 50)]))
     with pytest.raises(ValueError, match="no cost"):
-        sh.estimate_saving(_recs([("a", "solo", 1, 0), ("a", "solo", 1, 0), ("a", "carpool", 1, 5), ("a", "carpool", 1, 5)]))
+        sh.estimate_saving(_recs([("a", "solo", 1, 0), ("a", "solo", 1, 0), ("a", "junyir", 1, 5), ("a", "junyir", 1, 5)]))
     with pytest.raises(ValueError):
         sh.estimate_saving([{"arm": "x", "tasks": 1, "user": "a", "calls": 0, "uncached": 1, "cache_read": 0, "output": 0, "usd": 0}])
     for level in (0.0, 1.0):
         with pytest.raises(ValueError):
-            sh.estimate_saving(_recs([("a", "solo", 1, 1)] * 2 + [("a", "carpool", 1, 1)] * 2), level=level)
+            sh.estimate_saving(_recs([("a", "solo", 1, 1)] * 2 + [("a", "junyir", 1, 1)] * 2), level=level)
 
 
 def _noisy(n, effect, seed, sd=1.0):
     rng = np.random.default_rng(seed)
     return _recs([("a", "solo", 1, float(np.exp(rng.normal(5, sd)))) for _ in range(n)]
-                 + [("a", "carpool", 1, float(np.exp(rng.normal(5, sd))) * (1 - effect)) for _ in range(n)])
+                 + [("a", "junyir", 1, float(np.exp(rng.normal(5, sd))) * (1 - effect)) for _ in range(n)])
 
 
 def test_range_orders_and_u_is_the_larger_distance():
@@ -120,7 +120,7 @@ def test_coverage_on_synthetic_costs_is_near_nominal():
 
 def test_currencies_read_their_own_fields():
     rows = [sh.record(a, 1, calls=c, uncached=u, usd=d, user="x") for a, c, u, d in
-            (("solo", 10, 100, 1.0), ("solo", 10, 100, 1.0), ("carpool", 5, 100, 0.25), ("carpool", 5, 100, 0.25))]
+            (("solo", 10, 100, 1.0), ("solo", 10, 100, 1.0), ("junyir", 5, 100, 0.25), ("junyir", 5, 100, 0.25))]
     assert sh.estimate_saving(rows, "calls")["saving_pct"] == pytest.approx(50.0)
     assert sh.estimate_saving(rows, "total")["saving_pct"] == pytest.approx(0.0)
     assert sh.estimate_saving(rows, "usd")["saving_pct"] == pytest.approx(75.0)
@@ -140,8 +140,8 @@ def test_nothing_but_counts_is_stored_or_returned():
 
 
 def test_range_ends_on_a_case_with_a_known_distribution():
-    # solo per-task costs 1 and 3 (mean 1, 2 or 3 with chances 1/4, 1/2, 1/4), Carpool always 1: the resampled saving is 0, 50 or 66.67
-    rows = _recs([("a", "solo", 1, 1), ("a", "solo", 1, 3), ("a", "carpool", 1, 1), ("a", "carpool", 1, 1)])
+    # solo per-task costs 1 and 3 (mean 1, 2 or 3 with chances 1/4, 1/2, 1/4), Junyir always 1: the resampled saving is 0, 50 or 66.67
+    rows = _recs([("a", "solo", 1, 1), ("a", "solo", 1, 3), ("a", "junyir", 1, 1), ("a", "junyir", 1, 1)])
     wide = _boot(rows, level=0.9, draws=20000, seed=1)
     assert wide["low_pct"] == pytest.approx(0.0, abs=1e-9) and wide["high_pct"] == pytest.approx(200 / 3, abs=1e-9)
     mid = _boot(rows, level=0.4, draws=20000, seed=1)
@@ -150,18 +150,18 @@ def test_range_ends_on_a_case_with_a_known_distribution():
 
 
 def test_session_counts_are_per_arm():
-    res = sh.estimate_saving(_recs([("a", "solo", 1, 9)] * 2 + [("a", "carpool", 1, 3)] * 3))
-    assert res["sessions"] == {"carpool": 3, "solo": 2}
+    res = sh.estimate_saving(_recs([("a", "solo", 1, 9)] * 2 + [("a", "junyir", 1, 3)] * 3))
+    assert res["sessions"] == {"junyir": 3, "solo": 2}
 
 
 # ---- the randomization range -------------------------------------------------------------------------------------------------------------
 
 def _exact_range(rows, level=0.9, grid=np.exp(np.linspace(np.log(0.05), np.log(3.0), 400))):
-    """Independent check: full enumeration of the relabellings (the Carpool count of each user fixed), the same z statistic."""
+    """Independent check: full enumeration of the relabellings (the Junyir count of each user fixed), the same z statistic."""
     import itertools
     users = {}
     for r in rows:
-        users.setdefault(r["user"], []).append((r["arm"] == "carpool", r["uncached"] / r["tasks"]))
+        users.setdefault(r["user"], []).append((r["arm"] == "junyir", r["uncached"] / r["tasks"]))
     keep = []
     for u, v in sorted(users.items()):
         k = sum(1 for a, _ in v if a)
@@ -189,7 +189,7 @@ def test_randomization_range_matches_a_full_enumeration():
         for _ in range(n_s):
             rows.append(sh.record("solo", 1, uncached=float(np.exp(rng.normal(5, 0.7))), user=user))
         for _ in range(n_c):
-            rows.append(sh.record("carpool", 1, uncached=float(np.exp(rng.normal(5, 0.7))) * 0.5, user=user))
+            rows.append(sh.record("junyir", 1, uncached=float(np.exp(rng.normal(5, 0.7))) * 0.5, user=user))
     lo, hi = _exact_range(rows)
     got = sh.estimate_saving(rows, method="randomization", draws=4000, seed=1)
     assert got["low_pct"] == pytest.approx(lo, abs=4.0) and got["high_pct"] == pytest.approx(hi, abs=4.0)
@@ -197,7 +197,7 @@ def test_randomization_range_matches_a_full_enumeration():
 
 
 def test_randomization_constant_costs_give_a_point_range():
-    res = sh.estimate_saving(_recs([("a", "solo", 1, 200)] * 10 + [("a", "carpool", 1, 100)] * 10), method="randomization")
+    res = sh.estimate_saving(_recs([("a", "solo", 1, 200)] * 10 + [("a", "junyir", 1, 100)] * 10), method="randomization")
     assert res["method"] == "randomization" and res["saving_pct"] == pytest.approx(50.0)
     assert res["low_pct"] == pytest.approx(50.0, abs=0.01) and res["high_pct"] == pytest.approx(50.0, abs=0.01)
 
@@ -217,9 +217,9 @@ def _heavy(seed, effect, users=4, n=30, sd=2.0):
     rows = []
     for u in range(users):
         for _ in range(n):
-            carpool = rng.random() < 0.5
+            junyir = rng.random() < 0.5
             y = float(np.exp(rng.normal(5 + u, sd)))
-            rows.append(sh.record("carpool" if carpool else "solo", 1, uncached=y * ((1 - effect) if carpool else 1), user=str(u)))
+            rows.append(sh.record("junyir" if junyir else "solo", 1, uncached=y * ((1 - effect) if junyir else 1), user=str(u)))
     return rows
 
 
@@ -249,15 +249,15 @@ def test_randomization_default_permutations_and_limits(monkeypatch):
 
 
 def test_randomization_users_without_both_arms_are_left_out_and_edges_are_clipped():
-    rows = [("a", "solo", 1, 100)] * 6 + [("a", "carpool", 1, 50)] * 6 + [("c", "carpool", 1, 999999)] * 5
+    rows = [("a", "solo", 1, 100)] * 6 + [("a", "junyir", 1, 50)] * 6 + [("c", "junyir", 1, 999999)] * 5
     res = sh.estimate_saving(_recs(rows), method="randomization")
     assert res["users"] == 1 and res["saving_pct"] == pytest.approx(50.0)
-    zero = sh.estimate_saving(_recs([("a", "solo", 1, 100)] * 10 + [("a", "carpool", 1, 0)] * 10), method="randomization")
+    zero = sh.estimate_saving(_recs([("a", "solo", 1, 100)] * 10 + [("a", "junyir", 1, 0)] * 10), method="randomization")
     assert zero["saving_pct"] == pytest.approx(100.0) and zero["high_pct"] == pytest.approx(98.0, abs=1e-6) and zero["low_pct"] == pytest.approx(98.0, abs=1e-6)
 
 
 def test_a_p_value_equal_to_the_size_rejects():
-    rows = _recs([("a", "solo", 1, 200)] * 10 + [("a", "carpool", 1, 100)] * 10)
+    rows = _recs([("a", "solo", 1, 200)] * 10 + [("a", "junyir", 1, 100)] * 10)
     res = sh.estimate_saving(rows, method="randomization", draws=9, level=0.9)       # smallest possible p-value is 1 / 10, the size
     assert res["low_pct"] == pytest.approx(50.0, abs=0.01) and res["high_pct"] == pytest.approx(50.0, abs=0.01)
 
@@ -271,7 +271,7 @@ def test_the_permutation_budget_is_inclusive_and_the_upper_edge_is_reported(monk
     with pytest.raises(ValueError, match="too many"):
         sh.estimate_saving(rows, method="randomization", draws=99)
     monkeypatch.undo()
-    worse = sh.estimate_saving(_recs([("a", "solo", 1, 10)] * 10 + [("a", "carpool", 1, 100)] * 10), method="randomization")
+    worse = sh.estimate_saving(_recs([("a", "solo", 1, 10)] * 10 + [("a", "junyir", 1, 100)] * 10), method="randomization")
     assert worse["saving_pct"] == pytest.approx(-900.0) and worse["low_pct"] == pytest.approx(-400.0) and worse["high_pct"] == pytest.approx(-400.0)
 
 

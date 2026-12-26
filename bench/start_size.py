@@ -1,6 +1,6 @@
 """How much does a new Claude Code chat carry before you ask anything, and how much with the plugin just installed?
 
-One-word chats with an empty Carpool folder, so the plugin is as new as after `/plugin install`. Uses the quota of the
+One-word chats with an empty Junyir folder, so the plugin is as new as after `/plugin install`. Uses the quota of the
 signed-in account, a few cents in all: ask the person who pays first.
 
     python -m bench.start_size --models sonnet,opus
@@ -23,7 +23,7 @@ def chat(job: tuple[str, str]) -> dict:
     with tempfile.TemporaryDirectory() as work, tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as data:
         argv = ["claude", "-p", "--model", model, "--output-format", "json", "--strict-mcp-config", "--setting-sources", "project,local",
                 "--no-session-persistence", "--max-budget-usd", "0.3"] + (["--plugin-dir", str(REPO)] if arm == "plugin" else [])
-        p = subprocess.run(argv, input="Say ok.", cwd=work, env={**clean_env(Path(data)), "CARPOOL_HOME": home}, capture_output=True, text=True,
+        p = subprocess.run(argv, input="Say ok.", cwd=work, env={**clean_env(Path(data)), "JUNYIR_HOME": home}, capture_output=True, text=True,
                            timeout=120, check=True)
     r = json.loads(p.stdout)
     u = r["usage"]

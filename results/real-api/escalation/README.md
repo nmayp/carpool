@@ -7,7 +7,7 @@ random-audit baseline shows why.**
 Method (`bench/suite/escalation_study.py`, study in `study.json`, spend $0.024):
 
 - Haiku answered each dataset's **tuning split** (live, `*-tuning-haiku.json`; 62 / 45 / 48 / 54 records), so rules learn only from tuning data and are scored on the
-  held-out records, as `carpool replay` does.
+  held-out records, as `junyir replay` does.
 - Held-out Haiku answers are the saved `routed` answers and Sonnet's are the saved `direct` answers (`results/real-api/agree/*-answers.json`).
   Escalating a record means taking Sonnet's one-record answer, which is what an escalation request returns. Cost = the routed run's cost plus
   escalations times direct's cost per request. This is a simulation: nothing was re-run live, and Sonnet's own run-to-run noise (about ±1–3 records) is in the numbers.
@@ -49,7 +49,7 @@ Reaching direct's quality by random checking costs as much as direct. The rules 
 Sample m records, have Sonnet re-answer them, adopt routing only if the Wilson 95% upper bound on Haiku-Sonnet disagreement is at most 5%.
 Over 2,000 random samples per run, routing was adopted **0% of the time** at m = 30 and m = 60 on every run: the real disagreement
 was 2.2% (CLINC150), 10–12% (BFCL), 31% (CUAD), 12–16% (Banking77). So the gate refuses routing correctly, but m = 30 already costs 22–31% of a full
-direct run, and m = 60 costs 43–63%, so the audit is not much cheaper than the replay that `carpool replay` already does.
+direct run, and m = 60 costs 43–63%, so the audit is not much cheaper than the replay that `junyir replay` already does.
 (CLINC150's 2.2% disagreement is real but the bound with 30–60 samples cannot show it is under 5%.)
 
 ## What this does and does not show

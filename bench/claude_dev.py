@@ -1,4 +1,4 @@
-"""Paired development benchmark: plain Claude Code in one shared chat against the default `carpool code` workflow.
+"""Paired development benchmark: plain Claude Code in one shared chat against the default `junyir code` workflow.
 
     python3 bench/claude_pilot.py run --dry-run               # free: prepare projects, freeze the plan, estimate
     python3 bench/claude_pilot.py run --approve-usd 40        # paid: both arms, hidden checks, aggregate, score
@@ -9,9 +9,9 @@ mutant that the new tests must catch and every check are chosen by mutation test
 the model. Both arms get identical copies, prompts, order, permissions, client, model and effort (the client's
 defaults), and run with a fresh Claude Code config directory. Modes are measured separately:
 
-  queued       plain: `claude -p` then `--resume` per task.   carpool: `carpool code --file TASKS -- OPTS`.
-  interactive  plain: the same turns with fixed pauses.         carpool: the arguments and environment of
-               `carpool code` with no tasks (`automatic.launch`), sent as print-mode turns with the same pauses.
+  queued       plain: `claude -p` then `--resume` per task.   junyir: `junyir code --file TASKS -- OPTS`.
+  interactive  plain: the same turns with fixed pauses.         junyir: the arguments and environment of
+               `junyir code` with no tasks (`automatic.launch`), sent as print-mode turns with the same pauses.
 
 The arm order alternates by project and mode. Every invocation is logged by bench/claude_record.py (counts and cost
 only). Failures, timeouts and incomplete pairs are kept and reported; nothing is rerun or dropped. Aggregates go to
@@ -45,10 +45,10 @@ sys.path.insert(0, str(BENCH))
 import sandbox  # noqa: E402
 
 MANIFEST = BENCH / "data" / "claude_dev" / "projects.json"
-FORMAT = "carpool-claude-dev/1"
+FORMAT = "junyir-claude-dev/1"
 FAMILIES = ("repair", "tests", "refactor", "docs")  # the order of the tasks in each chat
 MODES = ("queued", "interactive")
-ARMS = ("shared", "carpool")
+ARMS = ("shared", "junyir")
 PAUSES = (30, 400, 90)  # seconds between interactive turns; the second is past the 5-minute cache lifetime
 OPTS = ("--permission-mode", "acceptEdits", "--allowedTools", "Bash", "--strict-mcp-config")
 TASK_TIMEOUT = 900
@@ -363,7 +363,7 @@ def client_env(cfg: Path, home: Path, mock: str | None = None) -> dict:
     keep = ("PATH", "LANG", "LC_ALL", "TERM", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy",
             "no_proxy", "SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "REQUESTS_CA_BUNDLE")
     env = {k: os.environ[k] for k in keep if k in os.environ}
-    env.update(HOME=str(home), CLAUDE_CONFIG_DIR=str(cfg), DISABLE_AUTOUPDATER="1", CARPOOL_HOME=str(home / ".carpool"))
+    env.update(HOME=str(home), CLAUDE_CONFIG_DIR=str(cfg), DISABLE_AUTOUPDATER="1", JUNYIR_HOME=str(home / ".junyir"))
     if mock:
         env.update(ANTHROPIC_BASE_URL=mock, ANTHROPIC_API_KEY=MOCK_KEY)
     elif api_key():
@@ -372,9 +372,9 @@ def client_env(cfg: Path, home: Path, mock: str | None = None) -> dict:
 
 
 def api_key() -> str | None:
-    """An API key for the measured client: ANTHROPIC_API_KEY, or CARPOOL_ANTHROPIC_API_KEY when a host (such as a
+    """An API key for the measured client: ANTHROPIC_API_KEY, or JUNYIR_ANTHROPIC_API_KEY when a host (such as a
     cloud session that keeps its own login) reserves the first name."""
-    return os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CARPOOL_ANTHROPIC_API_KEY") or None
+    return os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("JUNYIR_ANTHROPIC_API_KEY") or None
 
 
 def credentials() -> Path | None:
@@ -388,9 +388,9 @@ def unshare(*flags) -> list[str]:
 
 
 def isolated(cmd: list[str], arm_dir: Path, stage_dir: Path, mock: str | None = None) -> list[str]:
-    """Run the client in a private mount namespace: the user's home and Carpool's benchmark code are hidden, the
-    installed Carpool package and the sign-in file are mounted read-only/in place. The network stays (the API)."""
-    pkg, cred = ROOT / "carpool", None if mock or api_key() else credentials()
+    """Run the client in a private mount namespace: the user's home and Junyir's benchmark code are hidden, the
+    installed Junyir package and the sign-in file are mounted read-only/in place. The network stays (the API)."""
+    pkg, cred = ROOT / "junyir", None if mock or api_key() else credentials()
     stage = shlex.quote(str(stage_dir))
     q = lambda p: shlex.quote(str(p))  # noqa: E731
     setup = " && ".join([
@@ -438,15 +438,15 @@ def run_arm(project: dict, mode: str, arm: str, run_dir: Path, budget: Budget, v
     shutil.copytree(run_dir.parent.parent / "start" / project["name"], arm_dir / "project", symlinks=True)
     shutil.copy2(BENCH / "claude_record.py", arm_dir / "record.py")
     log = arm_dir / "calls.jsonl"
-    stage = Path(tempfile.mkdtemp(prefix="carpool-stage-"))
+    stage = Path(tempfile.mkdtemp(prefix="junyir-stage-"))
     env = client_env(arm_dir / "cfg", arm_dir / "home", mock)
     record = [sys.executable, "-I", str(arm_dir / "record.py"), str(log), str(TASK_TIMEOUT), "--", "claude"]
     opts = [*OPTS, "--max-budget-usd", f"{budget.per_task:.2f}"]
     tasks = project["prompts"]
     start = time.monotonic()
-    if arm == "carpool" and mode == "queued":
+    if arm == "junyir" and mode == "queued":
         (arm_dir / "tasks.txt").write_text("\n---\n".join(tasks) + "\n", encoding="utf-8")
-        cmd = [sys.executable, "-m", "carpool.cli", "code", "--claude", shlex.join(record),
+        cmd = [sys.executable, "-m", "junyir.cli", "code", "--claude", shlex.join(record),
                "--file", str(arm_dir / "tasks.txt"), "--", *opts]
         env["PYTHONPATH"] = str(ROOT)
         proc = subprocess.run(isolated(cmd, arm_dir, stage, mock), env=env, capture_output=True, text=True,
@@ -455,8 +455,8 @@ def run_arm(project: dict, mode: str, arm: str, run_dir: Path, budget: Budget, v
     else:
         sid = str(uuid.uuid4())
         args, run_env = [*opts], env
-        if arm == "carpool":
-            from carpool import automatic
+        if arm == "junyir":
+            from junyir import automatic
             meter = arm_dir / "counts"
             meter.touch(mode=0o600)
             args, run_env, sid = automatic.launch(opts, meter, env=env)
@@ -547,7 +547,7 @@ def auth_check(work: Path, mock: str | None = None) -> dict:
     shutil.rmtree(arm.parent, ignore_errors=True)
     for d in ("project", "cfg", "home"):
         (arm / d).mkdir(parents=True)
-    stage = Path(tempfile.mkdtemp(prefix="carpool-stage-"))
+    stage = Path(tempfile.mkdtemp(prefix="junyir-stage-"))
     try:
         done = subprocess.run(isolated(["claude", "auth", "status"], arm, stage, mock), capture_output=True,
                               text=True, timeout=60, env=client_env(arm / "cfg", arm / "home", mock))
@@ -564,10 +564,10 @@ def auth_check(work: Path, mock: str | None = None) -> dict:
 
 
 def revision() -> str:
-    """The candidate: the Git tree of the carpool package (plus a hash of uncommitted changes to it), so commits
+    """The candidate: the Git tree of the junyir package (plus a hash of uncommitted changes to it), so commits
     that only add results do not change it."""
-    tree = git("rev-parse", "HEAD:carpool", cwd=ROOT)
-    diff = subprocess.run(["git", "diff", "HEAD", "--", "carpool"], cwd=ROOT, capture_output=True).stdout
+    tree = git("rev-parse", "HEAD:junyir", cwd=ROOT)
+    diff = subprocess.run(["git", "diff", "HEAD", "--", "junyir"], cwd=ROOT, capture_output=True).stdout
     return "tree-" + tree + ("+" + sha(diff)[:12] if diff else "")
 
 
@@ -576,10 +576,10 @@ def design(plan: dict, version: str, modes, per_task_usd: float) -> dict:
     projects = [{k: p[k] for k in ("name", "repo", "commit", "pythonpath", "prompts", "start_tree")} |
                 {"targets": {f: {k: v for k, v in p["targets"][f].items() if k != "params"} for f in FAMILIES}}
                 for p in plan["projects"]]
-    return {"format": FORMAT, "client": version, "carpool_revision": revision(), "modes": list(modes),
+    return {"format": FORMAT, "client": version, "junyir_revision": revision(), "modes": list(modes),
             "families": list(FAMILIES), "arms": list(ARMS), "pauses_s": list(PAUSES), "options": list(OPTS),
             "max_budget_usd_per_task": per_task_usd, "task_timeout_s": TASK_TIMEOUT,
-            "order": "shared first when (project index + mode index) is even, else carpool first",
+            "order": "shared first when (project index + mode index) is even, else junyir first",
             "model_effort": "client defaults, identical in both arms; recorded from each response",
             "environment": "fresh Claude Code config directory per arm; user settings, MCP servers, skills and "
                            "home hidden; project code and checks sandboxed without network",
@@ -630,8 +630,8 @@ def score_mode(rows: list[dict], version: str, design_sha: str, mode: str) -> di
                               "checks": {f"{family}-1": bool(row[arm]["checks"][family])}}
             blocks.append(block)
             projects[block["id"]] = row["project"]
-    data = {"format": claude_pilot.FORMAT, "synthetic": False, "baseline": "shared", "candidate": "carpool",
-            "versions": {"shared": version, "carpool": short_id(revision())}, "blocks": blocks, "projects": projects}
+    data = {"format": claude_pilot.FORMAT, "synthetic": False, "baseline": "shared", "candidate": "junyir",
+            "versions": {"shared": version, "junyir": short_id(revision())}, "blocks": blocks, "projects": projects}
     try:
         scored = claude_pilot.score(data, claude_pilot._design(data))
     except ValueError as exc:  # e.g. the arms ran on different models: report, never hide
@@ -684,7 +684,7 @@ def _main(args, work, modes, plan, version, mock) -> int:
         print("Dry run: nothing was sent. To spend, rerun with --approve-usd USD (the last call may overshoot).")
         if not auth["logged_in"]:
             print("Blocked: the isolated Claude Code client is not signed in. Sign in with `claude` (a credentials "
-                  "file) or export ANTHROPIC_API_KEY (or CARPOOL_ANTHROPIC_API_KEY), then rerun.")
+                  "file) or export ANTHROPIC_API_KEY (or JUNYIR_ANTHROPIC_API_KEY), then rerun.")
         return 0
     if not auth["logged_in"]:
         raise SystemExit("the isolated Claude Code client is not signed in; nothing was sent")
@@ -726,9 +726,9 @@ def _main(args, work, modes, plan, version, mock) -> int:
 
     with ThreadPoolExecutor(args.jobs) as pool:
         rows = list(pool.map(pair, jobs))
-    drift = [k for k, now in (("carpool_revision", revision()), ("grader_sha256", sha(Path(__file__).read_bytes())),
+    drift = [k for k, now in (("junyir_revision", revision()), ("grader_sha256", sha(Path(__file__).read_bytes())),
                                ("client", client_version())) if frozen[k] != now]
-    report = {"format": FORMAT, "mock": bool(mock), "design_sha256": digest, "changed_since_design": drift, "client": version, "carpool_revision": revision(),
+    report = {"format": FORMAT, "mock": bool(mock), "design_sha256": digest, "changed_since_design": drift, "client": version, "junyir_revision": revision(),
               "approved_usd": args.approve_usd, "spent_usd": round(budget.spent, 4), "rows": rows, "modes": {}}
     for mode in modes:
         complete = [r for r in rows if r["mode"] == mode and all(a in r for a in ARMS)]
@@ -749,7 +749,7 @@ def add_parser(sub):
     p.add_argument("--split", choices=["dev", "heldout"], default="dev")
     p.add_argument("--projects", type=int, help="use only the first N projects of the split")
     p.add_argument("--jobs", type=int, default=3, help="projects run in parallel; arms within a pair never overlap")
-    p.add_argument("--work", default="~/.cache/carpool-bench", help="private working directory, outside Git")
+    p.add_argument("--work", default="~/.cache/junyir-bench", help="private working directory, outside Git")
     p.add_argument("--out", default=str(ROOT / "results" / "claude_dev"), help="where aggregates are written")
     p.add_argument("--keep-raw", action="store_true", help="keep raw logs and transcripts in --work")
     p.add_argument("--mock", action="store_true", help="free end-to-end run against a local scripted API "

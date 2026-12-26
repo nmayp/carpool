@@ -1,4 +1,4 @@
-from carpool.extract import Record, check_from_spec
+from junyir.extract import Record, check_from_spec
 
 SPEC = [{"name": "area", "parameters": {"type": "dict", "required": ["base", "height"],
          "properties": {"base": {"type": "integer"}, "height": {"type": "float"}, "unit": {"type": "string"}}}}]

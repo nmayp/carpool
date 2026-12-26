@@ -32,7 +32,7 @@ def panels():
         f"Mean observed grouping savings      {observed:.1%}",
         f"Median range half-width             {data['v4']['dollars_median_hw']} points",
         "Already working in one chat? You get that reuse.",
-        "The added value of Carpool's settings is still open.",
+        "The added value of Junyir's settings is still open.",
     ]
 
 
@@ -40,4 +40,4 @@ if __name__ == "__main__":
     print("R80 · replay of published aggregate results · no live calls")
     for title, lines in panels():
         print("\n" + title + "\n" + "\n".join(lines))
-    print("\nInspect your own session with carpool savings --latest")
+    print("\nInspect your own session with junyir savings --latest")

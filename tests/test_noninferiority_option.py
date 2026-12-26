@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from carpool.cli import main
-from carpool.replay import Row, Thresholds, recommend
+from junyir.cli import main
+from junyir.replay import Row, Thresholds, recommend
 
 
 def row(plan, cost, correct, n=100, regs=0, imps=0):

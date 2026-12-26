@@ -1,6 +1,6 @@
 # Benchmark suite: live results
 
-Run 2026-11-28T16:03:07Z · carpool 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: anthropic:claude-sonnet-5-5
+Run 2026-11-28T16:03:07Z · junyir 0.3.0 · thresholds: quality ≥ direct, unresolved ≤ 5%, elapsed ≤ 3x direct, ≥ 30 held-out records, ≥ 5% saving · backends: anthropic:claude-sonnet-5-5
 
 | workload | kind | held out | recommendation | cost per correct vs direct | quality (direct → rec.) | unresolved | retries | elapsed s (direct → rec.) |
 |---|---|---|---|---|---|---|---|---|

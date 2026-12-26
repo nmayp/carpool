@@ -18,10 +18,10 @@ import argparse
 import json
 import sys
 
-from carpool.extract import extract, same_value
-from carpool.pricing import PriceTable
-from carpool.replay import _price, split
-from carpool.workload import load_workload, make_extract_backend
+from junyir.extract import extract, same_value
+from junyir.pricing import PriceTable
+from junyir.replay import _price, split
+from junyir.workload import load_workload, make_extract_backend
 
 
 def main() -> int:

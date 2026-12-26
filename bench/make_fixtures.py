@@ -1,11 +1,11 @@
 """Generate 24 fictional operational tasks: 8 single-sentence, 8 cross-sentence,
 8 competing/stale evidence (mirrors the paper's section 4 design).
 
-    python bench/make_fixtures.py > carpool/data/ops24.jsonl
+    python bench/make_fixtures.py > junyir/data/ops24.jsonl
     python bench/make_fixtures.py fresh > bench/data/ops24-fresh.jsonl    # disjoint names and numbers
     python bench/make_fixtures.py fresh2 > bench/data/ops24-fresh2.jsonl  # a third disjoint set
     python bench/make_fixtures.py fresh3 > bench/data/ops24-fresh3.jsonl  # fresh3..fresh7: more disjoint sets,
-                                                                           # the logged calls for `carpool compile`
+                                                                           # the logged calls for `junyir compile`
 """
 import json
 import sys

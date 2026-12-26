@@ -1,7 +1,7 @@
-"""The list price table (carpool/claude_prices.py) against platform.claude.com/docs/en/about-claude/pricing (read 2026-12-23)."""
+"""The list price table (junyir/claude_prices.py) against platform.claude.com/docs/en/about-claude/pricing (read 2026-12-23)."""
 import pytest
 
-from carpool import claude_prices as P
+from junyir import claude_prices as P
 
 
 @pytest.mark.parametrize("model,read,usd", [

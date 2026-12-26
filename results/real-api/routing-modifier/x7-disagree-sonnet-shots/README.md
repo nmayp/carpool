@@ -11,7 +11,7 @@ escalated records: Sonnet 5.5 gets the same four nearest tuning-split examples t
 1. Haiku 5.5, one record per request, plain answer (`x1-effort/<set>-answers.json`, plan `direct`, medium effort) and Haiku 5.5 with the
    four nearest tuning-split examples (`x2-shots/<set>-answers.json`, plan `direct+shots:4`, run 1). Both are saved; they are reused, not re-run.
 2. If the two Haiku answers agree on every schema field, the answer is the shots answer. Escalation does not happen.
-3. If they disagree, or either fails the schema, the record goes to **Sonnet 5.5 with the same four examples** (built by `carpool/shots.py`
+3. If they disagree, or either fails the schema, the record goes to **Sonnet 5.5 with the same four examples** (built by `junyir/shots.py`
    from the tuning split only), one record per request. Sonnet's answer is final.
 4. Held-out records: `--holdout 0.7 --seed 0`, the same records as every other run in this study.
 5. Cost = both saved Haiku runs + the measured cost of the Sonnet calls. Direct is the saved Sonnet direct run

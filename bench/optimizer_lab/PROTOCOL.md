@@ -13,7 +13,7 @@ results and defer the claim. An observed regression-free run establishes a resul
 
 The broader claim needs independent workload families, including grounded QA, checked coding
 tasks and dependent work or no-overlap controls, plus different model families. Compare against
-unmodified Carpool, independent calls, and applicable and reproducible external methods. Keep
+unmodified Junyir, independent calls, and applicable and reproducible external methods. Keep
 warm-cache execution separate from a cold run. Record exclusion reasons, comparable
 implementations, and what still needs calibration on frontier clients. The bar is relative to
 the tested workloads and baselines.
@@ -22,7 +22,7 @@ the tested workloads and baselines.
 
 - **Whole-window deduplication.** If the same context is copied into several tasks, send it once.
   This is a strong simple baseline on aligned windows and should save little on distinct windows.
-  Test the shared-context prompt against current Carpool on the same passages.
+  Test the shared-context prompt against current Junyir on the same passages.
 - **Ordered passage sharing.** If distinct task windows overlap, transmit the union of complete
   passages and attach an ordered list of passage references to each task. The original task
   window can be reconstructed from the map. A reference-scope or retrieval error would still
@@ -122,7 +122,7 @@ rule that keeps one passage when the first scores at least 1.0 and leads the sec
 A wrong grounded substring can still pass a first-stage check. Compare against paired gold
 and do not tune the score margin on the final set.
 
-Matched coding tests use three existing pinned Carpool literal-repair fixtures.
+Matched coding tests use three existing pinned Junyir literal-repair fixtures.
 Each arm receives the same numbered source windows and repair locations. Model proposals
 are limited to one typed literal per task and must pass the original behavioral check.
 A successful outcome qualifies only the scoped repair, with no inference about arbitrary edits.

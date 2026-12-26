@@ -85,7 +85,7 @@ to identify every regression exactly. No stochastic independence assumption
 is needed. This is an evaluation shortcut; production routing still has no
 access to the reference. The audit alone cannot recover the total baseline
 tokens or the number of gains. Run the baseline on the other rows for those
-quantities. Carpool already has related disagreement-based certification.
+quantities. Junyir already has related disagreement-based certification.
 
 Five full-source calls sufficed to audit all 61 checked pairs. They identified
 two regressions, code-22 and code-31. On code-32, code-33 and code-58 both paths

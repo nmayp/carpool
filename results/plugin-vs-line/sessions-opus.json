@@ -11,7 +11,7 @@
    "stopped": false,
    "seconds": 17,
    "usd": 0.2237824,
-   "carpool_loaded": false,
+   "junyir_loaded": false,
    "hint": null,
    "bugs_found": 10,
    "ok": true
@@ -24,7 +24,7 @@
    "stopped": false,
    "seconds": 17,
    "usd": 0.2265408,
-   "carpool_loaded": false,
+   "junyir_loaded": false,
    "hint": null,
    "bugs_found": 10,
    "ok": true
@@ -37,7 +37,7 @@
    "stopped": false,
    "seconds": 19,
    "usd": 0.23477660000000003,
-   "carpool_loaded": false,
+   "junyir_loaded": false,
    "hint": null,
    "bugs_found": 10,
    "ok": true
@@ -50,7 +50,7 @@
    "stopped": false,
    "seconds": 18,
    "usd": 0.2360724,
-   "carpool_loaded": false,
+   "junyir_loaded": false,
    "hint": null,
    "bugs_found": 10,
    "ok": true

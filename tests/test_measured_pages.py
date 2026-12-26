@@ -55,12 +55,12 @@ def test_the_usage_limit_page_repeats_the_same_numbers():
 
 @pytest.mark.parametrize("name", ["claude-code-usage-limit", "claude-code-unused-mcp-servers-and-tools", "claude-code-one-session-or-fresh-sessions", "claude-code-subagent-cost"])
 def test_the_commands_on_the_pages_exist(name):
-    from carpool import cli
+    from junyir import cli
 
     text = page(name)
     for command in ("plan", "startup"):
-        if f"carpool {command}" in text:
+        if f"junyir {command}" in text:
             with pytest.raises(SystemExit) as stop:
                 cli.main([command, "--help"])
             assert stop.value.code == 0
-    assert "plugin" in text and "Carpool" in text  # the maker is named
+    assert "plugin" in text and "Junyir" in text  # the maker is named

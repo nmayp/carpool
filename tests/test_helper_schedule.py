@@ -1,9 +1,9 @@
-"""The one-helper schedule in the skill and in /carpool:helper must agree: one launch text, every task in the launch."""
+"""The one-helper schedule in the skill and in /junyir:helper must agree: one launch text, every task in the launch."""
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/carpool/SKILL.md"
+SKILL = ROOT / "skills/junyir/SKILL.md"
 COMMAND = ROOT / "commands/helper.md"
 FENCE = re.compile(r"exactly this prompt[^\n]*\n\s*```\n(.*?)\n\s*```", re.S)
 # every part of the schedule: helper type, effort, one launch text, retries by SendMessage, size
@@ -53,7 +53,7 @@ def test_hook_notes_point_to_the_schedule():
         spec = importlib.util.spec_from_file_location(hook, ROOT / "hooks" / f"{hook}.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        assert "helper in turn (carpool skill, section 6)" in module.NOTE, hook
+        assert "helper in turn (junyir skill, section 6)" in module.NOTE, hook
         assert "do them yourself" in module.NOTE or "done yourself" in module.NOTE, hook  # do not push users toward helpers
 
 

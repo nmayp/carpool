@@ -6,9 +6,9 @@ prompts, the same grading, and the same price weights. It uses `claude -p` with 
 sign-in or API key. Nothing is sent to anyone but Anthropic.
 
 **What you are checking.** Cost per resolved issue in three arms on the same issues: Claude Code doing them
-itself (no plugin, no request for helpers), Claude Code asked for one subagent per issue, and `/carpool:helper`.
+itself (no plugin, no request for helpers), Claude Code asked for one subagent per issue, and `/junyir:helper`.
 In the published run every arm resolved 44 of 48 and the cost per resolved issue was $0.0435, $0.1443 (3.3 times)
-and $0.0654 (1.5 times). So `/carpool:helper` cost 54.7% less than one subagent per issue and 50.2% more than
+and $0.0654 (1.5 times). So `/junyir:helper` cost 54.7% less than one subagent per issue and 50.2% more than
 Claude Code on its own.
 [Saved results](../../bench/optimizer_lab/results/public-own-arm.json) · [Gate fixed before the run](../../bench/optimizer_lab/results/public-helper-v2.json)
 (the four conditions of the [first plugin test](../../bench/optimizer_lab/results/public-plugin-test.json), whose plugin
@@ -49,10 +49,10 @@ Both take a few seconds and make no model calls.
   the folder private.
 
 ```bash
-git clone https://github.com/nmayp/carpool.git
-cd carpool
+git clone https://github.com/nmayp/junyir.git
+cd junyir
 pip install pyarrow
-export WORK=$HOME/carpool-public-test
+export WORK=$HOME/junyir-public-test
 ```
 
 ## 1. check the grader
@@ -84,7 +84,7 @@ cmp "$WORK/heldout.json" bench/optimizer_lab/fixtures/swebench_verified_heldout.
 Each `run` starts one session per arm at the same time, six issues per session. The `own` arm has no plugin
 and no request for helpers, so Claude Code fixes the issues itself. The `off` arm has no plugin and is asked for
 one subagent per issue. The `on` arm has the plugin of your working tree and
-passes the same issues to `/carpool:helper`. That is not the plugin of the published run: its sessions record the
+passes the same issues to `/junyir:helper`. That is not the plugin of the published run: its sessions record the
 plugin's files by hash (`deaa253a…` for `on`, and `c750fe7c…` for `on2`, the arm this step stands for), no commit of this repository reproduces either
 hash, and the plugin has changed a lot since. So a run today measures this checkout's plugin against the same two
 plain arms. `--plugin-rev on=REV` runs the plugin of another commit instead. Run four sessions per arm for each Django version, one `run` after
@@ -144,7 +144,7 @@ does not, and we want to know. Say which Claude Code version you ran.
 
 ## share what you got
 
-Open a [replication report](https://github.com/nmayp/carpool/issues/new?template=public-test-replication.yml)
+Open a [replication report](https://github.com/nmayp/junyir/issues/new?template=public-test-replication.yml)
 with your Claude Code version, the issues resolved per arm, the cost per resolved issue per arm, and
 `gate_passed`. Counts and dollar figures are enough. Leave out transcripts, prompts and paths.
 
@@ -153,6 +153,6 @@ with your Claude Code version, the issues resolved per arm, the cost per resolve
 - It covers 12 Django issues rated "<15 min fix". Other projects, harder issues, parallel or long work, and other
   models are untested. Delegating may pay off there.
 - The 54.7% is against one subagent per issue, a baseline the prompt asks for. Against Claude Code doing the issues
-  itself, `/carpool:helper` cost more. Where Claude Code would not launch helpers at all, the plugin alone made no
+  itself, `/junyir:helper` cost more. Where Claude Code would not launch helpers at all, the plugin alone made no
   measurable difference in an earlier test. [Details](../CLAUDE-CODE-RESULTS.md#public-benchmark-checks)
 - Grading used venvs, not the official Docker harness, so a resolved count here is not a leaderboard score.

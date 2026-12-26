@@ -3,7 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import { BLUE, BUILD, CLEAR_KEEP, COUNT, FOLLOW_MS, SKY, W1H, newerBuild, sentence, clearOld, counted, cutSkills, deferredSizes, instructionSizes, listUnits, readRatio, reached, BENCH_ARM, WARM_PROMPT, warmNext } from './register'
 
 const BAND = {
-  plugin: 'carpool',
+  plugin: 'junyir',
   component: 'AbovePrompt',
   props: {
     hasSurvey: false,
@@ -18,7 +18,7 @@ const BAND = {
 const ROOMY = { ...BAND, props: { ...BAND.props, maxRows: 20 } } as const
 
 /** The band's pair, in order: the label, then each side's name and figure. */
-const pairWords = (w: string[]) => w.filter(x => /^(5-hour limit.*|This chat's cost|Without Carpool|With Carpool|Without|With|counting|≈?\$?\d.*%?)$/.test(x))
+const pairWords = (w: string[]) => w.filter(x => /^(5-hour limit.*|This chat's cost|Without Junyir|With Junyir|Without|With|counting|≈?\$?\d.*%?)$/.test(x))
 
 /** Every Text's words, in order. */
 async function words(ui: any): Promise<string[]> {
@@ -26,7 +26,7 @@ async function words(ui: any): Promise<string[]> {
 }
 
 const PLAN = {
-  format: 'carpool-band/1', project: 'alpha', arm: 'policy', workflow: 'claude-code:alpha',
+  format: 'junyir-band/1', project: 'alpha', arm: 'policy', workflow: 'claude-code:alpha',
   levers: ['trim', 'cache-5m'], plan: ['trim', 'cache-5m', 'fanout'], trial: ['fanout'], enabled: true,
   share_pct: 50, reason: '', saving: 0.12, kill_switch: false,
   arms: { policy: { sessions: 14, tasks: 20, checked: 9, passed: 9, usd: 4.1 },
@@ -40,7 +40,7 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0, exists: (pat
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: turns }))
   on('clock.now', () => ({ value: 7 }))
-  on('command.register', () => ({ value: { command: 'carpool-band' } }))
+  on('command.register', () => ({ value: { command: 'junyir-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('fs.exists', (_: unknown, e: { path: string }) => ({ value: exists(e.path) }))
@@ -48,7 +48,7 @@ function engine(on: any, plan: unknown, usage?: unknown, turns = 0, exists: (pat
   on('process.run', (_: unknown, e: { argv?: string[]; init?: { env?: Record<string, string> } }) => {
     runs.push(e)
     if (e.argv?.[0] === 'bash') return { value: { exitCode: 0, stderr: '', stdout: '' } } // the copy is current
-    const bench = e.init?.env?.CARPOOL_ARM
+    const bench = e.init?.env?.JUNYIR_ARM
     const p = bench === 'control' ? { ...(plan as object), arm: 'control', deliver: {} } : plan
     return { value: { exitCode: 0, stderr: '',
       stdout: (e.argv ?? []).some(a => a.includes('auto()')) ? '0\n' : JSON.stringify(p) } }
@@ -84,7 +84,7 @@ const TURN = { turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAbort
   usage: { input_tokens: 200, cache_creation_input_tokens: 300, cache_read_input_tokens: 10000, output_tokens: 50, model: 'm' } } as const
 const PLAN_SAVES = { ...SAVES, estimate: { ...SAVES.estimate, plan_saving: 0.25, plan_range: [0.1, 0.4] } }
 
-test("on a subscription the band shows the 5-hour limit without Carpool and with it, and nothing else", async ($, on) => {
+test("on a subscription the band shows the 5-hour limit without Junyir and with it, and nothing else", async ($, on) => {
   engine(on, PLAN_SAVES, growing(true))
   on('turn.complete', () => ({ text: '' }))
   requests(on, [TURN.usage])
@@ -94,19 +94,19 @@ test("on a subscription the band shows the 5-hour limit without Carpool and with
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...ROOMY, surface, props: { ...ROOMY.props, maxRows: 30 } })
     const w = await words(ui)
-    // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: with Carpool the app's
-    // own reading, 23%; without it that reading plus the point Carpool saved here at the expected 25% (4 points, not 3)
-    expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', '≈24.0%', 'With Carpool', '23%'])
+    // the 5-hour window moved 3 points over the session's 1000 plan units since its first look: with Junyir the app's
+    // own reading, 23%; without it that reading plus the point Junyir saved here at the expected 25% (4 points, not 3)
+    expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', '≈24.0%', 'With Junyir', '23%'])
     // nothing else: no sentence, other limits, ranges, dollars or commands
-    expect(w.some(x => /Weekly|Saved|Expected|±|\$|\/carpool/.test(x))).toBe(false)
-    // thin bars: without Carpool sky blue, with Carpool Carpool's own
+    expect(w.some(x => /Weekly|Saved|Expected|±|\$|\/junyir/.test(x))).toBe(false)
+    // thin bars: without Junyir sky blue, with Junyir Junyir's own
     const bars = (await ui.findAll({ type: 'Text' })).filter(x => /^━+$/.test(x.text))
     expect(bars.map(x => x.props.color)).toEqual([SKY, BLUE])
     await ui.unmount()
   }
 })
 
-test('on a subscription before the 5-hour limit moves the side without Carpool counts on, and never dollars', async ($, on) => {
+test('on a subscription before the 5-hour limit moves the side without Junyir counts on, and never dollars', async ($, on) => {
   engine(on, SAVES, () => ({ startedAt: 0, context: { window: 200000, percent: 10 }, cost: { usd: 1.0 },
     rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
   on('turn.complete', () => ({ text: '' }))
@@ -114,39 +114,39 @@ test('on a subscription before the 5-hour limit moves the side without Carpool c
   await $.turn.complete(TURN)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  // the app's reading with Carpool; this chat's part of it not known yet
-  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '20%'])
+  // the app's reading with Junyir; this chat's part of it not known yet
+  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '20%'])
   expect(w.some(x => x.includes('$'))).toBe(false)
   await ui.unmount()
 })
 
-test('with no usage limits the band shows this chat\'s cost without Carpool and with it, and Hide takes it away', async ($, on) => {
+test('with no usage limits the band shows this chat\'s cost without Junyir and with it, and Hide takes it away', async ($, on) => {
   engine(on, { ...SAVES, arm: 'control' }, growing(false))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  // a plain chat paid $1.00 without Carpool; with it, at the expected 20%, about $0.80
-  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Carpool', '$1.00', 'With Carpool', '≈$0.80'])
+  // a plain chat paid $1.00 without Junyir; with it, at the expected 20%, about $0.80
+  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Junyir', '$1.00', 'With Junyir', '≈$0.80'])
   expect(w.some(x => /limit/.test(x))).toBe(false) // dollars: no plan limits
   // the bars: thin lines, the filled part in its blue and a dim track
   const bars = (await ui.findAll({ type: 'Text' })).filter(x => /^[━─]+$/.test(x.text))
   expect(bars.filter(x => x.text[0] === '━').map(x => x.props.color)).toEqual([SKY, BLUE])
   expect(bars.filter(x => x.text[0] === '─').every(x => x.props.dimColor)).toBe(true)
   await ui.press({ key: 'hide' })
-  expect(await ui.find({ type: 'Text', text: /^Without Carpool/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^Without Junyir/ })).toBeUndefined()
   await ui.unmount()
 })
 
-test('with no usage limits a chat with Carpool shows what it would have cost without', async ($, on) => {
+test('with no usage limits a chat with Junyir shows what it would have cost without', async ($, on) => {
   engine(on, SAVES, growing(false))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
-  // $1.00 with Carpool at the expected 20%: about $1.25 without it
-  expect(pairWords(await words(ui))).toEqual(["This chat's cost", 'Without Carpool', '≈$1.25', 'With Carpool', '$1.00'])
+  // $1.00 with Junyir at the expected 20%: about $1.25 without it
+  expect(pairWords(await words(ui))).toEqual(["This chat's cost", 'Without Junyir', '≈$1.25', 'With Junyir', '$1.00'])
   await ui.unmount()
 })
 
-const RUN = { command: 'carpool:status', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } } as const
+const RUN = { command: 'junyir:status', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } } as const
 
 const USAGE = { startedAt: 0, context: { window: 200000, percent: 38 }, rateLimits: [], cost: { usd: 9.0 } }
 
@@ -155,18 +155,18 @@ const VIEW = [
   { heading: 'not applied here, so not saved', items: [{ title: 'clear old tool results on a cold cache', saving: 0.05,
     range: [0, 0.07], why: 'Claude Code has no setting for it' }] },
   { heading: 'not measured on your history', items: [{ title: 'same-chat queue', saving: null, range: null,
-    why: 'only for queued tasks: carpool code TASKS' }] },
+    why: 'only for queued tasks: junyir code TASKS' }] },
 ]
 
-test('/carpool:status: the sign, without and with, the saving with its range; --levers adds every lever', async ($, on) => {
+test('/junyir:status: the sign, without and with, the saving with its range; --levers adds every lever', async ($, on) => {
   engine(on, { ...PLAN, missing: [], estimate: EST, view: VIEW }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const short = await $.command.run(RUN)
   expect(short.isTextDisplayOnly).toBe(true)
-  expect(short.text?.split('\n').slice(-2)).toEqual(['', '● /carpool:status --levers'])
+  expect(short.text?.split('\n').slice(-2)).toEqual(['', '● /junyir:status --levers'])
   const r = await $.command.run({ ...RUN, args: '--levers' })
   expect(r.text).toBe([
-    'C: Carpool   Expected to save 10% on this chat · about $1.00',
+    'C: Junyir   Expected to save 10% on this chat · about $1.00',
     '',
     'At list price: saves 10% · likely 4.0% to 15%',
     '',
@@ -177,15 +177,15 @@ test('/carpool:status: the sign, without and with, the saving with its range; --
     '· Clear old tool results on a cold cache: 5.0% (likely 0.0% to 7.0%), Claude Code has no setting for it',
     '',
     'Not measured on your history:',
-    '· Same-chat queue: not measured, only for queued tasks: carpool code TASKS',
+    '· Same-chat queue: not measured, only for queued tasks: junyir code TASKS',
   ].join('\n'))
 })
 
-test('/carpool:status claims nothing for a session the plan did not reach', async ($, on) => {
+test('/junyir:status claims nothing for a session the plan did not reach', async ($, on) => {
   engine(on, { ...PLAN, plan: ['trim'], trial: [], missing: ['trim'], estimate: EST }, USAGE)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const lines = (await $.command.run(RUN)).text?.split('\n') ?? []
-  expect(lines.slice(0, 4)).toEqual(['C: Carpool   Saves 0%: the plan did not reach this session', '', 'Without   $9.00', 'With      $9.00'])
+  expect(lines.slice(0, 4)).toEqual(['C: Junyir   Saves 0%: the plan did not reach this session', '', 'Without   $9.00', 'With      $9.00'])
 })
 
 test('the band claims no saving for a session the plan did not reach, not even the expected one', async ($, on) => {
@@ -194,10 +194,10 @@ test('the band claims no saving for a session the plan did not reach, not even t
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
   await ui.unmount()
-  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Carpool', '$9.00', 'With Carpool', '$9.00'])
+  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Junyir', '$9.00', 'With Junyir', '$9.00'])
 })
 
-const FILES = { delivered: '/home/u/.carpool/mod-sessions/abc.json', app: '/home/u/.carpool/app-startup.json' }
+const FILES = { delivered: '/home/u/.junyir/mod-sessions/abc.json', app: '/home/u/.junyir/app-startup.json' }
 const DELIVER = { trim: { tools: ['Workflow', 'ListAgents'], skill_chars: 150 }, defer: { keep: ['mcp__remote__get_environment'] } }
 const ENGINE = { name: 'engine', plugin: 'engine', tier: 'core' } as const
 
@@ -239,8 +239,8 @@ test('a new chat gets the plan from its start, so the band shows the saving, not
   levers(on, writes)
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  // the plan reached it: the side without Carpool waits for this chat's part of the limit, rather than equal the other
-  expect(pairWords(await words(ui))).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '23%'])
+  // the plan reached it: the side without Junyir waits for this chat's part of the limit, rather than equal the other
+  expect(pairWords(await words(ui))).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '23%'])
   await ui.unmount()
 })
 
@@ -267,17 +267,17 @@ test("the band is in the theme's own text colour with no ground, blue only for i
     // blue only on the colon of C: and the bars
     expect(texts.filter(x => x.props.color !== undefined).every(x => /^(:|━+)$/.test(x.text))).toBe(true)
     // the mark in bold, and the bars; the words plain
-    expect(texts.filter(x => x.props.bold && !/^━+$/.test(x.text)).map(x => x.text.trim())).toEqual(['C', ':', 'Carpool'])
+    expect(texts.filter(x => x.props.bold && !/^━+$/.test(x.text)).map(x => x.text.trim())).toEqual(['C', ':', 'Junyir'])
     expect(!!(await ui.find({ type: 'Button' }))).toBe(surface === 'terminal')
     await ui.unmount()
   }
 })
 
-test('the band: the 5-hour limit without Carpool and with it, on one line where it fits, under it where not', async ($, on) => {
+test('the band: the 5-hour limit without Junyir and with it, on one line where it fits, under it where not', async ($, on) => {
   engine(on, SAVES, USAGE)
   on('turn.complete', () => ({ text: '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  await $.command.run({ ...RUN, command: 'carpool-band', args: 'demo' })
+  await $.command.run({ ...RUN, command: 'junyir-band', args: 'demo' })
   const draw = async (surface: 'terminal' | 'desktop' | 'mobile', maxRows: number, bodyColumns = 120) => {
     const ui = await $.ui.mount({ ...BAND, surface, props: { ...BAND.props, maxRows, bodyColumns } })
     const w = await words(ui)
@@ -285,14 +285,14 @@ test('the band: the 5-hour limit without Carpool and with it, on one line where 
     await ui.unmount()
     return { w, bars }
   }
-  // the demo's invented chat saved 0.9 points of the 5-hour limit: with Carpool the reading, 23%, without it 23.9%
-  const PAIR = ['5-hour limit (demo)', 'Without Carpool', '≈23.9%', 'With Carpool', '23%']
+  // the demo's invented chat saved 0.9 points of the 5-hour limit: with Junyir the reading, 23%, without it 23.9%
+  const PAIR = ['5-hour limit (demo)', 'Without Junyir', '≈23.9%', 'With Junyir', '23%']
   for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
     for (const maxRows of [1, 2, 3, 4, 8, 12]) {
       const { w, bars } = await draw(surface, maxRows)
       expect(pairWords(w)).toEqual(PAIR)
       expect(bars).toBe(2)
-      expect(w.some(x => /Weekly|Saved|Expected|±|Range|\/carpool|[⠀-⣿]/.test(x))).toBe(false)
+      expect(w.some(x => /Weekly|Saved|Expected|±|Range|\/junyir|[⠀-⣿]/.test(x))).toBe(false)
     }
   }
   // a narrow terminal: the two sides under the limit given three rows; else one line, short names and no bars
@@ -320,7 +320,7 @@ test('typing in the prompt: as the rows shrink the band keeps the 5-hour pair, a
       await ui.unmount()
       expect(w.some(x => /\$|cost/.test(x))).toBe(false)
       // the last reading's limit stays through an empty one; this chat's part of it not known yet
-      expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '3%'])
+      expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '3%'])
     }
   }
 })
@@ -342,7 +342,7 @@ test('between turns: a turn end that reads no limits keeps the 5-hour pair, and 
     const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12, isWorking } })
     const w = await words(ui)
     await ui.unmount()
-    expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '3%'])
+    expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '3%'])
   }
   const log = writes.filter(x => x.path.endsWith('band-trace-log.jsonl')).at(-1)!.text.trim().split('\n').map(x => JSON.parse(x))
   expect(log.length).toBeLessThanOrEqual(40)
@@ -365,9 +365,9 @@ test('a draw that sees no limits (the app after a reload) shows the last limits 
     await ui.unmount()
     return w
   }
-  expect(pairWords(await draw())).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '3%'])
+  expect(pairWords(await draw())).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '3%'])
   resetsAt = '1960-01-01T00:00:00.000Z' // reset since: still a plan's band, never dollars for want of a reading
-  expect(pairWords(await draw())).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', 'counting'])
+  expect(pairWords(await draw())).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', 'counting'])
 })
 
 test('the band keeps one unit: a claude.ai login is a plan before any reading, an API key is dollars', async ($, on) => {
@@ -382,7 +382,7 @@ test('the band keeps one unit: a claude.ai login is a plan before any reading, a
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
   const w = await words(ui)
   await ui.unmount()
-  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', 'counting'])
+  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', 'counting'])
   expect(w.some(x => x.includes('$'))).toBe(false)
 })
 
@@ -415,7 +415,7 @@ test('an API-key login shows dollars, whatever an earlier plan login on this mac
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...BAND.props, maxRows: 12 } })
   const w = await words(ui)
   await ui.unmount()
-  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Carpool', '≈$1.25', 'With Carpool', '$1.00'])
+  expect(pairWords(w)).toEqual(["This chat's cost", 'Without Junyir', '≈$1.25', 'With Junyir', '$1.00'])
   expect(w.some(x => /limit/.test(x))).toBe(false)
 })
 
@@ -519,7 +519,7 @@ async function step($: any, index: number) {
   return s.result
 }
 
-test("the saving is counted on this chat's own requests: the text Carpool took out, read or written", async ($, on) => {
+test("the saving is counted on this chat's own requests: the text Junyir took out, read or written", async ($, on) => {
   const writes: { path: string; text: string }[] = []
   engine(on, { ...PLAN, plan: ['trim'], trial: [], deliver: { trim: DELIVER.trim }, files: FILES, trim_tool_tokens: 1000 },
     () => ({ ...USAGE, rateLimits: [{ kind: 'five_hour', percentUsed: 20, resetsAt: 'a' }] }))
@@ -531,12 +531,12 @@ test("the saving is counted on this chat's own requests: the text Carpool took o
   await step($, 0)
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
-  // used 5400 + 1050 plan units; without Carpool 1000 + 30 more: 1030 / 7480 saved
+  // used 5400 + 1050 plan units; without Junyir 1000 + 30 more: 1030 / 7480 saved
   // the size of the text taken out, to within 10%, and 2 points of Claude's own variation: 10.6% to 16.9%
   const w = await words(ui)
-  // the limit has not moved: this chat's part of it not known yet, so the band waits; the count is in /carpool:status
-  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '20%'])
-  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Carpool   Saved 13.8% on this chat')
+  // the limit has not moved: this chat's part of it not known yet, so the band waits; the count is in /junyir:status
+  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '20%'])
+  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Junyir   Saved 13.8% on this chat')
   await ui.unmount()
 })
 
@@ -554,13 +554,13 @@ test('the end of a turn keeps the counted saving: reading the limits again does 
   await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 1, isAborted: false })
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   const w = await words(ui)
-  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Carpool', 'counting', 'With Carpool', '20%'])
+  expect(pairWords(w)).toEqual(['5-hour limit', 'Without Junyir', 'counting', 'With Junyir', '20%'])
   await ui.unmount()
-  // /carpool:status gives the count in a sentence with its 90% range, and the band's pair
+  // /junyir:status gives the count in a sentence with its 90% range, and the band's pair
   const status = (await $.command.run(RUN)).text?.split('\n') ?? []
-  expect(status.slice(0, 3)).toEqual(['C: Carpool   Saved 13.8% on this chat',
+  expect(status.slice(0, 3)).toEqual(['C: Junyir   Saved 13.8% on this chat',
     "             This chat's saving: likely 11% to 17% (90% range)",
-    '             5-hour limit: without Carpool counting, with Carpool 20%'])
+    '             5-hour limit: without Junyir counting, with Junyir 20%'])
   // the trace beside the plan's files says the same: the code, the count and the rows
   const traces = writes.filter(x => x.path.endsWith('band-trace.json')).map(x => JSON.parse(x.text))
   const last = traces.filter(x => x.why.startsWith('measure')).at(-1)
@@ -585,7 +585,7 @@ test("the cut skill text is counted written on the chat's first request and read
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // first: tools read 30, skill text written 1000; second: both read, 60. Used 3550 + 1170: 1090 / 5810 saved
-  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Carpool   Saved 18.8% on this chat')
+  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Junyir   Saved 18.8% on this chat')
   await ui.unmount()
 })
 
@@ -605,7 +605,7 @@ test('after a compaction the cut text is sent once more, then read: never counte
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools read on all four (120); the skill text written on the first and after the compaction (2000), read on the
   // other two (60). Used 8000 + 4005 + 1600 = 13605: 2180 / 15785 saved
-  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Carpool   Saved 13.8% on this chat')
+  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Junyir   Saved 13.8% on this chat')
   await ui.unmount()
 })
 
@@ -623,7 +623,7 @@ test('a count that starts mid-chat finds the cut text cached: read, not written'
   await step($, 1)
   const ui = await $.ui.mount({ ...ROOMY, surface: 'terminal' })
   // tools and skill text read on both: 4 x 1000 x 0.03 = 120. Used 1000 + 3615 + 800 = 5415: 120 / 5535 saved
-  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Carpool   Saved 2.2% on this chat')
+  expect((await $.command.run(RUN)).text?.split('\n')[0]).toBe('C: Junyir   Saved 2.2% on this chat')
   await ui.unmount()
 })
 
@@ -701,7 +701,7 @@ test('clear-cold keeps every message and the latest tool results; older long one
   expect(out.messages.length).toBe(msgs.length)
   expect(out.cleared).toBe(1) // t1 cleared; t2 is short; t3 to t5 are the latest three
   expect(out.messages[2]!.handle).toBeUndefined()
-  expect(out.messages[2]!.toolResults?.[0]!.text).toMatch(/cleared by Carpool/)
+  expect(out.messages[2]!.toolResults?.[0]!.text).toMatch(/cleared by Junyir/)
   expect(out.messages[4]).toBe(msgs[4]) // left whole: the engine's own message, handle and all
   expect(out.messages.slice(6).every((m, i) => m === msgs[6 + i])).toBe(true)
 })
@@ -762,14 +762,14 @@ test('a paired benchmark takes its arm from the checkout at session start, befor
   let arm = 'policy startup-text clear-cold\n'
   on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? arm : '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === 'startup-text+clear-cold')).toBe(true)
+  expect(runs.some(r => r.init?.env?.JUNYIR_BENCH === 'startup-text+clear-cold')).toBe(true)
   arm = 'policy\n'
   runs.length = 0
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const bench = runs.filter(r => r.init?.env?.CARPOOL_BENCH === '1')
+  const bench = runs.filter(r => r.init?.env?.JUNYIR_BENCH === '1')
   expect(bench.length).toBeGreaterThan(0)
-  expect(bench[0]!.init?.env).toMatchObject({ CARPOOL_ARM: 'policy', CARPOOL_BENCH: '1' })
-  expect(bench[0]!.init?.env?.CARPOOL_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
+  expect(bench[0]!.init?.env).toMatchObject({ JUNYIR_ARM: 'policy', JUNYIR_BENCH: '1' })
+  expect(bench[0]!.init?.env?.JUNYIR_BENCH_USED).toMatch(/\/bench\/claude-code\/used\.json$/)
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
   await $.prompt.submit({ text: 'Fix the bug in p07.', origin: { kind: 'composer' } } as any)
   expect(seen).toEqual(['Fix the bug in p07.'])
@@ -781,11 +781,11 @@ test('a checkout naming the control arm gets no lever, and an ordinary one is no
   let arm = 'control'
   on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? arm : '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  expect(runs.filter(r => r.init?.env?.CARPOOL_ARM === 'control').length).toBeGreaterThan(0)
+  expect(runs.filter(r => r.init?.env?.JUNYIR_ARM === 'control').length).toBeGreaterThan(0)
   arm = 'anything else'
   runs.length = 0
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  expect(runs.some(r => r.init?.env?.CARPOOL_BENCH === '1')).toBe(false)
+  expect(runs.some(r => r.init?.env?.JUNYIR_BENCH === '1')).toBe(false)
 })
 
 test('a benchmark arm file saying plan keeps only the arm: the levers and usage profile are the chat\'s own plan\'s', async ($, on) => {
@@ -795,14 +795,14 @@ test('a benchmark arm file saying plan keeps only the arm: the levers and usage 
   let arm = 'policy plan\n'
   on('fs.read', (_: unknown, e: { path: string }) => ({ value: e.path.endsWith(`/${BENCH_ARM}`) ? arm : '' }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  const forced = runs.filter(r => r.init?.env?.CARPOOL_ARM === 'policy')
+  const forced = runs.filter(r => r.init?.env?.JUNYIR_ARM === 'policy')
   expect(forced.length).toBeGreaterThan(0)
-  expect(forced[0]!.init?.env).toEqual({ CARPOOL_ARM: 'policy' })
+  expect(forced[0]!.init?.env).toEqual({ JUNYIR_ARM: 'policy' })
   expect(await $.tool.offer({ tool: 'Workflow', provider: ENGINE, for: 'list' })).toMatchObject({ isOffered: false })
   arm = 'control plan'
   runs.length = 0
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })
-  expect(runs.filter(r => r.init?.env?.CARPOOL_ARM === 'control')[0]!.init?.env).toEqual({ CARPOOL_ARM: 'control' })
+  expect(runs.filter(r => r.init?.env?.JUNYIR_ARM === 'control')[0]!.init?.env).toEqual({ JUNYIR_ARM: 'control' })
 })
 
 /** A chat on the 5-minute cache, idle after one request that wrote `wrote` tokens: the engine beneath keep-warm. */
@@ -816,7 +816,7 @@ function warm(on: any, deliver: object, opts: { ttl?: '5m' | '1h'; wrote?: numbe
   const state = { status: 'idle' }
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
   on('session.turns', () => ({ value: 1 }))
-  on('command.register', () => ({ value: { command: 'carpool-band' } }))
+  on('command.register', () => ({ value: { command: 'junyir-band' } }))
   on('session.id', () => ({ value: 'abc' }))
   on('session.cwd', () => ({ value: '/work/alpha' }))
   on('session.info', () => ({ value: { transcriptPath: '/t', state: { status: state.status } } }))
@@ -1130,7 +1130,7 @@ test('over a remote connection, where Claude Code offers no /reload-plugins, the
 const settle = async () => { for (let i = 0; i < 100; i++) await Promise.resolve() }
 const follows = () => runs.filter(r => r.argv?.[0] === 'bash' && r.argv[1]?.endsWith('/scripts/follow.sh')).length
 
-test("Carpool's own copy (marked .carpool-follow) looks for a newer commit of its branch when a chat starts", async ($, on) => {
+test("Junyir's own copy (marked .junyir-follow) looks for a newer commit of its branch when a chat starts", async ($, on) => {
   engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } })
   on('fs.read', () => ({ value: '' }))
   on('fs.write', () => ({ value: undefined }))
@@ -1140,7 +1140,7 @@ test("Carpool's own copy (marked .carpool-follow) looks for a newer commit of it
 })
 
 test('a checkout someone works in, with no mark, is never fetched or moved', async ($, on) => {
-  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, undefined, 0, p => !p.endsWith('.carpool-follow'))
+  engine(on, { ...SAVES, files: { delivered: '/c/d.json', app: '/c/app.json' } }, undefined, 0, p => !p.endsWith('.junyir-follow'))
   on('fs.read', () => ({ value: '' }))
   on('fs.write', () => ({ value: undefined }))
   await $.session.start({ cwd: '/work/alpha', surface: 'terminal', isInteractive: true })

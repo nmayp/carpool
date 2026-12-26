@@ -1,11 +1,11 @@
-"""`carpool certify`: score a saved replay report with the paired test."""
+"""`junyir certify`: score a saved replay report with the paired test."""
 import json
 from pathlib import Path
 
 import pytest
 
-from carpool.certify import certify_report
-from carpool.cli import main
+from junyir.certify import certify_report
+from junyir.cli import main
 
 
 def row(plan, n, correct, cost, regs=0, imps=0, state="none"):

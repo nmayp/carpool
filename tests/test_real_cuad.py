@@ -3,7 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-from carpool.workload import load_workload
+from junyir.workload import load_workload
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("real_cuad", ROOT / "bench/suite/real_cuad.py")

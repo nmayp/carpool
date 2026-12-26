@@ -1,22 +1,22 @@
-# Replaying conversations (`carpool convo-replay`)
+# Replaying conversations (`junyir convo-replay`)
 
 Chat, RAG and agent turns have no single correct answer, so they need a different test from records.
-`carpool convo-replay` reruns logged conversations under cheaper configurations. A model judge then
+`junyir convo-replay` reruns logged conversations under cheaper configurations. A model judge then
 compares each answer with the baseline's answer, on the same held-out conversations. The judge is
 checked against human labels first, and its verdicts are compared with a noise floor (the baseline judged
 against its own rerun).
 
 ```bash
 # 1. check the judge against human labels (once per judge model; MT-Bench human judgments by default)
-carpool judge-calibrate --judge-backend claude-lean:claude-sonnet-5-5 --n 80 --out judge-cal.json --yes
+junyir judge-calibrate --judge-backend claude-lean:claude-sonnet-5-5 --n 80 --out judge-cal.json --yes
 
 # 2. replay
-carpool convo-replay convos.json --backend claude-lean:claude-sonnet-5-5 --cheap-backend claude-lean:claude-haiku-5-5 \
+junyir convo-replay convos.json --backend claude-lean:claude-sonnet-5-5 --cheap-backend claude-lean:claude-haiku-5-5 \
     --judge-backend claude-lean:claude-sonnet-5-5 --calibration judge-cal.json \
     --plans model:cheap,effort:low,cache,trim-system:800,compress-context:0.5,history:2 --json replay.json --yes
 
 # 3. try other thresholds on the saved report, with no model calls
-carpool convo-decide replay.json --max-gap-to-noise-floor 0.03
+junyir convo-decide replay.json --max-gap-to-noise-floor 0.03
 ```
 
 ## Conversation files
@@ -49,12 +49,12 @@ Levers combine with `+` (`model:cheap+history:4`). Teams add their own with
 
 ## The judge
 
-`carpool.judge.Judge` asks which of two answers serves the user better (correctness, then doing what was
+`junyir.judge.Judge` asks which of two answers serves the user better (correctness, then doing what was
 asked, then clarity; length is not quality), **in both orders**. A verdict stands only if both orders agree;
 otherwise it is a tie, so position bias cancels instead of deciding the result. Each row reports how often
 the orders disagreed.
 
-`carpool judge-calibrate` runs the judge on pairs that humans labelled and reports:
+`junyir judge-calibrate` runs the judge on pairs that humans labelled and reports:
 - three-way agreement and agreement on the planner's question ("is B at least as good as A?"), each with a
   Wilson 95% interval;
 - agreement without ties, Cohen's kappa, and a confusion matrix.

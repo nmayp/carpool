@@ -1,10 +1,10 @@
 ---
-description: This session's cost without and with Carpool; --levers lists every lever and why
+description: This session's cost without and with Junyir; --levers lists every lever and why
 argument-hint: "[--levers]"
-allowed-tools: Bash(carpool plan --now), Bash(carpool plan --now --levers)
+allowed-tools: Bash(junyir plan --now), Bash(junyir plan --now --levers)
 disable-model-invocation: true
 ---
 
-Show this Carpool result verbatim.
+Show this Junyir result verbatim.
 
-!`carpool plan --now $ARGUMENTS`
+!`junyir plan --now $ARGUMENTS`

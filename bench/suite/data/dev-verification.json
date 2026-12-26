@@ -1,6 +1,6 @@
 {
   "repositories": {
-    "carpool": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
+    "junyir": {"name": "nmayp/carpool", "commit": "62ab896d6b3fbeb9d2ba991559c2a6fd12ff56b1"},
     "click": {"name": "pallets/click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"},
     "httpx": {"name": "encode/httpx", "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"},
     "requests": {"name": "psf/requests", "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157"}
@@ -31,12 +31,12 @@
       "verify": "httpx-json-roundtrip"
     },
     {
-      "id": "carpool-split-order",
-      "repo": "carpool",
+      "id": "junyir-split-order",
+      "repo": "junyir",
       "category": "verification",
       "prompt": "Confirm that reversing the input order leaves deterministic holdout membership unchanged for a fractional split. Read the implementation and run the local check.",
       "files": ["carpool/replay.py"],
-      "verify": "carpool-split-order"
+      "verify": "junyir-split-order"
     }
   ]
 }

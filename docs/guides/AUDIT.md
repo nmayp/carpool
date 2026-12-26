@@ -1,12 +1,12 @@
-# Spend audit (`carpool audit`)
+# Spend audit (`junyir audit`)
 
-`carpool audit` reads usage logs or traces and tells you where the money goes and which savings are worth
+`junyir audit` reads usage logs or traces and tells you where the money goes and which savings are worth
 testing. It is read-only and offline: it opens the files you name, writes only the outputs you ask for, and
 sends nothing anywhere.
 
 ```bash
 python examples/logs/make_sample_logs.py                      # synthetic logs to try it on
-carpool audit examples/logs/usage-sample.jsonl examples/logs/litellm-sample.jsonl \
+junyir audit examples/logs/usage-sample.jsonl examples/logs/litellm-sample.jsonl \
     --prices examples/prices.example.json --json audit.json
 ```
 
@@ -25,7 +25,7 @@ Then a ranked list of candidate savings. Each one says:
 | `assumptions` | what has to be true for it to hold |
 | `evidence` | the counts it rests on |
 | `confidence` | high / medium / low |
-| `next_step` | the replay that measures it (`carpool replay`, see [REPLAY.md](REPLAY.md)) |
+| `next_step` | the replay that measures it (`junyir replay`, see [REPLAY.md](REPLAY.md)) |
 
 The detectors:
 
@@ -43,8 +43,8 @@ report says so. They are hypotheses to replay, not savings.
 ## Unknown costs
 
 A call's cost comes from the log (`cost_usd`, LiteLLM's `response_cost`), else from a price file
-(`--prices`, format in `carpool/pricing.py`), else it is unknown. The header says how many calls have
-unknown cost and every USD total leaves them out. carpool ships no real price list; the example price file
+(`--prices`, format in `junyir/pricing.py`), else it is unknown. The header says how many calls have
+unknown cost and every USD total leaves them out. junyir ships no real price list; the example price file
 covers only the fictional models in the examples.
 
 ## Privacy
@@ -58,7 +58,7 @@ that look like API keys, bearer tokens, JWTs, cloud keys, long opaque strings an
 
 Each line is detected on its own, so files can be mixed.
 
-**carpool usage log** (one JSON object per line; every field optional except what you want measured):
+**junyir usage log** (one JSON object per line; every field optional except what you want measured):
 
 ```json
 {"ts": "2026-11-02T10:00:00Z", "workflow": "invoice-extract", "model": "my-model",
@@ -80,26 +80,26 @@ without `prompt` or `prefix_hash` + `prefix_tokens`, shared prefixes cannot be m
 
 **LiteLLM** `StandardLoggingPayload` (the object LiteLLM callbacks receive as
 `kwargs["standard_logging_object"]`): `model`, `prompt_tokens`, `completion_tokens`, `response_cost`,
-`startTime`, `endTime`, `status`, `messages`, `metadata.requester_metadata.carpool_workflow` (or the first
-request tag) for the workflow. `carpool.gateway.CarpoolUsageLogger` writes carpool usage logs from LiteLLM
+`startTime`, `endTime`, `status`, `messages`, `metadata.requester_metadata.junyir_workflow` (or the first
+request tag) for the workflow. `junyir.gateway.JunyirUsageLogger` writes junyir usage logs from LiteLLM
 directly ([GATEWAY.md](GATEWAY.md)).
 
 **Exports from tracing tools**, read directly (whole JSON files or JSONL) or converted with
-`carpool import <files> --out usage.jsonl [--keep-text]`:
+`junyir import <files> --out usage.jsonl [--keep-text]`:
 
 | source | what to export | workflow name taken from |
 |---|---|---|
-| OpenTelemetry GenAI spans | an OTLP/JSON traces file (`resourceSpans`), e.g. from the collector's file exporter | span attribute `carpool.workflow`, else resource `service.name`, else the span name |
-| Langfuse | `GET /api/public/v2/observations` responses (or a list of observations) | `metadata.carpool_workflow`, else `traceName`, else `name` |
-| Helicone | `POST /v1/request/query-clickhouse` responses, or `npx @helicone/export` output | custom property `carpool-workflow` or `workflow` |
-| LangSmith | run objects (list or JSONL) | `extra.metadata.carpool_workflow`, else the first tag, else `name` |
+| OpenTelemetry GenAI spans | an OTLP/JSON traces file (`resourceSpans`), e.g. from the collector's file exporter | span attribute `junyir.workflow`, else resource `service.name`, else the span name |
+| Langfuse | `GET /api/public/v2/observations` responses (or a list of observations) | `metadata.junyir_workflow`, else `traceName`, else `name` |
+| Helicone | `POST /v1/request/query-clickhouse` responses, or `npx @helicone/export` output | custom property `junyir-workflow` or `workflow` |
+| LangSmith | run objects (list or JSONL) | `extra.metadata.junyir_workflow`, else the first tag, else `name` |
 
-Field mapping and caveats are in `carpool/importers.py`:
+Field mapping and caveats are in `junyir/importers.py`:
 
 - OpenTelemetry spans carry no cost, so their costs stay unknown unless you pass a price file.
-- Langfuse's usage buckets exclude cached tokens; carpool adds them back.
+- Langfuse's usage buckets exclude cached tokens; junyir adds them back.
 - Helicone does not state the unit of `cost`; it is read as USD.
-- LangSmith documents no model field; carpool reads `ls_model_name` when it is there.
+- LangSmith documents no model field; junyir reads `ls_model_name` when it is there.
 
 These importers are tested on records built to each project's published schema, not on real exports
 from those services.
@@ -113,8 +113,8 @@ agreement with what production returned, not accuracy; the workload's provenance
 if you can, verified answers before trusting a replay.
 
 ```bash
-carpool audit usage.jsonl --export-workload invoice-extract --out-dir replay/invoice
-carpool replay replay/invoice/workload.json --backend mock --plans direct,grouped,grouped+cache
+junyir audit usage.jsonl --export-workload invoice-extract --out-dir replay/invoice
+junyir replay replay/invoice/workload.json --backend mock --plans direct,grouped,grouped+cache
 ```
 
 Compared with an observability gateway such as [Helicone](https://github.com/Helicone/helicone), which

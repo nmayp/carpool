@@ -1,4 +1,4 @@
-"""Build the two real conversation workloads used by `carpool convo-replay`.
+"""Build the two real conversation workloads used by `junyir convo-replay`.
 
     python bench/suite/real_conversations.py        # writes bench/suite/data/mtbench-chat/ and squad-rag/
 

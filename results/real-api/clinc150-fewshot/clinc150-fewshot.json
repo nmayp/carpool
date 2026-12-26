@@ -9,7 +9,7 @@
     "split": "sha256(seed:id) < holdout"
   },
   "provenance": {
-    "carpool": "0.3.0",
+    "junyir": "0.3.0",
     "python": "3.13.18",
     "run_at": "2026-11-28T18:33:05Z",
     "workload_file": "bench/suite/data/clinc150-fewshot/workload.json",

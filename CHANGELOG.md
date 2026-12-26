@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The title and first paragraph of the README and the PyPI page, the package description and the CLI description say what Junyir is for: making LLM calls cheaper while preserving quality, Claude Code first. They had described only the plugin's smaller start. The measured claims are unchanged, and the README says the paired tests are for the Claude Code plugin and the other integrations are not measured.
 - Renamed Carpool to Junyir. The package and the command are `junyir`, the plugin and its marketplace entry are `junyir`, environment variables start with `JUNYIR_`, the data folder is `~/.junyir` and the repository is `nmayp/junyir`. Nothing reads the old names: to keep your settings, move `~/.carpool` to `~/.junyir` and rename each `CARPOOL_` variable. Results measured before the rename keep their numbers and their frozen files; see [results/README.md](results/README.md#measured-under-the-old-name).
 
 - The README is about half as long. What the plugin changes in a chat, what it touches, the `junyir code` savings report, sharing and the band moved to [docs/guides/overview.md](docs/guides/overview.md), and the full text on checking every figure moved to `results/README.md`. The paired-test table, the other-tests section and the checks on them are unchanged.

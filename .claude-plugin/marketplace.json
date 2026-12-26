@@ -1,6 +1,6 @@
 {
   "name": "junyir",
-  "description": "Junyir, a plugin that lowers token usage in Claude Code.",
+  "description": "Junyir makes LLM calls cheaper while preserving quality. This plugin lowers token usage in Claude Code.",
   "owner": { "name": "nmayp" },
   "plugins": [
     {

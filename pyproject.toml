@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "junyir-agents"
 version = "0.4.0"
-description = "Batch several small LLM tasks into one request instead of one Claude Code or Codex subagent each, to save tokens and usage limits. Checks every answer."
+description = "Make LLM calls cheaper while preserving quality: a Claude Code plugin that starts every new chat smaller, and batching of small tasks into one request with every answer checked."
 readme = "docs/PYPI.md"
 license = "MIT"
 license-files = ["LICENSE"]

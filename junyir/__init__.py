@@ -1,4 +1,4 @@
-"""junyir — many agent tasks, one ride.
+"""junyir — make LLM calls cheaper while preserving quality.
 
 Lower the cost of agent work at a fixed quality target:
   1. exact operations run as code (zero model calls)

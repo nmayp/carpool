@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from carpool import Cascade, Completion, Gate, compile_log, load_compiled
-from carpool.cli import main
-from carpool.compile import extract_code, fix_prompt, render, run_code, same_answer, signature, synth_prompt, wilson_lower
+from junyir import Cascade, Completion, Gate, compile_log, load_compiled
+from junyir.cli import main
+from junyir.compile import extract_code, fix_prompt, render, run_code, same_answer, signature, synth_prompt, wilson_lower
 
 # A toy recurring "model call": read the block id out of an HDFS-style log line.
 LINES = [f"Receiving block blk_{1000 + i} src: /10.0.0.{i % 9}:50010 dest: /10.0.0.{(i + 3) % 9}:50010" for i in range(120)]
@@ -103,7 +103,7 @@ def test_rendered_file_loads_and_cascade_falls_back_to_the_model(tmp_path):
     r = compile_log(PAIRS, Fake(GOOD), "read the block id")
     path = tmp_path / "solve.py"
     path.write_text(render(r))
-    assert path.read_text().startswith('"""Compiled by carpool')
+    assert path.read_text().startswith('"""Compiled by junyir')
     fast = load_compiled(str(path))
     asked = []
     both = Cascade(fast, lambda x: asked.append(x) or "from-model")

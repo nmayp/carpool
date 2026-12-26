@@ -1,5 +1,5 @@
 name: Bug or wrong accepted answer
-description: Something broke, or carpool accepted an answer it should have redone
+description: Something broke, or junyir accepted an answer it should have redone
 labels: ["bug"]
 body:
   - type: textarea
@@ -19,4 +19,4 @@ body:
   - type: input
     id: env
     attributes:
-      label: carpool version, Python version, backend
+      label: junyir version, Python version, backend

@@ -5,11 +5,11 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-from carpool import MockBackend, Task
-from carpool.backends import AnthropicBatchBackend, make_backend
-from carpool.cli import load_tasks, main
-from carpool.router import run_carpool
-from carpool.sizing import CrowdingEstimate, best_group_size, run_adaptive
+from junyir import MockBackend, Task
+from junyir.backends import AnthropicBatchBackend, make_backend
+from junyir.cli import load_tasks, main
+from junyir.router import run_junyir
+from junyir.sizing import CrowdingEstimate, best_group_size, run_adaptive
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,7 +78,7 @@ def test_batch_backend_keys_results_by_id():
     assert "fallbacks" not in reqs[0]["params"]  # not accepted by the Batches API
 
 
-def test_run_carpool_uses_map_for_groups_and_redos():
+def test_run_junyir_uses_map_for_groups_and_redos():
     tasks = load_tasks(None)[:6]
     mock = MockBackend({t.id: t.answers[0] for t in tasks})
     seen = []
@@ -91,7 +91,7 @@ def test_run_carpool_uses_map_for_groups_and_redos():
         def __call__(self, p):
             raise AssertionError("map should be used")
 
-    res = run_carpool(tasks, Mapper(), max_batch=3)
+    res = run_junyir(tasks, Mapper(), max_batch=3)
     assert seen[0] == 2 and len(res.answers) == 6
 
 
@@ -103,12 +103,12 @@ def test_make_backend_batch_spec():
     assert b.model == "claude-haiku-5-5"
 
 
-# --- carpool stats ------------------------------------------------------------
+# --- junyir stats ------------------------------------------------------------
 
 def test_stats_command(capsys):
     assert main(["stats", str(ROOT / "results" / "ops24-claude-code.json")]) == 0
     out = capsys.readouterr().out
-    assert "baseline" in out and "carpool" in out and "%" in out
+    assert "baseline" in out and "junyir" in out and "%" in out
 
 
 # --- fan-out hook -------------------------------------------------------------
@@ -146,7 +146,7 @@ def test_hooks_json_valid():
 
 
 def test_ollama_sends_context_window(monkeypatch):
-    import carpool.agents as ag
+    import junyir.agents as ag
 
     sent = {}
 

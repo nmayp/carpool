@@ -1,0 +1,28 @@
+{
+  "name": "junyir-session-status",
+  "displayName": "Junyir Session Status",
+  "description": "Review local Junyir token and quality comparisons in the editor.",
+  "version": "0.1.0",
+  "publisher": "junyir-local",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "extensionKind": ["workspace"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "junyir.selectReports", "title": "Junyir: Choose Session Reports" },
+      { "command": "junyir.refreshStatus", "title": "Junyir: Refresh Session Status" }
+    ],
+    "configuration": {
+      "title": "Junyir",
+      "properties": {
+        "junyir.executable": {
+          "type": "string",
+          "default": "junyir",
+          "scope": "application",
+          "description": "Junyir executable on the extension host. Use an absolute path for a virtual environment."
+        }
+      }
+    }
+  }
+}

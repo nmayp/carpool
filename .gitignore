@@ -4,3 +4,23 @@ __pycache__/
 build/
 dist/
 .venv/
+examples/logs/*.jsonl
+/bench/suite/data/cuad/records.jsonl
+
+# Local credentials, working notes and generated traces
+.env
+.env.*
+!.env.example
+/.agents/
+/.private/
+/docs/drafts/
+/outreach/
+/bench/optimizer_lab/results/check-reuse-*-edits.jsonl
+/bench/optimizer_lab/results/repeat-failure-dev.jsonl
+/bench/optimizer_lab/results/repeat-failure-dev-v2.jsonl
+
+# written by Claude Code when it loads the plugin
+/tsconfig.json
+# marks Junyir's own copy, which follows its branch (scripts/cloud-setup.sh)
+/.junyir-follow
+/.junyir-mods

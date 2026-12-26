@@ -1,0 +1,33 @@
+name: Claude Code comparison
+description: Share an aggregate shared-chat trial or a paired pilot, including negative outcomes.
+title: "[replication] Claude Code comparison"
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Review your output locally first. Omit prompts, responses, raw logs, credentials, IDs and paths.
+        State whether the data came from a live run or a simulation.
+  - type: input
+    id: versions
+    attributes:
+      label: Client, model, Junyir revision and any other tool versions
+    validations: {required: true}
+  - type: textarea
+    id: design
+    attributes:
+      label: Baseline, candidate, workload, checks, effort, permissions and starting cache
+      description: Include assignment method, planned sample and actual sessions per arm.
+    validations: {required: true}
+  - type: textarea
+    id: results
+    attributes:
+      label: Costs, uncertainty, quality, retries and elapsed time by arm
+      description: Include the denominator, failed checks and any missing costs. Specify API list price or measured quota.
+    validations: {required: true}
+  - type: textarea
+    id: losses
+    attributes:
+      label: Which tasks became slower, more expensive or less reliable?
+      description: Report abandoned sessions, exclusions and limitations.
+    validations: {required: true}

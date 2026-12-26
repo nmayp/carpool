@@ -1,4 +1,4 @@
-# carpool rules (paste into AGENTS.md, CLAUDE.md, .cursorrules, GEMINI.md, or a system prompt)
+# junyir rules (paste into AGENTS.md, CLAUDE.md, .cursorrules, GEMINI.md, or a system prompt)
 
 Follow these rules, in order, to keep token use down:
 

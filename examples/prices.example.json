@@ -1,0 +1,9 @@
+{
+  "source": "illustrative prices for the fictional models in examples/; replace with your provider's current price page",
+  "models": {
+    "model-large": {"input": 3.0, "output": 15.0, "cache_read": 0.3, "cache_write": 3.75, "batch_discount": 0.5},
+    "model-small": {"input": 0.25, "output": 1.25, "cache_read": 0.025, "cache_write": 0.3125, "batch_discount": 0.5},
+    "mock-large": {"input": 3.0, "output": 15.0},
+    "mock-small": {"input": 0.25, "output": 1.25}
+  }
+}

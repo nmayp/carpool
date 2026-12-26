@@ -1300,7 +1300,7 @@ def main(argv=None):
         # `junyir code TASK ... -- CLAUDE OPTIONS`: everything after -- goes to claude unchanged.
         i = argv.index("--")
         argv, passed = argv[:i], argv[i + 1:]
-    p = argparse.ArgumentParser(prog="junyir", description="Many agent tasks, one ride.")
+    p = argparse.ArgumentParser(prog="junyir", description="Make LLM calls cheaper while preserving quality.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("prompt", help="print one batched prompt for a tasks file")

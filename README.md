@@ -1,8 +1,10 @@
-# Junyir: a Claude Code plugin that makes every new chat start smaller
+# Junyir: make LLM calls cheaper while preserving quality
 
-Junyir is a free, open-source plugin for Claude Code that lowers what your chats cost and helps usage limits last longer. It leaves out
-the tools and start-up text a new chat never uses, so every new chat starts about 6,000 tokens smaller. It also
-[connects to Codex](docs/guides/connections.md#codex).
+Junyir is a free, open-source toolkit that makes LLM calls cheaper while preserving quality, Claude Code first. Its Claude Code plugin leaves out
+the tools and start-up text a new chat never uses, so every new chat starts about 6,000 tokens smaller, and it suggests one shared pass when
+Claude starts many subagents. For independent questions it can send a batch in one request, check each answer and retry failed items one by one.
+It also [connects to Codex](docs/guides/connections.md#codex) and other agents. The paired tests below measure the Claude Code plugin; savings
+from the other integrations are not measured here.
 
 **Measured in paired Claude Code chats** (the same task with and without the plugin, graded by hidden tests; Sonnet 5.6, at list price):
 

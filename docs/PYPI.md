@@ -1,7 +1,8 @@
-# Junyir: lower token usage in Claude Code
+# Junyir: make LLM calls cheaper while preserving quality
 
-Junyir makes every new Claude Code chat start about 6,000 tokens smaller, and answers several small independent tasks in one request.
-Use it as a Claude Code plugin, from Codex, or as a Python library.
+Junyir makes LLM calls cheaper while preserving quality. In Claude Code it makes every new chat start about 6,000 tokens smaller, and it
+answers several small independent tasks in one request, checking each answer. Use it as a Claude Code plugin, from Codex, or as a Python
+library. Its savings are measured for the Claude Code plugin; the other integrations are not measured.
 
 In Claude Code:
 

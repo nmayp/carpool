@@ -542,7 +542,8 @@ def test_the_plugin_applies_trim_and_the_deferral_and_only_a_session_it_reached_
     log = session_log(tmp_path, sid, True)
     session_end.run({"transcript_path": str(log), "session_id": sid, "cwd": "/work/alpha"}, home)
     assert [json.loads(l)["arm"] for l in plan.log_path(home).read_text().splitlines()] == ["policy"]
-    control = next(f"c{i}" for i in range(50) if holdout_arm.arm(f"c{i}", "/work/alpha", home) == "control")
+    # the plan keeps 5% of sessions plain and the salt is random, so 50 ids leave none in the control arm about 1 run in 13
+    control = next(f"c{i}" for i in range(1000) if holdout_arm.arm(f"c{i}", "/work/alpha", home) == "control")
     assert holdout_arm.status(control, "/work/alpha", home)["deliver"] == {}
 
 

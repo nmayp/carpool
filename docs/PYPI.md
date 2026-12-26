@@ -1,32 +1,33 @@
-# carpool
+# Junyir: lower token usage in Claude Code
 
-**Why make 24 trips when one carpool do trick.**
+Junyir makes every new Claude Code chat start about 6,000 tokens smaller, and answers several small independent tasks in one request.
+Use it as a Claude Code plugin, from Codex, or as a Python library.
 
-Many independent LLM tasks, one verified request: about 80% cheaper per accepted answer than one lean call per
-task, 93–96% cheaper than one Claude Code agent call per task, with 0 regressions (measured on Claude).
+In Claude Code:
 
-![carpool stats on real Claude Code results](https://raw.githubusercontent.com/nmayp/carpool/main/docs/assets/demo.svg)
-
-If your script, pipeline or agent makes a separate model call for every item, each call pays for the whole
-harness again: system prompt, tool schemas, instructions. In Claude Code that's about 26,000 input tokens before
-your task starts. carpool puts independent tasks in one request, checks every answer against the source it cites,
-and redoes only the ones that fail.
-
-```bash
-pip install carpool-agents
-carpool bench          # offline demo with a mock model, no API key
+```text
+/plugin install junyir --marketplace nmayp/junyir
 ```
 
-- **Library and CLI** with no dependencies, and backends that report real usage: Claude Code, Codex, Gemini CLI,
-  Anthropic (including the Message Batches API), any OpenAI-compatible endpoint, Gemini API, Ollama.
-- **MCP server** (`carpool-mcp`) for Claude Code, Cursor, Windsurf, Cline, Codex, Gemini CLI and Claude Desktop.
-- **Claude Code plugin** with a skill, a `/carpool` command and hooks.
+It saves most if you open many short chats: 10 to 20% lower cost in our tests, about 1% in a very long one.
 
-| set | one call per task | carpool | cost per accepted answer | regressions |
-|---|---|---|---|---|
-| 24 ops tasks, 3 repeats | 24 calls · 24/24 · $1.159 | 1 call · 24/24 · $0.052–0.065 | −94% to −96% | 0 |
-| 48 SQuAD questions, 2 repeats | 48 calls · 40/48 · $2.449 | 2 calls · 44–45/48 · $0.106–0.178 | −93% to −96% | 0 |
+## Measure a session
 
-On a small local model the savings were small and grouping cost some quality. Every result, failures included,
-is in [RESULTS.md](https://github.com/nmayp/carpool/blob/main/docs/RESULTS.md). Documentation and install options are on
-[GitHub](https://github.com/nmayp/carpool).
+Inspect a previous session with `junyir savings --latest` or start one with `junyir code "explain how retries work"`.
+Live tasks use your signed-in Claude Code CLI, can edit files, and consume quota.
+
+```bash
+pip install junyir-agents
+junyir savings --demo
+```
+
+The demo reads a synthetic transcript offline. A report shows recorded usage and estimates the cost of
+doing later tasks in fresh chats. If you already use one chat, you already get that reuse.
+To compare startup trimming and shorter cache writes against your existing workflow,
+install `junyir-agents[experiment]` and read the [local trial guide](https://github.com/nmayp/junyir/blob/main/docs/guides/session-measurement.md#local-experiment).
+
+With no tasks, `junyir code` starts Claude Code directly and reports usage on exit. Only
+`--keepalive` enables paid idle resends. Use `--raw-output` for literal test and search results.
+
+Junyir also provides a Python library, task batching, checks and MCP tools.
+[GitHub](https://github.com/nmayp/junyir) · [Evidence and limits](https://github.com/nmayp/junyir#results)

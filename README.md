@@ -1,11 +1,25 @@
 # Carpool: a Claude Code plugin that makes every new chat start smaller
 
-Carpool is a free, open-source plugin for Claude Code that helps usage limits last longer. Every new chat starts about 6,000 tokens
-smaller, and small independent tasks can go in one request instead of a subagent for each. It also [connects to Codex](docs/guides/connections.md#codex).
+Carpool is a free, open-source plugin for Claude Code that lowers what your chats cost and helps usage limits last longer. It leaves out
+the tools and start-up text a new chat never uses, so every new chat starts about 6,000 tokens smaller. It also
+[connects to Codex](docs/guides/connections.md#codex).
 
-```text
-/plugin install carpool --marketplace nmayp/carpool
+**Measured in paired Claude Code chats** (the same task with and without the plugin, graded by hidden tests; Sonnet 5.6, at list price):
+
+- **46.9% lower cost** over 155 projects (310 chats) on a setup full of unused connectors (46.4% lower bound), with **0 of 154 passes lost**.
+- **41.1% lower cost** on a new user's first chats (12 chats, 33.6% lower bound), with 0 of 6 lost.
+- Other setups save less: a lean setup saved 1.4% to 4.4% with the 1-hour cache and 23.2% to 25.3% with 5-minute cache writes ([every test, including the ones that saved little](#claude-code-plugin-paired-tests)). One model and public exercises; nobody unaffiliated has reproduced it yet.
+
+![Cost of 155 coding projects at list price: $67.19 without Carpool, $35.69 with it, 46.9% lower.](docs/assets/cost-before-after.svg)
+
+Install with one command (tested with Claude Code 2.1.358):
+
+```sh
+claude plugin install carpool --marketplace nmayp/carpool
 ```
+
+In Claude Code on the web, add the marketplace `nmayp/carpool` at claude.ai/customize/plugins instead
+([steps](docs/guides/connections.md#claude-code-plugin)).
 
 **Not sure it would help you?** Check your own past chats first. This installs nothing, changes nothing and sends nothing
 (it needs [uv](https://docs.astral.sh/uv/)), and shows what each change would have saved or cost you:
@@ -142,7 +156,7 @@ Fresh Claude Code cloud chats in pairs, the same task and model (Sonnet 5.6) in 
 - A new user's first chats: v9's day-one chats saved 8.0%, short of the 15% goal, because the start-up text cut needed a record of what you use. It now runs from the first chat, and v10's saved 41.1% (lower bound 33.6%) on the same projects, with no pass lost.
 - On a lean setup the saving comes from the 5-minute cache, which costs more in pauses of 5 to 60 minutes. Carpool turns it off where your history shows such pauses, and then a lean setup saves 1.4% to 4.4% (v5, above).
 - One model, and public exercises that are likely in its training data. Independent reproduction is pending until someone unaffiliated runs it.
-- Check every figure on the seven plugin result pages for free, in seconds, with Python 3.9 or later and nothing to install, from a clone of this branch (`git clone -b claude-code-setup https://github.com/nmayp/carpool`; plain `main` once it is merged): `python3 results/claude-code-full/analyze.py`, `python3 results/claude-code-concept/analyze.py`, `python3 results/claude-code-fresh/analyze.py`, `python3 results/claude-code-universal/analyze.py`, `python3 results/keep-warm/analyze.py`, `python3 results/plan-meter/fit.py` and, for the band's range, `python3 results/band-range/analyze.py`. Each checks its frozen design's hash and exits 1 if any figure written in digits on its page, or any copy of its main figures on this front page, differs from what it recomputes; numbers written in words are not checked. The plan-meter range also has a slower check, `python3 results/plan-meter/one_change.py`, three to five minutes. A figure on its page that it does not recompute must be named in the check as an input (a price, a design choice, another test's result) or as unchecked, and each unchecked one is printed with the reason. Figures on this page from other tests, such as the tables below, come from the result files they link; these six checks do not cover them. Each hash but v8's and v9's was first committed with or after its results, so git cannot show that the design came first; v8's and v9's designs were pushed before their first chats. The full run, new-projects, universality and keep-warm pages give the command to run their chats again (it spends plan quota or money and asks first); the band-range and plan-meter pages say what a new run needs. The pilot, clear-cold and startup-text pages keep no chats, so their figures cannot be checked from the repository.
+- Check every figure on the seven plugin result pages for free, in seconds, with Python 3.9 or later and nothing to install, from a clone (`git clone https://github.com/nmayp/carpool`): `python3 results/claude-code-full/analyze.py`, `python3 results/claude-code-concept/analyze.py`, `python3 results/claude-code-fresh/analyze.py`, `python3 results/claude-code-universal/analyze.py`, `python3 results/keep-warm/analyze.py`, `python3 results/plan-meter/fit.py` and, for the band's range, `python3 results/band-range/analyze.py`. Each checks its frozen design's hash and exits 1 if any figure written in digits on its page, or any copy of its main figures on this front page, differs from what it recomputes; numbers written in words are not checked. The plan-meter range also has a slower check, `python3 results/plan-meter/one_change.py`, three to five minutes. A figure on its page that it does not recompute must be named in the check as an input (a price, a design choice, another test's result) or as unchecked, and each unchecked one is printed with the reason. Figures on this page from other tests, such as the tables below, come from the result files they link; these six checks do not cover them. Each hash but v8's and v9's was first committed with or after its results, so git cannot show that the design came first; v8's and v9's designs were pushed before their first chats. The full run, new-projects, universality and keep-warm pages give the command to run their chats again (it spends plan quota or money and asks first); the band-range and plan-meter pages say what a new run needs. The pilot, clear-cold and startup-text pages keep no chats, so their figures cannot be checked from the repository.
 
 ### Other tests
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">Cost of 155 coding projects, without and with Carpool</title>
+  <desc id="d">Cost of 155 coding projects at list price: $67.19 without Carpool, $35.69 with it, 46.9% lower. 310 paired chats, Claude Sonnet 5.6, hidden tests; 0 of 154 passes lost.</desc>
+  <rect x="0.5" y="0.5" width="719" height="257" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="24" y="36" font-size="17" font-weight="600" fill="#1f2328">Cost of 155 coding projects, without and with Carpool</text>
+  <text x="24" y="58" font-size="12.5" fill="#57606a">Claude Code, Sonnet 5.6, list price, 310 paired chats, graded by hidden tests: 0 of 154 passes lost</text>
+  <text x="24" y="106" font-size="14" fill="#1f2328">Without Carpool</text>
+  <rect x="178" y="86" width="400" height="30" rx="4" fill="#8c959f"/>
+  <text x="590" y="107" font-size="15" font-weight="600" fill="#1f2328">$67.19</text>
+  <text x="24" y="160" font-size="14" fill="#1f2328">With Carpool</text>
+  <rect x="178" y="140" width="212" height="30" rx="4" fill="#0969da"/>
+  <text x="402" y="161" font-size="15" font-weight="600" fill="#1f2328">$35.69</text>
+  <text x="472" y="161" font-size="15" font-weight="600" fill="#0550ae">46.9% lower</text>
+  <text x="24" y="210" font-size="12" fill="#57606a">A setup full of unused connectors: lean setups and very long chats save less (see the table below).</text>
+  <text x="24" y="230" font-size="12" fill="#57606a">One model and public exercises. Drawn from results/claude-code-full/chats.jsonl by docs/assets/make_cost_chart.py.</text>
+</svg>

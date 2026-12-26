@@ -52,7 +52,7 @@ real saving was 10.0%.** The frozen rule needed 8 of 10.
 Free, in under a second (Python 3.9 or later, nothing to install):
 
 ```bash
-git clone -b claude-code-setup https://github.com/nmayp/carpool && cd carpool   # leave out -b once it is merged into main
+git clone https://github.com/nmayp/carpool && cd carpool
 python3 results/band-range/analyze.py
 ```
 

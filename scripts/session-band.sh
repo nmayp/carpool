@@ -4,7 +4,7 @@
 # chat has loaded the plugin-authoring skill, a mod written there loads when the turn ends (the person turns mods on
 # once, unless the chat's permission mode does). So, in that chat, after loading the skill:
 #
-#   r=claude-code-setup; git ls-remote --exit-code --heads https://github.com/nmayp/carpool $r >/dev/null 2>&1 || r=main
+#   r=main
 #   [ -d /opt/carpool/.git ] || git clone -q --depth 1 -b $r https://github.com/nmayp/carpool /opt/carpool
 #   bash /opt/carpool/scripts/session-band.sh
 #

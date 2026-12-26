@@ -192,6 +192,8 @@ def main():
                    f"interactive {sv['mode interactive'][0]:.1f}% | {len(f['lost'])} of {f['pc']} |")
     front.want(f"v9's day-one chats saved {v9['sv']['overall'][0]:.1f}%")
     front.want(f"v10's saved {v10['sv']['overall'][0]:.1f}% (lower bound {v10['sv']['overall'][1]:.1f}%)")
+    front.want(f"- **{v10['sv']['overall'][0]:.1f}% lower cost** on a new user's first chats ({len(v10['rows'])} chats, "
+               f"{v10['sv']['overall'][1]:.1f}% lower bound), with {len(v10['lost'])} of {len(v10['graded'])} lost.")
     bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))

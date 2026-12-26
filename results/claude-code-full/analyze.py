@@ -245,6 +245,8 @@ def main():
                f"{len(rows)} | **{sv['overall'][0]:.1f}%** ({sv['overall'][1]:.1f}%); queued {sv['mode queued'][0]:.1f}%, "
                f"interactive {sv['mode interactive'][0]:.1f}% | {len(lost)} of {pc} |")
     front.want(f"estimated from the tokens it is {found[0]}% for the full run.")
+    front.want(f"- **{sv['overall'][0]:.1f}% lower cost** over {n} projects ({len(rows)} chats) on a setup full of unused connectors "
+               f"({sv['overall'][1]:.1f}% lower bound), with **{len(lost)} of {pc} passes lost**.")
     bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))

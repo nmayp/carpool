@@ -246,6 +246,8 @@ def main():
                f"{chats['v6']['lean-long'] + chats['v6']['lean-short']} | **{pct(gl['saving'])}** ({pct(gl['low'])}) long, "
                f"**{pct(gs['saving'])}** ({pct(gs['low'])}) short | {len(gl['lost']) + len(gs['lost'])} of {gl['passed'][0] + gs['passed'][0]} |")
     front.want(f"then a lean setup saves {pct(ll['saving'])} to {pct(ls['saving'])} (v5, above)")
+    front.want(f"a lean setup saved {pct(ll['saving'])} to {pct(ls['saving'])} with the 1-hour cache and "
+               f"{pct(gl['saving'])} to {pct(gs['saving'])} with 5-minute cache writes")
     bad += front.report()
     if bad:
         print("\nNOT REPRODUCED:\n  " + "\n  ".join(bad))

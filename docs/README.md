@@ -6,6 +6,7 @@ Run `carpool savings --latest` in an existing Claude Code project or `carpool co
 
 ## start here
 
+- [Carpool in detail](guides/overview.md): what the plugin changes in a chat, the savings report and the band.
 - [Try the offline demo](guides/get-started.md).
 - [Use a plugin or connect a coding agent, app, or model](guides/connections.md).
 - [See your Claude Code token usage by startup, subagents and long chats](guides/claude-code-token-usage-startup-subagents-long-chats.md).

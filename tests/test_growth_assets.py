@@ -158,6 +158,7 @@ def test_failure_control_arms_resolve_different_counts():
 # ---- README first screen -------------------------------------------------------------------------------------------
 
 README = ROOT / "README.md"
+OVERVIEW = ROOT / "docs/guides/overview.md"  # the README's long sections moved here
 PLUGIN_RESULTS = ROOT / "bench/optimizer_lab/results/public-plugin-test.json"
 INSTALL = ["claude plugin marketplace add nmayp/carpool", "claude plugin install carpool@carpool"]
 
@@ -225,7 +226,8 @@ def readme_problems(readme, report, own_arm, plugin):
 
 
 def readme_inputs():
-    return (README.read_text(encoding="utf-8"), REPORT.read_text(encoding="utf-8"),
+    # the README and the overview page it links to are read as one text, as before the sections moved
+    return (README.read_text(encoding="utf-8") + "\n" + OVERVIEW.read_text(encoding="utf-8"), REPORT.read_text(encoding="utf-8"),
             json.loads(RESULTS.read_text(encoding="utf-8")),
             json.loads(PLUGIN_RESULTS.read_text(encoding="utf-8")))
 
@@ -253,7 +255,7 @@ def test_readme_install_commands_match_the_connections_guide():
 
 
 def test_readme_links_to_files_that_exist():
-    for path in (README, REPORT):
+    for path in (README, OVERVIEW, REPORT):
         for target in re.findall(r"\]\(([^)#\s]+)", path.read_text(encoding="utf-8")):
             if not target.startswith("https://"):
                 assert (path.parent / target).exists(), target
@@ -262,16 +264,18 @@ def test_readme_links_to_files_that_exist():
 def test_readme_savings_example_matches_cli(capsys):
     assert main(["savings", "--demo"]) == 0
     output = capsys.readouterr().out
-    readme = README.read_text(encoding="utf-8")
+    readme = OVERVIEW.read_text(encoding="utf-8")
     excerpt = "\n".join(output.splitlines()[:6])
     assert f"```text\n{excerpt}\n```" in readme
 
 
 def test_readme_walkthrough():
-    readme = README.read_text(encoding="utf-8")
-    assert readme.index("## Video walkthrough") < readme.index("docs/assets/carpool.gif") < readme.index("## Check your savings")
-    assert "## Run a checked queue" not in readme
-    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["docs/assets/cost-before-after.svg", "docs/assets/carpool.gif", "docs/assets/band.png"]
+    front = README.read_text(encoding="utf-8")
+    readme = OVERVIEW.read_text(encoding="utf-8")
+    assert readme.index("## Video walkthrough") < readme.index("assets/carpool.gif") < readme.index("## Check your savings")
+    assert "## Run a checked queue" not in readme and "## Run a checked queue" not in front
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", front) == ["docs/assets/cost-before-after.svg"]
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["../assets/carpool.gif", "../assets/band.png"]
     assets = ROOT / "docs/assets"
     assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"
     assert "/docs/assets/carpool.mp4)" in readme

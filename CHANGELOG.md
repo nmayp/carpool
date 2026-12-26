@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The README is about half as long. What the plugin changes in a chat, what it touches, the `carpool code` savings report, sharing and the band moved to [docs/guides/overview.md](docs/guides/overview.md), and the full text on checking every figure moved to `results/README.md`. The paired-test table, the other-tests section and the checks on them are unchanged.
 - The front page opens with the headline results (46.9% lower cost over 155 projects, 41.1% on a new user's first chats, no passes lost), a picture of the full run's cost and one install command, `claude plugin install carpool --marketplace nmayp/carpool`, which installed the plugin from an empty Claude Code config folder on 2.1.358. `docs/assets/make_cost_chart.py` draws the picture from the full run's saved chats and stops if its totals differ from the published ones.
 - Every clone and setup command now names `main`, since the work of the `claude-code-setup` branch is merged. A copy of Carpool that follows `claude-code-setup` (`scripts/follow.sh`) now follows `main`.
 - The band is plainer: only your 5-hour limit, without Carpool and with it, on one line where it fits, in sentence case. The sentence, the weekly limit, the notes and the cars are gone; the saving as a share and its range are in `/carpool:status`, which now opens with them and the band's pair, so a browser chat, where no band is drawn, can see the same figures. Fixed: before its first count the band showed the expected saving even in a session the plan did not reach.

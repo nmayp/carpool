@@ -1,6 +1,6 @@
 # Claude Code results and limits
 
-[Back to the walkthrough](../README.md#video-walkthrough) · [Session measurement](guides/session-measurement.md)
+[Back to the walkthrough](guides/overview.md#video-walkthrough) · [Session measurement](guides/session-measurement.md)
 
 ## What is known about the defaults
 

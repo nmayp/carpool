@@ -123,8 +123,8 @@ def main():
         page.given(t)
     page.want("sha256 begins `" + next(w for w, n in (x.split() for x in (HERE / "frozen" / "SHA256SUMS").read_text().splitlines() if x.strip()) if n == "DESIGN-2b.md")[:16] + "`")
     bad += page.report()
-    # the front page repeats the result
-    front = Page(HERE.parents[1] / "README.md", strict=False)
+    # the overview page (the README's band section moved there) repeats the result
+    front = Page(HERE.parents[1] / "docs" / "guides" / "overview.md", strict=False)
     front.want(f"{wide} of {len(names)} real savings fell inside the range, and over all {len(names)} the box predicted "
                f"{found['pooled predicted %']}% where the real saving was {found['pooled realized %']}%")
     bad += front.report()

@@ -1,9 +1,9 @@
 ---
-description: Carpool the pending independent sub-tasks into one verified request instead of many calls
-argument-hint: "[what to carpool, e.g. 'review each changed file']"
+description: Junyir the pending independent sub-tasks into one verified request instead of many calls
+argument-hint: "[what to junyir, e.g. 'review each changed file']"
 ---
 
-Apply the carpool skill to: $ARGUMENTS
+Apply the junyir skill to: $ARGUMENTS
 
 1. List the independent items. Take out any that are exact operations and do those with a tool or script.
 2. Give every remaining item an ID (T01, T02, …) and its evidence source IDs (T01-a, …).

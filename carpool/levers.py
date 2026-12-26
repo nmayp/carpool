@@ -4,7 +4,8 @@ A lever is a named function that adjusts one plan's run. Record levers adjust a 
 (`carpool replay`), conversation levers adjust one replayed chat request (`carpool convo-replay`), session levers
 change how Claude Code runs (`carpool plan`, see carpool/plan.py). Every lever also says which shapes of work it
 applies to (carpool/calllog.py), whether it can change answers (`quality`: "cost-only" levers are decided from an
-offline replay, "needs-certify" ones only after paired evidence) and, for session levers, how each setup delivers it.
+offline replay, "paired" ones passed Carpool's paired tests with hidden checks and are decided the same way,
+"needs-certify" ones only after paired evidence) and, for session levers, how each setup delivers it.
 The built-in ones are registered here and in carpool/plan.py; teams add their own with `@lever`:
 
     from carpool.levers import lever
@@ -35,7 +36,7 @@ class Lever:
     warm_rows: bool = False  # the planner also reports a warm-cache row for plans using it
     builtin: bool = False
     shapes: tuple = ()  # calllog.SHAPES it applies to
-    quality: str = "needs-certify"  # "cost-only" | "needs-certify"
+    quality: str = "needs-certify"  # "cost-only" | "paired" | "needs-certify"
     replay: Optional[Callable] = None  # replay(CallLog, PlanContext) -> dict or None: the counterfactual cost
     states: tuple = ()  # session levers: how each claude_levers.SETUPS delivers it
     evidence: str = ""
@@ -47,7 +48,7 @@ _LOADED: set[str] = set()
 
 
 KINDS = ("records", "conversation", "session")
-QUALITY = ("cost-only", "needs-certify")
+QUALITY = ("cost-only", "paired", "needs-certify")
 
 
 def lever(name: str, kind: str = "records", help: str = "", warm_rows: bool = False,  # noqa: A002

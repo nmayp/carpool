@@ -31,7 +31,9 @@ CHARS_PER_TOKEN = 2.97
 # started too): trim hides TRIM_TOOLS and cuts skill descriptions; startup-audit moves the MCP tools your recent
 # history never called behind ToolSearch, where they stay reachable; startup-text cuts the start-up text of
 # connectors and skills it never used (carpool/start_text.py).
-MOD = ("trim", "startup-audit", "startup-text")
+MOD = ("trim", "startup-audit", "startup-text", "clear-cold", "keep-warm")
+CLEAR_COLD_AT, CLEAR_COLD_KEEP = 60_000, 3  # clear-cold: clear when a cold context passes this size; keep this many results
+WARM_MAX, WARM_LEAD_S = 12, 30  # keep-warm: refreshes in one pause at most; how long before the 5-minute expiry each goes
 TEXT_SKILL_CHARS = 60  # startup-text: an unused skill's description cut to this many characters
 
 
@@ -56,30 +58,15 @@ def start_path(env=None) -> Path:
 
 
 def used_path(env=None) -> Path:
-    """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it)."""
-    return folder(env) / "startup-used.json"
+    """The MCP tools your last 30 days of conversations called (`carpool plan --apply` writes it); in a paired
+    benchmark session, the benchmark's own usage profile (CARPOOL_BENCH_USED), the same in both arms."""
+    bench = (os.environ if env is None else env).get("CARPOOL_BENCH_USED")
+    return Path(bench) if bench else folder(env) / "startup-used.json"
 
 
 def first_run_path(env=None) -> Path:
-    """Written when the plugin made the plan by itself (carpool/first_run.py): whether the person was told."""
+    """Written when the plugin made the first plan by itself (carpool.plan.first): whether the person was told."""
     return folder(env) / "first-run.json"
-
-
-def first_run(env=None, wait: float = 3.0) -> None:
-    """Without a plan, have carpool/first_run.py write the starting one. A long history may take more than `wait`
-    seconds to read: it goes on by itself, and the next chat gets the plan."""
-    import subprocess
-    import sys
-
-    env = os.environ if env is None else env
-    script = Path(__file__).with_name("first_run.py")
-    if env.get("CARPOOL_ARM") or env.get("CARPOOL_KILL_SWITCH") == "1" or store_path(env).exists() or not script.is_file():
-        return
-    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-    try:
-        subprocess.Popen([sys.executable, "-I", str(script)], env=dict(env), start_new_session=True, **quiet).wait(wait)
-    except (OSError, subprocess.TimeoutExpired):
-        pass
 
 
 def trimmed(env=None) -> list:
@@ -140,6 +127,10 @@ def deliver(names, env=None) -> dict:
     text = used_text(env) if "startup-text" in names else None
     if text is not None:
         out["text"] = {**text, "skill_chars": TEXT_SKILL_CHARS}
+    if "clear-cold" in names:  # the plugin runs this file as a script: no import from the package here
+        out["clear_cold"] = {"at": CLEAR_COLD_AT, "keep": CLEAR_COLD_KEEP}
+    if "keep-warm" in names:  # inert on the 1-hour cache: the plugin refreshes only a 5-minute one
+        out["keep_warm"] = {"max": WARM_MAX, "lead_s": WARM_LEAD_S}
     return out
 
 
@@ -185,6 +176,11 @@ def view(st: dict) -> list:
             groups[NOT_APPLIED].append({**item, "why": "Claude Code has no setting for it"})
         elif state.startswith("off: this work used"):
             groups[OFF].append({**item, "why": "your work used a tool it removes"})
+        elif state.startswith("off: not yet tested"):
+            groups[NOT_APPLIED].append({**item, "why": state[len("off: "):]})
+        elif state == "trial" and name not in st.get("trial", []):
+            groups[NOT_APPLIED].append({**item, "why": "not yet tested in paired chats: carpool plan --apply --trial "
+                                                       "runs it in half of sessions until its pass rate is certified"})
         elif state.startswith("off") or state in ("on", "trial"):
             costs = (lv.get("saving") or 0) < 0
             groups[OFF].append({**item, "why": COSTS_MORE.get(name, "costs more here") if costs else "saves almost nothing here"})
@@ -226,10 +222,17 @@ def estimate(wf, version, env=None) -> Optional[dict]:
 
 
 def plan_weights() -> list:
-    """The plan meter's weights for a cache read and an output token (input and writes count 1), fit from plan-meter
+    """The plan meter's weights for a cache read and an output token (input and 5-minute writes count 1), fit from plan-meter
     readings (results/savings/README.md): the band counts this session's tokens with them."""
     cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
     return list(cal.get("plan_point") or [0.03, 4])
+
+
+def plan_write_1h() -> list:
+    """The plan meter's weight for a 1-hour cache write (input and 5-minute writes count 1): [point, low, high], fit
+    from paired plan-meter readings (results/plan-meter/README.md)."""
+    cal = _json(Path(__file__).parent / "data" / "savings_calibration.json") or {}
+    return list(cal.get("plan_write_1h") or [1.86, 0.57, 2.29])
 
 
 def plan_weight_set() -> list:
@@ -297,6 +300,9 @@ def levers(session_id, cwd, env=None, shape: str = "") -> tuple:
     a = arm(session_id, cwd, env, shape)
     if a != "policy":
         return a, ()
+    bench = (os.environ if env is None else env).get("CARPOOL_BENCH")
+    if bench:  # a paired benchmark: the levers it names ("startup-text+clear-cold"), every plugin lever for "1"
+        return a, MOD if bench == "1" else tuple(n for n in MOD if n in bench.split("+"))
     _, pol = policy_for(cwd, env, shape)
     names = str((pol or {}).get("plan", "session:"))[len("session:"):]
     return a, tuple(n for n in names.split("+") if n)
@@ -331,8 +337,9 @@ def status(session_id, cwd, env=None) -> dict:
            "arms": {}, "saving": None, "kill_switch": (os.environ if env is None else env).get("CARPOOL_KILL_SWITCH") == "1",
            "deliver": deliver(names, env), "startup_used": used_tools(env),
            "text_used": used_text(env), "plan_weights": plan_weights(),
-           "plan_weight_set": plan_weight_set(),
-           "trim_tool_tokens": sum(TRIM_TOOL_EACH[t] for t in trimmed(env)), "trim_tool_each": TRIM_TOOL_EACH, "chars_per_token": CHARS_PER_TOKEN,
+           "plan_weight_set": plan_weight_set(), "plan_write_1h": plan_write_1h(),
+           "trim_tool_tokens": sum(TRIM_TOOL_EACH[t] for t in trimmed(env)), "trim_tool_each": TRIM_TOOL_EACH,
+           "chars_per_token": CHARS_PER_TOKEN,
            "files": {"delivered": str(delivered_path(session_id, env)), "app": str(app_path(env))}}
     if out["deliver"]:  # the plugin records what it applied here; $.fs cannot make the folder
         delivered_path(session_id, env).parent.mkdir(parents=True, exist_ok=True)
@@ -371,10 +378,7 @@ def status(session_id, cwd, env=None) -> dict:
     return out
 
 
-if __name__ == "__main__":  # python3 -I holdout_arm.py SESSION_ID CWD [--first-run]: the band's data as JSON
+if __name__ == "__main__":  # python3 -I holdout_arm.py SESSION_ID CWD: the band's data as JSON
     import sys
 
-    args = [a for a in sys.argv[1:] if a != "--first-run"] + ["", ""]
-    if "--first-run" in sys.argv:  # the plugin at the start of a chat
-        first_run()
-    print(json.dumps(status(args[0], args[1])))
+    print(json.dumps(status(sys.argv[1] if len(sys.argv) > 1 else "", sys.argv[2] if len(sys.argv) > 2 else "")))

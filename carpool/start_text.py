@@ -28,12 +28,25 @@ def _skill_used(name: str, skills) -> bool:
     return name in skills or any(s.split(":")[-1] == short for s in skills)
 
 
+# "Use this skill whenever the user wants to " and the like, dropped before a description is cut so the characters
+# kept say what the skill is for (the plugin's shorten() in hooks/register.tsx alike)
+USE_WHEN = re.compile(r"^(?:Use|Read|Invoke|Load|Call|Apply|Trigger)\b[^.:;]{0,80}?\b(?:whenever|when|any time|anytime|if"
+                      r"|for|before)\b\s*(?:the user|users|a user|someone|you)?\s*(?:wants?|asks?|needs?|is|are)?\s*"
+                      r"(?:to|for|about)?\s*", re.I)
+
+
+def shorten(desc: str, chars: int) -> str:
+    rest = USE_WHEN.sub("", desc, count=1)
+    s = rest[:1].upper() + rest[1:] if rest != desc and len(rest) >= 20 else desc
+    return s[: chars - 1].rstrip() + "…" if len(s) > chars else s
+
+
 def cut_skills(text: str, skills, chars: int = SKILL_CHARS) -> str:
     out = []
     for line in text.split("\n"):
         m = re.match(r"^(\s*- ([^:\n]+(?::[^:\s\n]+)?): )(.*)$", line)
         if m and not _skill_used(m.group(2).strip(), skills) and len(m.group(3)) > chars:
-            line = m.group(1) + m.group(3)[: chars - 1].rstrip() + "…"
+            line = m.group(1) + shorten(m.group(3), chars)
         out.append(line)
     return "\n".join(out)
 

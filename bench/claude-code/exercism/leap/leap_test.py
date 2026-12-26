@@ -1,0 +1,31 @@
+# These tests are auto-generated with test data from:
+# File last updated on 2026-12-18
+
+import unittest
+
+from leap import (
+    leap_year,
+)
+
+
+class LeapTest(unittest.TestCase):
+    def test_year_not_divisible_by_4_is_not_a_leap_year(self):
+        self.assertIs(leap_year(2015), False)
+
+    def test_year_divisible_by_2_not_divisible_by_4_is_not_a_leap_year(self):
+        self.assertIs(leap_year(1970), False)
+
+
+    def test_year_divisible_by_4_and_5_is_still_a_leap_year(self):
+        self.assertIs(leap_year(1960), True)
+
+    def test_year_divisible_by_100_not_divisible_by_400_is_not_a_leap_year(self):
+        self.assertIs(leap_year(2100), False)
+
+
+    def test_year_divisible_by_400_is_a_leap_year(self):
+        self.assertIs(leap_year(2000), True)
+
+    def test_year_divisible_by_400_but_not_by_125_is_still_a_leap_year(self):
+        self.assertIs(leap_year(2400), True)
+

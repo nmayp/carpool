@@ -179,7 +179,7 @@ def launch(extra, meter, *, compact=True, trim=False, use_short=True, env=None, 
     short = use_short and short_cache(env)
     arm, levers = holdout_arm.levers(sid, Path.cwd(), env) if sid else ("none", ())
     if arm == "policy":  # `carpool plan --apply`: this session gets the project's plan
-        short = short_cache(env) if code.CACHE_5M in env else "cache-5m" in levers
+        short = short_cache(env) if code.CACHE_5M in env else bool({"cache-5m", "keep-warm"} & set(levers))
         trim = trim or "trim" in levers
         if "keepalive" in levers:  # through the relay: idle resends keep the 1-hour cache through breaks
             env[RELAY], short = "keepalive", False

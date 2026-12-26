@@ -35,6 +35,17 @@
           }
         ]
       }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}\"/carpool/session_end.py --plugin",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "modules": [

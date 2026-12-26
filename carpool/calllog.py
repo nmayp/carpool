@@ -31,7 +31,7 @@ from statistics import median
 from typing import Iterable, Optional
 
 from . import session_sim
-from .session_sim import OUT, READ, USD_PER_UNIT, W1, W5
+from .session_sim import OUT, USD_PER_UNIT, W1, W5
 
 SHAPES = ("conversation", "queue", "fan-out", "lookup", "records")
 FANOUT_MIN, FANOUT_WINDOW = 3, 180.0      # as the fan-out hint: three launches within three minutes
@@ -70,9 +70,9 @@ class CallLog:
 
 
 def call_units(c: session_sim.Call) -> float:
-    """List-price units (input-price tokens) of one recorded Claude Code call, at its own write lifetimes."""
+    """List-price units (USD_PER_UNIT) of one recorded Claude Code call, at its own model's prices and write lifetimes."""
     plain = max(c.context - c.cr - c.written, 0)
-    return plain + c.cr * READ + c.written_1h * W1 + (c.written - c.written_1h) * W5 + c.out * OUT
+    return (plain + c.cr * c.rr + c.written_1h * W1 + (c.written - c.written_1h) * W5 + c.out * OUT) * c.price
 
 
 def _is_transcript(path: Path) -> bool:

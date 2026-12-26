@@ -4,7 +4,7 @@
     import litellm
 
     litellm.callbacks = [CarpoolUsageLogger("usage.jsonl")]          # every LiteLLM call -> audit log
-    backend = LiteLLMBackend("anthropic/claude-sonnet-5-5", workflow="invoice-extract")
+    backend = LiteLLMBackend("anthropic/claude-sonnet-5-6", workflow="invoice-extract")
     res = carpool.extract.extract(records, instructions, schema, backend)
 
 `LiteLLMBackend` works with the LiteLLM SDK (any provider LiteLLM supports) and with a LiteLLM proxy

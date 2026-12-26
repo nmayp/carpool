@@ -76,8 +76,9 @@ every task in its launch prompt. The output adds a note when a log is outside th
 
 `carpool code` runs coding tasks that way for you: each task is sent to one Claude Code conversation after the
 previous one has finished (a new conversation every 12 tasks), and the saving is printed at the end. Options after
-`--` go to `claude` unchanged; without a permission option it adds `--permission-mode acceptEdits`, so edits work but
-shell commands need your own option, for example `-- --allowedTools Bash`.
+`--` go to `claude` unchanged; without a permission option, and with no `permissions.defaultMode` in your Claude Code
+settings, it adds `--permission-mode acceptEdits`, so edits work but shell commands need your own option, for example
+`-- --allowedTools Bash`.
 
 ```bash
 carpool code --file tasks.txt -- --allowedTools Bash

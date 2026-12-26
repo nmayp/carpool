@@ -131,12 +131,27 @@ def chats(tasks: Sequence[str], per_chat: int = MAX_PER_CHAT) -> list[list[str]]
     return [list(tasks[i:i + per_chat]) for i in range(0, len(tasks), per_chat)]
 
 
-def claude_args(extra: Sequence[str]) -> list[str]:
+def own_mode(cwd: Optional[Path] = None, home: Optional[Path] = None) -> Optional[str]:
+    """The permission mode the person set in Claude Code's own settings (user, project, local), if any."""
+    cwd, home = Path.cwd() if cwd is None else cwd, Path.home() if home is None else home
+    mode = None
+    for f in (home / ".claude" / "settings.json", cwd / ".claude" / "settings.json",
+              cwd / ".claude" / "settings.local.json"):  # later files win, as in Claude Code
+        try:
+            m = (json.loads(f.read_text(encoding="utf-8")).get("permissions") or {}).get("defaultMode")
+        except (OSError, ValueError, AttributeError):
+            continue
+        mode = m if isinstance(m, str) and m else mode
+    return mode
+
+
+def claude_args(extra: Sequence[str], cwd: Optional[Path] = None, home: Optional[Path] = None) -> list[str]:
     for flag in extra:
         name = flag.split("=", 1)[0]
         if name in OWN_FLAGS:
             raise ValueError(f"{name} is set by carpool code itself; leave it out")
-    if not any(flag.split("=", 1)[0] in PERMISSION_FLAGS for flag in extra):
+    # a mode the person chose, by flag or in their settings, stays theirs; with none, a headless run could not edit
+    if not any(flag.split("=", 1)[0] in PERMISSION_FLAGS for flag in extra) and not own_mode(cwd, home):
         extra = ["--permission-mode", "acceptEdits", *extra]
     return list(extra)
 
@@ -350,7 +365,7 @@ def run(tasks: Sequence[str], *, claude: Sequence[str] = ("claude",), extra: Seq
             env.pop(CACHE_5M, None)
             record.update(trim=False, cache="client default")
         elif arm == "policy":
-            if "cache-5m" not in plan_levers and not any(k in os.environ for k in (CACHE_5M,
+            if not {"cache-5m", "keep-warm"} & set(plan_levers) and not any(k in os.environ for k in (CACHE_5M,
                                                                                     "CLAUDE_CODE_PROMPT_CACHE_TTL")):
                 env.pop(CACHE_5M, None)
                 record.update(cache="client default")

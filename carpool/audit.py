@@ -473,7 +473,9 @@ def _candidates(wf, cs, pre, dup_groups, prices, k, burst_s, min_prefix) -> list
                     f"{len(uncached)} calls send the same ~{pre['tokens']:,}-token prefix without a cache hit; "
                     f"cache reads cost 0.1x input, one 1.25x write per 5-minute window ({windows} window(s))",
                     ["the provider caches prefixes this long (minimum is model-dependent, 512-4096 tokens on Anthropic)",
-                     "cache multipliers 0.1x read / 1.25x write (Anthropic; other providers differ)",
+                     "cache multipliers 0.1x read / 1.25x write, Anthropic's standard rates (Claude Opus and Sonnet 5.5"
+                     " and 5.6 read at 0.05x and Fable and Mythos 5.1 and 5.2 at 0.025x, which saves more; other"
+                     " providers differ)",
                      "USD needs a price file" if usd is None else "input price from the price file"],
                     {"calls_sharing_prefix": pre["calls"], "uncached_calls": len(uncached),
                      "prefix_tokens": pre["tokens"], "prefix_basis": pre["basis"]},

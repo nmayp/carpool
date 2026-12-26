@@ -383,3 +383,16 @@ def test_compact_output_is_explicit_and_never_blends_into_trial(box):
     record = code.run(["test"], runner=runner, compact=True, enroll=True)
     assert "unmeasured" in code.summary(record)
     assert not experiment.snapshot()["sessions"]
+
+
+def test_a_permission_mode_set_in_claude_codes_settings_stays_the_persons(tmp_path):
+    from carpool.code import claude_args
+    home, cwd = tmp_path / "home", tmp_path / "proj"
+    assert claude_args([], cwd, home)[:2] == ["--permission-mode", "acceptEdits"]  # none set: a headless run can edit
+    assert claude_args(["--permission-mode", "plan"], cwd, home) == ["--permission-mode", "plan"]
+    (home / ".claude").mkdir(parents=True)
+    (home / ".claude" / "settings.json").write_text('{"permissions": {"defaultMode": "default"}}')
+    assert "--permission-mode" not in claude_args([], cwd, home)  # Claude Code applies the person's own mode
+    (cwd / ".claude").mkdir(parents=True)
+    (cwd / ".claude" / "settings.local.json").write_text("not json")
+    assert "--permission-mode" not in claude_args([], cwd, home)

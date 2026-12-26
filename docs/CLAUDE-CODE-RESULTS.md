@@ -6,10 +6,11 @@
 
 | Change | Evidence | Where it can fail |
 | --- | --- | --- |
-| [Startup trim](../results/savings/r62-startup-trim.json) | 19.8% lower list cost per resolved issue in a 72-session experiment on 12 SWE-bench issues. The 90% range was 9.4% to 32.5%. | That run also requested short replies. Tasks that use a removed tool may suffer. |
-| [Shorter writes](../results/savings/r59-cache-5m.json) | Repricing seven one-task logs at 5m reduced modeled API costs by 21–26% with identical cache hits. | Long pauses can force new writes. Your client may already use 5m. |
+| [Startup trim](../results/savings/r62-startup-trim.json) | 19.8% lower list cost per resolved issue in a 72-session experiment on 12 SWE-bench issues. The 90% range was 9.4% to 32.5%. | That run also asked for short replies, which the shipped trim does not do, so part of the 19.8% may not carry over. Tasks that use a removed tool may suffer. |
+| [Shorter writes](../results/savings/r59-cache-5m.json) | Repriced, not measured: seven one-task logs priced at 5m cost 21–26% less with identical cache hits. Repricing paired runs of four tasks in one chat ([R63](../results/claude_dev/README.md)) gave 18.6% overall within each arm, but only 5–7% for each task after the first; arm against arm, repriced, it was 13.6% (lower bound 3.4%), and measured with both arms on 5-minute writes the Carpool arm cost 6.6% more. | Long pauses can force new writes (+7.5% with one 400-second pause in R63). API-key sessions already use 5m, so they save nothing here. |
 | [Grouping estimate](../results/savings/README.md) | The nominal 90% API range covered 14 of 16 held-out helper chats and 3 of 3 additional main chats. | The main-chat sample is small. A hard first task or dependent follow-ups can inflate the estimate. |
 | [Idle resends](../results/savings/r68-keepalive.json) | Part of the cache survived one 70-minute break. The registered check failed. | Resends cost money and there was no control session. |
+| [Keep-warm](../results/keep-warm/README.md) | Every lever with 5-minute writes and idle refreshes lost a paired test: 10 lean pairs with a 30-minute pause came out 17.5% dearer (lower bound -25.7%), with 0 of 30 exercises lost. The refreshes were $0.15 of the $0.66 gap; the rest came from the cache running out in the pause. The idle refreshes were removed. What is left refreshes during long tool calls. | The tool-call saving is replayed, not measured. |
 
 These results use different comparisons. Adding the percentages would double count some effects. Overall savings and unchanged quality across task families remain open questions. [Results board](BOARD.md)
 
@@ -45,7 +46,7 @@ The first version of the command sent the issues to the helper one at a time. On
 | Cost per resolved issue, at list price | $0.0527 | $0.0525 |
 | Helpers launched | 0 | 0 |
 
-Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So the plugin changes nothing unless helpers are in play, and when they are, the 54.7% above is a saving against one helper per task, not against doing the tasks yourself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](../bench/optimizer_lab/results/public-plugin-test.json)
+Cost was 0.3% lower with the plugin (10th–90th percentile: 13.9% higher to 13.6% lower). In a pilot, adding "You may use subagents if that helps" did not change that. So in this test, run on 2026-12-10, the plugin changed nothing unless helpers were in play. Its start-up levers were first tested later, from 2026-12-22, in the [paired tests](../README.md#claude-code-plugin-paired-tests) above. When helpers are in play, the 54.7% above is a saving against one helper per task, not against doing the tasks yourself. Grading used venvs, not the official Docker harness. In those venvs, the official fixes resolve all 24 issues and an empty change resolves none. [Results](../bench/optimizer_lab/results/public-plugin-test.json)
 
 ## Live Claude Code subagent tests
 

@@ -21,3 +21,5 @@ Each guide explains the baseline, the quality checks, and how to reproduce the r
 | Runs contributed by other users | [Results board](../docs/BOARD.md) | [Submitted reports](community/) |
 
 [Research experiments](../bench/optimizer_lab/) · [Archived runs and checksums](archive/)
+
+Commit ids cited in frozen files and on these pages, such as the benchmark snapshot commits, are kept on the branch `archive/history-2026-12`, a copy of the full history from before `main` was squashed into a few commits. Fetch one with `git fetch origin <full commit id>`.

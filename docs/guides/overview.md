@@ -44,7 +44,7 @@ you already get that reuse.
 
 ## Video walkthrough
 
-[![Start Claude Code with junyir code, work as usual and see the savings report on exit](../assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/junyir/1318a805a13cc12c4e5b15209d07e9effa5fe2e2/docs/assets/carpool.mp4)
+[![Start Claude Code with junyir code, work as usual and see the savings report on exit](../assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/junyir/main/docs/assets/carpool.mp4)
 
 Select the animation for the 10-second video. It shows a simulated two-task session.
 

@@ -4,6 +4,7 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- The 10-second video is back in the README, under the install command. Its link now points at `main`, not at a commit the history clean-up removed.
 - keep-warm is gone from the plugin. It was off by default, as its tool-call refreshes were only replayed and its idle refreshes lost their paired test (results/keep-warm). An old plan that names it delivers nothing. `junyir keepalive` and the keepalive lever (1-hour cache, opt-in) stay, and keep-warm's frozen v7 plan still replays with `--published-code`.
 - The plugin listing, the citation and the PyPI page lead with the measured plugin results (46.9% in 310 paired chats with many unused connectors, 1.4 to 4.4% on a lean setup) instead of "10 to 20%". Install lines install from GitHub until the package is on PyPI.
 - Unused code removed: a task-start helper, a mock cache reset, an index build timer, a simulator field and two unused loop names.

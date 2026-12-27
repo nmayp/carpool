@@ -274,17 +274,17 @@ def test_readme_walkthrough():
     readme = OVERVIEW.read_text(encoding="utf-8")
     assert readme.index("## Video walkthrough") < readme.index("assets/carpool.gif") < readme.index("## Check your savings")
     assert "## Run a checked queue" not in readme and "## Run a checked queue" not in front
-    assert re.findall(r"!\[.*?\]\(([^)]+)\)", front) == ["docs/assets/cost-before-after.svg"]
+    assert re.findall(r"!\[.*?\]\(([^)]+)\)", front) == ["docs/assets/cost-before-after.svg", "docs/assets/carpool.gif"]
     assert re.findall(r"!\[.*?\]\(([^)]+)\)", readme) == ["../assets/carpool.gif", "../assets/band.png"]
     assets = ROOT / "docs/assets"
     assert (assets / "carpool.mp4").read_bytes()[4:8] == b"ftyp"
-    assert "/docs/assets/carpool.mp4)" in readme
+    assert "/docs/assets/carpool.mp4)" in readme and "/docs/assets/carpool.mp4)" in front
     with Image.open(assets / "carpool.gif") as im:
         assert im.is_animated and im.info["loop"] == 0
         assert im.width * 9 == im.height * 16
         duration = sum(frame.info["duration"] for frame in ImageSequence.Iterator(im))
         assert duration == 10_000
-        assert f"{duration // 1000}-second video" in readme
+        assert f"{duration // 1000}-second video" in readme and f"{duration // 1000}-second video" in front
 
 
 def test_failure_control_readme_resolution_count_changed():

@@ -23,6 +23,10 @@ claude plugin install junyir --marketplace nmayp/junyir
 In Claude Code on the web, add the marketplace `nmayp/junyir` at claude.ai/customize/plugins instead
 ([steps](docs/guides/connections.md#claude-code-plugin)).
 
+[![Start Claude Code with junyir code, work as usual and see the savings report on exit](docs/assets/carpool.gif)](https://raw.githubusercontent.com/nmayp/junyir/main/docs/assets/carpool.mp4)
+
+Select the animation for the 10-second video. It shows a simulated two-task session.
+
 **Not sure it would help you?** Check your own past chats first. This installs nothing, changes nothing and sends nothing
 (it needs [uv](https://docs.astral.sh/uv/)), and shows what each change would have saved or cost you:
 

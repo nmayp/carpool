@@ -56,8 +56,7 @@ export type Plan = {
 export type TextUsed = { servers: string[]; skills: string[] }
 
 export type Deliver = { trim?: { tools: string[]; skill_chars: number }; defer?: { keep: string[] };
-  text?: TextUsed & { skill_chars: number }; clear_cold?: { at: number; keep: number };
-  keep_warm?: { max: number; lead_s: number } }
+  text?: TextUsed & { skill_chars: number }; clear_cold?: { at: number; keep: number } }
 
 /** Where this session first saw a usage limit: its percent and the session's plan units then (a new window resets it). */
 export type Base = { p0: number; w0: number; resetsAt?: string }
@@ -67,12 +66,11 @@ export type Base = { p0: number; w0: number; resetsAt?: string }
  * that would have been written `cw` (on a 5-minute cache) or `cw1` (on the 1-hour one) or read `cr2`; the same at list
  * price, used `wu` and taken out `su`; over `n` requests; `f`, what the chat's first request read from the cache.
  * The 5-minute cache lever, request by request: with Junyir's lifetime, the main conversation's writes `wW5` and
- * reads `wR`; without it, on the hour-long cache, `oW1` and `oR`; keep-warm's refreshes `kw` (input, write, read,
- * output); `t5` and `c5`, when the last main request went and what it left cached; `l1`, whether the chat's own
+ * reads `wR`; without it, on the hour-long cache, `oW1` and `oR`; `t5` and `c5`, when the last main request went and what it left cached; `l1`, whether the chat's own
  * lifetime without Junyir is an hour; `tl`, the main conversation's last cache lifetime the API named; `rr`, a cache
  * read's list price on the main conversation's model, as a share of its input price. */
 export type Meas = { a: number; cr: number; o: number; cw: number; cr2: number; wu: number; su: number; n: number; f?: number; b?: string
-  a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number; kw?: [number, number, number, number]
+  a1?: number; cw1?: number; wW5?: number; wR?: number; oW1?: number; oR?: number
   t5?: number; c5?: number; l1?: boolean; tl?: '5m' | '1h'; rr?: number }
 
 /** `units`: this session's tokens, every agent's too, in plan-meter units (input tokens at the plan's weights).

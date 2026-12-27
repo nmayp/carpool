@@ -4,6 +4,9 @@ Changelog started 27 November 2026.
 
 ## Unreleased
 
+- keep-warm is gone from the plugin. It was off by default, as its tool-call refreshes were only replayed and its idle refreshes lost their paired test (results/keep-warm). An old plan that names it delivers nothing. `junyir keepalive` and the keepalive lever (1-hour cache, opt-in) stay, and keep-warm's frozen v7 plan still replays with `--published-code`.
+- The plugin listing, the citation and the PyPI page lead with the measured plugin results (46.9% in 310 paired chats with many unused connectors, 1.4 to 4.4% on a lean setup) instead of "10 to 20%". Install lines install from GitHub until the package is on PyPI.
+- Unused code removed: a task-start helper, a mock cache reset, an index build timer, a simulator field and two unused loop names.
 - The title and first paragraph of the README and the PyPI page, the package description and the CLI description say what Junyir is for: making LLM calls cheaper while preserving quality, Claude Code first. They had described only the plugin's smaller start. The measured claims are unchanged, and the README says the paired tests are for the Claude Code plugin and the other integrations are not measured.
 - Renamed Carpool to Junyir. The package and the command are `junyir`, the plugin and its marketplace entry are `junyir`, environment variables start with `JUNYIR_`, the data folder is `~/.junyir` and the repository is `nmayp/junyir`. Nothing reads the old names: to keep your settings, move `~/.carpool` to `~/.junyir` and rename each `CARPOOL_` variable. Results measured before the rename keep their numbers and their frozen files; see [results/README.md](results/README.md#measured-under-the-old-name).
 

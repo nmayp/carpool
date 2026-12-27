@@ -1,7 +1,7 @@
 # keep-warm: keeping the 5-minute cache alive (2026-12-22)
 
-**Result: every lever with 5-minute writes and idle refreshes lost, and the idle refreshes are gone.** keep-warm now
-refreshes the cache only while the main thread waits on a long tool call. A paired test with a 30-minute pause (v7,
+**Result: every lever with 5-minute writes and idle refreshes lost, and the idle refreshes are gone.** The tool-call
+refreshes that were left, never tested in paired chats, were removed later too. A paired test with a 30-minute pause (v7,
 10 lean pairs) found that bundle **17.5% dearer** than the lean setup on the 1-hour cache. Its lower bound was
 -25.7%, and the rule needed +15%. The refreshes cost $0.15 of the $0.66 gap; without them the warm arm was still
 13.5% dearer, as its cache ran out in the pause and was written again (837k cache-write tokens against 414k). The

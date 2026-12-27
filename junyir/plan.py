@@ -46,7 +46,6 @@ DEFAULT_HOLDOUT = 5.0       # percent of sessions kept plain, so the meter and t
 TRIAL_SHARE = 50.0          # with --trial: share of sessions that run the plan while a trial lever is uncertified
 ON_QUALITY = ("cost-only", "paired")  # levers the plan turns on where the replay shows a saving
 # A lever the replay could pick but no paired test has checked: left off, with the reason, until one does
-NOT_AUTO = {"keep-warm": "off: not yet tested in paired chats (replayed only)"}
 # a project's own plan needs this many of its chats; with fewer its sessions follow the all-projects plan, as one or two
 # chats give no range and a saving that rests on them alone
 MIN_PROJECT_CHATS = 5
@@ -294,13 +293,6 @@ def _register() -> None:
              "after a break past the cache, old thinking is not rewritten", shapes=("conversation",),
              quality="cost-only", states=("-", "opt-in --keepalive or --no-resends, or plan", "-", "-"),
              evidence="R73 passed (under 1.5% of that chat); R72 failed its size rule")
-    _session("keep-warm", "5-minute cache kept through long tool calls",
-             "while the main thread waits on a tool call (a test run, a helper agent), a fork just before the "
-             "5-minute cache expires reads it, keeping it 5 minutes more; never while the chat is idle",
-             shapes=("conversation",), quality="cost-only", states=("plan, by the plugin",) * 4,
-             evidence="cloud checks kept the cache; tool-call saving replayed only; idle refreshes lost a paired "
-                      "test (v7: 17.5% dearer over a 30-minute pause, 10 pairs) and were taken out",
-             replay=_policy_replay(ttl="5m", warm=True))
     _session("clear-cold", "clear old tool results on a cold cache",
              "once the cache has expired anyway, old tool results are dropped before the rewrite",
              shapes=("conversation",), quality="paired", states=("plan, by the plugin",) * 4,
@@ -456,13 +448,11 @@ def _row(lv, convs, ctx, spend_units) -> dict:
     elif row["saving_of_applied"] < MIN_SAVING:
         row["state"] = "off: saves nothing here"
     elif row.get("saving_range") and row["saving_range"][0] < 0:
-        # the range's low end is a one-sided 95% bound: a lever that may cost more here (keep-warm resends, re-reads
+        # the range's low end is a one-sided 95% bound: a lever that may cost more here (keepalive resends, re-reads
         # after a clearing) waits until the replay shows it saves
         row["state"] = "off: may cost more here"
     elif not _deliverable(lv):
         row["state"] = "not deliverable in Claude Code"
-    elif lv.name in NOT_AUTO:
-        row["state"] = NOT_AUTO[lv.name]
     else:
         row["state"] = "on" if lv.quality in ON_QUALITY else "trial"
     return row
@@ -472,22 +462,17 @@ def _combined(on: list, convs, ctx) -> tuple:
     """One policy with every chosen cost-only lever, replayed together; levers that do not combine are resolved
     by keeping the one that saved more."""
     names = {r["lever"]: r for r in on}
-    if "keep-warm" in names and "cache-5m" in names:  # both write for 5 minutes; keep-warm's replay includes that
-        names.pop("keep-warm" if names["cache-5m"]["saving_usd"] >= names["keep-warm"]["saving_usd"] else "cache-5m")
-    short = [n for n in ("keep-warm", "cache-5m") if n in names]  # each writes for 5 minutes; keepalive for an hour
-    if "keepalive" in names and short:
-        best = max(names[n]["saving_usd"] for n in short)
-        for n in (short if names["keepalive"]["saving_usd"] > best else ["keepalive"]):
-            names.pop(n)
+    if "keepalive" in names and "cache-5m" in names:  # cache-5m writes for 5 minutes, keepalive for an hour
+        names.pop("cache-5m" if names["keepalive"]["saving_usd"] > names["cache-5m"]["saving_usd"] else "keepalive")
     trim = 0
     if "trim" in names:
         trim = ctx.trim_tokens
     if "startup-audit" in names and ctx.startup_tokens:
         # parts that may overlap are counted once, as the larger; the MCP deferral and trim add up
         trim = max(trim, ctx.startup_tokens) if ctx.startup_overlaps_trim else trim + ctx.startup_tokens
-    five = "cache-5m" in names or "keep-warm" in names
+    five = "cache-5m" in names
     pol = Policy("plan", ttl="5m" if five else ("1h" if "keepalive" in names else "base"),
-                 keepalive="keepalive" in names, warm="keep-warm" in names, trim=trim, group="group-output" in names)
+                 keepalive="keepalive" in names, trim=trim, group="group-output" in names)
     runs = [(simulate(c.conv, Policy("client default")), simulate(c.conv, pol)) for c in convs]
     pairs = [p for b, a in runs for p in _pairs(b, a)]
     plan_pairs = [p for b, a in runs for p in _pairs(b, a, 1)]
@@ -921,7 +906,7 @@ def install_cache(env=None) -> Optional[bool]:
     pol = store(env).get(holdout_arm.workflow(holdout_arm.ALL)) if holdout_arm.store_path(env).is_file() else None
     if pol is None or not pol.enabled or env.get(KILL_SWITCH) == "1":
         return None
-    return bool({"cache-5m", "keep-warm"} & set(pol.plan[len("session:"):].split("+")))  # keep-warm needs it too
+    return "cache-5m" in pol.plan[len("session:"):].split("+")
 
 
 # ------------------------------------------------------------------------------------------------ measure

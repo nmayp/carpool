@@ -10,7 +10,7 @@ In Claude Code:
 /plugin install junyir --marketplace nmayp/junyir
 ```
 
-It saves most if you open many short chats: 10 to 20% lower cost in our tests, about 1% in a very long one.
+It saves most on a setup with many unused connectors: 46.9% lower cost in 310 paired chats, with no pass lost. A lean setup saves 1.4 to 4.4%.
 
 ## Measure a session
 

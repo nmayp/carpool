@@ -6,7 +6,6 @@ Index construction cost is measured so you can report it honestly.
 """
 from __future__ import annotations
 
-import time
 from collections import Counter
 from typing import Any, Iterable
 
@@ -17,7 +16,6 @@ class ContractError(ValueError):
 
 class Index:
     def __init__(self, records: Iterable[dict], key: str, required: tuple[str, ...] = ()):
-        t0 = time.perf_counter()
         self.key, self.required = key, required
         self._by_key: dict[Any, dict] = {}
         self._records = list(records)
@@ -32,7 +30,6 @@ class Index:
                 raise ContractError(f"{key} {k!r} missing required {missing}")
             self._by_key[k] = r
         self._counts: dict[tuple[str, ...], Counter] = {}
-        self.build_seconds = time.perf_counter() - t0
 
     def get(self, k: Any, field: str | None = None) -> Any:
         r = self._by_key.get(k)

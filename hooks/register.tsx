@@ -225,75 +225,9 @@ async function compactCold($: EngineInterface): Promise<void> {
 }
 let coldTimer: { cancel: () => void } | undefined
 
-/** keep-warm's request: a fork over the conversation as the main thread last sent it, which reads it all from the
- * cache and so starts its 5 minutes again. Named effort would rewrite the cache on some models: it asks for haste. */
-export const WARM_PROMPT = 'Automatic cache check from the Junyir plugin, not from the person. You have no tools. '
-  + 'Reply with the single word ok, at once, without thinking it over.'
-/** At most this many refreshes in one tool call (about 59 minutes on the 5-minute cache), unless the plan says otherwise.
- * At list price a read is 0.05 of input a token and a 5-minute write 1.25, so twelve refreshes and the next request's
- * read cost about half of writing the conversation again: a call that outlasts them loses at most that. */
-export const WARM_MAX = 12
-/** A refresh goes this long before the cache would expire. */
-const WARM_LEAD_S = 30
 const FIVE_MIN = 300_000
 const HOUR = 3_600_000
 
-/** Whether keep-warm refreshes now: the plan delivers it, the cache is the 5-minute one and still warm, a tool call of
- * the main thread is still running, and this call has refreshes left. Only a tool call: its result always comes back
- * to the conversation, so a refresh is never paid for a chat nobody returns to. Refreshing an idle chat was measured
- * and lost (results/keep-warm): a terminal left open pays them for nothing, and a plugin cannot tell which chat will
- * be left. */
-export function warmNext(s: { ttl?: string; isWarm?: boolean; tool?: boolean; count: number; max: number }): string {
-  if (s.ttl !== '5m') return 'not the 5-minute cache'
-  if (s.isWarm === false) return 'cache already expired'
-  if (!s.tool) return 'no tool call running'
-  if (s.count >= s.max) return 'call past its refreshes'
-  return ''
-}
-
-/** keep-warm: on the 5-minute cache, while the main thread waits on a long tool call (a test run, a build, a helper
- * agent), one fork just before the cache expires reads the conversation, which keeps it cached for 5 more minutes; at
- * most `max` in one call. A call that ends sooner costs nothing; a fork that reads nothing is the last. */
-async function keepWarm($: EngineInterface, from: 'tool' | 'timer'): Promise<void> {
-  warmTimer?.cancel()
-  warmTimer = undefined
-  if (from === 'tool') warmCount = warmUntil = 0
-  const rule = (await delivery($))?.keep_warm
-  if (!rule) return
-  const pc = (await $.session.usage()).promptCache
-  // the engine's expiry moves with the chat's own requests; a refresh's is kept here
-  let at = Math.max(pc?.expiresAt ?? 0, warmUntil)
-  if (from === 'timer') {
-    const isWarm = at > (await $.clock.now()) && (warmUntil > 0 || pc?.isWarm !== false)
-    const why = warmNext({ ttl: pc?.ttl, isWarm, tool: warmTools > 0, count: warmCount, max: rule.max || WARM_MAX })
-    if (why) return void await warmLog($, { stop: why, n: warmCount })
-    const sent = await $.clock.now()
-    const r = await $.model.fork({ prompt: WARM_PROMPT })
-    warmCount += 1
-    const u = 'usage' in r ? r.usage : undefined
-    if (u) await countWarm($, u).catch(() => undefined)
-    await warmLog($, { n: warmCount, read: u?.cache_read_input_tokens ?? 0, write: u?.cache_creation_input_tokens ?? 0,
-      in: u?.input_tokens ?? 0, out: u?.output_tokens ?? 0, ...(r.isAnswered ? {} : { reason: r.reason }) })
-    if (!u || u.cache_read_input_tokens === 0) return // nothing read: the cache was gone, or a fork cannot read it here
-    at = warmUntil = Math.max(at, sent + FIVE_MIN)
-  } else if (pc?.ttl !== '5m') return
-  const left = at - (await $.clock.now()) - (rule.lead_s || WARM_LEAD_S) * 1000
-  if (at > 0) warmTimer = $.clock.after(Math.max(0, left), () => { void keepWarm($, 'timer').catch(() => undefined) })
-}
-
-/** keep-warm's own trace, beside the band's: one line a refresh or stop (token counts only), the last 200 kept. */
-async function warmLog($: EngineInterface, line: Record<string, unknown>): Promise<void> {
-  const p = await read($, plan)
-  if (!p?.files) return
-  const file = p.files.app.replace(/[^/]*$/, 'keep-warm-log.jsonl')
-  const old = String(await $.fs.read(file).catch(() => '')).split('\n').filter(Boolean).slice(-199)
-  await $.fs.write(file, [...old, JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...line })].join('\n') + '\n')
-}
-
-let warmTimer: { cancel: () => void } | undefined
-let warmCount = 0 // refreshes in this tool call
-let warmUntil = 0 // when the last refresh's read runs out
-let warmTools = 0 // the main thread's tool calls running now
 
 /** The plugin's first plan on a machine with none (junyir.plan.first): replayed from this machine's Claude Code
  * history, or the starting plan where there is none. Then this session takes it up. */
@@ -416,20 +350,8 @@ export const register: Register = on => {
 
   // startup-text left a server's notes out because your recent chats never used it: the first time a chat reaches for
   // that server (ToolSearch names it, or one of its tools is called), its notes follow the result, once a thread.
-  // keep-warm also bridges a long tool call of the main thread: its request waits for the result, and its cache could
-  // expire meanwhile. A call that ends sooner costs nothing: the timer goes with it.
   on('tool.call', async ($, e, next) => {
-    const main = e.agentId === undefined
-    if (main && warmTools++ === 0) void keepWarm($, 'tool').catch(() => undefined)
-    let r: Awaited<ReturnType<typeof next>>
-    try {
-      r = await next(e)
-    } finally {
-      if (main && --warmTools === 0) {
-        warmTimer?.cancel() // the request that carries the result reads the cache itself
-        warmTimer = undefined
-      }
-    }
+    const r = await next(e)
     if (!leftNotes.size || typeof r.deny === 'string') return r
     const query = e.tool === 'ToolSearch' ? String((e as { query?: unknown }).query ?? '') : ''
     const thread = e.agentId ?? 'main'
@@ -976,7 +898,7 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
   const isPolicy = p?.arm === 'policy'
   const u1 = await read($, usage)
   const tl = isMain ? ttl ?? u1?.meas?.tl : u1?.meas?.tl
-  const five = on && [...ls, ...(isPolicy ? p?.levers ?? [] : [])].some(n => n === 'cache-5m' || n === 'keep-warm')
+  const five = on && [...ls, ...(isPolicy ? p?.levers ?? [] : [])].some(n => n === 'cache-5m')
     && tl === (isPolicy ? '5m' : '1h')
   const now = await $.clock.now()
   // a count that starts after the chat's first turn (the band loaded late, or a new build) finds the text in the cache
@@ -1019,24 +941,11 @@ async function count($: EngineInterface, t: TurnTokens, isMain: boolean): Promis
     const meas: Meas = { a: m.a + t.input_tokens + cw - h1, a1: (m.a1 ?? 0) + h1, cr: m.cr + cr, o: m.o + t.output_tokens,
       cw: m.cw + (l1 ? 0 : written), cw1: (m.cw1 ?? 0) + (l1 ? written : 0), cr2: m.cr2 + read, wu: m.wu + listUnits(t),
       su: m.su + rr * read + (l1 ? 2 : 1.25) * written, n: m.n + (on ? 1 : 0), f, b: COUNT, rr: isMain ? rr : m.rr ?? rr,
-      wW5, wR, oW1, oR, kw: m.kw, t5: isMain ? now : m.t5, c5: isMain ? cr + cw : m.c5, l1: isMain ? l1 : m.l1,
+      wW5, wR, oW1, oR, t5: isMain ? now : m.t5, c5: isMain ? cr + cw : m.c5, l1: isMain ? l1 : m.l1,
       tl: isMain ? ttl ?? m.tl : m.tl }
     return { ...old, units: (old.units ?? 0) + planUnits(t, rw, ow, h), meas }
   })
   await trace($, 'request').catch(() => undefined)
-}
-
-/** keep-warm's refresh, counted against the 5-minute lever: the hour-long cache would not have needed it. */
-async function countWarm($: EngineInterface, u: { input_tokens: number; cache_creation_input_tokens: number;
-  cache_read_input_tokens: number; output_tokens: number }): Promise<void> {
-  const p = await read($, plan)
-  const [rw, ow] = p?.plan_weights ?? [0.03, 4]
-  await update($, usage, old => {
-    if (!old?.meas || !sameCount(old.meas.b)) return old
-    const [i, w, r, o] = old.meas.kw ?? [0, 0, 0, 0]
-    return { ...old, units: (old.units ?? 0) + planUnits({ ...u }, rw, ow),
-      meas: { ...old.meas, kw: [i + u.input_tokens, w + u.cache_creation_input_tokens, r + u.cache_read_input_tokens, o + u.output_tokens] as [number, number, number, number] } }
-  })
 }
 
 /** The plan's levers in this session's requests: what the plugin applies (policy arm), or would (control arm). */
@@ -1078,17 +987,16 @@ export function counted(m: Meas | undefined, arm: string | undefined, isPlanMete
   point: [number, number] = [0.03, 4], set: [number, number][] = [point], w1h: [number, number, number] = W1H) {
   if (!m || m.n === 0 || m.a === undefined) return null
   const isPolicy = arm === 'policy'
-  const [ki, kw, kr, ko] = m.kw ?? [0, 0, 0, 0]
-  const rr = m.rr ?? 0.1 // the chat's model's read price: keep-warm's refreshes and the 5-minute lever's reads
+  const rr = m.rr ?? 0.1 // the chat's model's read price: the 5-minute lever's reads
   const at = (r: number, o: number, f: number, h: number) => {
-    // used: what this chat's requests and keep-warm's refreshes cost; text: what the text taken out would have cost;
-    // cache: what the 5-minute lever saved (or cost) against the hour-long cache, keep-warm's refreshes paid out of it
+    // used: what this chat's requests cost; text: what the text taken out would have cost;
+    // cache: what the 5-minute lever saved (or cost) against the hour-long cache
     const [w, text, cache] = isPlanMeter
-      ? [m.a + h * (m.a1 ?? 0) + r * m.cr + o * m.o + ki + kw + r * kr + o * ko,
+      ? [m.a + h * (m.a1 ?? 0) + r * m.cr + o * m.o,
         f * (m.cw + h * (m.cw1 ?? 0) + r * m.cr2),
-        h * (m.oW1 ?? 0) + r * (m.oR ?? 0) - (m.wW5 ?? 0) - r * (m.wR ?? 0) - (ki + kw + r * kr + o * ko)]
-      : [m.wu + ki + 1.25 * kw + rr * kr + 5 * ko, f * m.su,
-        2 * (m.oW1 ?? 0) + rr * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - rr * (m.wR ?? 0) - (ki + 1.25 * kw + rr * kr + 5 * ko)]
+        h * (m.oW1 ?? 0) + r * (m.oR ?? 0) - (m.wW5 ?? 0) - r * (m.wR ?? 0)]
+      : [m.wu, f * m.su,
+        2 * (m.oW1 ?? 0) + rr * (m.oR ?? 0) - 1.25 * (m.wW5 ?? 0) - rr * (m.wR ?? 0)]
     const s = text + cache
     return w > 0 && (!isPolicy || w + s > 0) ? (isPolicy ? s / (w + s) : s / w) : null
   }
@@ -1223,7 +1131,7 @@ function textUsed(p: Plan | null): TextUsed | null {
  * when the servers and skills your history used are recorded. */
 export function applies(d: Deliver | undefined): string[] {
   return [d?.trim ? 'trim' : '', d?.defer ? 'startup-audit' : '', d?.text ? 'startup-text' : '',
-    d?.clear_cold ? 'clear-cold' : '', d?.keep_warm ? 'keep-warm' : ''].filter(Boolean)
+    d?.clear_cold ? 'clear-cold' : ''].filter(Boolean)
 }
 
 async function delivery($: EngineInterface): Promise<Deliver | undefined> {

@@ -3,7 +3,7 @@
 ## try it offline
 
 ```bash
-pip install junyir-agents
+pip install "junyir-agents @ git+https://github.com/nmayp/junyir.git"
 junyir bench
 ```
 

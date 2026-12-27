@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use junyir or its measurements, please cite it as below."
-title: "junyir: many agent tasks, one verified request"
+title: "junyir: make LLM calls cheaper while preserving quality"
 authors:
   - name: "junyir contributors"
 type: software
@@ -16,6 +16,8 @@ keywords:
   - claude code
   - mcp
 abstract: >-
-  junyir puts independent LLM tasks into one request with stable IDs, checks every answer against its
-  cited source, and redoes only the failures. On Claude it measured about 80% lower cost per accepted answer
-  than one lean call per task (93-96% lower than one agent call per task), with zero regressions on two task sets.
+  junyir makes LLM calls cheaper while preserving quality, Claude Code first. Its Claude Code plugin leaves out the
+  tools and start-up text a new chat never uses. In 310 paired Claude Code chats graded by hidden tests, on a setup
+  with many unused connectors, it cut cost 46.9% at list price (one-sided 95% lower bound 46.4%) with none of 154
+  baseline passes lost; on a lean setup it saved 1.4% to 4.4%. For independent tasks it can also send one request
+  with stable IDs, check every answer against its cited source and redo only the failures.

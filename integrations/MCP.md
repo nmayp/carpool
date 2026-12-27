@@ -3,7 +3,7 @@
 One server works in every MCP client. It uses only the standard library and talks over stdio.
 
 ```bash
-pip install junyir-agents
+pip install "junyir-agents @ git+https://github.com/nmayp/junyir.git"
 ```
 
 | tool | what it does | model calls |

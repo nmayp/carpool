@@ -83,12 +83,6 @@ def _prompt_kind(event: dict) -> Optional[str]:
     return "followup" if len(text.split()) < FOLLOW_UP_WORDS else "typed"
 
 
-def _starts_task(event: dict) -> bool:
-    """A task starts at a prompt: one the user typed, or a message delivered to a subagent by the agent that runs it.
-    A short typed reply does not start one (see `_prompt_kind`)."""
-    return _prompt_kind(event) in ("delivered", "typed")
-
-
 def read_transcript(path: Path | str, merge_followups: bool = True) -> dict:
     """Calls per task from a Claude Code transcript (JSONL), the models seen, and how the tasks started. A call belongs
     to the task whose prompt came last before it. Streamed copies of one response (same message ID) count once, with

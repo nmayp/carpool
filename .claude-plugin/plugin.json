@@ -2,7 +2,7 @@
   "name": "junyir",
   "displayName": "Junyir: lower token usage, less context at the start",
   "version": "0.4.0",
-  "description": "Makes every new Claude Code chat start about 6,000 tokens smaller, which lowers token usage and helps usage limits last longer if you open many short chats: 10 to 20% lower cost there in our tests, about 1% in a very long one. Keeps the tools you use, shows each chat's part of your 5-hour limit, and suggests one shared pass when Claude starts many subagents. Runs on your computer, sends nothing. Free and open source.",
+  "description": "Leaves out the tools and start-up text a new Claude Code chat never uses, and clears old tool output once its cache has gone cold. In 310 paired chats on a setup with many unused connectors it cut cost 46.9% and lost no pass; a lean setup saves 1.4 to 4.4%. Keeps the tools you use, shows your 5-hour limit with and without it, and suggests one shared pass when Claude starts many subagents. Runs on your computer, sends nothing. Free and open source.",
   "author": {
     "name": "nmayp"
   },

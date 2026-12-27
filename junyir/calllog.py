@@ -228,7 +228,7 @@ def label(log: CallLog) -> None:
                     fan |= set(group)
         elif c.agent_id:
             by_session[c.session].append((c.calls[0].t, c.agent_id))
-    for sess, launches in by_session.items():  # subagent logs whose main log is not here: cluster by start time
+    for launches in by_session.values():  # subagent logs whose main log is not here: cluster by start time
         orphans = [x for x in launches if x[1] not in seen_from_main]
         for group in _clusters(orphans):
             if len(group) >= FANOUT_MIN:

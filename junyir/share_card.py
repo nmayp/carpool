@@ -28,7 +28,7 @@ def write_card(results, output):
     try:
         from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
     except ImportError as exc:
-        raise ValueError("install the card extra with pip install 'junyir-agents[card]'") from exc
+        raise ValueError("install the card extra with pip install 'junyir-agents[card] @ git+https://github.com/nmayp/junyir.git'") from exc
 
     rows = card_rows(results)
     image = Image.new("RGB", (1200, 630), "white")

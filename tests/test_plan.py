@@ -211,7 +211,7 @@ def test_apply_writes_rollout_policies_and_a_session_holdout(home, tmp_path, mon
     out = subprocess.run([sys.executable, "-I", holdout_arm.__file__, "sid", "/work/alpha"], capture_output=True, text=True,
                          env={**os.environ, **bench}, timeout=60)
     assert out.returncode == 0, out.stderr
-    assert sorted(json.loads(out.stdout)["deliver"]) == ["clear_cold", "defer", "keep_warm", "text", "trim"]
+    assert sorted(json.loads(out.stdout)["deliver"]) == ["clear_cold", "defer", "text", "trim"]
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "alpha").mkdir()
@@ -681,13 +681,13 @@ def test_the_plugin_makes_the_first_plan_itself(home, tmp_path):
 
 def test_clear_cold_is_delivered_as_the_plugins_own_rule_and_replayed_as_that_rule():
     assert holdout_arm.deliver(["clear-cold"], {}) == {"clear_cold": {"at": 60_000, "keep": 3}}
-    assert holdout_arm.deliver(["keep-warm"], {}) == {"keep_warm": {"max": 12, "lead_s": 30}}
+    assert holdout_arm.deliver(["keep-warm"], {}) == {}  # removed: an old plan that names it delivers nothing
     assert "clear-cold" in holdout_arm.MOD  # recorded by the plugin, so the arm counts it
     assert [p.clear for _, p in plan.CLEAR_COLD] == [(60_000, 3, 1, True)]  # no best-of pick on the same chats
 
 
 def test_a_lever_whose_range_includes_a_loss_stays_off(monkeypatch):
-    """Keep-warm resends and re-reads can cost more than they save: a saving whose one-sided 95% bound is below zero
+    """Keepalive resends and re-reads can cost more than they save: a saving whose one-sided 95% bound is below zero
     is not turned on, however good its point estimate."""
     from types import SimpleNamespace
 
@@ -771,18 +771,8 @@ def test_a_lever_without_a_paired_test_joins_the_plan_only_when_asked(home):
     assert plan.apply(decided(["trim"], trial=["fanout"]), home) == []
 
 
-def test_tested_levers_go_on_and_keep_warm_waits_for_a_paired_test(monkeypatch):
-    from types import SimpleNamespace
-
-    monkeypatch.setattr(plan, "_applies", lambda lv, convs: convs)
-    monkeypatch.setattr(plan, "chats", len)
-    pairs = [(100, 90), (100, 85), (100, 95)]
-    lv = SimpleNamespace(name="keep-warm", title="t", shapes=("chat",), quality="cost-only", evidence="e",
-                         states=("plan",), replay=lambda applied, ctx: {"before": 300, "after": 270, "worse": 0,
-                                                                        "pairs": pairs})
-    row = plan._row(lv, ["c1", "c2"], SimpleNamespace(trim_used=False), 300)
-    assert row["saving_of_applied"] > plan.MIN_SAVING and row["state"] == plan.NOT_AUTO["keep-warm"]
+def test_the_plugin_delivers_only_the_paired_levers():
     q = {lv.name: lv.quality for lv in plan.session_levers()}
     assert q["startup-text"] == q["clear-cold"] == "paired" and q["fanout"] == "needs-certify"
-    assert set(plan.START) == {"trim", "startup-audit", "startup-text", "clear-cold"} <= set(holdout_arm.MOD)
-    assert plan.NOT_AUTO["keep-warm"].startswith("off: not yet tested")
+    assert set(plan.START) == {"trim", "startup-audit", "startup-text", "clear-cold"} == set(holdout_arm.MOD)
+    assert "keep-warm" not in q  # lost its paired test (results/keep-warm) and was removed

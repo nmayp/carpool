@@ -358,7 +358,7 @@ def convo_replay(w: ConvoWorkload, plans: list[str], backends: ConvoBackends, ju
         if plan_uses_cache(p):
             ans2, led2, wall2, _ = run_config(p, held, backends, tag=tag(p), workers=workers, instances=inst)
             results[(p, "warm")] = (ans2, led2, wall2)
-    base_ans, base_led, base_wall = results[("baseline", "none")]
+    base_ans, base_led, _ = results[("baseline", "none")]
     base_cost = _price(base_led.calls, prices)
     byid = {c.id: c for c in held}
     judge_cost_before = judge.ledger.cost_usd

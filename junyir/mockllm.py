@@ -181,10 +181,6 @@ class MockLLM:
             time.sleep(c.seconds)
         return c
 
-    def clear_cache(self) -> None:
-        with self._lock:
-            self._cache.clear()
-
 
 class MockBatchLLM:
     """The same simulated model behind an asynchronous batch API: half price, and every request in a

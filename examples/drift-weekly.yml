@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install junyir-agents
+      - run: pip install "junyir-agents @ git+https://github.com/nmayp/junyir.git"
       # 1. free: realized numbers from the rollout log
       - run: junyir drift check --log ops/junyir-realized.jsonl --store ops/policies.json --json drift-check.json
       # 2. budgeted: re-measure the policy on this week's records (export them to fresh.json first)

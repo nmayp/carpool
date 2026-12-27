@@ -37,9 +37,6 @@ from .holdout_arm import TRIM_TOOLS
 READ, W5, W1, OUT = prices.STANDARD_READ, prices.W5, prices.W1, prices.OUT  # READ: a call with no model
 TTL = {"5m": 300.0, "1h": 3600.0}
 KEEP_EVERY, KEEP_MAX = 55 * 60.0, 4 * 3600.0
-# keep-warm (the plugin, on the 5-minute cache): a fork every WARM_EVERY while the main thread waits on a long tool call,
-# WARM_MAX in one call at most. Never while the chat is idle: that was measured and lost (results/keep-warm).
-WARM_EVERY, WARM_MAX = 270.0, 12
 CHARS_PER_TOKEN = 3.6
 TRIMMED = set(TRIM_TOOLS)
 # The share of cleared tool output the model fetches again, paid as one more request and that part written back. The
@@ -59,7 +56,6 @@ class Item:
     tokens: int
     saved: int = 0          # tokens grouping removes
     pos: int = 0            # where it starts in the context, in log coordinates
-    cleared_at: Optional[int] = None
 
 
 @dataclass
@@ -89,7 +85,6 @@ class Policy:
     name: str
     ttl: str = "base"            # base, 5m, 1h, adaptive, oracle
     keepalive: bool = False
-    warm: bool = False           # keep-warm: refreshes of the 5-minute cache in long tool calls (hooks/register.tsx keepWarm)
     trim: int = 0                # tokens off the tool list: the start-up block no longer matches what other chats cached
     group: bool = False
     text: int = 0                # tokens off the start-up text that follows the tool list and system prompt
@@ -229,18 +224,9 @@ def _ttl(policy: Policy, base: str, calls: list, i: int, effective: list, last_p
     return "1h" if (W1 - W5) * write < (W5 - calls[i].rr) * effective[i] else "5m"
 
 
-def _warm(gap: float) -> tuple:
-    """keep-warm over one long tool call: (refreshes made, whether the cache is still there after `gap` seconds). A
-    refresh goes WARM_EVERY after the last read and keeps the cache 5 minutes more, WARM_MAX at most."""
-    n = 0
-    while n < WARM_MAX and gap > TTL["5m"] + n * WARM_EVERY:
-        n += 1
-    return n, gap <= TTL["5m"] + n * WARM_EVERY
-
-
 # A memory gap: where a chat starts over, its cache gone whatever the cache's lifetime (a pause past the longest one) or
 # its context compacted. The calls between two gaps are one chat for counting and for the replay's range; the replay
-# itself still runs over the whole file, so a lever that bridges a pause (keep-warm) keeps its saving.
+# itself still runs over the whole file, so a lever that bridges a pause (keepalive) keeps its saving.
 GAP = TTL["1h"]
 
 
@@ -286,7 +272,7 @@ def simulate(conv: dict, policy: Policy) -> dict:
             # read 0 of the 64.5k that the uncut chats read)
             avail = 0 if trim else c.cr
         else:
-            last = calls[i - 1]  # the call whose cache a keep-alive or keep-warm refresh reads
+            last = calls[i - 1]  # the call whose cache a keepalive resend reads
             gap = c.t - last.t
             if calls[i - 1].end_turn:
                 last_pause = gap
@@ -300,14 +286,6 @@ def simulate(conv: dict, policy: Policy) -> dict:
                     plan += n * cached * PLAN_READ
                     resends += n
                     if gap > KEEP_MAX:
-                        avail, cold = 0, True
-                elif policy.warm and ttl_prev == "5m" and not calls[i - 1].end_turn:
-                    # a long tool call: Claude Code runs it and waits, and its result always comes back
-                    n, kept = _warm(gap)
-                    units["keepalive"] += n * cached * last.rr * last.price
-                    plan += n * cached * PLAN_READ
-                    resends += n
-                    if not kept:
                         avail, cold = 0, True
                 else:
                     avail, cold = 0, True

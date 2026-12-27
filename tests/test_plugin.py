@@ -35,7 +35,8 @@ def test_the_listing_says_what_it_does():
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
     entry = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"][0]
     assert entry["description"] == plugin["description"] and len(plugin["description"]) <= 500
-    assert "token usage" in plugin["displayName"] and "about 1% in a very long one" in plugin["description"]
+    assert "token usage" in plugin["displayName"] and "46.9%" in plugin["description"]
+    assert "lean setup saves 1.4 to 4.4%" in plugin["description"]  # the low end stays beside the headline
     assert plugin["author"]["name"] and plugin["homepage"].startswith("https://") and plugin["repository"].startswith("https://")
 
 

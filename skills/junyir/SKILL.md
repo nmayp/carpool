@@ -118,7 +118,7 @@ helper, with or without this plugin.
 
 When asked to set up Junyir, do all of it yourself:
 
-1. If the `junyir` command is missing, install it: `pip install junyir-agents` (or `uv tool install junyir-agents`).
+1. If the `junyir` command is missing, install it: `pip install "junyir-agents @ git+https://github.com/nmayp/junyir.git"` (or `uv tool install git+https://github.com/nmayp/junyir.git`).
 2. Run `junyir install`. Add `--trim` only if the user asks for the shorter startup tool list: it removes tools they may use.
 3. If it prints a `cloud session` line, this container's settings will not last. Propose that setup-script line for the
    environment with your environment tool, if you have one. The user approves it in a prompt; never change an
@@ -142,4 +142,4 @@ what `--apply` added. `JUNYIR_KILL_SWITCH=1` runs every session as plain Claude 
 If you write or run code that loops over items calling a model (a script, pipeline or batch job),
 replace that loop with one grouped call plus per-item checks. Use the junyir MCP tools or library if they're available.
 
-Reference implementation and benchmark: `pip install junyir-agents`, then `junyir bench`.
+Reference implementation and benchmark: `pip install "junyir-agents @ git+https://github.com/nmayp/junyir.git"`, then `junyir bench`.
